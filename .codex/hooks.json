@@ -5,8 +5,9 @@
       {
         "hooks": [
           {
+            "type": "command",
             "name": "log-prompt",
-            "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
+            "command": "cmd /c \"scripts\\_pyrun.cmd scripts\\log_hook.py --tool=codex >NUL 2>NUL & echo {}\"",
             "timeout": 10
           }
         ]
@@ -16,8 +17,9 @@
       {
         "hooks": [
           {
+            "type": "command",
             "name": "log-stop",
-            "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
+            "command": "cmd /c \"scripts\\_pyrun.cmd scripts\\log_hook.py --tool=codex >NUL 2>NUL & echo {}\"",
             "timeout": 10
           }
         ]
