@@ -1,0 +1,56 @@
+name: Staging Development
+
+on:
+  push:
+    branches:
+      - development
+  workflow_dispatch:
+
+concurrency:
+  group: staging-development
+  cancel-in-progress: true
+
+jobs:
+  prepare-frontend-staging:
+    runs-on: ubuntu-latest
+    environment:
+      name: development
+    env:
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build frontend image
+        run: >
+          docker build
+          -f frontend/Dockerfile.staging
+          --build-arg VITE_API_BASE_URL="${{ env.VITE_API_BASE_URL }}"
+          --build-arg VITE_SUPABASE_URL="${{ env.VITE_SUPABASE_URL }}"
+          --build-arg VITE_SUPABASE_PUBLISHABLE_KEY="${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}"
+          -t study-learn-frontend:development
+          .
+
+      - name: Upload frontend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-development-dist
+          path: frontend/dist
+
+      - name: Staging environment prepared
+        run: echo "Frontend development environment is ready for staging deployment. No deploy step runs by default."
