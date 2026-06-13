@@ -6,4 +6,5 @@ passlib[bcrypt]==1.7.4
 PyJWT==2.13.0
 psycopg[binary]==3.3.2
 supabase==2.31.0
+defusedxml==0.7.1
 pytest==9.0.3
