@@ -20,7 +20,11 @@ User
 
 - [x] Dat nen tang: CI backend/frontend, env mau, Dockerfile backend, Nginx backend, migration runner.
 - [x] Chuan bi backend CD: prod compose, GHCR image tag theo SHA, workflow deploy qua SSH, migration truoc restart.
+- [x] Them CI lint workflow va validate Docker/Compose.
+- [x] Tao external deployment setup runbook.
+- [x] Tao VPS prepare script, Cloudflare Tunnel template, health verify script, restore test script.
 - [ ] Cau hinh GitHub Environments `development` va `production` voi secrets/variables that.
+- [ ] Cau hinh GitHub Environment `backup-production` cho scheduled backup.
 - [ ] Chuan bi VPS: Docker Compose, thu muc app, user SSH rieng, Cloudflare Tunnel tro vao `127.0.0.1:8081`.
 - [ ] Deploy frontend len Vercel va cap nhat `CORS_ORIGINS`/`VITE_API_BASE_URL`.
 - [ ] Chay backend deploy staging lan dau, verify `/health`, test API chinh.
@@ -55,6 +59,8 @@ Gia tri mang lai:
 - [x] Backend CI cai Python dependencies tu `requirements.txt`.
 - [x] Backend CI chay `pytest`.
 - [x] Frontend CI build bang `npm run build`.
+- [x] CI lint GitHub Actions workflows bang `actionlint`.
+- [x] CI validate Docker Compose local/prod va build backend image.
 - [ ] Them lint/typecheck rieng neu team muon chat hon.
 - [ ] Them branch `development` vao CI neu can bao ve staging branch.
 
@@ -110,6 +116,7 @@ Gia tri mang lai:
 
 - [ ] Dua domain ve Cloudflare DNS.
 - [ ] Tao Cloudflare Tunnel cho backend API.
+- [x] Tao Cloudflare Tunnel config template.
 - [ ] Tro `api.yourdomain.com` vao Nginx noi bo tren VPS.
 - [ ] Chi bind Nginx vao loopback hoac network noi bo khi co tunnel.
 - [ ] Khong mo public port `8000` cho FastAPI.
@@ -150,9 +157,11 @@ Gia tri mang lai:
 
 - [ ] Xac nhan goi Supabase dang dung co PITR/backup o muc nao.
 - [x] Tao lich backup PostgreSQL dinh ky bang `pg_dump` hoac Supabase backup.
+- [x] Scheduled backup dung `backup-production` de tranh approval cua production.
 - [ ] Day backup ra noi tach biet nhu S3, Cloudflare R2, Google Drive, hoac storage noi bo cua team.
 - [ ] Dinh nghia retention: vi du giu 7 ban ngay gan nhat va 4 ban tuan gan nhat.
 - [ ] Test restore tren database staging it nhat mot lan.
+- [x] Tao restore test script template.
 - [ ] Neu co upload avatar/tai lieu/audio, dung Supabase Storage hoac Cloudflare R2.
 - [x] Khong luu user-uploaded files trong container hoac filesystem VPS tam thoi.
 
