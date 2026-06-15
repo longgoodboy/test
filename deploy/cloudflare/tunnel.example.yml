@@ -1,0 +1,8 @@
+# Example Cloudflare Tunnel config. Do not commit real tunnel credentials.
+tunnel: study-learn-backend
+credentials-file: /etc/cloudflared/study-learn-backend.json
+
+ingress:
+  - hostname: api.yourdomain.com
+    service: http://127.0.0.1:8081
+  - service: http_status:404

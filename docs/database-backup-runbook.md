@@ -12,7 +12,9 @@ Workflow backup nam tai:
 
 Mac dinh workflow chay hang ngay luc `18:00 UTC`, tuong duong khoang `01:00` gio Viet Nam ngay hom sau.
 
-Co the chay thu cong bang `workflow_dispatch` cho `development` hoac `production`.
+Co the chay thu cong bang `workflow_dispatch` cho `development`, `production`, hoac `backup-production`.
+
+Scheduled backup mac dinh dung GitHub Environment `backup-production` de tranh bi ket required reviewers cua environment `production`.
 
 ## 2. Required Secret
 
@@ -23,6 +25,8 @@ SUPABASE_DB_URL
 ```
 
 Nen dung connection string co quyen dump du lieu can thiet. Neu Supabase yeu cau SSL, connection string nen co cau hinh SSL theo khuyen nghi cua Supabase.
+
+Voi scheduled production backup, dat `SUPABASE_DB_URL` trong `backup-production`.
 
 ## 3. Optional S3/R2 Upload
 
@@ -48,6 +52,21 @@ Cloudflare R2 co the dung endpoint dang:
 https://<account-id>.r2.cloudflarestorage.com
 ```
 
+Neu dung `backup-production`, dat cac secret R2/S3 trong environment nay:
+
+```text
+BACKUP_S3_ENDPOINT_URL
+BACKUP_S3_BUCKET
+BACKUP_S3_ACCESS_KEY_ID
+BACKUP_S3_SECRET_ACCESS_KEY
+```
+
+Chay backup manual:
+
+```text
+GitHub Actions -> Database Backup -> Run workflow -> environment: backup-production
+```
+
 ## 4. Restore Test
 
 It nhat moi thang nen test restore vao database staging hoac database tam.
@@ -58,6 +77,12 @@ Vi du voi file `.dump.gz`:
 gunzip study-learn-production-YYYYMMDDTHHMMSSZ.dump.gz
 pg_restore --clean --if-exists --no-owner --no-acl --dbname "$STAGING_DATABASE_URL" study-learn-production-YYYYMMDDTHHMMSSZ.dump
 python -m backend.database.verify_schema
+```
+
+Hoac dung script template:
+
+```bash
+scripts/test_restore_postgres.sh study-learn-production-YYYYMMDDTHHMMSSZ.dump.gz "$STAGING_DATABASE_URL"
 ```
 
 Khong restore truc tiep len production neu chua co ke hoach downtime va rollback.

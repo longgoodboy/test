@@ -1,16 +1,16 @@
 # Environment
 .env
-<<<<<<< Updated upstream
-=======
 .env.local
 .env.development
 .env.staging
 .env.production
+.env.production.generated
+.deploy.env
+.deploy.env.generated
 frontend/.env.local
 frontend/.env.development
 frontend/.env.staging
 frontend/.env.production
->>>>>>> Stashed changes
 
 # Python
 __pycache__/
@@ -22,9 +22,22 @@ build/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+*.log
 
 # OS
 .DS_Store
 
 # AI logs — tracked structure, ignored content
 .ai-log/*.jsonl
+.ai-log/**/*.jsonl
+
+# Temporary generated artifacts
+tmp/

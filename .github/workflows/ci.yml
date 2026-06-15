@@ -8,6 +8,13 @@ on:
       - development
 
 jobs:
+  workflow-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint GitHub Actions workflows
+        uses: rhysd/actionlint@v1
+
   backend:
     runs-on: self-hosted
     steps:
@@ -36,3 +43,17 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate backend compose files
+        run: |
+          touch .env.production
+          docker compose -f docker-compose.backend.yml config --quiet
+          BACKEND_IMAGE=ghcr.io/example/study-learn-backend \
+          BACKEND_IMAGE_TAG=test-sha \
+          docker compose -f docker-compose.backend.prod.yml config --quiet
+      - name: Build backend image
+        run: docker build -f Dockerfile.backend -t study-learn-backend:test .

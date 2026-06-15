@@ -67,10 +67,22 @@ sudo mkdir -p /opt/study-learn-backend
 sudo chown "$USER:$USER" /opt/study-learn-backend
 ```
 
+Hoac dung script chuan bi VPS:
+
+```bash
+sudo scripts/prepare_vps_backend.sh /opt/study-learn-backend deploy
+```
+
 Cloudflare Tunnel nen tro `api.yourdomain.com` vao Nginx noi bo:
 
 ```text
 http://127.0.0.1:8081
+```
+
+Template tunnel nam tai:
+
+```text
+deploy/cloudflare/tunnel.example.yml
 ```
 
 ## 5. Deploy Flow
@@ -87,6 +99,18 @@ Workflow `.github/workflows/backend-deploy.yml` lam cac viec sau:
 - Chay migration that.
 - Pull image va `docker compose up -d`.
 - Chay health check neu co `BACKEND_HEALTHCHECK_URL`.
+
+Sau deploy co the verify tu may local:
+
+```powershell
+.\scripts\verify_backend_health.ps1 -BaseUrl "https://api.yourdomain.com"
+```
+
+Hoac:
+
+```bash
+scripts/verify_backend_health.sh "https://api.yourdomain.com"
+```
 
 ## 6. Rollback
 

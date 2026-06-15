@@ -10,6 +10,7 @@ on:
         options:
           - development
           - production
+          - backup-production
   schedule:
     - cron: "0 18 * * *"
 
@@ -19,7 +20,7 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'production' }}
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'backup-production' }}
     env:
       TARGET_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'production' }}
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
