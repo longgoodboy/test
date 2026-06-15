@@ -1,0 +1,27 @@
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?BACKEND_IMAGE is required}:${BACKEND_IMAGE_TAG:?BACKEND_IMAGE_TAG is required}
+    env_file:
+      - path: .env.production
+        required: true
+    restart: unless-stopped
+    expose:
+      - "8000"
+    networks:
+      - api-internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${BACKEND_NGINX_PORT:-8081}:80"
+    volumes:
+      - ./deploy/nginx/backend.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - api-internal
+
+networks:
+  api-internal:
+    driver: bridge

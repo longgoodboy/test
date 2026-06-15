@@ -1,0 +1,149 @@
+name: Backend Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - development
+          - production
+  push:
+    branches:
+      - development
+      - main
+    paths:
+      - "backend/**"
+      - "deploy/nginx/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "Dockerfile.backend"
+      - "docker-compose.backend.prod.yml"
+      - ".github/workflows/backend-deploy.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref_name == 'main' && 'production' || 'development') }}
+    env:
+      TARGET_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref_name == 'main' && 'production' || 'development') }}
+      SSH_PORT: ${{ secrets.VPS_PORT || '22' }}
+      APP_DIR: ${{ vars.VPS_APP_DIR || '~/study-learn-backend' }}
+      BACKEND_NGINX_PORT: ${{ vars.BACKEND_NGINX_PORT || '8081' }}
+      BACKEND_HEALTHCHECK_URL: ${{ vars.BACKEND_HEALTHCHECK_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run backend tests
+        run: pytest
+
+      - name: Prepare image metadata
+        id: meta
+        run: |
+          image_name="$(echo "ghcr.io/${GITHUB_REPOSITORY}-backend" | tr '[:upper:]' '[:lower:]')"
+          echo "image=${image_name}" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "BACKEND_IMAGE=${image_name}" >> "$GITHUB_ENV"
+          echo "BACKEND_IMAGE_TAG=${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.backend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.image }}:${{ env.TARGET_ENV }}
+
+      - name: Validate deploy secrets
+        run: |
+          test -n "${{ secrets.VPS_HOST }}"
+          test -n "${{ secrets.VPS_USER }}"
+          test -n "${{ secrets.VPS_SSH_PRIVATE_KEY }}"
+          test -n "${{ secrets.SUPABASE_DB_URL }}"
+          test -n "${{ secrets.JWT_SECRET }}"
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          {
+            echo "Host deploy-vps"
+            echo "  HostName ${{ secrets.VPS_HOST }}"
+            echo "  User ${{ secrets.VPS_USER }}"
+            echo "  Port ${SSH_PORT}"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  StrictHostKeyChecking accept-new"
+          } > ~/.ssh/config
+
+      - name: Create deploy env files
+        run: |
+          cat > .env.production.generated <<'EOF'
+          SUPABASE_PROJECT_REF=${{ vars.SUPABASE_PROJECT_REF }}
+          SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          SUPABASE_DB_URL=${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          JWT_ALGORITHM=${{ vars.JWT_ALGORITHM || 'HS256' }}
+          ACCESS_TOKEN_EXPIRE_MINUTES=${{ vars.ACCESS_TOKEN_EXPIRE_MINUTES || '10080' }}
+          CORS_ORIGINS=${{ vars.CORS_ORIGINS }}
+          NEWSFEED_ALLOWED_HOSTS=${{ vars.NEWSFEED_ALLOWED_HOSTS || 'feeds.bbci.co.uk,feeds.npr.org' }}
+          NEWSFEED_CACHE_MAX_ITEMS=${{ vars.NEWSFEED_CACHE_MAX_ITEMS || '24' }}
+          NEWSFEED_CACHE_TTL_MINUTES=${{ vars.NEWSFEED_CACHE_TTL_MINUTES || '20' }}
+          NEWSFEED_REQUEST_TIMEOUT_SECONDS=${{ vars.NEWSFEED_REQUEST_TIMEOUT_SECONDS || '8' }}
+          POSTGRES_POOL_MAX_SIZE=${{ vars.POSTGRES_POOL_MAX_SIZE || '8' }}
+          EOF
+          {
+            echo "BACKEND_IMAGE=${BACKEND_IMAGE}"
+            echo "BACKEND_IMAGE_TAG=${BACKEND_IMAGE_TAG}"
+            echo "BACKEND_NGINX_PORT=${BACKEND_NGINX_PORT}"
+          } > .deploy.env.generated
+
+      - name: Copy backend deploy files
+        run: |
+          ssh deploy-vps "mkdir -p ${APP_DIR}/deploy/nginx"
+          scp docker-compose.backend.prod.yml deploy-vps:${APP_DIR}/docker-compose.backend.prod.yml
+          scp deploy/nginx/backend.conf deploy-vps:${APP_DIR}/deploy/nginx/backend.conf
+          scp .env.production.generated deploy-vps:${APP_DIR}/.env.production
+          scp .deploy.env.generated deploy-vps:${APP_DIR}/.deploy.env
+
+      - name: Deploy backend on VPS
+        run: |
+          ssh deploy-vps "cd ${APP_DIR} &&
+          echo '${{ github.token }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+          docker pull ${BACKEND_IMAGE}:${BACKEND_IMAGE_TAG}
+          docker run --rm --env-file .env.production ${BACKEND_IMAGE}:${BACKEND_IMAGE_TAG} python -m backend.database.run_migrations --dry-run
+          docker run --rm --env-file .env.production ${BACKEND_IMAGE}:${BACKEND_IMAGE_TAG} python -m backend.database.run_migrations
+          docker compose --env-file .deploy.env -f docker-compose.backend.prod.yml pull backend
+          docker compose --env-file .deploy.env -f docker-compose.backend.prod.yml up -d
+          docker image prune -f
+          "
+
+      - name: Health check
+        if: ${{ env.BACKEND_HEALTHCHECK_URL != '' }}
+        run: curl --fail --retry 5 --retry-delay 5 --retry-all-errors "${BACKEND_HEALTHCHECK_URL}"
