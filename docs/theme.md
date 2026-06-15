@@ -1,120 +1,67 @@
-# Theme System
+# Theme and UI Notes
 
-## Overview
+Last reviewed from source: 2026-06-15.
 
-The frontend uses a centralized theme token system built on:
+## Current frontend styling
 
-- CSS variables in [frontend/src/styles.css](/D:/Ai%20team%2010/C2-App-010/frontend/src/styles.css)
-- semantic Tailwind colors in [frontend/tailwind.config.cjs](/D:/Ai%20team%2010/C2-App-010/frontend/tailwind.config.cjs)
-- `ThemeProvider` in [frontend/src/theme/ThemeProvider.tsx](/D:/Ai%20team%2010/C2-App-010/frontend/src/theme/ThemeProvider.tsx)
-- `ThemeToggle` in [frontend/src/components/ThemeToggle.tsx](/D:/Ai%20team%2010/C2-App-010/frontend/src/components/ThemeToggle.tsx)
+The frontend uses:
 
-Supported theme preferences:
+- React 19
+- Tailwind CSS
+- custom global CSS in `frontend/src/styles.css`
+- theme context in `frontend/src/theme/ThemeProvider.tsx`
+- `ThemeToggle` and `useThemeMode`
+- `lucide-react` icons
+- app-level layout in `frontend/src/layouts/AppLayout.tsx`
 
-- `light`
-- `dark`
-- `system`
+## Product feeling
 
-The user's preference is stored in `localStorage` under `buddy-study-theme`.
+Study Learn should feel like:
 
-## Core Tokens
+- playful enough for a learning companion
+- focused enough for daily study
+- clear enough for dashboard/progress scanning
+- warm and motivating, not noisy
 
-Main UI tokens:
+## Current UI areas
 
-- `--background`
-- `--foreground`
-- `--card`
-- `--card-foreground`
-- `--muted`
-- `--muted-foreground`
-- `--border`
-- `--input`
-- `--primary`
-- `--primary-foreground`
-- `--accent`
-- `--accent-foreground`
-- `--overlay`
-- `--ring`
+| Area | Source |
+| --- | --- |
+| App shell/nav | `frontend/src/layouts/AppLayout.tsx` |
+| Auth | `frontend/src/pages/AuthPage.tsx` |
+| Dashboard | `frontend/src/pages/DashboardPage.tsx` |
+| Buddy Room | `frontend/src/pages/BuddyRoomPage.tsx`, `frontend/src/components/buddy/*` |
+| Buddy 3D | `frontend/src/pages/Buddy3DPage.tsx`, `Buddy3DStage.tsx`, `BuddyVRM.jsx` |
+| Quiz | `QuizPage.tsx`, `QuizResultPage.tsx` |
+| Progress | `ProgressPage.tsx` |
+| Rewards | `RewardsPage.tsx` |
 
-Buddy Room tokens:
+## UI principles
 
-- `--room-shell-start`
-- `--room-shell-end`
-- `--room-panel`
-- `--room-panel-border`
-- `--room-panel-foreground`
-- `--room-control`
-- `--room-control-hover`
-- `--room-floor`
-- `--room-floor-opacity`
-- `--room-shadow-opacity`
-- `--room-bubble`
-- `--room-bubble-foreground`
-- `--room-bubble-badge`
-- `--room-bubble-badge-foreground`
-- `--room-bubble-tail-border`
+- Keep navigation predictable across desktop and mobile.
+- Use cards for repeated content, not for every section.
+- Let Buddy/room visuals carry emotion; keep learning controls clear.
+- Keep dashboard/progress numbers scannable.
+- Use icons with labels for navigation and major actions.
+- Keep reward visuals tied to actual progress.
 
-## Tailwind Usage
+## Current asset style
 
-Prefer semantic classes instead of hard-coded colors:
+2D Buddy assets:
 
-- `bg-background`
-- `text-foreground`
-- `bg-card`
-- `text-card-foreground`
-- `border-border`
-- `bg-muted`
-- `text-muted-foreground`
-- `bg-primary`
-- `text-primary-foreground`
+- main Live2D/2D source is under `frontend/public/buddies/chasam`
+- alternate buddy portraits live under `frontend/public/buddies/*.jpg`
+- 2D room backgrounds live under `frontend/public/2d_backgrounds`
 
-Examples:
+3D Buddy assets:
 
-```tsx
-<div className="border border-border bg-card text-card-foreground" />
-<button className="bg-primary text-primary-foreground" />
-<p className="text-muted-foreground" />
-```
+- VRM models live under `frontend/public/vrm-models`
+- VRMA/FBX actions live under `frontend/public/animations`
+- 3D backgrounds live under `frontend/public/backgrounds`
+- props live under `frontend/public/props`
 
-Avoid adding new classes like:
+## Known polish risks
 
-- `bg-white`
-- `text-black`
-- `text-white`
-- `border-slate-200`
-- `bg-slate-50`
-
-## Adding Or Updating Tokens
-
-1. Update the light token values in `:root` inside [frontend/src/styles.css](/D:/Ai%20team%2010/C2-App-010/frontend/src/styles.css).
-2. Update the dark token values in `html[data-resolved-theme="dark"]`.
-3. If the token should be available in Tailwind utility classes, add it in [frontend/tailwind.config.cjs](/D:/Ai%20team%2010/C2-App-010/frontend/tailwind.config.cjs).
-4. Replace hard-coded classes in components with semantic classes.
-5. Run `npm --prefix frontend run build`.
-
-## Adding A New Themed Component
-
-Use semantic classes first:
-
-```tsx
-<section className="rounded-2xl border border-border bg-card text-card-foreground">
-  <p className="text-muted-foreground">Subtitle</p>
-  <button className="bg-primary text-primary-foreground">Action</button>
-</section>
-```
-
-If the component needs special visuals, add a dedicated CSS variable instead of hard-coding light/dark values directly inside the component.
-
-## Buddy Room Notes
-
-Buddy Room visuals are also theme-aware now:
-
-- background shell
-- floor
-- overlay panels
-- action controls
-- mood/chat bubble surfaces
-- light intensity tuning
-- shadow strength
-
-If you need to tune Buddy Room readability, start with the `--room-*` tokens and the scene theme config in [frontend/src/components/buddy/BuddyScene.jsx](/D:/Ai%20team%2010/C2-App-010/frontend/src/components/buddy/BuddyScene.jsx).
+- Some text in seed data/source is mojibake and can surface in UI.
+- Buddy 3D has many model/action paths; new assets should be tested on `/buddy-3d` and `/buddy-room`.
+- Some Buddy settings use localStorage fallback. UI should make persistence behavior clear during development.

@@ -1,40 +1,67 @@
-# Owner 2 Phase 1 Preview Board
+# Owner 2 Preview Board
 
-Preview board nay dung de review nhanh asset direction cua Buddy 2D phase 1.
+Last reviewed from source: 2026-06-15.
 
-## Buddy duoc chot
+This file is a review checklist for Buddy 2D visuals.
 
-- Buddy chinh: `chasam`
-- Render mode: `live2d`
-- Preview icon: `/buddies/chasam/icon.png`
-- Reward skin preview: `/buddies/skinchasam/140maneki/icon.png`
+## Current Buddy
 
-## State board
+Main Buddy:
 
-| State | Preview asset | Expression | Motion | Context |
-| --- | --- | --- | --- | --- |
-| `idle` | `/buddies/chasam/011chasham.model3.json` | `regoff` | `taiki` | `room` |
-| `focus` | `/buddies/chasam/011chasham.model3.json` | `regoff` | `taiki` | `focus` |
-| `happy` | `/buddies/chasam/011chasham.model3.json` | `niyari` | `taiki` | `break` |
-| `sleepy` | `/buddies/chasam/011chasham.model3.json` | `nho` | `taiki` | low energy override |
-| `excited` | `/buddies/chasam/011chasham.model3.json` | `niyari` | `gsku` | `progress` / `reward` |
+```text
+chasam
+```
 
-## Background board
+Preview path:
 
-| Background key | Label | Render mode | Note |
-| --- | --- | --- | --- |
-| `css:room-backgrounds/sunny` | `Sunny Room` | `css-scene` | background 2D dau tien cua phase 1 |
+```text
+/buddies/chasam/icon.png
+```
 
-## Reward preview board
+Live2D model path:
 
-| Reward visual | Preview asset | Note |
-| --- | --- | --- |
-| `Classic Chasam` | `/buddies/chasam/icon.png` | base preview |
-| `Maneki Gift` | `/buddies/skinchasam/140maneki/icon.png` | reward skin preview |
+```text
+/buddies/chasam/011chasham.model3.json
+```
+
+Skin path:
+
+```text
+/buddies/skinchasam/140maneki/140maneki.model3.json
+```
+
+## Current room backgrounds
+
+Preview these in Buddy Room:
+
+```text
+/2d_backgrounds/cozy_study_room.png
+/2d_backgrounds/calm night study room.png
+/2d_backgrounds/bright plant-themed study room.png
+/2d_backgrounds/a dreamy space-themed study room.png
+```
+
+## States to review
+
+| State | Review in UI |
+| --- | --- |
+| idle | default room load |
+| happy | reward/positive result |
+| focus | start study/focus context |
+| thinking | quiz review or newsfeed item |
+| calm | fallback/error/no activity |
 
 ## Review checklist
 
-- [ ] State nao cung co ten ro rang va context ro rang
-- [ ] Buddy preview va reward preview khop voi room thuc te
-- [ ] Background dau tien da duoc chot de unblock UI
-- [ ] Owner 1 co the doc board nay va noi vao UI ma khong can doan them
+- [ ] Buddy renders in `/buddy-room`.
+- [ ] Buddy does not cover primary controls.
+- [ ] Background fills the expected area.
+- [ ] Text remains readable over background.
+- [ ] Live2D fallback is acceptable if model fails.
+- [ ] Mobile layout does not crop important parts.
+- [ ] Newsfeed panel can collapse/hide without breaking the room.
+- [ ] State changes feel connected to the user action.
+
+## Notes
+
+Any new preview item should be added to `owner2-phase1-asset-contract.md` and wired through `owner2Buddy2DContract.ts`.
