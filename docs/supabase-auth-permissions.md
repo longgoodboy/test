@@ -1,95 +1,86 @@
-# Supabase auth and permissions
+# Supabase, Auth and Permissions
 
-## Roles
+Last reviewed from source: 2026-06-15.
 
-- `student`: learner account. Owns profile, buddy, quiz attempts, mission progress, progress records, and claimed rewards.
-- `teacher`: manages published learning content and assigned students through `teacher_students`.
-- `admin`: manages all users, roles, assignments, learning content, and user data.
+## Current auth model
 
-## Core tables
+The backend currently uses its own email/password auth, stored in `profiles`.
 
-- `auth.users`: Supabase Auth source of truth for login.
-- `public.users`: app account row, role, email, status. One row per `auth.users.id`.
-- `public.profiles`: user-facing profile fields. One row per `users.id`.
-- `public.teacher_students`: connects a teacher to students they can manage.
-- `public.buddies`: learner buddy state, owned by one user.
-- `public.quizzes`: quiz metadata, created by teacher/admin.
-- `public.questions`: questions under a quiz.
-- `public.quiz_attempts`: a student's submitted quiz result.
-- `public.missions`: mission templates, created by teacher/admin.
-- `public.user_missions`: per-user mission progress and claim state.
-- `public.progress`: per-user XP/coin/study records.
-- `public.rewards`: reward catalog, created by teacher/admin.
-- `public.user_rewards`: rewards claimed by users.
+Important point:
 
-## Relationships
+- login/register do not currently use Supabase Auth as the source of truth
+- password hashes are stored in `profiles.password_hash`
+- JWTs are created by `backend/core/security.py`
+- protected routes read `Authorization: Bearer <token>`
 
-- `auth.users.id` -> `users.id`
-- `users.id` -> `profiles.user_id`
-- `users.id` -> `buddies.user_id`
-- `users.id` -> `quiz_attempts.user_id`
-- `users.id` -> `user_missions.user_id`
-- `users.id` -> `progress.user_id`
-- `users.id` -> `user_rewards.user_id`
-- `users.id` -> `teacher_students.teacher_id`
-- `users.id` -> `teacher_students.student_id`
-- `quizzes.id` -> `questions.quiz_id`
-- `quizzes.id` -> `quiz_attempts.quiz_id`
-- `missions.id` -> `user_missions.mission_id`
-- `missions.id` -> `progress.mission_id`
-- `rewards.id` -> `user_rewards.reward_id`
+This document replaces older notes that described `auth.users` as the primary auth source.
 
-## Student access
+## Current roles
 
-Students can read and update their own:
+`profiles.role` exists and defaults to `student`.
 
-- `users` row, except role changes are blocked by RLS.
-- `profiles` row.
-- `buddies` rows.
-- `quiz_attempts` rows.
-- `user_missions` rows.
-- `progress` rows.
-- `user_rewards` rows.
+Current backend behavior:
 
-Students can read shared published content:
+- most feature APIs require a valid JWT
+- role-based permission checks are not yet implemented for teacher/admin flows
+- future teacher/admin features should build on `profiles.role`
 
-- `quizzes` where `status = 'published'`.
-- `questions` belonging to published quizzes.
-- `missions` where `status = 'published'`.
-- `rewards` where `status = 'published'`.
+## Current protected API behavior
 
-## Teacher access
+Routes that require auth use `get_current_user_id`.
 
-Teachers can manage learning content:
+Protected groups:
 
-- Create/update/archive `quizzes`.
-- Create/update/archive `questions`.
-- Create/update/archive `missions`.
-- Create/update/archive `rewards`.
+- `/auth/me`
+- `/users/*`
+- `/dashboard`
+- `/missions/*`
+- `/quizzes/*`
+- `/progress/*`
+- `/buddies`
+- `/buddies/active`
+- `/buddy-3d/*`
+- `/achievements/*`
+- `/rewards`
 
-Teachers can read student-owned data only when the student is assigned in `teacher_students`:
+Public groups:
 
-- `users`
-- `profiles`
-- `buddies`
-- `quiz_attempts`
-- `user_missions`
-- `progress`
-- `user_rewards`
+- `/health`
+- `/auth/register`
+- `/auth/login`
+- `/auth/logout`
+- `/newsfeed`
 
-Teachers cannot update user roles or arbitrary student-owned rows unless a specific admin policy allows it later.
+`/newsfeed` is public in code, but is protected through URL validation, host allowlist, timeout and cache rules.
 
-## Admin access
+## Supabase/PostgreSQL permissions
 
-Admins can:
+When using `SUPABASE_DB_URL`, the backend connects directly to PostgreSQL. Application-level permission is enforced in FastAPI and store methods.
 
-- Read and update all `users`, including role/status.
-- Manage `teacher_students`.
-- Manage all content tables.
-- Read and manage user-owned learning data where policies allow admin writes.
+Recommended database setup:
 
-## Current implementation notes
+- use a database user with access only to the app schema/tables for backend runtime if possible
+- keep service role keys off the frontend
+- store secrets only in local `.env`, staging secrets or deployment secret manager
+- do not expose `SUPABASE_SERVICE_ROLE_KEY` through `VITE_*`
 
-- New Supabase Auth signups automatically create `public.users`, `public.profiles`, and a default `public.buddies` row through `public.handle_new_auth_user()`.
-- Frontend guest mode is local-only. It does not create Supabase rows and should not persist real learning records.
-- The migration lives at `supabase/migrations/20260605120000_auth_learning_schema.sql`.
+## Frontend Supabase variables
+
+`frontend/.env` can contain:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+These are optional in the current app. The current primary API path is frontend -> FastAPI -> database.
+
+## Future permission model
+
+Suggested role behavior:
+
+| Role | Future scope |
+| --- | --- |
+| `student` | own profile, own progress, own Buddy, own quiz attempts |
+| `teacher` | class/student progress views, assigned missions |
+| `admin` | catalog, content, source and system configuration |
+
+Before adding teacher/admin features, implement explicit role guards in backend dependencies.
