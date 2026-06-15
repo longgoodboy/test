@@ -9,7 +9,7 @@ on:
 
 jobs:
   workflow-lint:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Lint GitHub Actions workflows
