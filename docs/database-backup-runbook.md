@@ -12,9 +12,17 @@ Workflow backup nam tai:
 
 Mac dinh workflow chay hang ngay luc `18:00 UTC`, tuong duong khoang `01:00` gio Viet Nam ngay hom sau.
 
-Co the chay thu cong bang `workflow_dispatch` cho `development`, `production`, hoac `backup-production`.
+Co the chay thu cong bang `workflow_dispatch` cho `development` hoac `production`.
 
-Scheduled backup mac dinh dung GitHub Environment `backup-production` de tranh bi ket required reviewers cua environment `production`.
+De tiet kiem thoi gian, scheduled backup mac dinh dung GitHub Environment `production`.
+Neu `production` co required reviewers, scheduled backup co the can approval. Co the toi uu lai sau bang repo-level secrets hoac environment backup rieng.
+
+Neu repo nam trong GitHub Organization:
+
+- Uu tien luu backup secrets trong repository Environment secrets cua repo nay.
+- Chi dung Organization secrets khi da gioi han selected repositories va team chap nhan chia se secret giua nhieu repo.
+- Neu `production` co required reviewers bang GitHub Team, scheduled backup co the cho approval tuy theo policy hien tai.
+- R2/S3 bucket nen thuoc tai khoan/team duoc quan ly boi Organization, khong phu thuoc tai khoan ca nhan.
 
 ## 2. Required Secret
 
@@ -26,7 +34,7 @@ SUPABASE_DB_URL
 
 Nen dung connection string co quyen dump du lieu can thiet. Neu Supabase yeu cau SSL, connection string nen co cau hinh SSL theo khuyen nghi cua Supabase.
 
-Voi scheduled production backup, dat `SUPABASE_DB_URL` trong `backup-production`.
+Voi scheduled production backup, dat `SUPABASE_DB_URL` trong `production`.
 
 ## 3. Optional S3/R2 Upload
 
@@ -52,7 +60,7 @@ Cloudflare R2 co the dung endpoint dang:
 https://<account-id>.r2.cloudflarestorage.com
 ```
 
-Neu dung `backup-production`, dat cac secret R2/S3 trong environment nay:
+Neu dung R2/S3, dat cac secret nay trong `production`:
 
 ```text
 BACKUP_S3_ENDPOINT_URL
@@ -64,7 +72,7 @@ BACKUP_S3_SECRET_ACCESS_KEY
 Chay backup manual:
 
 ```text
-GitHub Actions -> Database Backup -> Run workflow -> environment: backup-production
+GitHub Actions -> Database Backup -> Run workflow -> environment: production
 ```
 
 ## 4. Restore Test

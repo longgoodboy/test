@@ -13,14 +13,17 @@ User
   -> VPS
   -> Nginx
   -> FastAPI backend container
-  -> embedded notification worker
   -> Supabase PostgreSQL
 ```
 
 ## Lo trinh uu tien
 
 - [x] Dat nen tang: CI backend/frontend, env mau, Dockerfile backend, Nginx backend, migration runner.
-- [x] Chuan bi backend CD: prod compose, embedded notification worker, GHCR image tag theo SHA, workflow deploy qua SSH, migration truoc restart.
+- [x] Chuan bi backend CD: prod compose, GHCR image tag theo SHA, workflow deploy qua SSH, migration truoc restart.
+- [x] Them CI lint workflow va validate Docker/Compose.
+- [x] Tao external deployment setup runbook.
+- [x] Tao VPS prepare script, Cloudflare Tunnel template, health verify script, restore test script.
+- [ ] Cau hinh GitHub Organization/Repository permissions, branch protection, Actions policy, va GHCR access.
 - [ ] Cau hinh GitHub Environments `development` va `production` voi secrets/variables that.
 - [ ] Chuan bi VPS: Docker Compose, thu muc app, user SSH rieng, Cloudflare Tunnel tro vao `127.0.0.1:8081`.
 - [ ] Deploy frontend len Vercel va cap nhat `CORS_ORIGINS`/`VITE_API_BASE_URL`.
@@ -32,13 +35,35 @@ User
 - [ ] Tach production sau khi staging on dinh.
 - [ ] Them alerting, log rotation, va security scan.
 
+## Phase 0.5 - GitHub Organization governance
+
+- [ ] Xac nhan repo nam dung GitHub Organization va team nao la owner/admin/maintainer.
+- [ ] Tao hoac chon GitHub Teams: `release-approvers`, `devops-admins`, `backend-reviewers`, `frontend-reviewers`.
+- [ ] Dat branch protection/rulesets cho `main`: require PR, require status checks, restrict direct push.
+- [ ] Dat rule phu hop cho `development`: CI pass truoc merge neu team da san sang.
+- [ ] Tao GitHub Environments trong repo: `development`, `production`.
+- [ ] Dat required reviewers cho `production` bang GitHub Team thay vi ca nhan.
+- [ ] Kiem tra Organization Actions policy co cho phep actions dang dung trong workflows.
+- [ ] Kiem tra workflow permissions cho phep `contents: read` va `packages: write`.
+- [ ] Kiem tra GHCR package access de workflow push duoc image va VPS pull duoc image.
+- [ ] Neu dung self-hosted runner, xac nhan runner co Node 22, Python 3.12, Docker neu workflow can.
+- [ ] Ket noi Vercel Team voi GitHub Organization repo dung quyen cua team, khong phu thuoc tai khoan ca nhan.
+
+Gia tri mang lai:
+
+- Quyen deploy/approve khong phu thuoc vao mot nguoi.
+- Production branch va production environment duoc bao ve dung cach.
+- Giam loi CI/CD do policy Organization chan action, package, hoac runner.
+- De ban giao cho team khac ma khong mat kha nang van hanh.
+
 ## Phase 0 - Bao mat va env
 
 - [x] Dam bao `.env` local nam trong `.gitignore`.
 - [x] Tao root `.env.example` khong co secret that.
 - [ ] Rotate key neu `.env` tung bi commit, chup man hinh, hoac chia se.
 - [ ] Tao env rieng cho local, staging, production.
-- [ ] Luu secret production trong GitHub Actions Secrets, khong xem `.env.production` tren VPS la ban luu chinh.
+- [ ] Luu secret production trong repository Environment secrets, khong xem `.env.production` tren VPS la ban luu chinh.
+- [ ] Chi dung Organization secrets khi da gioi han selected repositories va co ly do share giua nhieu repo.
 - [ ] Khi deploy, GitHub Actions tao `.env.production` dong tren VPS tu secrets hoac truyen env truc tiep vao container.
 - [ ] Dat `JWT_SECRET` manh cho staging/production.
 - [ ] Cap nhat `CORS_ORIGINS` dung domain Vercel va domain local.
@@ -56,8 +81,12 @@ Gia tri mang lai:
 - [x] Backend CI cai Python dependencies tu `requirements.txt`.
 - [x] Backend CI chay `pytest`.
 - [x] Frontend CI build bang `npm run build`.
+- [x] CI lint GitHub Actions workflows bang `actionlint`.
+- [x] CI validate Docker Compose local/prod va build backend image.
 - [ ] Them lint/typecheck rieng neu team muon chat hon.
 - [ ] Them branch `development` vao CI neu can bao ve staging branch.
+- [ ] Neu Organization restrict actions, allowlist cac action dang dung trong `.github/workflows`.
+- [ ] Neu workflow dung self-hosted runner, document label va toolchain cua runner trong repo/Org.
 
 Gia tri mang lai:
 
@@ -67,7 +96,8 @@ Gia tri mang lai:
 
 ## Phase 2 - Frontend tren Vercel
 
-- [ ] Ket noi repo GitHub voi Vercel.
+- [ ] Ket noi repo GitHub Organization voi Vercel Team.
+- [ ] Cap quyen Vercel project cho team phu hop, khong phu thuoc tai khoan ca nhan.
 - [ ] Cau hinh root/build cho frontend.
 - [ ] Build command: `npm run build`.
 - [ ] Output directory: `dist` neu Vercel project root la `frontend`.
@@ -87,13 +117,10 @@ Gia tri mang lai:
 - [x] Tao `docker-compose.backend.yml` gom backend va Nginx noi bo.
 - [x] Tao `docker-compose.backend.prod.yml` dung image tag theo commit SHA.
 - [x] Tao Nginx reverse proxy config cho backend API.
-- [x] Cau hinh notification worker tu khoi dong cung backend cho Web Push va email reminders.
 - [x] Dua `POSTGRES_POOL_MAX_SIZE` vao cau hinh backend.
 - [x] Tao migration runner `python -m backend.database.run_migrations`.
 - [ ] Chay thu backend container local.
 - [ ] Cau hinh GitHub Actions Secrets cho cac bien production.
-- [ ] Cau hinh VAPID public/private keys cho Web Push trong staging/production env.
-- [ ] Cau hinh SMTP secrets cho email reminders trong staging/production env neu bat mail.
 - [ ] Tao `.env.production` tren VPS bang deploy workflow, khong tao thu cong lam nguon su that.
 - [ ] Xac nhan `SUPABASE_DB_URL` dang dung Supabase pooler/PgBouncer neu traffic tang.
 - [ ] Dat `POSTGRES_POOL_MAX_SIZE` phu hop voi gioi han connection cua Supabase.
@@ -114,6 +141,7 @@ Gia tri mang lai:
 
 - [ ] Dua domain ve Cloudflare DNS.
 - [ ] Tao Cloudflare Tunnel cho backend API.
+- [x] Tao Cloudflare Tunnel config template.
 - [ ] Tro `api.yourdomain.com` vao Nginx noi bo tren VPS.
 - [ ] Chi bind Nginx vao loopback hoac network noi bo khi co tunnel.
 - [ ] Khong mo public port `8000` cho FastAPI.
@@ -129,6 +157,7 @@ Gia tri mang lai:
 
 - [ ] Tao registry: Docker Hub hoac GitHub Container Registry.
 - [x] Tao workflow backend deploy dung GitHub Container Registry.
+- [ ] Xac nhan GHCR package access trong Organization cho repo nay.
 - [x] Build backend image trong GitHub Actions.
 - [x] Tag image theo branch/environment va commit SHA.
 - [x] Push image len registry.
@@ -154,9 +183,11 @@ Gia tri mang lai:
 
 - [ ] Xac nhan goi Supabase dang dung co PITR/backup o muc nao.
 - [x] Tao lich backup PostgreSQL dinh ky bang `pg_dump` hoac Supabase backup.
+- [x] Scheduled backup tam thoi dung `production` de giam so environment can tao.
 - [ ] Day backup ra noi tach biet nhu S3, Cloudflare R2, Google Drive, hoac storage noi bo cua team.
 - [ ] Dinh nghia retention: vi du giu 7 ban ngay gan nhat va 4 ban tuan gan nhat.
 - [ ] Test restore tren database staging it nhat mot lan.
+- [x] Tao restore test script template.
 - [ ] Neu co upload avatar/tai lieu/audio, dung Supabase Storage hoac Cloudflare R2.
 - [x] Khong luu user-uploaded files trong container hoac filesystem VPS tam thoi.
 
