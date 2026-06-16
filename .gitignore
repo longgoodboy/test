@@ -21,6 +21,7 @@ venv/
 build/
 *.egg-info/
 .pytest_cache/
+.tmp-pytest*/
 .mypy_cache/
 .coverage
 htmlcov/
@@ -35,8 +36,9 @@ dist/
 # OS
 .DS_Store
 
-# AI logs — tracked structure, ignored content
+# AI logs - tracked structure, ignored content
 .ai-log/*.jsonl
+.ai-log/archive/
 .ai-log/**/*.jsonl
 
 # Temporary generated artifacts

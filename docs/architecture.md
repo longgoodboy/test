@@ -1,6 +1,6 @@
 # Study Learn Architecture
 
-Last reviewed from source: 2026-06-15.
+Last reviewed from source: 2026-06-16.
 
 ## Current shape
 
@@ -9,6 +9,9 @@ Study Learn is now a full-stack learning companion app, not only a frontend prot
 - React 19 + Vite frontend in `frontend/`
 - FastAPI backend in `backend/`
 - PostgreSQL/Supabase persistence through `SUPABASE_DB_URL`
+- Web Push study reminders through VAPID + `pywebpush`
+- Email study reminders through SMTP when enabled
+- Embedded notification worker started by FastAPI during local development
 - Optional Supabase REST fallback through `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
 - Local in-memory fallback when no database provider is configured
 - 2D Buddy assets, Live2D assets, VRM/VRMA 3D models, room backgrounds, quiz, missions, progress, rewards and newsfeed
@@ -20,7 +23,14 @@ flowchart LR
   Browser[React Vite app] --> Axios[apiClient.ts]
   Axios --> API[FastAPI backend]
   API --> Store[backend.database.store.AppStore]
+  API --> Notifications[notifications API]
+  Worker[embedded notification worker] --> Notifications
+  Worker --> Push[Browser Push Service]
+  Worker --> SMTP[SMTP email provider]
+  Push --> Browser
+  SMTP --> LearnerEmail[Learner email inbox]
   Store --> PG[(PostgreSQL/Supabase DB)]
+  Notifications --> PG
   Store --> REST[Supabase REST fallback]
   Store --> Memory[In-memory fallback]
   Browser --> Assets[public assets: buddies, backgrounds, VRM, VRMA, Live2D]
@@ -47,7 +57,7 @@ Current protected routes:
 | `/achievements` | `RewardsPage` |
 | `/buddy-3d` | `Buddy3DPage` |
 
-Authentication UI is at `/auth`. `ProtectedApp` redirects signed-out users to `/auth`.
+Authentication UI is at `/auth`. `ProtectedApp` redirects signed-out users to `/auth` and preserves the requested target path, including notification deep links such as `/buddy-room?mode=focus&source=study_reminder&reminderId=<id>`.
 
 API calls go through `frontend/src/services/apiClient.ts`. The client:
 
@@ -57,6 +67,7 @@ API calls go through `frontend/src/services/apiClient.ts`. The client:
 - dispatches a browser event on HTTP 401 so auth state can sign out
 
 Feature API wrappers live in `frontend/src/services/*Api.ts`.
+Notification-specific browser helpers live in `frontend/src/features/notifications/`. The service worker is `frontend/public/sw.js`, and the PWA manifest is `frontend/public/manifest.webmanifest`.
 
 ## Backend
 
@@ -81,6 +92,7 @@ Current router modules:
 | `buddies` | buddy list/active buddy and Buddy 3D settings |
 | `achievements` | list and claim achievements |
 | `rewards` | reward list |
+| `notifications` | Web Push subscriptions, study reminders, recent delivered notifications, test enqueue |
 
 All normal successful responses use `backend/core/errors.py::ok`, which returns:
 
@@ -127,6 +139,13 @@ Current core tables include:
 - `quiz_session_options`
 - `achievements`
 - `user_achievements`
+- `web_push_subscriptions`
+- `study_reminders`
+- `notification_outbox`
+- `notification_deliveries`
+- `notification_email_deliveries`
+
+Notification implementation and operations are documented in `docs/web-push-study-reminders.md`.
 
 ## Assets
 
@@ -145,5 +164,5 @@ Important frontend asset folders:
 
 - Several seed strings are mojibake in source, so UI copy may render incorrectly until seed data is cleaned.
 - Some Buddy hooks still use localStorage and mock data as fallback. This is useful for resilience but should be tracked when moving to fully persistent Buddy state.
-- Docker Compose currently builds/serves frontend only; backend still runs separately with Uvicorn.
+- Docker Compose frontend files build the frontend. Backend starts an embedded notification worker by default; backend compose files may still run a separate worker when configured for that deployment shape.
 - Generated quiz depends on `dictionary_words`; if dictionary is empty, generated quiz cannot work as intended.

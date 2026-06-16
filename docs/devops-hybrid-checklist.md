@@ -13,18 +13,15 @@ User
   -> VPS
   -> Nginx
   -> FastAPI backend container
+  -> embedded notification worker
   -> Supabase PostgreSQL
 ```
 
 ## Lo trinh uu tien
 
 - [x] Dat nen tang: CI backend/frontend, env mau, Dockerfile backend, Nginx backend, migration runner.
-- [x] Chuan bi backend CD: prod compose, GHCR image tag theo SHA, workflow deploy qua SSH, migration truoc restart.
-- [x] Them CI lint workflow va validate Docker/Compose.
-- [x] Tao external deployment setup runbook.
-- [x] Tao VPS prepare script, Cloudflare Tunnel template, health verify script, restore test script.
+- [x] Chuan bi backend CD: prod compose, embedded notification worker, GHCR image tag theo SHA, workflow deploy qua SSH, migration truoc restart.
 - [ ] Cau hinh GitHub Environments `development` va `production` voi secrets/variables that.
-- [ ] Cau hinh GitHub Environment `backup-production` cho scheduled backup.
 - [ ] Chuan bi VPS: Docker Compose, thu muc app, user SSH rieng, Cloudflare Tunnel tro vao `127.0.0.1:8081`.
 - [ ] Deploy frontend len Vercel va cap nhat `CORS_ORIGINS`/`VITE_API_BASE_URL`.
 - [ ] Chay backend deploy staging lan dau, verify `/health`, test API chinh.
@@ -59,8 +56,6 @@ Gia tri mang lai:
 - [x] Backend CI cai Python dependencies tu `requirements.txt`.
 - [x] Backend CI chay `pytest`.
 - [x] Frontend CI build bang `npm run build`.
-- [x] CI lint GitHub Actions workflows bang `actionlint`.
-- [x] CI validate Docker Compose local/prod va build backend image.
 - [ ] Them lint/typecheck rieng neu team muon chat hon.
 - [ ] Them branch `development` vao CI neu can bao ve staging branch.
 
@@ -92,10 +87,13 @@ Gia tri mang lai:
 - [x] Tao `docker-compose.backend.yml` gom backend va Nginx noi bo.
 - [x] Tao `docker-compose.backend.prod.yml` dung image tag theo commit SHA.
 - [x] Tao Nginx reverse proxy config cho backend API.
+- [x] Cau hinh notification worker tu khoi dong cung backend cho Web Push va email reminders.
 - [x] Dua `POSTGRES_POOL_MAX_SIZE` vao cau hinh backend.
 - [x] Tao migration runner `python -m backend.database.run_migrations`.
 - [ ] Chay thu backend container local.
 - [ ] Cau hinh GitHub Actions Secrets cho cac bien production.
+- [ ] Cau hinh VAPID public/private keys cho Web Push trong staging/production env.
+- [ ] Cau hinh SMTP secrets cho email reminders trong staging/production env neu bat mail.
 - [ ] Tao `.env.production` tren VPS bang deploy workflow, khong tao thu cong lam nguon su that.
 - [ ] Xac nhan `SUPABASE_DB_URL` dang dung Supabase pooler/PgBouncer neu traffic tang.
 - [ ] Dat `POSTGRES_POOL_MAX_SIZE` phu hop voi gioi han connection cua Supabase.
@@ -116,7 +114,6 @@ Gia tri mang lai:
 
 - [ ] Dua domain ve Cloudflare DNS.
 - [ ] Tao Cloudflare Tunnel cho backend API.
-- [x] Tao Cloudflare Tunnel config template.
 - [ ] Tro `api.yourdomain.com` vao Nginx noi bo tren VPS.
 - [ ] Chi bind Nginx vao loopback hoac network noi bo khi co tunnel.
 - [ ] Khong mo public port `8000` cho FastAPI.
@@ -157,11 +154,9 @@ Gia tri mang lai:
 
 - [ ] Xac nhan goi Supabase dang dung co PITR/backup o muc nao.
 - [x] Tao lich backup PostgreSQL dinh ky bang `pg_dump` hoac Supabase backup.
-- [x] Scheduled backup dung `backup-production` de tranh approval cua production.
 - [ ] Day backup ra noi tach biet nhu S3, Cloudflare R2, Google Drive, hoac storage noi bo cua team.
 - [ ] Dinh nghia retention: vi du giu 7 ban ngay gan nhat va 4 ban tuan gan nhat.
 - [ ] Test restore tren database staging it nhat mot lan.
-- [x] Tao restore test script template.
 - [ ] Neu co upload avatar/tai lieu/audio, dung Supabase Storage hoac Cloudflare R2.
 - [x] Khong luu user-uploaded files trong container hoac filesystem VPS tam thoi.
 
