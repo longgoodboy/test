@@ -9,7 +9,8 @@ Study Learn is a full-stack learning companion app. It helps learners build a da
 - Data: PostgreSQL/Supabase through `SUPABASE_DB_URL`
 - Optional fallback: Supabase REST or in-memory demo state
 - 2D/3D: Live2D assets, Three.js, React Three Fiber, VRM, VRMA/FBX animations
-- DevOps: Docker, Docker Compose, GitHub Actions
+- Notifications: Web Push/VAPID, embedded worker, optional SMTP email reminders
+- DevOps: Docker, Docker Compose, GitHub Actions, Vercel/VPS deployment docs
 
 ## Current Features
 
@@ -21,6 +22,10 @@ Study Learn is a full-stack learning companion app. It helps learners build a da
 - Legacy quiz and generated dictionary quiz
 - Missions, achievements, rewards and progress tracking
 - RSS/newsfeed endpoint with host allowlist, timeout and cache
+- Study reminders stored in PostgreSQL
+- Browser Web Push reminders through service worker notifications
+- Optional reminder emails through SMTP
+- In-web reminder popup from backend-delivered notification events
 
 ## Project Structure
 
@@ -33,6 +38,7 @@ backend/                         FastAPI backend
   missions/, newsfeed/, quizzes/
   progress/, buddies/
   achievements/, rewards/
+  notifications/                  study reminders, Web Push, email, worker
 
 frontend/                        React + Vite frontend
   src/app/App.tsx                route tree
@@ -45,6 +51,8 @@ main.py                          Uvicorn entrypoint importing backend.main:app
 requirements.txt                 Python dependencies
 package.json                     root frontend helper scripts
 docker-compose.yml               frontend-only Docker build
+docker-compose.backend.yml       backend API + nginx compose
+docker-compose.backend.prod.yml  backend production compose
 ```
 
 ## Run Locally
@@ -82,7 +90,7 @@ Health:   http://localhost:8000/health
 
 ## Environment
 
-Create `.env` at repo root for backend settings.
+Create `.env` at repo root for backend and Vite frontend settings.
 
 Important backend variables:
 
@@ -92,14 +100,26 @@ Important backend variables:
 - `JWT_SECRET`
 - `CORS_ORIGINS`
 - `NEWSFEED_ALLOWED_HOSTS`
+- `WEB_PUSH_ENABLED`
+- `WEB_PUSH_VAPID_PUBLIC_KEY`
+- `WEB_PUSH_VAPID_PRIVATE_KEY`
+- `WEB_PUSH_VAPID_SUBJECT`
+- `NOTIFICATION_WORKER_EMBEDDED_ENABLED`
+- `EMAIL_NOTIFICATIONS_ENABLED`
+- `SMTP_HOST`
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `SMTP_FROM_EMAIL`
 
-Create `frontend/.env` if the frontend needs overrides.
+By default, do not create `frontend/.env`; Vite reads from the repo-root `.env` through `frontend/vite.config.ts`. Only create `frontend/.env` for an intentional local override.
 
 Important frontend variables:
 
 - `VITE_API_BASE_URL`
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_ENABLE_WEB_PUSH`
+- `VITE_WEB_PUSH_PUBLIC_KEY`
 
 Do not commit real secrets.
 
@@ -110,6 +130,8 @@ Apply migrations in order:
 ```text
 backend/database/migrations/001_initial_schema.sql
 backend/database/migrations/002_dictionary_generated_quizzes.sql
+backend/database/migrations/003_web_push_study_reminders.sql
+backend/database/migrations/004_notification_email_deliveries.sql
 ```
 
 Seed catalog data:
@@ -132,7 +154,7 @@ python -m backend.database.verify_schema
 
 ## Docker
 
-Current Compose setup builds and serves frontend only:
+Frontend compose builds and serves the frontend:
 
 ```powershell
 docker compose up --build
@@ -144,23 +166,30 @@ Docker frontend URL:
 http://localhost:8080
 ```
 
-Run the backend separately with Uvicorn.
+Backend compose runs FastAPI behind nginx:
+
+```powershell
+docker compose -f docker-compose.backend.yml up --build
+```
+
+For local development, the simplest workflow is still two terminals: one backend Uvicorn process and one Vite frontend process. The notification worker starts with FastAPI when `NOTIFICATION_WORKER_EMBEDDED_ENABLED=true`.
 
 ## Docs
 
 Start here:
 
+- [Docs Index](./docs/README.md)
 - [Architecture](./docs/architecture.md)
 - [Product Brief](./docs/product-brief.md)
 - [Setup and Run](./docs/SETUP_AND_RUN.md)
 - [Database Schema](./docs/DATABASE_SCHEMA.md)
+- [Study Reminder Notifications](./docs/web-push-study-reminders.md)
 - [Roadmap](./docs/roadmap.md)
 - [Development and Staging](./docs/development-staging.md)
-- [Feature Ownership Plan](./docs/phan-cong-feature-24-weeks.md)
 
 ## Current Gaps
 
 - Focus/Pomodoro sessions are not persisted yet.
 - Teacher/admin workflows are not implemented yet.
 - Some seed/UI strings still need encoding cleanup.
-- Docker Compose does not start the backend yet.
+- Production deployment still needs environment-specific secrets and verification.

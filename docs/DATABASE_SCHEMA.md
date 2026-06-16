@@ -1,6 +1,6 @@
 # Database Schema
 
-Last reviewed from source: 2026-06-15.
+Last reviewed from source: 2026-06-16.
 
 This document follows the current backend source and migrations.
 
@@ -23,8 +23,10 @@ Real persistence should use PostgreSQL/Supabase with `SUPABASE_DB_URL`.
 | `000_reset_app_schema.sql` | drops app tables for a clean dev reset |
 | `001_initial_schema.sql` | creates current core schema |
 | `002_dictionary_generated_quizzes.sql` | adds dictionary/generated quiz support and relaxes legacy attempt FKs |
+| `003_web_push_study_reminders.sql` | adds Web Push subscriptions, study reminders, notification outbox and delivery audit tables |
+| `004_notification_email_deliveries.sql` | adds email delivery audit rows for study reminders |
 
-Apply `001` then `002` on a new database.
+Apply `001`, `002`, `003`, then `004` on a new database.
 
 ## Tables
 
@@ -50,6 +52,11 @@ Apply `001` then `002` on a new database.
 | `quiz_session_options` | generated quiz options |
 | `achievements` | achievement definitions |
 | `user_achievements` | per-user unlock/claim state |
+| `web_push_subscriptions` | browser Web Push subscriptions per user/browser installation |
+| `study_reminders` | user reminder time, selected weekdays, timezone, next run |
+| `notification_outbox` | idempotent scheduled `DAILY_STUDY_REMINDER` events |
+| `notification_deliveries` | per-subscription send status, attempts and errors |
+| `notification_email_deliveries` | per-user email send status, attempts and errors |
 
 ## Important relationships
 
@@ -72,6 +79,14 @@ Apply `001` then `002` on a new database.
 | `quiz_session_options.session_question_id` | `quiz_session_questions.id` | generated option |
 | `user_achievements.user_id` | `profiles.id` | user achievement state |
 | `user_achievements.achievement_id` | `achievements.id` | achievement definition |
+| `web_push_subscriptions.user_id` | `profiles.id` | subscription owner |
+| `study_reminders.user_id` | `profiles.id` | reminder owner |
+| `notification_outbox.user_id` | `profiles.id` | notification event owner |
+| `notification_outbox.reminder_id` | `study_reminders.id` | source reminder, nullable for test events |
+| `notification_deliveries.outbox_id` | `notification_outbox.id` | delivery belongs to one outbox event |
+| `notification_deliveries.subscription_id` | `web_push_subscriptions.id` | delivery target subscription |
+| `notification_email_deliveries.outbox_id` | `notification_outbox.id` | email delivery belongs to one outbox event |
+| `notification_email_deliveries.user_id` | `profiles.id` | email recipient user |
 
 ## Backend module mapping
 
@@ -86,6 +101,7 @@ Apply `001` then `002` on a new database.
 | Buddy | `buddies`, `user_buddies`, `user_companion_settings` | `/buddies/*` |
 | Buddy 3D | `companion_models`, `room_backgrounds`, `user_companion_settings` | `/buddy-3d/*` |
 | Achievements/rewards | `achievements`, `user_achievements`, `user_stats` | `/achievements/*`, `/rewards` |
+| Study reminders | `web_push_subscriptions`, `study_reminders`, `notification_outbox`, `notification_deliveries`, `notification_email_deliveries` | `/notifications/*`, embedded notification worker |
 
 ## Seed and import
 

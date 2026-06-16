@@ -2,6 +2,8 @@
 
 Tai lieu nay mo ta cach setup va chay project Buddy Study hien tai theo source trong repo.
 
+Last reviewed from source: 2026-06-16.
+
 ## A. Project structure
 
 ```txt
@@ -13,6 +15,7 @@ C2-App-010/
 |   +-- auth/, users/, dashboard/
 |   +-- missions/, quizzes/, progress/
 |   +-- buddies/, achievements/, rewards/
+|   +-- notifications/                # Web Push reminders and worker
 |   +-- dev/perf_api_smoke.py         # benchmark API smoke test
 +-- frontend/                        # React + Vite frontend
 |   +-- package.json
@@ -48,7 +51,7 @@ docs/devops-hybrid-checklist.md
 
 ## C. Environment variables
 
-### Backend `.env`
+### Root `.env`
 
 Tao file `.env` o root project. Khong commit file `.env`.
 
@@ -65,6 +68,33 @@ Tao file `.env` o root project. Khong commit file `.env`.
 | `AI_LOG_SERVER` | no | empty | Optional logging hook |
 | `AI_LOG_API_KEY` | no | empty | Optional logging secret |
 | `AI_LOG_DIR` | no | `.ai-log` | Thu muc log local |
+| `VITE_API_BASE_URL` | yes | `http://localhost:8000` | Frontend API base URL. Backend expose ca root routes va `/api/v1` |
+| `VITE_SUPABASE_URL` | optional | `https://your-project-ref.supabase.co` | Chi can neu frontend dung Supabase client truc tiep |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | optional | `your-publishable-key` | Publishable/anon key, khong dung service role key |
+| `VITE_ENABLE_WEB_PUSH` | optional | `true` | Bat/tat UI Web Push o frontend |
+| `VITE_ENABLE_NOTIFICATION_TEST` | optional | `true` local, `false` prod | Cho phep frontend goi test endpoint khi UI/dev flow can dung |
+| `VITE_WEB_PUSH_PUBLIC_KEY` | yes khi bat push | `public-vapid-key` | Public VAPID key cho Push API |
+| `WEB_PUSH_ENABLED` | optional | `true` | Cho phep worker gui Web Push |
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | yes khi bat push | `public-vapid-key` | Public VAPID key server-side |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | yes khi bat push | `private-vapid-key` | Private VAPID key, la secret |
+| `WEB_PUSH_VAPID_SUBJECT` | yes khi bat push | `mailto:team@example.com` | VAPID subject claim |
+| `NOTIFICATION_WORKER_POLL_SECONDS` | optional | `10` | Chu ky poll worker |
+| `NOTIFICATION_WORKER_BATCH_SIZE` | optional | `50` | So event worker claim moi batch |
+| `NOTIFICATION_WORKER_EMBEDDED_ENABLED` | optional | `true` | Tu dong chay notification worker khi FastAPI startup |
+| `NOTIFICATION_MAX_ATTEMPTS` | optional | `5` | So lan retry toi da |
+| `NOTIFICATION_MAX_LATENESS_SECONDS` | optional | `1800` | Bo qua notification qua tre |
+| `ENABLE_NOTIFICATION_TEST_ENDPOINT` | optional | `false` | Bat endpoint `/notifications/test`; mac dinh tat |
+| `EMAIL_NOTIFICATIONS_ENABLED` | optional | `false` | Bat gui email reminder qua SMTP |
+| `FRONTEND_BASE_URL` | optional | `http://localhost:5173` | Base URL dung trong link email |
+| `SMTP_HOST` | yes khi bat email | `smtp.gmail.com` | SMTP host |
+| `SMTP_PORT` | optional | `587` | SMTP port |
+| `SMTP_USERNAME` | yes khi SMTP can login | `studybuddy@example.com` | SMTP username |
+| `SMTP_PASSWORD` | yes khi SMTP can login | `app-password` | SMTP password/app password |
+| `SMTP_FROM_EMAIL` | yes khi bat email | `studybuddy@example.com` | Email nguoi gui |
+| `SMTP_FROM_NAME` | optional | `Study Buddy` | Ten nguoi gui |
+| `SMTP_USE_TLS` | optional | `true` | Dung STARTTLS |
+| `SMTP_USE_SSL` | optional | `false` | Dung SMTP SSL |
+| `SMTP_TIMEOUT_SECONDS` | optional | `10` | Timeout ket noi SMTP |
 
 Bao mat:
 
@@ -72,16 +102,18 @@ Bao mat:
 - Khong dua password DB, service role key, access token vao markdown.
 - Neu password trong `SUPABASE_DB_URL` co ky tu dac biet nhu `@`, `#`, `%`, `/`, can URL-encode truoc.
 - Supabase pooler thuong dung username format `postgres.<project-ref>`.
+- Khong commit `WEB_PUSH_VAPID_PRIVATE_KEY`.
+- Khong commit SMTP password/app password.
 
-### Frontend `frontend/.env`
+Generate VAPID keys:
 
-Tao file `frontend/.env` neu can override default.
+```powershell
+python -m backend.notifications.generate_vapid_keys
+```
 
-| Variable | Required | Example | Description |
-|---|---|---|---|
-| `VITE_API_BASE_URL` | yes | `http://localhost:8000` hoac `http://localhost:8000/api/v1` | Backend API base URL. Backend expose ca root routes va `/api/v1` |
-| `VITE_SUPABASE_URL` | optional | `https://your-project-ref.supabase.co` | Chi can neu frontend dung Supabase client truc tiep |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | optional | `your-publishable-key` | Publishable/anon key, khong dung service role key |
+### Frontend env
+
+Khong tao `frontend/.env` cho local development. Vite doc env tu root `.env` thong qua `frontend/vite.config.ts` `envDir`. `frontend/.env.example` chi la ghi chu.
 
 Repo hien co:
 
@@ -113,8 +145,10 @@ pip install -r requirements.txt
 Chay backend:
 
 ```powershell
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+Lenh nay cung tu dong chay notification worker neu `NOTIFICATION_WORKER_EMBEDDED_ENABLED=true`.
 
 Backend URL:
 
@@ -153,12 +187,16 @@ Migration that nam trong:
 ```txt
 backend/database/migrations/001_initial_schema.sql
 backend/database/migrations/002_dictionary_generated_quizzes.sql
+backend/database/migrations/003_web_push_study_reminders.sql
+backend/database/migrations/004_notification_email_deliveries.sql
 ```
 
 Co the copy noi dung SQL vao Supabase SQL Editor va chay theo thu tu:
 
 1. `001_initial_schema.sql`
 2. `002_dictionary_generated_quizzes.sql`
+3. `003_web_push_study_reminders.sql`
+4. `004_notification_email_deliveries.sql`
 
 Neu can reset sach cac bang app trong schema `public`, co file:
 
@@ -248,7 +286,34 @@ Preview build:
 npm run preview
 ```
 
-## G. Docker frontend
+Web Push frontend files:
+
+```txt
+frontend/public/sw.js
+frontend/public/manifest.webmanifest
+frontend/src/features/notifications/
+```
+
+Browser notifications require HTTPS in production, or localhost in local development.
+
+## F2. Notification worker and reminders
+
+Default local workflow only needs backend and frontend terminals:
+
+```powershell
+python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+npm run dev
+```
+
+By default, the backend starts the notification worker inside the FastAPI process when `NOTIFICATION_WORKER_EMBEDDED_ENABLED=true`, so local development only needs the backend and frontend terminals. The worker scans due `study_reminders`, writes idempotent `DAILY_STUDY_REMINDER` rows to `notification_outbox`, sends via `pywebpush`, sends SMTP email when `EMAIL_NOTIFICATIONS_ENABLED=true`, records `notification_deliveries` and `notification_email_deliveries`, retries transient failures and disables subscriptions on permanent 404/410 push responses.
+
+If you want to run the worker in a separate terminal or service, set `NOTIFICATION_WORKER_EMBEDDED_ENABLED=false` and run:
+
+```powershell
+python -m backend.notifications.worker
+```
+
+## G. Docker
 
 Repo co Dockerfile build frontend production va serve bang nginx:
 
@@ -264,16 +329,25 @@ http://localhost:8080
 
 Luu y: `docker-compose.yml` hien chi build frontend, khong start backend container.
 
+Backend compose files run API + Nginx. The notification worker runs inside the FastAPI process by default when `NOTIFICATION_WORKER_EMBEDDED_ENABLED=true`:
+
+```powershell
+docker compose -f docker-compose.backend.yml up --build
+```
+
 ## H. Full local run checklist
 
 - [ ] Backend `.env` da co `SUPABASE_DB_URL`
 - [ ] `JWT_SECRET` da doi thanh secret du manh
-- [ ] Database da chay migration `001` va `002`
+- [ ] Database da chay migration `001`, `002`, `003`
+- [ ] Database da chay migration `004` neu dung email reminders
 - [ ] Da chay `python -m backend.database.seed`
 - [ ] Da import dictionary neu can dung Quiz generated
 - [ ] Backend chay duoc tai `http://localhost:8000`
 - [ ] Swagger mo duoc tai `http://localhost:8000/docs`
-- [ ] Frontend `.env` co `VITE_API_BASE_URL`
+- [ ] Root `.env` co `VITE_API_BASE_URL`
+- [ ] Neu test Web Push: root `.env` co VAPID keys, `WEB_PUSH_ENABLED=true`
+- [ ] Neu test email reminders: root `.env` co SMTP config va `EMAIL_NOTIFICATIONS_ENABLED=true`
 - [ ] Frontend chay duoc tai `http://localhost:5173`
 - [ ] Login/Register hoat dong
 - [ ] Dashboard goi API that
@@ -289,7 +363,10 @@ Luu y: `docker-compose.yml` hien chi build frontend, khong start backend contain
 | 409 khi register | Email da ton tai trong `profiles` | Dung email moi hoac login bang email cu |
 | Timeout frontend 10s | Backend query DB cham hoac Supabase pooler ket noi cham | Restart backend, kiem tra `SUPABASE_DB_URL`, chay `backend.dev.perf_api_smoke` |
 | Khong ket noi Supabase/PostgreSQL | Sai host/user/password, password chua URL-encode, IPv6 issue | Dung pooler, username `postgres.<project-ref>`, encode password |
-| `column does not exist` | DB chua chay migration moi | Chay `001_initial_schema.sql` va `002_dictionary_generated_quizzes.sql` |
+| `column/relation does not exist` | DB chua chay migration moi | Chay migrations `001` den `004` bang `python -m backend.database.run_migrations` |
+| Web Push khong hien prompt | Trinh duyet khong ho tro, frontend flag tat, hoac thieu public VAPID key | Kiem tra `VITE_ENABLE_WEB_PUSH`, `VITE_WEB_PUSH_PUBLIC_KEY`, HTTPS/localhost |
+| Notification khong gui | Worker chua chay, `WEB_PUSH_ENABLED=false`, thieu private VAPID key | Kiem tra backend dang chay, `NOTIFICATION_WORKER_EMBEDDED_ENABLED`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `notification_outbox` |
+| Email reminder khong gui | Chua chay migration `004`, SMTP sai, hoac `EMAIL_NOTIFICATIONS_ENABLED=false` | Kiem tra `notification_email_deliveries`, SMTP env, va Gmail app password neu dung Gmail |
 | `Dictionary is empty` | Chua import dictionary | Chay `python -m backend.database.import_dictionary --file "dictionary.json"` |
 | Python module import error | Dang chay sai thu muc hoac chua activate venv | Chay tu root repo, activate venv, install requirements |
 | Port 8000 bi chiem | Uvicorn port dang duoc process khac dung | Doi port: `uvicorn main:app --reload --port 8001` |
@@ -334,6 +411,15 @@ Backend include moi router o ca root path va `/api/v1`. Bang duoi liet ke root p
 | GET | `/achievements` | yes | List achievements |
 | POST | `/achievements/{achievement_id}/claim` | yes | Claim achievement |
 | GET | `/rewards` | yes | Rewards list |
+| POST | `/notifications/subscriptions` | yes | Dang ky Web Push subscription hien tai |
+| GET | `/notifications/subscriptions` | yes | List subscription cua user |
+| DELETE | `/notifications/subscriptions/current` | yes | Tat subscription cua browser hien tai |
+| GET | `/notifications/reminders` | yes | List study reminders |
+| POST | `/notifications/reminders` | yes | Tao study reminder |
+| PATCH | `/notifications/reminders/{reminder_id}` | yes | Sua reminder |
+| DELETE | `/notifications/reminders/{reminder_id}` | yes | Tat reminder |
+| GET | `/notifications/recent` | yes | Lay notification da gui gan day de hien popup trong web |
+| POST | `/notifications/test` | yes | Enqueue notification test khi flag backend bat |
 
 ## K. Performance smoke test
 
