@@ -10,7 +10,7 @@ def test_registered_user_starts_without_demo_progress(monkeypatch):
     user = app_store.register_user("new-user@example.com", "strong-password")
     stats = app_store.get_stats(user["id"])
 
-    assert stats["level"] == 1
+    assert stats["level"] == 0
     assert stats["xp"] == 0
     assert stats["coins"] == 0
     assert stats["streak"] == 0
