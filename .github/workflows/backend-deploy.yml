@@ -37,6 +37,7 @@ jobs:
       APP_DIR: ${{ vars.VPS_APP_DIR || '~/study-learn-backend' }}
       BACKEND_NGINX_PORT: ${{ vars.BACKEND_NGINX_PORT || '8081' }}
       BACKEND_HEALTHCHECK_URL: ${{ vars.BACKEND_HEALTHCHECK_URL }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -79,15 +80,36 @@ jobs:
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
             ${{ steps.meta.outputs.image }}:${{ env.TARGET_ENV }}
 
-      - name: Validate deploy secrets
+      - name: Check deploy configuration
+        id: deploy_config
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
-          test -n "${{ secrets.VPS_HOST }}"
-          test -n "${{ secrets.VPS_USER }}"
-          test -n "${{ secrets.VPS_SSH_PRIVATE_KEY }}"
-          test -n "${{ secrets.SUPABASE_DB_URL }}"
-          test -n "${{ secrets.JWT_SECRET }}"
+          missing=()
+          for name in VPS_HOST VPS_USER VPS_SSH_PRIVATE_KEY SUPABASE_DB_URL JWT_SECRET; do
+            if [ -z "${!name}" ]; then
+              missing+=("$name")
+            fi
+          done
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            message="Missing deploy configuration: ${missing[*]}"
+            if [ "${TARGET_ENV}" = "production" ]; then
+              echo "::error::${message}"
+              exit 1
+            fi
+            echo "::warning::${message}. Skipping VPS deploy for ${TARGET_ENV}; image build and push completed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Configure SSH
+        if: steps.deploy_config.outputs.ready == 'true'
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.VPS_SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
@@ -102,6 +124,7 @@ jobs:
           } > ~/.ssh/config
 
       - name: Create deploy env files
+        if: steps.deploy_config.outputs.ready == 'true'
         run: |
           cat > .env.production.generated <<'EOF'
           SUPABASE_PROJECT_REF=${{ vars.SUPABASE_PROJECT_REF }}
@@ -125,6 +148,7 @@ jobs:
           } > .deploy.env.generated
 
       - name: Copy backend deploy files
+        if: steps.deploy_config.outputs.ready == 'true'
         run: |
           ssh deploy-vps "mkdir -p ${APP_DIR}/deploy/nginx"
           scp docker-compose.backend.prod.yml deploy-vps:${APP_DIR}/docker-compose.backend.prod.yml
@@ -133,6 +157,7 @@ jobs:
           scp .deploy.env.generated deploy-vps:${APP_DIR}/.deploy.env
 
       - name: Deploy backend on VPS
+        if: steps.deploy_config.outputs.ready == 'true'
         run: |
           ssh deploy-vps "cd ${APP_DIR} &&
           echo '${{ github.token }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
@@ -145,5 +170,5 @@ jobs:
           "
 
       - name: Health check
-        if: ${{ env.BACKEND_HEALTHCHECK_URL != '' }}
+        if: steps.deploy_config.outputs.ready == 'true' && env.BACKEND_HEALTHCHECK_URL != ''
         run: curl --fail --retry 5 --retry-delay 5 --retry-all-errors "${BACKEND_HEALTHCHECK_URL}"
