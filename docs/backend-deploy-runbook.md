@@ -2,7 +2,25 @@
 
 Muc tieu: deploy FastAPI backend len VPS bang GitHub Actions, Docker image tag theo commit SHA, Nginx noi bo, va Cloudflare Tunnel.
 
-## 1. GitHub Environments
+## 1. GitHub Organization prerequisites
+
+Neu repo nam trong GitHub Organization, can chuan bi truoc cac diem sau:
+
+- GitHub Environments van duoc tao trong tung repository, khong tao global cho toan Organization.
+- `production` nen required reviewers bang GitHub Team, vi du `release-approvers` hoac `devops-admins`.
+- `main` nen duoc bao ve bang branch protection/rulesets: PR required, CI required, restrict direct push.
+- `development` la staging branch, nen yeu cau CI pass truoc merge neu team da san sang.
+- Organization Actions policy phai cho phep cac actions trong workflow deploy.
+- Workflow permissions phai cho phep `packages: write` de push image len GHCR.
+- GHCR package access phai cho repository nay push/pull duoc backend image.
+- Neu dung self-hosted runner, runner phai co dung labels/toolchain ma workflow yeu cau.
+
+Neu GHCR cua Organization chan VPS pull private image, co hai cach xu ly:
+
+- Cap package access cho repository va user/token dang docker login tren VPS.
+- Tao secret rieng `GHCR_READ_TOKEN` co quyen `read:packages`, roi cap nhat workflow deploy sau.
+
+## 2. GitHub Environments
 
 Tao hai GitHub Environments:
 
@@ -11,7 +29,7 @@ Tao hai GitHub Environments:
 
 Moi environment nen co secrets va variables rieng.
 
-## 2. Required Secrets
+## 3. Required Secrets
 
 Dat cac secret sau trong tung GitHub Environment:
 
@@ -30,8 +48,9 @@ Ghi chu:
 - `VPS_PORT` co the bo qua neu dung SSH port `22`.
 - `SUPABASE_SERVICE_ROLE_KEY` co the de rong neu backend khong dung Supabase REST fallback, nhung nen cau hinh ro theo tung environment.
 - Nen dung Supabase pooler/PgBouncer URL cho `SUPABASE_DB_URL`.
+- Trong GitHub Organization, uu tien repository Environment secrets. Chi dung Organization secrets khi da gioi han selected repositories.
 
-## 3. Recommended Variables
+## 4. Recommended Variables
 
 Dat cac variables sau trong tung GitHub Environment:
 
@@ -51,7 +70,7 @@ NEWSFEED_REQUEST_TIMEOUT_SECONDS=8
 POSTGRES_POOL_MAX_SIZE=8
 ```
 
-## 4. VPS Prerequisites
+## 5. VPS Prerequisites
 
 Tren VPS can co:
 
@@ -85,7 +104,7 @@ Template tunnel nam tai:
 deploy/cloudflare/tunnel.example.yml
 ```
 
-## 5. Deploy Flow
+## 6. Deploy Flow
 
 Workflow `.github/workflows/backend-deploy.yml` lam cac viec sau:
 
@@ -112,7 +131,7 @@ Hoac:
 scripts/verify_backend_health.sh "https://api.yourdomain.com"
 ```
 
-## 6. Rollback
+## 7. Rollback
 
 Tren VPS, mo file `.deploy.env` va doi `BACKEND_IMAGE_TAG` ve SHA cu da tung deploy thanh cong.
 
@@ -131,7 +150,7 @@ docker compose --env-file .deploy.env -f docker-compose.backend.prod.yml pull ba
 docker compose --env-file .deploy.env -f docker-compose.backend.prod.yml up -d
 ```
 
-## 7. Migration Rule
+## 8. Migration Rule
 
 Khong sua migration SQL da apply tren production. Hay tao file migration moi voi so thu tu tang dan.
 
