@@ -95,6 +95,11 @@ Tao file `.env` o root project. Khong commit file `.env`.
 | `SMTP_USE_TLS` | optional | `true` | Dung STARTTLS |
 | `SMTP_USE_SSL` | optional | `false` | Dung SMTP SSL |
 | `SMTP_TIMEOUT_SECONDS` | optional | `10` | Timeout ket noi SMTP |
+| `OTP_EXPIRES_MINUTES` | optional | `5` | Thoi gian hieu luc cua ma xac thuc email |
+| `OTP_RESEND_COOLDOWN_SECONDS` | optional | `60` | Thoi gian toi thieu truoc khi gui lai OTP |
+| `OTP_MAX_ATTEMPTS` | optional | `5` | So lan nhap sai toi da cho mot OTP |
+| `OTP_MAX_SENDS_PER_15_MINUTES` | optional | `5` | Gioi han gui OTP theo email/IP trong 15 phut |
+| `OTP_PEPPER` | yes | `replace_with_a_long_random_secret` | Secret pepper de HMAC hash OTP, khong commit secret that |
 
 Bao mat:
 
@@ -104,6 +109,7 @@ Bao mat:
 - Supabase pooler thuong dung username format `postgres.<project-ref>`.
 - Khong commit `WEB_PUSH_VAPID_PRIVATE_KEY`.
 - Khong commit SMTP password/app password.
+- Khong commit `OTP_PEPPER`.
 
 Generate VAPID keys:
 
@@ -189,6 +195,7 @@ backend/database/migrations/001_initial_schema.sql
 backend/database/migrations/002_dictionary_generated_quizzes.sql
 backend/database/migrations/003_web_push_study_reminders.sql
 backend/database/migrations/004_notification_email_deliveries.sql
+backend/database/migrations/005_email_verification_otps.sql
 ```
 
 Co the copy noi dung SQL vao Supabase SQL Editor va chay theo thu tu:
@@ -197,6 +204,7 @@ Co the copy noi dung SQL vao Supabase SQL Editor va chay theo thu tu:
 2. `002_dictionary_generated_quizzes.sql`
 3. `003_web_push_study_reminders.sql`
 4. `004_notification_email_deliveries.sql`
+5. `005_email_verification_otps.sql`
 
 Neu can reset sach cac bang app trong schema `public`, co file:
 
@@ -383,6 +391,8 @@ Backend include moi router o ca root path va `/api/v1`. Bang duoi liet ke root p
 |---|---|---|---|
 | GET | `/health` | no | Health check |
 | POST | `/auth/register` | no | Dang ky user backend auth |
+| POST | `/auth/verify-email` | no | Xac thuc email bang OTP va nhan JWT |
+| POST | `/auth/resend-verification-otp` | no | Gui lai OTP theo cooldown/rate limit |
 | POST | `/auth/login` | no | Dang nhap, tra JWT |
 | GET | `/auth/me` | yes | Lay profile user hien tai |
 | POST | `/auth/logout` | no | Logout response logical |

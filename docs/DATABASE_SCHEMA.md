@@ -25,6 +25,7 @@ Real persistence should use PostgreSQL/Supabase with `SUPABASE_DB_URL`.
 | `002_dictionary_generated_quizzes.sql` | adds dictionary/generated quiz support and relaxes legacy attempt FKs |
 | `003_web_push_study_reminders.sql` | adds Web Push subscriptions, study reminders, notification outbox and delivery audit tables |
 | `004_notification_email_deliveries.sql` | adds email delivery audit rows for study reminders |
+| `005_email_verification_otps.sql` | adds email verification fields and OTP sessions for custom auth |
 
 Apply `001`, `002`, `003`, then `004` on a new database.
 
@@ -57,6 +58,7 @@ Apply `001`, `002`, `003`, then `004` on a new database.
 | `notification_outbox` | idempotent scheduled `DAILY_STUDY_REMINDER` events |
 | `notification_deliveries` | per-subscription send status, attempts and errors |
 | `notification_email_deliveries` | per-user email send status, attempts and errors |
+| `email_verification_otps` | hashed 6-digit OTP sessions for email verification during registration |
 
 ## Important relationships
 
@@ -87,12 +89,13 @@ Apply `001`, `002`, `003`, then `004` on a new database.
 | `notification_deliveries.subscription_id` | `web_push_subscriptions.id` | delivery target subscription |
 | `notification_email_deliveries.outbox_id` | `notification_outbox.id` | email delivery belongs to one outbox event |
 | `notification_email_deliveries.user_id` | `profiles.id` | email recipient user |
+| `email_verification_otps.user_id` | `profiles.id` | verification OTP owner |
 
 ## Backend module mapping
 
 | Feature | Tables | API |
 | --- | --- | --- |
-| Auth | `profiles`, `user_stats`, `user_companion_settings`, `user_buddies`, `user_missions` | `/auth/*` |
+| Auth | `profiles`, `email_verification_otps`, `user_stats`, `user_companion_settings`, `user_buddies`, `user_missions` | `/auth/*` |
 | Dashboard | many aggregate reads | `/dashboard` |
 | Missions | `missions`, `user_missions`, `user_stats` | `/missions/*` |
 | Legacy quiz | `quizzes`, `quiz_questions`, `quiz_options`, `quiz_attempts`, `quiz_attempt_answers` | `/quizzes`, `/quizzes/{id}` |

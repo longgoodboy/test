@@ -15,6 +15,7 @@ Study Learn is a full-stack learning companion app. It helps learners build a da
 ## Current Features
 
 - Email/password register and login with backend JWT
+- Email verification with 6-digit OTP before issuing JWT tokens
 - Protected app routes and local auth session handling
 - Dashboard with stats, quests, active Buddy and suggestions
 - Buddy selection and Buddy Room
@@ -132,6 +133,7 @@ backend/database/migrations/001_initial_schema.sql
 backend/database/migrations/002_dictionary_generated_quizzes.sql
 backend/database/migrations/003_web_push_study_reminders.sql
 backend/database/migrations/004_notification_email_deliveries.sql
+backend/database/migrations/005_email_verification_otps.sql
 ```
 
 Seed catalog data:
