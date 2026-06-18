@@ -126,15 +126,22 @@ Do not commit real secrets.
 
 ## Database
 
-Apply migrations in order:
+Apply migrations in filename order. Current migration files:
 
 ```text
+backend/database/migrations/000_reset_app_schema.sql
 backend/database/migrations/001_initial_schema.sql
 backend/database/migrations/002_dictionary_generated_quizzes.sql
+backend/database/migrations/003_buddy_gamification.sql
 backend/database/migrations/003_web_push_study_reminders.sql
 backend/database/migrations/004_notification_email_deliveries.sql
+backend/database/migrations/004_shop_unlocks_reset.sql
 backend/database/migrations/005_email_verification_otps.sql
+backend/database/migrations/006_reset_buddy_progress_and_streaks.sql
+backend/database/migrations/007_user_notifications.sql
 ```
+
+Do not run `000_reset_app_schema.sql` against data you want to keep.
 
 Seed catalog data:
 
@@ -178,16 +185,12 @@ For local development, the simplest workflow is still two terminals: one backend
 
 ## Docs
 
-Start here:
+There is only one README in the project root. Detailed docs live in `docs/`:
 
-- [Docs Index](./docs/README.md)
 - [Architecture](./docs/architecture.md)
-- [Product Brief](./docs/product-brief.md)
-- [Setup and Run](./docs/SETUP_AND_RUN.md)
-- [Database Schema](./docs/DATABASE_SCHEMA.md)
-- [Study Reminder Notifications](./docs/web-push-study-reminders.md)
-- [Roadmap](./docs/roadmap.md)
-- [Development and Staging](./docs/development-staging.md)
+- [Database](./docs/database.md)
+- [Setup and Run](./docs/setup-and-run.md)
+- [Notifications](./docs/notifications.md)
 
 ## Current Gaps
 

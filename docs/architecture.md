@@ -1,51 +1,57 @@
-# Study Learn Architecture
+# Architecture
 
-Last reviewed from source: 2026-06-16.
+Study Learn is a full-stack learning companion app. The product combines a React/Vite frontend, a FastAPI backend, PostgreSQL/Supabase persistence, Buddy 2D/3D experiences, quizzes, missions, rewards, progress tracking, newsfeed, and study reminders.
 
-## Current shape
-
-Study Learn is now a full-stack learning companion app, not only a frontend prototype. The current app combines:
-
-- React 19 + Vite frontend in `frontend/`
-- FastAPI backend in `backend/`
-- PostgreSQL/Supabase persistence through `SUPABASE_DB_URL`
-- Web Push study reminders through VAPID + `pywebpush`
-- Email study reminders through SMTP when enabled
-- Embedded notification worker started by FastAPI during local development
-- Optional Supabase REST fallback through `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
-- Local in-memory fallback when no database provider is configured
-- 2D Buddy assets, Live2D assets, VRM/VRMA 3D models, room backgrounds, quiz, missions, progress, rewards and newsfeed
-
-## Runtime flow
+## High-Level Components
 
 ```mermaid
 flowchart LR
-  Browser[React Vite app] --> Axios[apiClient.ts]
-  Axios --> API[FastAPI backend]
-  API --> Store[backend.database.store.AppStore]
-  API --> Notifications[notifications API]
-  Worker[embedded notification worker] --> Notifications
-  Worker --> Push[Browser Push Service]
-  Worker --> SMTP[SMTP email provider]
-  Push --> Browser
-  SMTP --> LearnerEmail[Learner email inbox]
-  Store --> PG[(PostgreSQL/Supabase DB)]
-  Notifications --> PG
-  Store --> REST[Supabase REST fallback]
-  Store --> Memory[In-memory fallback]
-  Browser --> Assets[public assets: buddies, backgrounds, VRM, VRMA, Live2D]
+  User[User Browser] --> React[React + Vite Frontend]
+  React --> Router[React Router Protected Routes]
+  React --> ApiClient[apiClient.ts]
+  React --> Assets[Static Buddy Assets]
+
+  ApiClient --> FastAPI[FastAPI Backend]
+  FastAPI --> Auth[Auth / Users]
+  FastAPI --> Learning[Dashboard / Quizzes / Missions / Progress]
+  FastAPI --> Buddy[Buddy / Rewards / Achievements]
+  FastAPI --> Notifications[Notifications API]
+
+  Auth --> Store[AppStore Data Facade]
+  Learning --> Store
+  Buddy --> Store
+  Notifications --> NotificationRepo[Notification Repository]
+
+  Store --> Postgres[(PostgreSQL / Supabase DB)]
+  Store --> SupabaseRest[Supabase REST Fallback]
+  Store --> Memory[In-Memory Demo Fallback]
+  NotificationRepo --> Postgres
+
+  Worker[Embedded Notification Worker] --> NotificationRepo
+  Worker --> WebPush[Browser Push Service]
+  Worker --> SMTP[SMTP Email Provider]
+  WebPush --> ServiceWorker[frontend/public/sw.js]
+  ServiceWorker --> User
+  SMTP --> EmailInbox[User Email Inbox]
 ```
 
 ## Frontend
 
-Source root: `frontend/src`.
+Root: `frontend/`
 
-Main route tree is defined in `frontend/src/app/App.tsx`.
+Main entry points:
 
-Current protected routes:
+- `frontend/src/main.tsx`
+- `frontend/src/app/App.tsx`
+- `frontend/src/layouts/AppLayout.tsx`
+- `frontend/src/services/apiClient.ts`
+
+Main route map:
 
 | Route | Page |
 | --- | --- |
+| `/auth` | `AuthPage` |
+| `/verify-email` | `VerifyEmailPage` |
 | `/dashboard` | `DashboardPage` |
 | `/buddies` | `BuddySelectionPage` |
 | `/buddy-room` | `BuddyRoomPage` |
@@ -57,44 +63,57 @@ Current protected routes:
 | `/achievements` | `RewardsPage` |
 | `/buddy-3d` | `Buddy3DPage` |
 
-Authentication UI is at `/auth`. `ProtectedApp` redirects signed-out users to `/auth` and preserves the requested target path, including notification deep links such as `/buddy-room?mode=focus&source=study_reminder&reminderId=<id>`.
+Protected routes are wrapped by `ProtectedApp`. Signed-out users are redirected to `/auth`, and the original target path is preserved.
 
-API calls go through `frontend/src/services/apiClient.ts`. The client:
+`apiClient.ts`:
 
-- reads `VITE_API_BASE_URL`, defaulting to `http://localhost:8000`
-- attaches `Authorization: Bearer <token>` from localStorage
-- unwraps backend responses shaped as `{ success, data }`
-- dispatches a browser event on HTTP 401 so auth state can sign out
+- Uses `VITE_API_BASE_URL`, defaulting to `http://localhost:8000`.
+- Adds `Authorization: Bearer <token>` from localStorage.
+- Unwraps backend responses shaped as `{ success, data }`.
+- Dispatches `study-learn:unauthorized` on HTTP 401.
 
-Feature API wrappers live in `frontend/src/services/*Api.ts`.
-Notification-specific browser helpers live in `frontend/src/features/notifications/`. The service worker is `frontend/public/sw.js`, and the PWA manifest is `frontend/public/manifest.webmanifest`.
+Important frontend areas:
+
+| Area | Files |
+| --- | --- |
+| Auth | `frontend/src/auth/`, `frontend/src/pages/AuthPage.tsx` |
+| Buddy room | `frontend/src/pages/BuddyRoomPage.tsx`, `frontend/src/components/buddy/` |
+| Buddy 3D | `frontend/src/pages/Buddy3DPage.tsx`, VRM utilities |
+| Notifications | `frontend/src/features/notifications/`, `frontend/public/sw.js` |
+| API wrappers | `frontend/src/services/*Api.ts` |
+| Static assets | `frontend/public/buddies/`, `frontend/public/models/`, `frontend/public/vrm-models/`, `frontend/public/animations/`, `frontend/public/backgrounds/` |
 
 ## Backend
 
-Source root: `backend/`.
+Root: `backend/`
 
-`backend/main.py` creates the FastAPI app, installs CORS and error handlers, and includes every router twice:
+Main entry points:
 
-- root path, for example `/dashboard`
-- versioned path, for example `/api/v1/dashboard`
+- `main.py`
+- `backend/main.py`
+- `backend/core/config.py`
+- `backend/core/security.py`
+- `backend/core/errors.py`
 
-Current router modules:
+`backend/main.py` creates the FastAPI app, installs CORS and error handlers, starts the embedded notification worker during lifespan, and registers routers both at root paths and `/api/v1`.
 
-| Module | Responsibility |
+Backend routers:
+
+| Router | Responsibility |
 | --- | --- |
-| `auth` | register, login, current user, logout response |
-| `users` | user stats and profile update |
+| `auth` | register, login, current user, logout response, email verification flow |
+| `users` | user profile and stats |
 | `dashboard` | dashboard aggregate payload |
-| `missions` | list, complete and claim missions |
-| `newsfeed` | RSS/newsfeed proxy with host allowlist and cache |
-| `quizzes` | legacy quiz list/detail/submit and generated dictionary quiz |
+| `missions` | mission list, complete, claim |
+| `newsfeed` | allowlisted RSS/newsfeed proxy with cache |
+| `quizzes` | legacy quiz and generated dictionary quiz |
 | `progress` | progress summary and activity |
-| `buddies` | buddy list/active buddy and Buddy 3D settings |
-| `achievements` | list and claim achievements |
-| `rewards` | reward list |
-| `notifications` | Web Push subscriptions, study reminders, recent delivered notifications, test enqueue |
+| `buddies` | Buddy list, active Buddy, 3D model/background settings |
+| `achievements` | achievement list and claim |
+| `rewards` | reward catalog |
+| `notifications` | push subscriptions, reminders, recent notifications, test enqueue |
 
-All normal successful responses use `backend/core/errors.py::ok`, which returns:
+Successful responses use `backend/core/errors.py::ok`:
 
 ```json
 {
@@ -103,66 +122,63 @@ All normal successful responses use `backend/core/errors.py::ok`, which returns:
 }
 ```
 
-## Data layer
+## Data Layer
 
 The central data facade is `backend/database/store.py::AppStore`.
 
-Data provider priority:
+Provider priority:
 
-1. PostgreSQL through `SUPABASE_DB_URL`
-2. Supabase REST if `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set
-3. In-memory demo state
+1. PostgreSQL through `SUPABASE_DB_URL`.
+2. Supabase REST if `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured.
+3. In-memory demo state when neither provider is configured.
 
-This means the app can boot without DB env vars, but real persistence requires PostgreSQL/Supabase.
+Production-like persistence should use PostgreSQL/Supabase DB.
 
-Migrations live in `backend/database/migrations/`.
+## Runtime Request Flow
 
-Current core tables include:
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant F as React Frontend
+  participant C as apiClient.ts
+  participant A as FastAPI Router
+  participant S as Domain Service
+  participant D as AppStore / Repository
+  participant P as PostgreSQL
 
-- `profiles`
-- `user_stats`
-- `buddies`
-- `user_buddies`
-- `companion_models`
-- `room_backgrounds`
-- `user_companion_settings`
-- `missions`
-- `user_missions`
-- `quizzes`
-- `quiz_questions`
-- `quiz_options`
-- `quiz_attempts`
-- `quiz_attempt_answers`
-- `dictionary_words`
-- `quiz_sessions`
-- `quiz_session_questions`
-- `quiz_session_options`
-- `achievements`
-- `user_achievements`
-- `web_push_subscriptions`
-- `study_reminders`
-- `notification_outbox`
-- `notification_deliveries`
-- `notification_email_deliveries`
+  U->>F: Clicks page action
+  F->>C: Calls feature API wrapper
+  C->>A: HTTP request with JWT
+  A->>S: Validates schema and user
+  S->>D: Reads or writes domain data
+  D->>P: SQL query / transaction
+  P-->>D: Rows
+  D-->>S: Domain payload
+  S-->>A: Response data
+  A-->>C: { success, data }
+  C-->>F: Unwrapped data
+  F-->>U: Updated UI
+```
 
-Notification implementation and operations are documented in `docs/web-push-study-reminders.md`.
+## Deployment Shape
 
-## Assets
+Common local development uses two processes:
 
-Important frontend asset folders:
+- FastAPI backend on `http://localhost:8000`
+- Vite frontend on `http://localhost:5173`
 
-| Folder | Usage |
-| --- | --- |
-| `frontend/public/buddies/` | 2D buddy portraits and Live2D model folders |
-| `frontend/public/2d_backgrounds/` | 2D room backgrounds |
-| `frontend/public/backgrounds/` | Buddy 3D room backgrounds |
-| `frontend/public/vrm-models/` | VRM character models |
-| `frontend/public/animations/` | VRMA/FBX animation files |
-| `frontend/public/props/` | 3D props such as rasenshuriken |
+Docker files exist for frontend and backend deployment:
 
-## Current risks
+- `Dockerfile`
+- `Dockerfile.backend`
+- `docker-compose.yml`
+- `docker-compose.backend.yml`
+- `docker-compose.backend.prod.yml`
+- `deploy/nginx/backend.conf`
 
-- Several seed strings are mojibake in source, so UI copy may render incorrectly until seed data is cleaned.
-- Some Buddy hooks still use localStorage and mock data as fallback. This is useful for resilience but should be tracked when moving to fully persistent Buddy state.
-- Docker Compose frontend files build the frontend. Backend starts an embedded notification worker by default; backend compose files may still run a separate worker when configured for that deployment shape.
-- Generated quiz depends on `dictionary_words`; if dictionary is empty, generated quiz cannot work as intended.
+## Known Gaps
+
+- Focus/Pomodoro sessions are not fully persisted yet.
+- Teacher/admin workflows are not implemented.
+- Some older seed/UI strings may still need encoding cleanup.
+- Production deployment still requires environment-specific secrets and verification.
