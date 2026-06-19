@@ -157,10 +157,20 @@ export function BreakQuestJourneyPanel({
                   <span className="rounded-full bg-muted px-2.5 py-1">{renderSourceLabel(quest.source)}</span>
                 </div>
                 <h3 className="text-lg font-black text-foreground">{quest.title}</h3>
-                <p className="text-sm font-semibold leading-6 text-muted-foreground">{quest.summaryVi}</p>
+                
+                {quest.englishPassage && (
+                  <div className="rounded-xl bg-background/50 p-4 text-[15px] leading-relaxed text-foreground shadow-sm border border-border/50">
+                    {quest.englishPassage}
+                  </div>
+                )}
+
+                <div className="mt-2 rounded-lg border-l-2 border-primary/40 bg-primary/5 p-3">
+                  <p className="text-xs font-black uppercase tracking-wider text-primary">Tóm tắt tiếng Việt</p>
+                  <p className="mt-1 text-sm font-semibold leading-6 text-muted-foreground">{quest.summaryVi}</p>
+                </div>
 
                 {activeStage === "news" ? (
-                  <button className="primary-button" onClick={onRevealVocab} type="button">
+                  <button className="primary-button mt-2" onClick={onRevealVocab} type="button">
                     Xem 3 từ vựng
                     <ArrowRight size={16} />
                   </button>

@@ -26,6 +26,7 @@ type ApiBreakQuestResponse = {
   title: string;
   imageUrl?: string | null;
   summaryVi: string;
+  englishPassage: string;
   vocabulary: BreakQuest["vocabulary"];
   questions: BreakQuest["questions"];
   companionLines: BreakQuest["companionLines"];

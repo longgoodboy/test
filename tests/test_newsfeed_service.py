@@ -56,3 +56,12 @@ def test_get_newsfeed_returns_bounded_cached_items(monkeypatch):
 
     assert len(payload['items']) == 2
     assert payload['items'][0]['id'] == 'cached-0'
+
+
+def test_generate_motivational_lines_falls_back_to_exact_ten(monkeypatch):
+    monkeypatch.setattr(service.settings, 'mistral_api_key', '')
+
+    lines = service.generate_motivational_lines()
+
+    assert len(lines) == 10
+    assert all(isinstance(line, str) and line.strip() for line in lines)

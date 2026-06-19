@@ -230,6 +230,7 @@ export type BreakQuest = {
   title: string;
   imageUrl?: string | null;
   summaryVi: string;
+  englishPassage: string;
   vocabulary: BreakQuestVocabularyItem[];
   questions: BreakQuestQuestion[];
   companionLines: string[];
