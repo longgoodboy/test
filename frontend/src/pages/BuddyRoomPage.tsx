@@ -302,6 +302,36 @@ const roomThemeLabels: Record<BuddyRoomBackgroundId, { chip: string; label: stri
   space: { chip: "Dream", label: "Space" },
 };
 
+const MOTIVATIONAL_LINE_INTERVAL_MS = 18000;
+
+function normalizeMotivationalLines(lines: string[]): string[] {
+  return lines.map(l => l.trim()).filter(l => l.length > 0);
+}
+
+function shuffleMotivationalLines(lines: string[]): string[] {
+  const arr = [...lines];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function pickNextMotivationalLine(queue: string[], lastShown: string | null): { nextLine: string; nextQueue: string[] } | null {
+  if (queue.length === 0) return null;
+  // Try to find a line different from the last shown
+  const idx = queue.findIndex(l => l !== lastShown);
+  if (idx !== -1) {
+    const nextLine = queue[idx];
+    const nextQueue = [...queue.slice(0, idx), ...queue.slice(idx + 1)];
+    return { nextLine, nextQueue };
+  }
+  // Fallback if all remaining lines equal lastShown
+  const nextLine = queue[0];
+  const nextQueue = queue.slice(1);
+  return { nextLine, nextQueue };
+}
+
 export function BuddyRoomPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -327,7 +357,7 @@ export function BuddyRoomPage() {
   });
   const [userStats, setUserStats] = useState<ApiUser | null>(() => (mode === "authenticated" ? readCachedJson<ApiUser>(USER_STATS_CACHE_KEY) : null));
   const [companionLine, setCompanionLine] = useState<CompanionLine>(defaultCompanionLine);
-  const [motivationalLines, setMotivationalLines] = useState<string[]>([]);
+  const [motivationalQueue, setMotivationalQueue] = useState<string[]>([]);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [breakFlowStage, setBreakFlowStage] = useState<"idle" | "news" | "vocab" | "quiz" | "result">("idle");
   const [activeBreakArticle, setActiveBreakArticle] = useState<ApiNewsfeedItem | null>(null);
@@ -348,6 +378,9 @@ export function BuddyRoomPage() {
     return window.localStorage.getItem(STUDY_REMINDER_UI_HIDDEN_KEY) === "true";
   });
   const rewardSequenceRef = useRef(0);
+  const motivationalQueueRef = useRef<string[]>([]);
+  const lastShownMotivationalLineRef = useRef<string | null>(null);
+  const motivationalLinesRequestInFlightRef = useRef(false);
 
   const activeChasamSkin = chasamSkins.find((skin) => skin.id === preferences.chasamSkinId) ?? chasamSkins[0];
   const derived2DStateKey = useMemo(() => resolveDemoStateKey(demoStats), [demoStats]);
@@ -428,6 +461,58 @@ export function BuddyRoomPage() {
   const markCompanionInteraction = () => {
     setLastCompanionInteractionAt(Date.now());
     setBreakReturnHintShown(false);
+  };
+
+  const syncMotivationalQueue = (nextQueue: string[]) => {
+    motivationalQueueRef.current = nextQueue;
+    setMotivationalQueue(nextQueue);
+  };
+
+  const ensureMotivationalQueue = async () => {
+    if (motivationalLinesRequestInFlightRef.current || motivationalQueueRef.current.length > 0) {
+      return;
+    }
+
+    motivationalLinesRequestInFlightRef.current = true;
+    try {
+      const lines = await fetchMotivationalLines();
+      const normalizedLines = normalizeMotivationalLines(lines);
+      if (normalizedLines.length > 0) {
+        syncMotivationalQueue(shuffleMotivationalLines(normalizedLines));
+      }
+    } catch (error) {
+      console.error("Failed to load motivational lines", error);
+    } finally {
+      motivationalLinesRequestInFlightRef.current = false;
+    }
+  };
+
+  const showNextMotivationalLine = async () => {
+    if (Date.now() - lastCompanionInteractionAt < MOTIVATIONAL_LINE_INTERVAL_MS) {
+      return;
+    }
+
+    if (motivationalQueueRef.current.length === 0) {
+      await ensureMotivationalQueue();
+    }
+
+    const consumed = pickNextMotivationalLine(
+      motivationalQueueRef.current,
+      lastShownMotivationalLineRef.current,
+    );
+
+    if (!consumed?.nextLine) {
+      return;
+    }
+
+    lastShownMotivationalLineRef.current = consumed.nextLine;
+    syncMotivationalQueue(consumed.nextQueue);
+    setCompanionLine({
+      cta: "LLM Note",
+      source: "motivation",
+      text: consumed.nextLine,
+      tone: "focus",
+    });
   };
 
   const playBuddyReward = (action: BuddyRewardAction, source: string) => {
@@ -522,25 +607,22 @@ export function BuddyRoomPage() {
     playBuddyReward(rewardAction, "Mini quiz");
   };
   useEffect(() => {
-    fetchMotivationalLines().then(lines => {
-      if (lines.length > 0) setMotivationalLines(lines);
-    }).catch(e => console.error("Failed to load motivational lines", e));
+    void ensureMotivationalQueue();
   }, []);
 
   useEffect(() => {
-    if (motivationalLines.length === 0) return;
-    const intervalId = window.setInterval(() => {
-      if (Date.now() - lastCompanionInteractionAt < 15000) return;
-      const line = motivationalLines[Math.floor(Math.random() * motivationalLines.length)];
-      setCompanionLine({
-        cta: "LLM Note",
-        source: "motivation",
-        text: line,
-        tone: "focus"
-      });
-    }, 8000);
-    return () => window.clearInterval(intervalId);
-  }, [motivationalLines, lastCompanionInteractionAt]);
+    if (typeof window === "undefined") return undefined;
+    if (motivationalQueue.length === 0) {
+      void ensureMotivationalQueue();
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      void showNextMotivationalLine();
+    }, MOTIVATIONAL_LINE_INTERVAL_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [motivationalQueue, lastCompanionInteractionAt]);
 
   const resetBreakQuestFlow = () => {
     setBreakFlowStage("idle");

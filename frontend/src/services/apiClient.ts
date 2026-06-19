@@ -6,7 +6,7 @@ export const AUTH_UNAUTHORIZED_EVENT = "study-learn:unauthorized";
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000",
-  timeout: 10000,
+  timeout: 60000,
 });
 
 apiClient.interceptors.request.use((config) => {

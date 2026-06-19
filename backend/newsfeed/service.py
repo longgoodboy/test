@@ -355,6 +355,7 @@ def _build_fallback_break_quest(article: dict[str, str]) -> dict[str, object]:
         title=title,
         imageUrl=article.get('imageUrl'),
         summaryVi=summary,
+        englishPassage=f"This is a fallback reading passage based on the news: {summary}. It is provided because the AI could not generate a full passage at this moment.",
         vocabulary=vocabulary,
         questions=questions,
         companionLines=[
@@ -393,8 +394,9 @@ def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
                 'role': 'system',
                 'content': (
                     'You are generating a Study Buddy break quest. '
-                    'Return JSON only. Summarize the article in Vietnamese, extract exactly 3 vocabulary items, '
-                    'create 1 to 3 multiple choice questions grounded only in the article, '
+                    'Return JSON only. First, generate a short English news excerpt (about 100-150 words) based on the provided article summary, write it like a real engaging news passage. Put this in the englishPassage field. '
+                    'Then summarize the article in Vietnamese, extract exactly 3 vocabulary items from your generated English excerpt, '
+                    'create 1 to 3 multiple choice questions grounded only in the generated excerpt to test reading comprehension, '
                     'and generate exactly 5 short, encouraging motivational lines in Vietnamese for the companionLines field.'
                 ),
             },
@@ -403,6 +405,7 @@ def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
                 'content': json.dumps({
                     'article': article,
                     'required_shape': {
+                        'englishPassage': 'string',
                         'summaryVi': 'string',
                         'vocabulary': [
                             {
@@ -443,7 +446,7 @@ def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
         method='POST',
     )
 
-    with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+    with urlopen(request, timeout=45) as response:
         payload = json.loads(response.read().decode('utf-8', errors='ignore'))
 
     choices = payload.get('choices') or []
@@ -458,6 +461,9 @@ def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
 
 def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, object], source: str) -> dict[str, object]:
     summary = str(payload.get('summaryVi') or '').strip()
+    english_passage = str(payload.get('englishPassage') or '').strip()
+    if not english_passage:
+        english_passage = summary # Fallback to summary if mistral forgets
     raw_companion_lines = payload.get('companionLines')
     
     if not isinstance(raw_companion_lines, list):
@@ -522,6 +528,7 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
         title=article.get('title', 'Break Quest'),
         imageUrl=article.get('imageUrl'),
         summaryVi=summary,
+        englishPassage=english_passage,
         vocabulary=vocabulary,
         questions=questions,
         companionLines=companion_lines,
@@ -538,20 +545,25 @@ def generate_break_quest(article: dict[str, str]) -> dict[str, object]:
         return _build_fallback_break_quest(article)
 
 
+def _fallback_motivational_lines() -> list[str]:
+    return [
+        "C? l?n nh?! M?i ng?y h?c th?m m?t ch?t x?u th?i l? gi?i l?m r?i.",
+        "H?y c? b??c ?i, d? ch?m nh?ng ch?c ch?n b?n s? t?i ??ch.",
+        "M?i c? g?ng h?m nay s? ???c ??n ??p v?o ng?y mai.",
+        "B?n ?ang l?m r?t t?t, ??ng b? cu?c nh?!",
+        "T?p trung th?m m?t ch?t n?a n?o!",
+        "H?y gi? tinh th?n tho?i m?i ?? h?c t?p hi?u qu?.",
+        "Ch? c?n b?n kh?ng d?ng l?i, vi?c ti?n ch?m c?ng kh?ng sao.",
+        "H?c t?p l? h?t gi?ng c?a ki?n th?c, ki?n th?c l? h?t gi?ng c?a h?nh ph?c.",
+        "H?m nay b?n ?? ti?n b? h?n ng?y h?m qua r?i ??.",
+        "Ch?ng ta c?ng c? g?ng nh?!",
+    ]
+
+
 def generate_motivational_lines() -> list[str]:
+    fallback_lines = _fallback_motivational_lines()
     if not settings.mistral_api_key:
-        return [
-            "Cố lên nhé! Mỗi ngày học thêm một chút xíu thôi là giỏi lắm rồi.",
-            "Hãy cứ bước đi, dù chậm nhưng chắc chắn bạn sẽ tới đích.",
-            "Mọi cố gắng hôm nay sẽ được đền đáp vào ngày mai.",
-            "Bạn đang làm rất tốt, đừng bỏ cuộc nhé!",
-            "Tập trung thêm một chút nữa nào!",
-            "Hãy giữ tinh thần thoải mái để học tập hiệu quả.",
-            "Chỉ cần bạn không dừng lại, việc tiến chậm cũng không sao.",
-            "Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.",
-            "Hôm nay bạn đã tiến bộ hơn ngày hôm qua rồi đó.",
-            "Chúng ta cùng cố gắng nhé!"
-        ]
+        return fallback_lines
     endpoint = urljoin(settings.mistral_api_base.rstrip('/') + '/', MISTRAL_CHAT_COMPLETIONS_PATH.lstrip('/'))
     request_payload = {
         'model': settings.mistral_model,
@@ -605,19 +617,7 @@ def generate_motivational_lines() -> list[str]:
         return [str(line).strip() for line in lines][:10]
     except Exception as e:
         print(f"Error generating motivational lines: {e}")
-        return [
-            "Cố lên nhé! Mỗi ngày học thêm một chút xíu thôi là giỏi lắm rồi.",
-            "Hãy cứ bước đi, dù chậm nhưng chắc chắn bạn sẽ tới đích.",
-            "Mới cố gắng hôm nay sẽ được đền đáp vào ngày mai.",
-            "Bạn đang làm rất tốt, đừng bỏ cuộc nhé!",
-            "Tập trung thêm một chút nữa nào!",
-            "Hãy giữ tinh thần thoải mái để học tập hiệu quả.",
-            "Chỉ cần bạn không dừng lại, việc tiến chậm cũng không sao.",
-            "Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.",
-            "Hôm nay bạn đã tiến bộ hơn ngày hôm qua rồi đó.",
-            "Chúng ta cùng cố gắng nhé!"
-        ]
-
+        return fallback_lines
 
 def get_newsfeed(limit: int = 8) -> dict[str, object]:
     safe_limit = max(1, min(limit, CACHE_MAX_ITEMS))

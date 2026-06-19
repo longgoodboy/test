@@ -56,6 +56,7 @@ class BreakQuestResponse(BaseModel):
     title: str
     imageUrl: str | None = None
     summaryVi: str
+    englishPassage: str
     vocabulary: list[BreakQuestVocabularyItem] = Field(default_factory=list)
     questions: list[BreakQuestQuestion] = Field(default_factory=list)
     companionLines: list[str]
