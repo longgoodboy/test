@@ -57,6 +57,18 @@ class Settings(BaseSettings):
     otp_max_attempts: int = 5
     otp_max_sends_per_15_minutes: int = 5
     otp_pepper: str = "change-me-otp-pepper"
+    buddy_voice_enabled: bool = False
+    buddy_voice_base_url: str = "http://127.0.0.1:9880"
+    buddy_voice_timeout_seconds: int = 180
+    buddy_voice_cache_dir: str = ".cache/buddy_voice"
+    buddy_voice_output_format: str = "wav"
+    buddy_voice_text_lang: str = "vi"
+    buddy_voice_prompt_lang: str = "vi"
+    buddy_voice_speed_factor: float = 1.0
+    buddy_voice_female_ref_audio_path: str = ""
+    buddy_voice_female_prompt_text: str = ""
+    buddy_voice_male_ref_audio_path: str = ""
+    buddy_voice_male_prompt_text: str = ""
 
     model_config = SettingsConfigDict(env_file=str(ROOT_ENV_FILE), env_file_encoding="utf-8", extra="ignore")
 
@@ -75,6 +87,13 @@ class Settings(BaseSettings):
     @property
     def postgres_enabled(self) -> bool:
         return bool(self.supabase_db_url)
+
+    @property
+    def buddy_voice_cache_path(self) -> Path:
+        cache_dir = Path(self.buddy_voice_cache_dir)
+        if cache_dir.is_absolute():
+            return cache_dir
+        return ROOT_DIR / cache_dir
 
 
 @lru_cache

@@ -28,6 +28,7 @@ export function BuddyRoom({
   equippedModel,
   externalAction = null,
   showStatusPanel = true,
+  voiceCue = null,
   vrmUrl = "/vrm-models/vita.vrm",
 }) {
   const isBuddy3DActive = Boolean(equippedModel);
@@ -166,6 +167,31 @@ export function BuddyRoom({
     runAction(externalAction.action, nextMood, { shouldLock: true, source: "external" });
   }, [externalAction, isBuddy3DActive, isModelReady]);
 
+  useEffect(() => {
+    if (!isBuddy3DActive || !isModelReady) {
+      return;
+    }
+
+    if (voiceCue?.active) {
+      const talkingMood = voiceCue.mood ?? "happy";
+      markUserInteraction();
+
+      if (actionLockRef.current) {
+        pendingActionRef.current = { action: "talking", mood: talkingMood };
+        return;
+      }
+
+      pendingActionRef.current = null;
+      runAction("talking", talkingMood, { shouldLock: false, source: "voice" });
+      return;
+    }
+
+    if (currentAction === "talking") {
+      pendingActionRef.current = null;
+      runAction(DEFAULT_ROOM_ACTION, DEFAULT_ROOM_MOOD, { shouldLock: false, source: "voice-end" });
+    }
+  }, [currentAction, isBuddy3DActive, isModelReady, voiceCue]);
+
   const runAction = (nextAction, nextMood, options = {}) => {
     const { shouldLock = !NON_LOCKING_ACTIONS.has(nextAction), source = "user" } = options;
 
@@ -173,7 +199,7 @@ export function BuddyRoom({
       return;
     }
 
-    if (equippedModel?.actions?.length && !equippedModel.actions.includes(nextAction)) {
+    if (equippedModel?.actions?.length && nextAction !== "talking" && !equippedModel.actions.includes(nextAction)) {
       return;
     }
 
@@ -196,7 +222,7 @@ export function BuddyRoom({
       return;
     }
 
-    if (equippedModel?.actions?.length && !equippedModel.actions.includes(nextAction)) {
+    if (equippedModel?.actions?.length && nextAction !== "talking" && !equippedModel.actions.includes(nextAction)) {
       return;
     }
 

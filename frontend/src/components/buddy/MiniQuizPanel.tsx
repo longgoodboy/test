@@ -1,6 +1,8 @@
 import { ArrowRight, Brain, CheckCircle2, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
+import { QuizSpeechButton } from "../../features/quiz/QuizSpeechButton";
+import { useQuizSpeech } from "../../features/quiz/useQuizSpeech";
 import { useUserStats } from "../../features/user-stats/UserStatsProvider";
 import { GuestAuthPromptModal } from "../GuestAuthPromptModal";
 import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt } from "../../services/quizzesApi";
@@ -17,6 +19,7 @@ type MiniQuizPhase = "idle" | "selecting" | "loading" | "ready" | "submitted";
 export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelProps) {
   const { mode } = useAuth();
   const { applyStatsSnapshot } = useUserStats();
+  const quizSpeech = useQuizSpeech();
   const [phase, setPhase] = useState<MiniQuizPhase>("idle");
   const [questionCount, setQuestionCount] = useState<1 | 2 | 3 | null>(null);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -116,6 +119,19 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
     }
   }
 
+  function getQuizVoiceTitle(questionText: string) {
+    if (!quizSpeech.isSupported) {
+      return "Trình duyệt không hỗ trợ đọc câu hỏi";
+    }
+    if (!quizSpeech.isVoiceEnabled) {
+      return "Quiz voice đang tắt";
+    }
+    if (!questionText.trim()) {
+      return "Câu hỏi không có nội dung để đọc";
+    }
+    return "Đọc câu hỏi";
+  }
+
   return (
     <section className={`rounded-[1.5rem] border border-border/70 bg-card/92 shadow-soft ${compact ? "p-3" : "p-4"}`}>
       {isAuthPromptOpen ? (
@@ -173,32 +189,48 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
 
       {phase === "ready" && quiz ? (
         <div className="mt-4 space-y-3">
-          {(quiz.questions ?? []).map((question, index) => (
-            <div className="rounded-[1.15rem] border border-border/70 bg-muted/25 p-4" key={question.id}>
-              <p className="text-sm font-black text-foreground">
-                Câu {index + 1}. {question.questionText ?? question.question}
-              </p>
-              <div className="mt-3 grid gap-2">
-                {question.options.map((option) => {
-                  const isSelected = selectedAnswers[question.id] === option.id;
-                  return (
-                    <button
-                      className={`rounded-2xl border px-3 py-2 text-left text-sm font-semibold transition ${
-                        isSelected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card hover:border-primary/40 hover:bg-muted"
-                      }`}
-                      key={option.id}
-                      onClick={() => setSelectedAnswers((current) => ({ ...current, [question.id]: option.id }))}
-                      type="button"
-                    >
-                      {option.text ?? option.optionText}
-                    </button>
-                  );
-                })}
+          {(quiz.questions ?? []).map((question, index) => {
+            const questionText = question.questionText ?? question.question ?? "";
+            const speechKey = `mini-quiz-question-${question.id}`;
+            const isSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !questionText.trim();
+
+            return (
+              <div className="rounded-[1.15rem] border border-border/70 bg-muted/25 p-4" key={question.id}>
+                <div className="flex items-start gap-3">
+                  <p className="min-w-0 flex-1 text-sm font-black text-foreground">
+                    Câu {index + 1}. {questionText}
+                  </p>
+                  <QuizSpeechButton
+                    disabled={isSpeechDisabled}
+                    isSpeaking={quizSpeech.speakingKey === speechKey}
+                    onClick={() => {
+                      quizSpeech.speakQuestion({ key: speechKey, text: questionText });
+                    }}
+                    title={getQuizVoiceTitle(questionText)}
+                  />
+                </div>
+                <div className="mt-3 grid gap-2">
+                  {question.options.map((option) => {
+                    const isSelected = selectedAnswers[question.id] === option.id;
+                    return (
+                      <button
+                        className={`rounded-2xl border px-3 py-2 text-left text-sm font-semibold transition ${
+                          isSelected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card hover:border-primary/40 hover:bg-muted"
+                        }`}
+                        key={option.id}
+                        onClick={() => setSelectedAnswers((current) => ({ ...current, [question.id]: option.id }))}
+                        type="button"
+                      >
+                        {option.text ?? option.optionText}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <button
             className="primary-button w-full justify-center disabled:opacity-55"

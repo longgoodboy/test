@@ -11,6 +11,9 @@ import {
 } from "../components/buddy/quizPomodoroBridge";
 import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { Card } from "../components/Card";
+import { QuizSpeechButton } from "../features/quiz/QuizSpeechButton";
+import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
+import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt } from "../services/quizzesApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
@@ -27,6 +30,7 @@ export function QuizPage() {
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const quizSpeech = useQuizSpeech();
 
   useEffect(() => {
     if (mode === "guest") return;
@@ -164,6 +168,19 @@ export function QuizPage() {
     });
   }
 
+  function getQuizVoiceTitle(questionText: string) {
+    if (!quizSpeech.isSupported) {
+      return "Trình duyệt không hỗ trợ đọc câu hỏi";
+    }
+    if (!quizSpeech.isVoiceEnabled) {
+      return "Quiz voice đang tắt";
+    }
+    if (!questionText.trim()) {
+      return "Câu hỏi không có nội dung để đọc";
+    }
+    return "Đọc câu hỏi";
+  }
+
   if (mode === "guest") {
     return <Card className="p-6 text-center font-bold text-muted-foreground" data-onboarding="quiz-page">Đăng nhập để làm quiz thật và lưu XP/coin.</Card>;
   }
@@ -188,43 +205,63 @@ export function QuizPage() {
         </div>
 
         <div className="mt-8 space-y-5">
-          {(quiz.questions ?? []).map((question, index) => (
-            <div
-              className={`soft-panel rounded-[1.5rem] p-5 transition ${
-                activeQuestionIndex === index ? "ring-2 ring-primary/35" : ""
-              }`}
-              key={question.id}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <h2 className="text-lg font-black text-foreground">
-                  Câu {index + 1}. {question.question}
-                </h2>
-                <Clock3 className="text-muted-foreground" size={18} />
+          {(quiz.questions ?? []).map((question, index) => {
+            const questionText = question.questionText ?? question.question ?? "";
+            const speechKey = `quiz-question-${question.id}`;
+            const isSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !questionText.trim();
+
+            return (
+              <div
+                className={`soft-panel rounded-[1.5rem] p-5 transition ${
+                  activeQuestionIndex === index ? "ring-2 ring-primary/35" : ""
+                }`}
+                key={question.id}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start gap-3">
+                      <h2 className="min-w-0 flex-1 text-lg font-black text-foreground">
+                        Câu {index + 1}. {questionText}
+                      </h2>
+                      <QuizSpeechButton
+                        disabled={isSpeechDisabled}
+                        isSpeaking={quizSpeech.speakingKey === speechKey}
+                        onClick={() => {
+                          setActiveQuestionIndex(index);
+                          quizSpeech.speakQuestion({ key: speechKey, text: questionText });
+                        }}
+                        title={getQuizVoiceTitle(questionText)}
+                      />
+                    </div>
+                  </div>
+                  <Clock3 className="shrink-0 text-muted-foreground" size={18} />
+                </div>
+
+                <div className="mt-4 grid gap-3">
+                  {question.options.map((option) => {
+                    const isSelected = selectedAnswers[question.id] === option.id;
+                    return (
+                      <button
+                        className={`rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                          isSelected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground"
+                        }`}
+                        key={option.id}
+                        onClick={() => {
+                          setActiveQuestionIndex(index);
+                          setSelectedAnswers((current) => ({ ...current, [question.id]: option.id }));
+                        }}
+                        type="button"
+                      >
+                        {option.text ?? option.optionText}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="mt-4 grid gap-3">
-                {question.options.map((option) => {
-                  const isSelected = selectedAnswers[question.id] === option.id;
-                  return (
-                    <button
-                      className={`rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
-                        isSelected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground"
-                      }`}
-                      key={option.id}
-                      onClick={() => {
-                        setActiveQuestionIndex(index);
-                        setSelectedAnswers((current) => ({ ...current, [question.id]: option.id }));
-                      }}
-                      type="button"
-                    >
-                      {option.text ?? option.optionText}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
@@ -251,6 +288,14 @@ export function QuizPage() {
           <BuddyAvatar className="mx-auto" emoji={activeBuddy.emoji} fallbackImage={activeBuddy.fallbackImage} gradient={activeBuddy.gradient} size="lg" variant={activeBuddy.id as any} />
           <h2 className="mt-4 text-xl font-black text-foreground">{activeBuddy.name}</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{activeBuddy.personality}</p>
+        </Card>
+
+        <Card className="p-6">
+          <QuizVoiceSettings
+            isSupported={quizSpeech.isSupported}
+            settings={quizSpeech.settings}
+            updateSettings={quizSpeech.updateSettings}
+          />
         </Card>
 
         <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
