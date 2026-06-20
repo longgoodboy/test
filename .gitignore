@@ -43,3 +43,4 @@ dist/
 
 # Temporary generated artifacts
 tmp/
+.vercel
