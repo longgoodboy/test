@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.achievements.router import router as achievements_router
 from backend.auth.router import router as auth_router
 from backend.buddies.router import router as buddies_router
+from backend.buddy_voice.router import router as buddy_voice_router
 from backend.core.config import settings
 from backend.core.errors import install_error_handlers
 from backend.dashboard.router import router as dashboard_router
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
         quizzes_router,
         progress_router,
         buddies_router,
+        buddy_voice_router,
         achievements_router,
         rewards_router,
     ]
