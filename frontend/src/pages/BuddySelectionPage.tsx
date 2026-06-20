@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { GuestAuthPromptModal } from "../components/GuestAuthPromptModal";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
 import { BuddySelectionGrid } from "../components/buddy/BuddySelectionGrid";
 import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
-import { GuestAuthPromptModal } from "../components/GuestAuthPromptModal";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 
 export function BuddySelectionPage() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const { mode } = useAuth();
   const { stats: userStats } = useUserStats();
   const { activeBuddy, activeBuddyId, allBuddies, selectBuddy } = useActiveBuddy();
@@ -31,7 +34,7 @@ export function BuddySelectionPage() {
 
   function handleSelectBuddy(id: Parameters<typeof selectBuddy>[0]) {
     if (isGuest) {
-      showGuestPrompt("chọn Buddy đồng hành");
+      showGuestPrompt(t("buddySelection.guestFeature.selectBuddy"));
       return;
     }
     selectBuddy(id);
@@ -68,11 +71,11 @@ export function BuddySelectionPage() {
         <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-center">
           <div className="relative">
             <p className="soft-chip dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.92))] dark:text-slate-100">
-              AI Study Buddy
+              {t("buddySelection.heroChip")}
             </p>
-            <h1 className="mt-3 text-3xl font-black text-foreground dark:text-slate-50 md:text-4xl">Chọn Buddy Đồng Hành</h1>
+            <h1 className="mt-3 text-3xl font-black text-foreground dark:text-slate-50 md:text-4xl">{t("buddySelection.title")}</h1>
             <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground dark:text-slate-300 md:text-lg">
-              Chọn buddy phù hợp với cách học của bạn.
+              {t("buddySelection.description")}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -88,44 +91,44 @@ export function BuddySelectionPage() {
 
             <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,220px)_repeat(3,minmax(0,1fr))]">
               <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">Đang đồng hành</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.activeBuddy")}</p>
                 <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">{activeBuddy.name}</p>
               </div>
               <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">Level người dùng</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.userLevel")}</p>
                 <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">Lv. {displayUserStats.level}</p>
               </div>
               <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">XP người dùng</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.userXp")}</p>
                 <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">
                   {displayUserStats.xp}/{displayUserStats.nextLevelXp}
                 </p>
               </div>
               <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">Xu</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.coins")}</p>
                 <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">
-                  {displayUserStats.coins.toLocaleString("vi-VN")}
+                  {displayUserStats.coins.toLocaleString(locale)}
                 </p>
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button className="secondary-button" onClick={() => navigate("/buddy-room")} type="button">
-                Vào Buddy Room
+                {t("buddySelection.goBuddyRoom")}
               </button>
               <button
                 className={`${actionButtonClassName} bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(242,249,255,0.88))] text-slate-900 dark:text-slate-50`}
-                onClick={() => handleProtectedAction("mở Buddy 3D", "/buddy-3d")}
+                onClick={() => handleProtectedAction(t("buddySelection.guestFeature.open3d"), "/buddy-3d")}
                 type="button"
               >
-                Mở Buddy 3D
+                {t("buddySelection.open3d")}
               </button>
               <button
                 className={`${actionButtonClassName} bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(246,244,255,0.9))] text-slate-900 dark:text-slate-50`}
-                onClick={() => handleProtectedAction("xem thành tích", "/achievements")}
+                onClick={() => handleProtectedAction(t("buddySelection.guestFeature.viewAchievements"), "/achievements")}
                 type="button"
               >
-                Xem thành tích
+                {t("buddySelection.viewAchievements")}
               </button>
             </div>
           </div>

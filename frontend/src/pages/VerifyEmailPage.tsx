@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { ArrowLeft, MailCheck, RefreshCcw, ShieldCheck } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
@@ -40,16 +41,17 @@ function maskEmail(email: string) {
   return `${local.slice(0, 2)}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
 }
 
-function errorMessage(error: unknown) {
+function errorMessage(error: unknown, fallback: string) {
   if (isAxiosError(error)) {
     const message = error.response?.data?.message;
     if (typeof message === "string") return message;
   }
   if (error instanceof Error) return error.message;
-  return "Không kết nối được máy chủ. Vui lòng thử lại.";
+  return fallback;
 }
 
 export function VerifyEmailPage() {
+  const { t } = useTranslation();
   const { mode, verifyEmail } = useAuth();
   const navigate = useNavigate();
   const [session, setSession] = useState<StoredVerificationSession | null>(() => readVerificationSession());
@@ -87,7 +89,7 @@ export function VerifyEmailPage() {
       clearVerificationSession();
       navigate("/dashboard", { replace: true });
     } catch (nextError) {
-      setError(errorMessage(nextError));
+      setError(errorMessage(nextError, t("verifyEmail.connectError")));
     } finally {
       setIsSubmitting(false);
     }
@@ -105,9 +107,9 @@ export function VerifyEmailPage() {
       setSession(nextSession);
       setOtp("");
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setMessage("Mã mới đã được gửi. Hãy kiểm tra email của bạn.");
+      setMessage(t("verifyEmail.resendSuccess"));
     } catch (nextError) {
-      setError(errorMessage(nextError));
+      setError(errorMessage(nextError, t("verifyEmail.connectError")));
     } finally {
       setIsResending(false);
     }
@@ -124,8 +126,8 @@ export function VerifyEmailPage() {
 
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-black uppercase text-accent">Bảo mật tài khoản</p>
-              <h1 className="mt-2 text-3xl font-black text-foreground">Xác nhận email</h1>
+              <p className="text-sm font-black uppercase text-accent">{t("verifyEmail.security")}</p>
+              <h1 className="mt-2 text-3xl font-black text-foreground">{t("verifyEmail.title")}</h1>
             </div>
             <div className="grid h-12 w-12 place-items-center rounded-xl bg-muted text-accent">
               <MailCheck size={24} />
@@ -133,13 +135,13 @@ export function VerifyEmailPage() {
           </div>
 
           <p className="mt-5 rounded-2xl bg-muted px-4 py-3 text-sm font-bold leading-6 text-muted-foreground">
-            Chúng tôi đã gửi mã gồm 6 chữ số đến <span className="text-foreground">{maskedEmail}</span>. Mã có hiệu lực trong 5 phút.
+            {t("verifyEmail.introPrefix")} <span className="text-foreground">{maskedEmail}</span>. {t("verifyEmail.introSuffix")}
           </p>
 
           <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
             <div>
               <label className="text-sm font-black text-foreground" htmlFor="otp">
-                Mã OTP
+                {t("verifyEmail.otp")}
               </label>
               <input
                 autoComplete="one-time-code"
@@ -162,17 +164,17 @@ export function VerifyEmailPage() {
 
             <button className="primary-button w-full rounded-xl py-3.5" disabled={otp.length !== 6 || isSubmitting} type="submit">
               <ShieldCheck size={18} />
-              {isSubmitting ? "Đang xác nhận..." : "Xác nhận"}
+              {isSubmitting ? t("verifyEmail.confirming") : t("verifyEmail.confirm")}
             </button>
 
             <button className="secondary-button w-full rounded-xl py-3" disabled={cooldown > 0 || isResending} onClick={handleResend} type="button">
               <RefreshCcw size={18} />
-              {isResending ? "Đang gửi..." : cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : "Gửi lại mã"}
+              {isResending ? t("verifyEmail.resending") : cooldown > 0 ? t("verifyEmail.resendIn", { seconds: cooldown }) : t("verifyEmail.resend")}
             </button>
 
             <Link className="secondary-button w-full rounded-xl py-3" to="/auth">
               <ArrowLeft size={18} />
-              Quay lại đăng nhập
+              {t("verifyEmail.backToLogin")}
             </Link>
           </form>
         </section>

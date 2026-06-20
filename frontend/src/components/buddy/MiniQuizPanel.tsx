@@ -1,5 +1,6 @@
 import { ArrowRight, Brain, CheckCircle2, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/AuthContext";
 import { QuizSpeechButton } from "../../features/quiz/QuizSpeechButton";
 import { useQuizSpeech } from "../../features/quiz/useQuizSpeech";
@@ -17,6 +18,7 @@ type MiniQuizPanelProps = {
 type MiniQuizPhase = "idle" | "selecting" | "loading" | "ready" | "submitted";
 
 export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelProps) {
+  const { t } = useTranslation();
   const { mode } = useAuth();
   const { applyStatsSnapshot } = useUserStats();
   const quizSpeech = useQuizSpeech();
@@ -78,7 +80,7 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
       });
       setPhase("ready");
     } catch {
-      setError("Buddy chưa tải được mini quiz. Bạn thử lại sau một chút nhé.");
+      setError(t("buddy.miniQuiz.errors.loadFailed"));
       setPhase("selecting");
     }
   }
@@ -109,57 +111,44 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
       onCompleted(nextAttempt);
     } catch (submitError) {
       if (isQuizSessionExpiredError(submitError)) {
-        setError("Mini quiz đã hết hạn, Buddy đang tạo đề mới cho bạn.");
+        setError(t("buddy.miniQuiz.errors.expired"));
         await fetchQuiz(questionCount ?? 1);
         return;
       }
-      setError("Buddy chưa lưu được kết quả mini quiz. Bạn thử nộp lại một chút nhé.");
+      setError(t("buddy.miniQuiz.errors.submitFailed"));
     } finally {
       setIsSubmitting(false);
     }
   }
 
   function getQuizVoiceTitle(questionText: string) {
-    if (!quizSpeech.isSupported) {
-      return "Trình duyệt không hỗ trợ đọc câu hỏi";
-    }
-    if (!quizSpeech.isVoiceEnabled) {
-      return "Quiz voice đang tắt";
-    }
-    if (!questionText.trim()) {
-      return "Câu hỏi không có nội dung để đọc";
-    }
-    return "Đọc câu hỏi";
+    if (!quizSpeech.isSupported) return t("quiz.voice.unsupported");
+    if (!quizSpeech.isVoiceEnabled) return t("quiz.voice.disabled");
+    if (!questionText.trim()) return t("quiz.voice.empty");
+    return t("quiz.voice.readQuestion");
   }
 
   return (
     <section className={`rounded-[1.5rem] border border-border/70 bg-card/92 shadow-soft ${compact ? "p-3" : "p-4"}`}>
-      {isAuthPromptOpen ? (
-        <GuestAuthPromptModal
-          description="Bạn cần đăng nhập hoặc nâng cấp Guest Pass để tạo quiz, lưu XP, coin và reward cho Buddy."
-          onClose={() => setIsAuthPromptOpen(false)}
-        />
-      ) : null}
+      {isAuthPromptOpen ? <GuestAuthPromptModal description={t("buddy.miniQuiz.guestPrompt")} onClose={() => setIsAuthPromptOpen(false)} /> : null}
 
       <div className="flex items-center gap-3">
         <div className="grid h-10 w-10 place-items-center rounded-2xl bg-primary text-primary-foreground">
           <Brain size={18} />
         </div>
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Mini quiz</p>
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("buddy.miniQuiz.label")}</p>
           <h3 className="mt-1 text-lg font-black text-foreground">
-            {questionCount ? `${questionCount} câu ngắn cho Buddy` : "Pomodoro mini quiz"}
+            {questionCount ? t("buddy.miniQuiz.questionCountTitle", { count: questionCount }) : t("buddy.miniQuiz.title")}
           </h3>
         </div>
       </div>
 
       {phase === "idle" ? (
         <div className="mt-4 space-y-3">
-          <p className="text-sm font-semibold leading-6 text-muted-foreground">
-            Làm một mini quiz ngắn để lấy thêm XP, coin và tăng chỉ số Buddy ngay trong room.
-          </p>
+          <p className="text-sm font-semibold leading-6 text-muted-foreground">{t("buddy.miniQuiz.description")}</p>
           <button className="primary-button w-full justify-center" data-onboarding="buddy-mini-quiz-action" onClick={startMiniQuiz} type="button">
-            Bắt đầu mini quiz
+            {t("buddy.miniQuiz.start")}
             <ArrowRight size={16} />
           </button>
         </div>
@@ -167,25 +156,18 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
 
       {phase === "selecting" ? (
         <div className="mt-4 space-y-3">
-          <p className="text-sm font-semibold leading-6 text-muted-foreground">
-            Chọn số câu quest bạn muốn làm trước khi Buddy lấy đề ngẫu nhiên.
-          </p>
+          <p className="text-sm font-semibold leading-6 text-muted-foreground">{t("buddy.miniQuiz.selectPrompt")}</p>
           <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3].map((count) => (
-              <button
-                className="secondary-button justify-center"
-                key={count}
-                onClick={() => void fetchQuiz(count as 1 | 2 | 3)}
-                type="button"
-              >
-                {count} câu
+              <button className="secondary-button justify-center" key={count} onClick={() => void fetchQuiz(count as 1 | 2 | 3)} type="button">
+                {t("buddy.miniQuiz.questionCountButton", { count })}
               </button>
             ))}
           </div>
         </div>
       ) : null}
 
-      {phase === "loading" ? <p className="mt-4 text-sm font-semibold text-muted-foreground">Đang tải mini quiz...</p> : null}
+      {phase === "loading" ? <p className="mt-4 text-sm font-semibold text-muted-foreground">{t("buddy.miniQuiz.loading")}</p> : null}
 
       {phase === "ready" && quiz ? (
         <div className="mt-4 space-y-3">
@@ -198,7 +180,7 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
               <div className="rounded-[1.15rem] border border-border/70 bg-muted/25 p-4" key={question.id}>
                 <div className="flex items-start gap-3">
                   <p className="min-w-0 flex-1 text-sm font-black text-foreground">
-                    Câu {index + 1}. {questionText}
+                    {t("quizResult.questionLabel", { index: index + 1 })}. {questionText}
                   </p>
                   <QuizSpeechButton
                     disabled={isSpeechDisabled}
@@ -232,13 +214,8 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
             );
           })}
 
-          <button
-            className="primary-button w-full justify-center disabled:opacity-55"
-            disabled={!allAnswered || isSubmitting}
-            onClick={() => void handleSubmit()}
-            type="button"
-          >
-            {isSubmitting ? "Buddy đang chấm..." : "Nộp mini quiz"}
+          <button className="primary-button w-full justify-center disabled:opacity-55" disabled={!allAnswered || isSubmitting} onClick={() => void handleSubmit()} type="button">
+            {isSubmitting ? t("buddy.miniQuiz.submitting") : t("buddy.miniQuiz.submit")}
             <ArrowRight size={16} />
           </button>
         </div>
@@ -249,10 +226,15 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
           <div className="mt-4 rounded-[1.2rem] border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold leading-6 text-emerald-950">
             <div className="flex items-center gap-2 font-black">
               <CheckCircle2 size={16} />
-              Hoàn thành mini quiz
+              {t("buddy.miniQuiz.completedTitle")}
             </div>
             <p className="mt-2">
-              Bạn đúng {attempt.correctAnswers}/{attempt.totalQuestions} câu, nhận {attempt.earnedXp} XP và {attempt.earnedCoins} coin.
+              {t("buddy.miniQuiz.completedSummary", {
+                coins: attempt.earnedCoins,
+                correct: attempt.correctAnswers,
+                total: attempt.totalQuestions,
+                xp: attempt.earnedXp,
+              })}
             </p>
           </div>
 
@@ -260,11 +242,13 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
             {attempt.answers.map((answer, index) => (
               <div className="rounded-[1.15rem] border border-border/70 bg-muted/25 p-4" key={answer.questionId}>
                 <p className="text-sm font-black text-foreground">
-                  Câu {index + 1}. {answer.questionText}
+                  {t("quizResult.questionLabel", { index: index + 1 })}. {answer.questionText}
                 </p>
-                <p className="mt-2 text-sm font-semibold text-muted-foreground">Bạn chọn: {answer.selectedOptionText}</p>
+                <p className="mt-2 text-sm font-semibold text-muted-foreground">
+                  {t("quizResult.selectedAnswer")}: {answer.selectedOptionText}
+                </p>
                 <p className={`mt-1 text-sm font-bold ${answer.isCorrect ? "text-emerald-600" : "text-rose-600"}`}>
-                  {answer.isCorrect ? "Đúng" : `Sai, đáp án đúng là: ${answer.correctOptionText}`}
+                  {answer.isCorrect ? t("buddy.miniQuiz.correct") : `${t("buddy.miniQuiz.incorrectPrefix")} ${answer.correctOptionText}`}
                 </p>
                 {answer.explanation ? <p className="mt-2 text-sm leading-6 text-muted-foreground">{answer.explanation}</p> : null}
               </div>
@@ -273,7 +257,7 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
 
           <button className="secondary-button mt-4 w-full justify-center" onClick={resetQuiz} type="button">
             <RotateCcw size={16} />
-            Làm lại mini quiz
+            {t("buddy.miniQuiz.retry")}
           </button>
         </>
       ) : null}
@@ -294,7 +278,7 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
             type="button"
           >
             <RotateCcw size={16} />
-            Thử lại
+            {t("common.retry")}
           </button>
         </div>
       ) : null}

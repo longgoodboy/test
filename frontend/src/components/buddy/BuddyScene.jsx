@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Environment, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
+import { useTranslation } from "react-i18next";
 import { PCFShadowMap } from "three";
 import { Buddy3DStage } from "./Buddy3DStage";
 import { BuddyVRM } from "./BuddyVRM";
@@ -80,6 +81,7 @@ export function BuddyScene({
   onStateChange,
   vrmUrl,
 }) {
+  const { t } = useTranslation();
   const [sceneState, setSceneState] = useState({
     error: null,
     loading: false,
@@ -212,7 +214,7 @@ export function BuddyScene({
           onClick={resetView}
           type="button"
         >
-          Reset
+          {t("buddy.scene.reset")}
         </button>
         <button
           className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--room-control)] text-lg font-black transition hover:bg-[var(--room-control-hover)]"
@@ -225,7 +227,7 @@ export function BuddyScene({
 
       {sceneState.loading ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm font-semibold text-[var(--room-panel-foreground)]">
-          <div>Đang tải Buddy...</div>
+          <div>{t("buddy.scene.loading")}</div>
           <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-white/10">
             <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${coreProgress}%` }} />
           </div>
@@ -235,13 +237,13 @@ export function BuddyScene({
 
       {sceneState.warmingUp && sceneState.visibleReady ? (
         <div className={`absolute bottom-4 left-4 z-10 rounded-2xl border px-4 py-3 text-xs font-bold backdrop-blur ${sceneTheme.panelClassName}`}>
-          Đang chuẩn bị thêm hành động... {coreProgress}%
+          {t("buddy.scene.warmingUp", { progress: coreProgress })}
         </div>
       ) : null}
 
       {sceneState.error && !sceneState.loading ? (
         <div className={`absolute inset-4 z-10 rounded-2xl border p-4 text-sm font-semibold backdrop-blur ${sceneTheme.panelClassName}`}>
-          Không thể tải VRM từ đường dẫn hiện tại. Buddy Room đang chờ file model hợp lệ.
+          {t("buddy.scene.loadError")}
         </div>
       ) : null}
 

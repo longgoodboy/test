@@ -1,22 +1,25 @@
-import { ClipboardList } from "lucide-react";
+﻿import { ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
 import { QuestCard } from "../components/QuestCard";
+import { localizeMissionText } from "../i18n/contentLocalization";
 import { claimMission, getMissions } from "../services/missionsApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Mission } from "../services/types";
 
-const tabs = [
-  { id: "daily", label: "Hằng ngày" },
-  { id: "weekly", label: "Hằng tuần" },
-  { id: "achievement", label: "Thành tựu" },
-];
-
 export function MissionsPage() {
+  const { t, i18n } = useTranslation();
   const { mode } = useAuth();
   const [activeTab, setActiveTab] = useState("daily");
   const [missions, setMissions] = useState<Mission[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  const tabs = [
+    { id: "daily", label: t("missions.tabs.daily") },
+    { id: "weekly", label: t("missions.tabs.weekly") },
+    { id: "achievement", label: t("missions.tabs.achievement") },
+  ];
 
   useEffect(() => {
     if (mode === "guest") {
@@ -48,8 +51,8 @@ export function MissionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black text-foreground">Nhiệm vụ học tập</h1>
-        <p className="mt-2 text-muted-foreground">Nhiệm vụ sẽ tự tăng tiến độ theo hoạt động học và quiz của bạn.</p>
+        <h1 className="text-3xl font-black text-foreground">{t("missions.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("missions.description")}</p>
       </div>
 
       <div className="inline-flex rounded-2xl border border-border bg-card p-1 shadow-sm">
@@ -67,14 +70,19 @@ export function MissionsPage() {
       </div>
 
       <section className="grid gap-4 xl:grid-cols-2">
-        {isLoading ? <p className="font-bold text-muted-foreground">Đang tải nhiệm vụ...</p> : null}
-        {!isLoading && missions.length === 0 ? <p className="font-bold text-muted-foreground">Guest Pass đang xem bản demo. Đăng nhập để lưu nhiệm vụ thật.</p> : null}
+        {isLoading ? <p className="font-bold text-muted-foreground">{t("missions.loading")}</p> : null}
+        {!isLoading && missions.length === 0 ? <p className="font-bold text-muted-foreground">{t("missions.empty")}</p> : null}
         {missions.map((quest) => (
           <div className="space-y-3" key={quest.id}>
-            <QuestCard icon={ClipboardList} {...quest} />
+            <QuestCard
+              {...quest}
+              description={localizeMissionText(quest.description, i18n.language)}
+              icon={ClipboardList}
+              title={localizeMissionText(quest.title, i18n.language)}
+            />
             {quest.completed && !quest.isClaimed ? (
               <button className="primary-button" onClick={() => void handleClaim(quest.id)} type="button">
-                Nhận thưởng
+                {t("missions.claimReward")}
               </button>
             ) : null}
           </div>
@@ -83,3 +91,5 @@ export function MissionsPage() {
     </div>
   );
 }
+
+

@@ -3,6 +3,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./app/App";
 import { AuthProvider } from "./auth/AuthContext";
 import { InAppNotification } from "./features/notifications/InAppNotification";
+import "./i18n";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import "./styles.css";
 

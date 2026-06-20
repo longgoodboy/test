@@ -1,11 +1,13 @@
 import { BadgeCheck, Bot, CheckCircle2, Coins, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Card } from "../components/Card";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
 import { USER_NOTIFICATIONS_UPDATED_EVENT } from "../features/notifications/notificationEvents";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
+import { getLocalizedBackgroundContent, getLocalizedBuddyContent } from "../i18n/contentLocalization";
 import { purchaseBuddy3DModel, purchaseRoomBackground } from "../services/buddy3dApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 
@@ -19,6 +21,8 @@ const accentTone = {
 } as const;
 
 export function Buddy3DPage() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const {
     equipModel,
     equippedModelId,
@@ -38,6 +42,8 @@ export function Buddy3DPage() {
     itemName: string;
     targetUrl: string;
   }>(null);
+  const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
+  const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
 
   async function syncStoreAndStats() {
     await refreshStore();
@@ -47,12 +53,12 @@ export function Buddy3DPage() {
   async function handleModelAction(modelId: string, unlocked: boolean) {
     setBusyKey(`model:${modelId}`);
     try {
-      const model = storeCompanionModels.find((item) => item.id === modelId);
+      const model = localizedModels.find((item) => item.id === modelId);
 
       if (!unlocked) {
         await purchaseBuddy3DModel(modelId);
         await syncStoreAndStats();
-        setShopMessage("Đã mở khóa model 3D và trừ xu từ tài khoản.");
+        setShopMessage(t("store.unlockModelSuccess"));
         setCelebration({
           cost: model?.price ?? 0,
           itemKind: "model",
@@ -64,7 +70,7 @@ export function Buddy3DPage() {
 
       equipModel(modelId);
     } catch (error: any) {
-      setShopMessage(error?.response?.data?.detail ?? "Chưa thể mở khóa model này.");
+      setShopMessage(error?.response?.data?.detail ?? t("store.unlockModelFailed"));
     } finally {
       setBusyKey("");
     }
@@ -73,12 +79,12 @@ export function Buddy3DPage() {
   async function handleBackgroundAction(backgroundId: string, unlocked: boolean) {
     setBusyKey(`background:${backgroundId}`);
     try {
-      const background = roomBackgrounds.find((item) => item.id === backgroundId);
+      const background = localizedBackgrounds.find((item) => item.id === backgroundId);
 
       if (!unlocked) {
         await purchaseRoomBackground(backgroundId);
         await syncStoreAndStats();
-        setShopMessage("Đã mở khóa background và trừ xu từ tài khoản.");
+        setShopMessage(t("store.unlockBackgroundSuccess"));
         setCelebration({
           cost: background?.price ?? 0,
           itemKind: "background",
@@ -90,7 +96,7 @@ export function Buddy3DPage() {
 
       selectBackground(backgroundId);
     } catch (error: any) {
-      setShopMessage(error?.response?.data?.detail ?? "Chưa thể mở khóa background này.");
+      setShopMessage(error?.response?.data?.detail ?? t("store.unlockBackgroundFailed"));
     } finally {
       setBusyKey("");
     }
@@ -109,15 +115,15 @@ export function Buddy3DPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-foreground">Cửa hàng</h1>
+          <h1 className="text-3xl font-black text-foreground">{t("store.title")}</h1>
           <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
-            Dùng xu để mở khóa model Buddy 3D và background, rồi mang chúng về Buddy Room.
+            {t("store.description")}
           </p>
         </div>
 
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-500/12 px-4 py-2 text-sm font-black text-amber-800 dark:border-amber-400/20 dark:text-amber-200">
           <Coins size={16} />
-          {(stats?.coins ?? 0).toLocaleString("vi-VN")} xu
+          {(stats?.coins ?? 0).toLocaleString(locale)} {t("buddySelection.coins").toLowerCase()}
         </div>
       </div>
 
@@ -129,10 +135,10 @@ export function Buddy3DPage() {
 
       <div className="flex flex-wrap gap-3">
         <Link className="secondary-button" to="/buddy-room">
-          Vào Buddy Room
+          {t("store.goBuddyRoom")}
         </Link>
         <Link className="secondary-button" to="/buddies">
-          Đổi Buddy
+          {t("store.changeBuddy")}
         </Link>
       </div>
 
@@ -140,12 +146,12 @@ export function Buddy3DPage() {
         <div className="flex items-center gap-3">
           <Bot className="text-brand-700 dark:text-violet-200" size={22} />
           <div>
-            <h2 className="text-2xl font-black text-foreground">Model Buddy 3D</h2>
+            <h2 className="text-2xl font-black text-foreground">{t("store.models")}</h2>
           </div>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {storeCompanionModels.map((model) => {
+          {localizedModels.map((model) => {
             const isEquipped = equippedModelId === model.id;
             const isActive = isEquipped && isBuddy3DEnabled;
             const busy = busyKey === `model:${model.id}`;
@@ -163,11 +169,12 @@ export function Buddy3DPage() {
                         : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
                     }`}
                   >
-                    {model.unlocked ? (isActive ? "Đang dùng" : isEquipped ? "Đã chọn" : "Đã mở khóa") : `Khóa ${model.price ?? 1} xu`}
+                    {model.unlocked ? (isActive ? t("store.using") : isEquipped ? t("store.selected") : t("store.unlocked")) : t("store.lockedWithCoins", { price: model.price ?? 1 })}
                   </span>
                 </div>
 
                 <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{model.description}</p>
 
                 <button
                   className={`${isActive ? "secondary-button" : "primary-button"} mt-6 w-full`}
@@ -180,18 +187,18 @@ export function Buddy3DPage() {
                     isActive ? (
                       <>
                         <CheckCircle2 size={18} />
-                        Đang dùng trong Buddy Room
+                        {t("store.usingInRoom")}
                       </>
                     ) : (
                       <>
                         <BadgeCheck size={18} />
-                        Chọn model này
+                        {t("store.chooseModel")}
                       </>
                     )
                   ) : (
                     <>
                       <Lock size={18} />
-                      Mở khóa {model.price ?? 1} xu
+                      {t("store.unlockModel", { price: model.price ?? 1 })}
                     </>
                   )}
                 </button>
@@ -205,12 +212,12 @@ export function Buddy3DPage() {
         <div className="flex items-center gap-3">
           <ImageIcon className="text-brand-700 dark:text-violet-200" size={22} />
           <div>
-            <h2 className="text-2xl font-black text-foreground">Background Buddy Room</h2>
+            <h2 className="text-2xl font-black text-foreground">{t("store.backgrounds")}</h2>
           </div>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {roomBackgrounds.map((background) => {
+          {localizedBackgrounds.map((background) => {
             const isSelected = selectedBackgroundId === background.id;
             const busy = busyKey === `background:${background.id}`;
 
@@ -221,7 +228,10 @@ export function Buddy3DPage() {
                 </div>
 
                 <div className="mt-4 flex items-start justify-between gap-4">
-                  <h3 className="text-xl font-black text-foreground">{background.name}</h3>
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-black text-foreground">{background.name}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{background.description}</p>
+                  </div>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold ${
                       background.unlocked
@@ -229,7 +239,7 @@ export function Buddy3DPage() {
                         : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
                     }`}
                   >
-                    {background.unlocked ? (isSelected ? "Đang dùng" : "Đã mở khóa") : `Khóa ${background.price ?? 1} xu`}
+                    {background.unlocked ? (isSelected ? t("store.using") : t("store.unlocked")) : t("store.lockedWithCoins", { price: background.price ?? 1 })}
                   </span>
                 </div>
 
@@ -244,18 +254,18 @@ export function Buddy3DPage() {
                     isSelected ? (
                       <>
                         <CheckCircle2 size={18} />
-                        Background đang dùng
+                        {t("store.backgroundUsing")}
                       </>
                     ) : (
                       <>
                         <BadgeCheck size={18} />
-                        Chọn background này
+                        {t("store.chooseBackground")}
                       </>
                     )
                   ) : (
                     <>
                       <Lock size={18} />
-                      Mở khóa {background.price ?? 1} xu
+                      {t("store.unlockBackground", { price: background.price ?? 1 })}
                     </>
                   )}
                 </button>

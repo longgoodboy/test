@@ -1,11 +1,6 @@
 import { Laptop2, MoonStar, SunMedium } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "../theme/ThemeProvider";
-
-const themeOptions = [
-  { icon: SunMedium, label: "Sáng", value: "light" as const },
-  { icon: MoonStar, label: "Tối", value: "dark" as const },
-  { icon: Laptop2, label: "Hệ thống", value: "system" as const },
-];
 
 type ThemeToggleProps = {
   compact?: boolean;
@@ -14,6 +9,12 @@ type ThemeToggleProps = {
 
 export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProps) {
   const { setTheme, theme } = useTheme();
+  const { t } = useTranslation();
+  const themeOptions = [
+    { icon: SunMedium, label: t("theme.light"), value: "light" as const },
+    { icon: MoonStar, label: t("theme.dark"), value: "dark" as const },
+    { icon: Laptop2, label: t("theme.system"), value: "system" as const },
+  ];
 
   return (
     <div className={`theme-toggle ${compact ? "theme-toggle-compact" : ""} ${className}`.trim()}>

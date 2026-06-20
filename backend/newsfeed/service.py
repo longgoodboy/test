@@ -310,6 +310,10 @@ def _cache_valid() -> bool:
     return isinstance(expires_at, datetime) and expires_at > datetime.now(UTC)
 
 
+def _normalize_language(language: str | None) -> str:
+    return 'en' if str(language or '').lower().startswith('en') else 'vi'
+
+
 def _extract_candidate_words(article: dict[str, str]) -> list[str]:
     corpus = f"{article.get('title', '')} {article.get('summary', '')}".lower()
     matches = re.findall(r"[a-z][a-z\-]{3,}", corpus)
@@ -326,7 +330,7 @@ def _extract_candidate_words(article: dict[str, str]) -> list[str]:
     return unique[:6]
 
 
-def _build_fallback_break_quest(article: dict[str, str]) -> dict[str, object]:
+def _build_fallback_break_quest(article: dict[str, str], language: str = 'vi') -> dict[str, object]:
     title = article.get('title', 'Break Quest')
     summary = article.get('summary', '').strip() or title
     words = _extract_candidate_words(article)
@@ -382,9 +386,13 @@ def _normalize_mistral_content(content: object) -> str:
     return ''
 
 
-def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
+def _request_mistral_break_quest(article: dict[str, str], language: str = 'vi') -> dict[str, object]:
     if not settings.mistral_api_key:
         raise ValueError('Mistral API key is not configured.')
+
+    normalized_language = _normalize_language(language)
+    summary_instruction = 'Then summarize the article in Vietnamese' if normalized_language == 'vi' else 'Then summarize the article in English'
+    companion_language = 'Vietnamese' if normalized_language == 'vi' else 'English'
 
     endpoint = urljoin(settings.mistral_api_base.rstrip('/') + '/', MISTRAL_CHAT_COMPLETIONS_PATH.lstrip('/'))
     request_payload = {
@@ -395,9 +403,9 @@ def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
                 'content': (
                     'You are generating a Study Buddy break quest. '
                     'Return JSON only. First, generate a short English news excerpt (about 100-150 words) based on the provided article summary, write it like a real engaging news passage. Put this in the englishPassage field. '
-                    'Then summarize the article in Vietnamese, extract exactly 3 vocabulary items from your generated English excerpt, '
+                    f'{summary_instruction}, extract exactly 3 vocabulary items from your generated English excerpt, '
                     'create 1 to 3 multiple choice questions grounded only in the generated excerpt to test reading comprehension, '
-                    'and generate exactly 5 short, encouraging motivational lines in Vietnamese for the companionLines field.'
+                    f'and generate exactly 5 short, encouraging motivational lines in {companion_language} for the companionLines field.'
                 ),
             },
             {
@@ -459,8 +467,8 @@ def _request_mistral_break_quest(article: dict[str, str]) -> dict[str, object]:
     return json.loads(content)
 
 
-def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, object], source: str) -> dict[str, object]:
-    summary = str(payload.get('summaryVi') or '').strip()
+def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, object], source: str, language: str = 'vi') -> dict[str, object]:
+    summary = str(payload.get('summaryVi') or payload.get('summary') or '').strip()
     english_passage = str(payload.get('englishPassage') or '').strip()
     if not english_passage:
         english_passage = summary # Fallback to summary if mistral forgets
@@ -484,7 +492,7 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
         if not isinstance(entry, dict):
             continue
         word = str(entry.get('word') or '').strip()
-        meaning_vi = str(entry.get('meaningVi') or '').strip()
+        meaning_vi = str(entry.get('meaningVi') or entry.get('meaning') or '').strip()
         example_en = str(entry.get('exampleEn') or '').strip()
         source_sentence = str(entry.get('sourceSentence') or '').strip() or article.get('summary', '')
         if not word or not meaning_vi or not example_en:
@@ -508,7 +516,7 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
         if len(normalized_options) < 2 or correct_index < 0 or correct_index >= len(normalized_options):
             continue
         question = str(entry.get('question') or '').strip()
-        explanation_vi = str(entry.get('explanationVi') or '').strip()
+        explanation_vi = str(entry.get('explanationVi') or entry.get('explanation') or '').strip()
         if not question or not explanation_vi:
             continue
         questions.append({
@@ -536,16 +544,16 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
     ).model_dump()
 
 
-def generate_break_quest(article: dict[str, str]) -> dict[str, object]:
+def generate_break_quest(article: dict[str, str], language: str | None = None) -> dict[str, object]:
     try:
-        raw_payload = _request_mistral_break_quest(article)
-        return _validate_break_quest_payload(article, raw_payload, source='llm')
+        raw_payload = _request_mistral_break_quest(article, language=_normalize_language(language))
+        return _validate_break_quest_payload(article, raw_payload, source='llm', language=_normalize_language(language))
     except Exception as e:
         print(f"Failed to generate break quest: {e}")
-        return _build_fallback_break_quest(article)
+        return _build_fallback_break_quest(article, language=_normalize_language(language))
 
 
-def _fallback_motivational_lines() -> list[str]:
+def _fallback_motivational_lines(language: str = 'vi') -> list[str]:
     return [
         "C? l?n nh?! M?i ng?y h?c th?m m?t ch?t x?u th?i l? gi?i l?m r?i.",
         "H?y c? b??c ?i, d? ch?m nh?ng ch?c ch?n b?n s? t?i ??ch.",
@@ -560,8 +568,9 @@ def _fallback_motivational_lines() -> list[str]:
     ]
 
 
-def generate_motivational_lines() -> list[str]:
-    fallback_lines = _fallback_motivational_lines()
+def generate_motivational_lines(language: str | None = None) -> list[str]:
+    normalized_language = _normalize_language(language)
+    fallback_lines = _fallback_motivational_lines(language=normalized_language)
     if not settings.mistral_api_key:
         return fallback_lines
     endpoint = urljoin(settings.mistral_api_base.rstrip('/') + '/', MISTRAL_CHAT_COMPLETIONS_PATH.lstrip('/'))
@@ -572,7 +581,7 @@ def generate_motivational_lines() -> list[str]:
                 'role': 'system',
                 'content': (
                     'You are generating motivational lines for a Study Buddy. '
-                    'Return JSON only. Generate exactly 10 short, encouraging motivational lines in Vietnamese.'
+                    f'Return JSON only. Generate exactly 10 short, encouraging motivational lines in {"Vietnamese" if normalized_language == "vi" else "English"}.'
                 ),
             },
             {
@@ -645,3 +654,5 @@ def get_newsfeed(limit: int = 8) -> dict[str, object]:
     _CACHE['items'] = items
     _CACHE['expires_at'] = datetime.now(UTC) + CACHE_TTL
     return NewsfeedResponse(items=items[:safe_limit]).model_dump()
+
+

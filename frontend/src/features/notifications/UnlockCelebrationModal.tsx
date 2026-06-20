@@ -1,4 +1,5 @@
 import { Coins, Gift, Sparkles, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 type UnlockCelebrationModalProps = {
@@ -24,6 +25,7 @@ export function UnlockCelebrationModal({
   open,
   targetUrl,
 }: UnlockCelebrationModalProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   if (!open) return null;
@@ -38,7 +40,7 @@ export function UnlockCelebrationModal({
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(251,191,36,0.14),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.10),transparent_30%)]" />
 
         <button
-          aria-label="Đóng chúc mừng"
+          aria-label={t("notifications.unlock.close")}
           className="absolute right-4 top-4 z-20 grid h-9 w-9 place-items-center rounded-xl border border-border/70 bg-card/88 text-muted-foreground shadow-sm transition hover:border-primary/20 hover:text-foreground"
           onClick={onClose}
           type="button"
@@ -53,24 +55,20 @@ export function UnlockCelebrationModal({
             </div>
 
             <div className="min-w-0 pt-0.5">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-amber-600 dark:text-amber-300">
-                Mở khóa thành công
-              </p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-amber-600 dark:text-amber-300">{t("notifications.unlock.success")}</p>
               <h2 className="mt-2 text-[1.55rem] font-black leading-[1.15] text-foreground sm:text-[1.8rem]">
-                Chúc mừng! Bạn đã sở hữu {itemName}
+                {t("notifications.unlock.congrats", { itemName })}
               </h2>
             </div>
           </div>
 
           <p className="mt-4 max-w-[38ch] text-[0.95rem] font-semibold leading-6 text-muted-foreground">
-            {itemKindLabel[itemKind]} mới đã được thêm vào tài khoản của bạn. Thông báo này cũng đã được lưu trên header để bạn có thể xem lại bất cứ lúc nào.
+            {t("notifications.unlock.description", { itemKind: itemKindLabel[itemKind] })}
           </p>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-[1.2rem] border border-border/75 bg-muted/55 px-4 py-3.5 shadow-sm backdrop-blur">
-              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">
-                Vật phẩm
-              </p>
+              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">{t("notifications.unlock.item")}</p>
               <div className="mt-2 flex items-center gap-2.5 text-foreground">
                 <div className="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/12 text-amber-500 dark:bg-amber-400/16 dark:text-amber-300">
                   <Sparkles size={16} />
@@ -80,14 +78,12 @@ export function UnlockCelebrationModal({
             </div>
 
             <div className="rounded-[1.2rem] border border-border/75 bg-muted/55 px-4 py-3.5 shadow-sm backdrop-blur">
-              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">
-                Chi phí
-              </p>
+              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">{t("notifications.unlock.cost")}</p>
               <div className="mt-2 flex items-center gap-2.5 text-foreground">
                 <div className="grid h-8 w-8 place-items-center rounded-xl bg-sky-500/12 text-sky-500 dark:bg-sky-400/16 dark:text-sky-300">
                   <Coins size={16} />
                 </div>
-                <span className="text-[0.98rem] font-black leading-5">{cost} xu</span>
+                <span className="text-[0.98rem] font-black leading-5">{t("notifications.unlock.costValue", { cost })}</span>
               </div>
             </div>
           </div>
@@ -101,14 +97,10 @@ export function UnlockCelebrationModal({
               }}
               type="button"
             >
-              Dùng ngay
+              {t("notifications.unlock.useNow")}
             </button>
-            <button
-              className="secondary-button h-12 rounded-2xl px-5 text-sm font-black"
-              onClick={onClose}
-              type="button"
-            >
-              Để sau
+            <button className="secondary-button h-12 rounded-2xl px-5 text-sm font-black" onClick={onClose} type="button">
+              {t("notifications.unlock.later")}
             </button>
           </div>
         </div>

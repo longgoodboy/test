@@ -1,9 +1,13 @@
+import { useTranslation } from "react-i18next";
+
 type StudyBuddyLogoProps = {
   compact?: boolean;
   className?: string;
 };
 
 export function StudyBuddyLogo({ compact = false, className = "" }: StudyBuddyLogoProps) {
+  const { t } = useTranslation();
+
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <div className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[1.2rem] bg-card shadow-[0_14px_35px_rgba(37,99,235,0.18)]">
@@ -52,7 +56,7 @@ export function StudyBuddyLogo({ compact = false, className = "" }: StudyBuddyLo
           <h1 className="text-[1.6rem] font-black leading-none text-foreground">
             Buddy <span className="text-blue-500">Study</span>
           </h1>
-          <p className="mt-1 text-sm font-semibold text-muted-foreground">Học vui hơn, tiến bộ rõ hơn</p>
+          <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("common.tagline")}</p>
         </div>
       ) : null}
     </div>

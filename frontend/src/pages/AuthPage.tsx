@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { ArrowRight, LockKeyhole, Mail, ShieldCheck, Sparkles, Ticket, UserRound } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
@@ -9,7 +10,7 @@ import { saveVerificationSession } from "./VerifyEmailPage";
 
 type AuthMode = "login" | "register";
 
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown, fallback: string) {
   if (isAxiosError(error)) {
     const message = error.response?.data?.message;
     if (typeof message === "string") return message;
@@ -17,13 +18,8 @@ function getErrorMessage(error: unknown) {
     if (typeof detail === "string") return detail;
   }
   if (error instanceof Error) return error.message;
-  return "Chưa kết nối được máy chủ. Hãy thử lại sau.";
+  return fallback;
 }
-
-const authTabs: { id: AuthMode; label: string }[] = [
-  { id: "login", label: "Đăng nhập" },
-  { id: "register", label: "Tạo tài khoản" },
-];
 
 function getRedirectTarget(state: unknown) {
   const from = (state as { from?: unknown } | null)?.from;
@@ -31,6 +27,7 @@ function getRedirectTarget(state: unknown) {
 }
 
 export function AuthPage() {
+  const { t } = useTranslation();
   const { login, register, continueAsGuest, mode } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,6 +39,11 @@ export function AuthPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const authTabs: { id: AuthMode; label: string }[] = [
+    { id: "login", label: t("auth.login") },
+    { id: "register", label: t("auth.register") },
+  ];
 
   if (mode !== "signed_out") {
     return <Navigate replace to={getRedirectTarget(location.state)} />;
@@ -73,7 +75,7 @@ export function AuthPage() {
           return;
         }
       }
-      setError(getErrorMessage(nextError));
+      setError(getErrorMessage(nextError, t("auth.connectError")));
     } finally {
       setIsSubmitting(false);
     }
@@ -100,25 +102,23 @@ export function AuthPage() {
             <div className="mt-12">
               <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-black text-accent shadow-sm">
                 <Sparkles size={16} />
-                Phiên học hôm nay
+                {t("auth.todaySession")}
               </p>
-              <h1 className="mt-5 max-w-md text-5xl font-black leading-[1.02] text-foreground">Vào học nhanh, lưu tiến độ gọn.</h1>
-              <p className="mt-4 max-w-md text-base font-semibold leading-7 text-muted-foreground">
-                Đăng nhập để đồng bộ nhiệm vụ, quiz, buddy và hồ sơ học tập trên cùng một tài khoản.
-              </p>
+              <h1 className="mt-5 max-w-md text-5xl font-black leading-[1.02] text-foreground">{t("auth.heroTitle")}</h1>
+              <p className="mt-4 max-w-md text-base font-semibold leading-7 text-muted-foreground">{t("auth.heroDescription")}</p>
             </div>
 
             <div className="mt-10 grid grid-cols-3 gap-3">
               <div className="auth-metric">
-                <p>XP</p>
+                <p>{t("auth.metrics.xp")}</p>
                 <strong>2.450</strong>
               </div>
               <div className="auth-metric">
-                <p>Streak</p>
-                <strong>9 ngày</strong>
+                <p>{t("auth.metrics.streak")}</p>
+                <strong>{t("common.day", { count: 9 })}</strong>
               </div>
               <div className="auth-metric">
-                <p>Quiz</p>
+                <p>{t("auth.metrics.quiz")}</p>
                 <strong>84%</strong>
               </div>
             </div>
@@ -134,8 +134,8 @@ export function AuthPage() {
 
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-black uppercase text-accent">{authMode === "login" ? "Chào mừng trở lại" : "Tạo hồ sơ học tập"}</p>
-                <h2 className="mt-2 text-3xl font-black text-foreground">{authMode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</h2>
+                <p className="text-sm font-black uppercase text-accent">{authMode === "login" ? t("auth.welcomeBack") : t("auth.createProfile")}</p>
+                <h2 className="mt-2 text-3xl font-black text-foreground">{authMode === "login" ? t("auth.login") : t("auth.register")}</h2>
               </div>
               <div className="grid h-12 w-12 place-items-center rounded-xl bg-muted text-accent">
                 <ShieldCheck size={24} />
@@ -163,7 +163,7 @@ export function AuthPage() {
             <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
               <div>
                 <label className="text-sm font-black text-foreground" htmlFor="email">
-                  Email
+                  {t("auth.email")}
                 </label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-4 top-[1.15rem] text-muted-foreground" size={18} />
@@ -181,7 +181,7 @@ export function AuthPage() {
 
               <div>
                 <label className="text-sm font-black text-foreground" htmlFor="password">
-                  Mật khẩu
+                  {t("auth.password")}
                 </label>
                 <div className="relative">
                   <LockKeyhole className="pointer-events-none absolute left-4 top-[1.15rem] text-muted-foreground" size={18} />
@@ -190,7 +190,7 @@ export function AuthPage() {
                     id="password"
                     minLength={8}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Tối thiểu 8 ký tự"
+                    placeholder={t("auth.passwordPlaceholder")}
                     required
                     type="password"
                     value={password}
@@ -202,12 +202,12 @@ export function AuthPage() {
 
               <button className="primary-button w-full rounded-xl py-3.5" disabled={isSubmitting} type="submit">
                 <UserRound size={18} />
-                {isSubmitting ? "Đang xử lý..." : authMode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
+                {isSubmitting ? t("auth.processing") : authMode === "login" ? t("auth.login") : t("auth.register")}
               </button>
 
               <button className="secondary-button w-full rounded-xl py-3" onClick={handleGuest} type="button">
                 <Ticket size={18} />
-                Vào thử với Guest Pass
+                {t("auth.guestEntry")}
                 <ArrowRight size={17} />
               </button>
             </form>

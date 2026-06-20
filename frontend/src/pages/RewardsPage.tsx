@@ -1,5 +1,6 @@
 import { Award, BadgeCheck, CheckCircle2, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card } from "../components/Card";
 import { useBuddyRoomPreferences } from "../components/buddy/useBuddyRoomPreferences";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
@@ -18,6 +19,8 @@ type RewardItem = {
 };
 
 export function RewardsPage() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const { isRewardEquipped, setChasamSkinId } = useBuddyRoomPreferences();
   const { stats } = useUserStats();
   const [rewards, setRewards] = useState<RewardItem[]>([]);
@@ -44,13 +47,13 @@ export function RewardsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-black text-foreground">Thành tích</h1>
+          <h1 className="text-3xl font-black text-foreground">{t("rewards.title")}</h1>
           <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
-            Nơi lưu trữ badge, item và các phần thưởng bạn đã mở trong Buddy Study.
+            {t("rewards.description")}
           </p>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card px-5 py-3 font-black text-brand-700 shadow-sm dark:text-violet-200">
-          {(stats?.coins ?? 0).toLocaleString("vi-VN")} xu
+          {t("rewards.coins", { value: (stats?.coins ?? 0).toLocaleString(locale) })}
         </div>
       </div>
 
@@ -58,8 +61,8 @@ export function RewardsPage() {
         <div className="flex items-center gap-3">
           <BadgeCheck className="text-brand-700 dark:text-violet-200" size={22} />
           <div>
-            <h2 className="text-2xl font-black text-foreground">Badge và vật phẩm</h2>
-            <p className="text-sm font-semibold text-muted-foreground">Kho phần thưởng hiện có của Buddy Study.</p>
+            <h2 className="text-2xl font-black text-foreground">{t("rewards.badgeTitle")}</h2>
+            <p className="text-sm font-semibold text-muted-foreground">{t("rewards.badgeDescription")}</p>
           </div>
         </div>
 
@@ -68,7 +71,7 @@ export function RewardsPage() {
             const Icon = Award;
             const isEquipped = isRewardEquipped(reward.id);
             const canEquip = reward.id === "chasam-maneki" && reward.unlocked;
-            const title = reward.name ?? reward.title ?? "Phần thưởng";
+            const title = reward.name ?? reward.title ?? t("rewards.defaultTitle");
             const price = reward.price ?? reward.rewardCoins ?? 100;
 
             return (
@@ -92,20 +95,20 @@ export function RewardsPage() {
                         : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
                     }`}
                   >
-                    {reward.unlocked ? "Đã mở khóa" : "Chưa mở khóa"}
+                    {reward.unlocked ? t("rewards.unlocked") : t("rewards.locked")}
                   </span>
                 </div>
 
                 <h2 className="mt-5 text-xl font-black text-foreground">{title}</h2>
-                <p className="mt-1 text-sm font-semibold capitalize text-muted-foreground">{reward.type ?? "badge"}</p>
+                <p className="mt-1 text-sm font-semibold capitalize text-muted-foreground">{reward.type ?? t("rewards.badgeTypeFallback")}</p>
                 <p className="mt-3 min-h-[72px] text-sm font-semibold leading-6 text-muted-foreground">
-                  {reward.description ?? "Phần thưởng sẽ được mở rộng thêm theo tiến trình của Buddy Room."}
+                  {reward.description ?? t("rewards.defaultDescription")}
                 </p>
 
                 {isEquipped ? (
                   <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-pink-500/12 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-pink-700 dark:text-pink-300">
                     <CheckCircle2 size={14} />
-                    Đang trang bị
+                    {t("rewards.equipped")}
                   </div>
                 ) : null}
 
@@ -123,17 +126,17 @@ export function RewardsPage() {
                         ? (
                             <>
                               <Sparkles size={18} />
-                              Đang trang bị
+                              {t("rewards.equipped")}
                             </>
                           )
                         : (
                             <>
                               <Sparkles size={18} />
-                              Trang bị skin
+                              {t("rewards.equipSkin")}
                             </>
                           )
-                      : "Đang sở hữu"
-                    : `Mở khóa ${price} xu`}
+                      : t("rewards.owned")
+                    : t("rewards.unlockWithCoins", { price })}
                 </button>
               </Card>
             );

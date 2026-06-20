@@ -1,42 +1,23 @@
-import { motion } from "framer-motion";
+﻿import { motion } from "framer-motion";
 import { ArrowRight, Bot, Brain, CheckCircle2, ClipboardList, Sparkles, Star, Trophy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { BuddyAvatar } from "../components/BuddyAvatar";
-import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
-import { Card, GradientCard } from "../components/Card";
 import { GuestAuthPromptModal } from "../components/GuestAuthPromptModal";
 import { ProgressBar } from "../components/ProgressBar";
 import { QuestCard } from "../components/QuestCard";
+import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
+import { Card, GradientCard } from "../components/Card";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
+import { localizeMissionText } from "../i18n/contentLocalization";
 import { getDashboard } from "../services/dashboardApi";
 import type { DashboardData, Mission } from "../services/types";
 
-const loopSteps = [
-  {
-    title: "1. Làm quiz",
-    text: "Trả lời câu hỏi để kiểm tra kiến thức.",
-    icon: ClipboardList,
-  },
-  {
-    title: "2. Nhận XP & coin",
-    text: "Phần thưởng giúp bạn duy trì động lực.",
-    icon: Star,
-  },
-  {
-    title: "3. Mở khóa Buddy",
-    text: "Buddy nhận năng lượng theo tiến độ học.",
-    icon: Sparkles,
-  },
-  {
-    title: "4. AI gợi ý học tiếp",
-    text: "Lộ trình cá nhân hóa theo điểm mạnh/yếu.",
-    icon: Bot,
-  },
-];
-
 export function DashboardPage() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const { mode } = useAuth();
   const { stats } = useUserStats();
   const navigate = useNavigate();
@@ -44,6 +25,41 @@ export function DashboardPage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(mode !== "guest");
   const [showGuestBuddyPrompt, setShowGuestBuddyPrompt] = useState(false);
+
+  const loopSteps = useMemo(
+    () => [
+      {
+        title: t("dashboard.loop.quizTitle"),
+        text: t("dashboard.loop.quizText"),
+        icon: ClipboardList,
+      },
+      {
+        title: t("dashboard.loop.rewardTitle"),
+        text: t("dashboard.loop.rewardText"),
+        icon: Star,
+      },
+      {
+        title: t("dashboard.loop.unlockTitle"),
+        text: t("dashboard.loop.unlockText"),
+        icon: Sparkles,
+      },
+      {
+        title: t("dashboard.loop.aiTitle"),
+        text: t("dashboard.loop.aiText"),
+        icon: Bot,
+      },
+    ],
+    [t],
+  );
+
+  const featureCards = useMemo(
+    () => [
+      ["dashboard.features.quizTitle", "dashboard.features.quizText", ClipboardList],
+      ["dashboard.features.gamificationTitle", "dashboard.features.gamificationText", Trophy],
+      ["dashboard.features.mentorTitle", "dashboard.features.mentorText", Bot],
+    ] as const,
+    [],
+  );
 
   useEffect(() => {
     if (mode === "guest") {
@@ -75,14 +91,14 @@ export function DashboardPage() {
   const displayedBuddy = dashboard?.currentBuddy ?? activeBuddy;
 
   if (isLoading) {
-    return <Card className="p-6 text-center font-black text-foreground">Đang tải dashboard...</Card>;
+    return <Card className="p-6 text-center font-black text-foreground">{t("dashboard.loading")}</Card>;
   }
 
   return (
     <div className="grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
       {showGuestBuddyPrompt ? (
         <GuestAuthPromptModal
-          description="Bạn cần đăng nhập hoặc nâng cấp Guest Pass để vào phòng Buddy. Guest Pass hiện chỉ được xem trước giao diện."
+          description={t("dashboard.guestPrompt")}
           onClose={() => setShowGuestBuddyPrompt(false)}
         />
       ) : null}
@@ -95,22 +111,22 @@ export function DashboardPage() {
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
           <div className="absolute bottom-0 right-12 hidden h-56 w-56 rounded-full bg-brand-200/40 blur-3xl lg:block" />
-          <div className="absolute right-12 top-8 hidden text-3xl text-amber-400 lg:block">✦</div>
+          <div className="absolute right-12 top-8 hidden text-3xl text-amber-400 lg:block">âœ¦</div>
           <div className="relative grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center 2xl:grid-cols-[minmax(0,1fr)_330px]">
             <div className="min-w-0">
               <span className="soft-chip">
                 <Brain size={16} />
-                AI Study Buddy
+                {t("dashboard.heroChip")}
               </span>
               <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight text-foreground md:text-5xl xl:text-6xl">
-                Học cùng <span className="text-brand-700">AI companion</span>
+                {t("dashboard.heroTitlePrefix")} <span className="text-brand-700">{t("dashboard.heroTitleAccent")}</span>
               </h1>
               <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-                Học tập hiệu quả hơn nhờ buddy AI đáng yêu nhưng vẫn chuyên nghiệp. Làm quiz, nhận thưởng, nuôi buddy và nhận gợi ý học tiếp theo tiến độ của bạn.
+                {t("dashboard.heroDescription")}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link className="primary-button" data-onboarding="home-start-quiz" to="/quiz">
-                  Làm quiz ngay
+                  {t("dashboard.startQuiz")}
                   <ArrowRight size={18} />
                 </Link>
                 <button
@@ -119,7 +135,7 @@ export function DashboardPage() {
                   onClick={() => navigate("/buddy-room")}
                   type="button"
                 >
-                  Vào phòng buddy
+                  {t("dashboard.enterBuddyRoom")}
                 </button>
               </div>
             </div>
@@ -137,7 +153,7 @@ export function DashboardPage() {
         </motion.section>
 
         <Card className="p-6">
-          <h2 className="text-center text-2xl font-black text-foreground">Vòng lặp học tập & nuôi buddy</h2>
+          <h2 className="text-center text-2xl font-black text-foreground">{t("dashboard.loopTitle")}</h2>
           <div className="mt-6 grid gap-4 lg:grid-cols-4">
             {loopSteps.map((step, index) => {
               const Icon = step.icon;
@@ -159,15 +175,11 @@ export function DashboardPage() {
         </Card>
 
         <section className="grid gap-5 md:grid-cols-3">
-          {[
-            ["Quiz", "Hệ thống quiz theo trình độ, giúp bạn ôn luyện và ghi nhớ hiệu quả.", ClipboardList],
-            ["Gamification", "XP, coin, huy hiệu, streak và phần thưởng giúp duy trì động lực.", Trophy],
-            ["AI Mentor", "AI hiểu tiến độ, phân tích điểm yếu và gợi ý bài học phù hợp.", Bot],
-          ].map(([title, text, Icon]) => (
-            <GradientCard className="p-6" key={String(title)}>
+          {featureCards.map(([titleKey, textKey, Icon]) => (
+            <GradientCard className="p-6" key={titleKey}>
               <Icon className="text-brand-700" size={34} />
-              <h3 className="mt-4 text-xl font-black text-brand-800">{String(title)}</h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{String(text)}</p>
+              <h3 className="mt-4 text-xl font-black text-brand-800">{t(titleKey)}</h3>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{t(textKey)}</p>
             </GradientCard>
           ))}
         </section>
@@ -177,18 +189,24 @@ export function DashboardPage() {
         <Card className="p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-black text-foreground">Nhiệm vụ mỗi ngày</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Cập nhật sau: 10:15:30</p>
+              <h2 className="text-2xl font-black text-foreground">{t("dashboard.dailyMissions")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("dashboard.refreshAfter", { time: "10:15:30" })}</p>
             </div>
             <CheckCircle2 className="text-emerald-500" size={30} />
           </div>
           <div className="mt-5 space-y-4">
             {dailyQuests.map((quest) => (
-              <QuestCard icon={ClipboardList} key={quest.id} {...quest} />
+              <QuestCard
+                {...quest}
+                description={localizeMissionText(quest.description, i18n.language)}
+                icon={ClipboardList}
+                key={quest.id}
+                title={localizeMissionText(quest.title, i18n.language)}
+              />
             ))}
           </div>
           <Link className="secondary-button primary-soft mt-5 w-full border-transparent text-brand-700 dark:text-violet-200" to="/missions">
-            Xem tất cả nhiệm vụ
+            {t("dashboard.viewAllMissions")}
             <ArrowRight size={18} />
           </Link>
         </Card>
@@ -196,26 +214,26 @@ export function DashboardPage() {
         <Card className="p-6" data-onboarding="dashboard-progress">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-black text-foreground">Tiến độ của bạn</h2>
+              <h2 className="text-2xl font-black text-foreground">{t("dashboard.yourProgress")}</h2>
               <Link className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-brand-700" to="/progress">
-                Xem chi tiết <ArrowRight size={15} />
+                {t("dashboard.viewDetails")} <ArrowRight size={15} />
               </Link>
             </div>
             <BuddyAvatar
-                emoji={displayedBuddy.emoji}
-                fallbackImage={displayedBuddy.fallbackImage}
-                gradient={displayedBuddy.gradient}
-                size="sm"
-                variant={displayedBuddy.id as any}
-              />
+              emoji={displayedBuddy.emoji}
+              fallbackImage={displayedBuddy.fallbackImage}
+              gradient={displayedBuddy.gradient}
+              size="sm"
+              variant={displayedBuddy.id as any}
+            />
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-muted p-4">
-              <p className="text-sm font-bold text-muted-foreground">Tổng XP</p>
-              <p className="mt-1 text-3xl font-black text-foreground">{(dashboardUser.totalXp ?? dashboardUser.xp ?? 0).toLocaleString("vi-VN")}</p>
+              <p className="text-sm font-bold text-muted-foreground">{t("common.totalXp")}</p>
+              <p className="mt-1 text-3xl font-black text-foreground">{(dashboardUser.totalXp ?? dashboardUser.xp ?? 0).toLocaleString(locale)}</p>
             </div>
             <div className="rounded-2xl bg-muted p-4">
-              <p className="text-sm font-bold text-muted-foreground">Cấp hiện tại</p>
+              <p className="text-sm font-bold text-muted-foreground">{t("common.currentLevel")}</p>
               <p className="mt-1 text-3xl font-black text-foreground">Lv. {dashboardUser.level}</p>
             </div>
           </div>
@@ -238,8 +256,8 @@ export function DashboardPage() {
               variant={displayedBuddy.id as any}
             />
             <div>
-              <h3 className="font-black text-foreground">Bạn đang làm rất tốt!</h3>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">Cố gắng thêm một chút nữa để đạt mục tiêu tuần này nhé.</p>
+              <h3 className="font-black text-foreground">{t("dashboard.encouragementTitle")}</h3>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("dashboard.encouragementText")}</p>
             </div>
           </div>
         </GradientCard>
@@ -247,3 +265,5 @@ export function DashboardPage() {
     </div>
   );
 }
+
+

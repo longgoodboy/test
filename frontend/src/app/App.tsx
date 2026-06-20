@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { OnboardingProvider } from "../features/onboarding";
@@ -19,11 +20,13 @@ const Buddy3DPage = lazy(() => import("../pages/Buddy3DPage").then((module) => (
 const BuddyRoomPage = lazy(() => import("../pages/BuddyRoomPage").then((module) => ({ default: module.BuddyRoomPage })));
 
 function RouteFallback() {
+  const { t } = useTranslation();
+
   return (
     <div className="grid min-h-screen place-items-center bg-[#f7f8fc] px-4">
       <div className="app-card p-6 text-center">
-        <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-500">Buddy Study</p>
-        <p className="mt-2 text-xl font-black">Đang tải trải nghiệm 3D...</p>
+        <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-500">{t("common.appName")}</p>
+        <p className="mt-2 text-xl font-black">{t("routeFallback.loading3d")}</p>
       </div>
     </div>
   );
@@ -36,13 +39,14 @@ type NavigatorConnection = {
 function ProtectedApp() {
   const { mode, isLoading } = useAuth();
   const location = useLocation();
+  const { t } = useTranslation();
 
   if (isLoading) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f7f8fc] px-4">
         <div className="app-card p-6 text-center">
-          <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-500">Buddy Study</p>
-          <p className="mt-2 text-xl font-black">Đang kiểm tra phiên học...</p>
+          <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-500">{t("common.appName")}</p>
+          <p className="mt-2 text-xl font-black">{t("authState.checkingSession")}</p>
         </div>
       </div>
     );

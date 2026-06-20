@@ -1,4 +1,5 @@
 import { Flame, Lock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 const weekLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -27,6 +28,7 @@ function buildWeekProgress(streak: number) {
 }
 
 export function StreakPopover({ streak }: { streak: number }) {
+  const { t } = useTranslation();
   const weekProgress = buildWeekProgress(streak);
   const completedDays = weekProgress.filter((day) => day.completed).length;
   const progressWidth = `${Math.max((completedDays / 7) * 100, streak > 0 ? 14 : 0)}%`;
@@ -38,10 +40,8 @@ export function StreakPopover({ streak }: { streak: number }) {
           <Flame size={22} />
         </div>
         <div className="min-w-0">
-          <p className="text-xl font-black text-foreground">{streak} ngày streak</p>
-          <p className="mt-1 text-sm font-semibold leading-6 text-muted-foreground">
-            Học mỗi ngày ngay hôm nay để bắt đầu hoặc nối dài chuỗi streak của bạn.
-          </p>
+          <p className="text-xl font-black text-foreground">{t("streak.title", { count: streak })}</p>
+          <p className="mt-1 text-sm font-semibold leading-6 text-muted-foreground">{t("streak.description")}</p>
         </div>
       </div>
 
@@ -84,10 +84,8 @@ export function StreakPopover({ streak }: { streak: number }) {
             <Lock size={18} />
           </div>
           <div>
-            <p className="text-sm font-black text-foreground">Hội Streak</p>
-            <p className="mt-1 text-sm font-semibold leading-6 text-muted-foreground">
-              Đạt 7 ngày streak để gia nhập Hội Streak và nhận những phần thưởng độc quyền.
-            </p>
+            <p className="text-sm font-black text-foreground">{t("streak.clubTitle")}</p>
+            <p className="mt-1 text-sm font-semibold leading-6 text-muted-foreground">{t("streak.clubDescription")}</p>
           </div>
         </div>
       </div>
@@ -96,7 +94,7 @@ export function StreakPopover({ streak }: { streak: number }) {
         className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-emerald-500 text-sm font-black uppercase tracking-[0.06em] text-white transition hover:bg-emerald-600"
         to="/achievements"
       >
-        Xem thêm
+        {t("streak.viewMore")}
       </Link>
     </div>
   );

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { BuddyBreakModePanel } from "../components/buddy/BuddyBreakModePanel";
@@ -37,6 +38,7 @@ import { useCompanionModelStore } from "../components/buddy/useCompanionModelSto
 import { useOwner2BuddyRoomExperience } from "../components/buddy/useOwner2BuddyRoomExperience";
 import { NotificationPermissionCard } from "../features/notifications/NotificationPermissionCard";
 import { StudyReminderSettings } from "../features/notifications/StudyReminderSettings";
+import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
 import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
 import type { ApiUser, QuizAttempt, BreakQuest, BreakQuestResult } from "../services/types";
@@ -48,7 +50,7 @@ import { fetchMotivationalLines, type ApiNewsfeedItem } from "../services/newsfe
 const chasamSkins = [
   {
     chip: "Starter",
-    description: "Ban goc de giu room gon va nhan vat ro nhat.",
+    description: "Bản gốc gọn gàng, nhẹ nhàng và hợp với không gian phòng học.",
     id: "default",
     image: "/buddies/chasam/icon.png",
     label: "Classic Chasam",
@@ -56,7 +58,7 @@ const chasamSkins = [
   },
   {
     chip: "Reward",
-    description: "Skin reward de test flow mo khoa va trang bi ngay trong room.",
+    description: "Skin reward ấm áp, nổi bật vừa đủ và hợp với không gian học trong room.",
     id: "maneki",
     image: "/buddies/skinchasam/140maneki/icon.png",
     label: "Maneki Gift",
@@ -333,6 +335,8 @@ function pickNextMotivationalLine(queue: string[], lastShown: string | null): { 
 }
 
 export function BuddyRoomPage() {
+  const { t, i18n } = useTranslation();
+  const currentLanguage = i18n.language.startsWith("en") ? "en" : "vi";
   const location = useLocation();
   const navigate = useNavigate();
   const { mode } = useAuth();
@@ -382,7 +386,21 @@ export function BuddyRoomPage() {
   const lastShownMotivationalLineRef = useRef<string | null>(null);
   const motivationalLinesRequestInFlightRef = useRef(false);
 
-  const activeChasamSkin = chasamSkins.find((skin) => skin.id === preferences.chasamSkinId) ?? chasamSkins[0];
+  const chasamSkinsLocalized = useMemo(
+    () =>
+      chasamSkins.map((skin) => {
+        const localized = getLocalizedChasamSkinContent(skin.id, i18n.language);
+        return {
+          ...skin,
+          chip: localized?.chip ?? skin.chip,
+          description: localized?.description ?? skin.description,
+          label: localized?.label ?? skin.label,
+        };
+      }),
+    [i18n.language],
+  );
+  const activeChasamSkin =
+    chasamSkinsLocalized.find((skin) => skin.id === preferences.chasamSkinId) ?? chasamSkinsLocalized[0];
   const derived2DStateKey = useMemo(() => resolveDemoStateKey(demoStats), [demoStats]);
   const owner2Experience = useOwner2BuddyRoomExperience({
     activeBuddyId: activeBuddy.id,
@@ -418,7 +436,7 @@ export function BuddyRoomPage() {
   };
   const buddyRoomFallback = (
     <div className="overflow-hidden rounded-[1.85rem] border border-border/70 bg-card/60 p-6 text-sm font-semibold text-muted-foreground">
-      Đang tải Buddy Room 3D...
+      {t("buddy.room.loading3d")}
     </div>
   );
 
@@ -475,7 +493,7 @@ export function BuddyRoomPage() {
 
     motivationalLinesRequestInFlightRef.current = true;
     try {
-      const lines = await fetchMotivationalLines();
+      const lines = await fetchMotivationalLines(currentLanguage);
       const normalizedLines = normalizeMotivationalLines(lines);
       if (normalizedLines.length > 0) {
         syncMotivationalQueue(shuffleMotivationalLines(normalizedLines));
@@ -654,7 +672,7 @@ export function BuddyRoomPage() {
 
     try {
       import("../services/newsfeedApi").then(({ generateBreakQuest }) => {
-        generateBreakQuest(article).then(quest => {
+        generateBreakQuest(article, currentLanguage).then(quest => {
           setGeneratedBreakQuest(quest);
           setCompanionLine({
             cta: "Break Quest Ready",
@@ -735,7 +753,7 @@ export function BuddyRoomPage() {
     setMotionNonce((value) => value + 1);
   };
 
-  const handleSkinSelect = (skin: (typeof chasamSkins)[number]) => {
+  const handleSkinSelect = (skin: (typeof chasamSkinsLocalized)[number]) => {
     if (isQuizLocked) {
       nudgeQuizLock();
       return;
@@ -1122,14 +1140,14 @@ export function BuddyRoomPage() {
     <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">
       {isQuizLocked ? (
         <section className="rounded-[1.5rem] border border-sky-200 bg-sky-50 p-5 text-sky-950 shadow-soft">
-          <p className="text-xs font-black uppercase tracking-[0.14em]">Quiz đang mở</p>
-          <h2 className="mt-2 text-xl font-black">Buddy Room tạm khóa chơi tự do</h2>
+          <p className="text-xs font-black uppercase tracking-[0.14em]">{t("buddy.room.quizOpenBadge")}</p>
+          <h2 className="mt-2 text-xl font-black">{t("buddy.room.quizLockedTitle")}</h2>
           <p className="mt-2 text-sm font-semibold leading-6 text-sky-900/80">
-            Bạn đang làm quiz. Hãy bật Pomodoro break từ trang quiz để vào đây nghỉ ngắn với Buddy rồi app sẽ đưa bạn quay lại đúng bài đang làm dở.
+            {t("buddy.room.quizLockedDescription")}
           </p>
           <div className="mt-4">
             <Link className="primary-button" to="/quiz">
-              Quay lại quiz
+              {t("buddy.room.backToQuiz")}
             </Link>
           </div>
         </section>
@@ -1146,7 +1164,7 @@ export function BuddyRoomPage() {
                     {activeBuddy.name}
                   </h1>
                   <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground md:text-base">
-                    Đang hiển thị model 2D và background room 2D riêng của buddy này.
+                    {t("buddy.room.showing2dModel")}
                   </p>
                 </div>
               )}
@@ -1158,28 +1176,28 @@ export function BuddyRoomPage() {
                   type="button"
                 >
                   <Expand size={16} />
-                  <span className="hidden text-sm font-black md:inline">Phóng to</span>
+                  <span className="hidden text-sm font-black md:inline">{t("buddy.room.expand")}</span>
                 </button>
                 <Link className="secondary-button" to="/buddies">
-                  Đổi buddy
+                  {t("buddy.room.changeBuddy")}
                 </Link>
               <Link className="secondary-button" to="/buddy-3d">
-                Mở cửa hàng
+                {t("buddy.room.openStore")}
                 <ArrowRight size={16} />
               </Link>
               {isUsingBuddy3D ? (
                 <button className="primary-button" onClick={disableBuddy3D} type="button">
-                  Tắt Buddy 3D
+                  {t("buddy.room.turnOff3d")}
                 </button>
               ) : hasSavedBuddy3D ? (
                 <button className="primary-button" onClick={enableBuddy3D} type="button">
-                  Bật lại Buddy 3D
+                  {t("buddy.room.turnOn3d")}
                 </button>
               ) : null}
               {isChasam2D ? (
                 <>
                   <button className="secondary-button disabled:opacity-55" disabled={isQuizLocked} onClick={() => setIsSkinTrayOpen((current) => !current)} type="button">
-                    <Palette size={16} /> Skin buddy
+                    <Palette size={16} /> {t("buddy.room.skinButton")}
                   </button>
                   <div className="flex flex-wrap gap-2 rounded-full border border-border/70 bg-card/72 px-2 py-2 shadow-sm">
                     {(Object.keys(chasamRoomThemes) as BuddyRoomBackgroundId[]).map((backgroundId) => {
@@ -1221,7 +1239,7 @@ export function BuddyRoomPage() {
                 </Suspense>
               ) : (
                 <div className="overflow-hidden rounded-[1.85rem] border border-border/70 bg-card/60 p-6 text-sm font-semibold text-muted-foreground">
-                  Đang hiển thị model 3D và background room 3D.
+                  {t("buddy.room.showing3dModel")}
                 </div>
               )}
 
@@ -1345,7 +1363,7 @@ export function BuddyRoomPage() {
                     </div>
 
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
-                      {chasamSkins.map((skin) => {
+                      {chasamSkinsLocalized.map((skin) => {
                         const active = skin.id === activeChasamSkin.id;
                         return (
                           <button
@@ -1411,7 +1429,7 @@ export function BuddyRoomPage() {
                   onClick={() => setIsStudyReminderUIHidden(false)}
                   type="button"
                 >
-                  Hiện lịch học
+                  {t("buddy.room.showReminders")}
                 </button>
               </div>
             ) : (
@@ -1422,7 +1440,7 @@ export function BuddyRoomPage() {
                     onClick={() => setIsStudyReminderUIHidden(true)}
                     type="button"
                   >
-                    Ẩn lịch học
+                    {t("buddy.room.hideReminders")}
                   </button>
                 </div>
                 <NotificationPermissionCard />
@@ -1431,12 +1449,12 @@ export function BuddyRoomPage() {
             )
           ) : (
             <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Lịch học</p>
+              <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("buddy.room.reminderLabel")}</p>
               <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
-                Đăng nhập để bật nhắc lịch học trên trình duyệt này.
+                {t("buddy.room.reminderGuestHint")}
               </p>
               <Link className="secondary-button mt-3 rounded-xl px-4 py-2 text-sm" to="/auth">
-                Đăng nhập
+                {t("auth.login")}
               </Link>
             </section>
           )}
@@ -1450,8 +1468,8 @@ export function BuddyRoomPage() {
             <section className="rounded-[1.5rem] border border-border/70 bg-card/90 p-4 shadow-soft" data-onboarding="buddy-mini-quiz">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Pomodoro mini quiz</p>
-                  <h2 className="mt-1 text-lg font-black text-foreground">Mini quiz</h2>
+                  <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("buddy.miniQuiz.title")}</p>
+                  <h2 className="mt-1 text-lg font-black text-foreground">{t("buddy.miniQuiz.label")}</h2>
                 </div>
                 <div className="grid h-10 w-10 place-items-center rounded-2xl bg-amber-100 text-amber-700">
                   <Brain size={18} />
@@ -1459,7 +1477,7 @@ export function BuddyRoomPage() {
               </div>
 
               <p className="mt-3 text-sm font-semibold leading-6 text-muted-foreground">
-                Khi đang trong timer break, bạn có thể làm một mini quiz nho nhỏ để lấy reward tương tác với Buddy và chuẩn bị tinh thần cho quiz tiếp theo.
+                {t("buddy.room.miniQuizHint")}
               </p>
 
               <div className="mt-4">
