@@ -931,29 +931,7 @@ export function BuddyRoomPage() {
         ))}
       </div>
 
-      <div className="grid gap-3">
-        <section className="rounded-[1.5rem] border border-border/70 bg-card/90 p-4 shadow-soft">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">News quest</p>
-              <h2 className="mt-1 text-lg font-black text-foreground">Newsfeed </h2>
-            </div>
-            <div className="grid h-10 w-10 place-items-center rounded-2xl bg-amber-100 text-amber-700">
-              <Trophy size={18} />
-            </div>
-          </div>
 
-          <div className="mt-4">
-            <BuddyNewsfeedPanel
-              feedItems={owner2Experience.feedItems}
-              feedState={owner2Experience.feedState}
-              maxItems={owner2Experience.newsfeedLayout.maxItems}
-              note={owner2Experience.newsfeedLayout.note}
-              onQuestAction={handleNewsfeedQuestAction}
-            />
-          </div>
-        </section>
-      </div>
     </>
   );
 
