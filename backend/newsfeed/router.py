@@ -14,9 +14,9 @@ def get_newsfeed(limit: int = Query(default=8, ge=1, le=20)):
 
 @router.post('/break-quest')
 def generate_break_quest(payload: BreakQuestRequest):
-    return ok(service.generate_break_quest(payload.article.model_dump()))
+    return ok(service.generate_break_quest(payload.article.model_dump(), language=payload.language))
 
 
 @router.get('/motivational-lines')
-def get_motivational_lines():
-    return ok(service.generate_motivational_lines())
+def get_motivational_lines(language: str = Query(default='vi')):
+    return ok(service.generate_motivational_lines(language=language))

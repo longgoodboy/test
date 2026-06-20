@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Clock3, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { BuddyAvatar } from "../components/BuddyAvatar";
@@ -20,6 +21,7 @@ import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz } from "../services/types";
 
 export function QuizPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { mode } = useAuth();
@@ -57,13 +59,13 @@ export function QuizPage() {
         setActiveQuestionIndex(0);
       })
       .catch(() => {
-        if (!cancelled) setError("Không tải được quiz. Hãy thử lại sau.");
+        if (!cancelled) setError(t("quiz.submitFailed"));
       });
 
     return () => {
       cancelled = true;
     };
-  }, [mode]);
+  }, [mode, t]);
 
   useEffect(() => {
     if (!quiz) return;
@@ -113,7 +115,7 @@ export function QuizPage() {
   async function handleSubmit() {
     if (!quiz) return;
     if (!allAnswered) {
-      setError("Bạn cần chọn đủ đáp án trước khi nộp bài.");
+      setError(t("quiz.needAllAnswers"));
       return;
     }
 
@@ -136,13 +138,13 @@ export function QuizPage() {
         clearActiveQuizPomodoroSession();
         try {
           await loadFreshQuiz();
-          setError("Quiz đã hết hạn, Buddy đã tạo quiz mới cho bạn.");
+          setError(t("quiz.expiredReloaded"));
         } catch {
-          setError("Quiz đã hết hạn và chưa tạo được quiz mới. Hãy thử lại sau.");
+          setError(t("quiz.expiredFailed"));
         }
         return;
       }
-      setError("Không nộp được quiz. Hãy thử lại sau.");
+      setError(t("quiz.submitFailed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -170,23 +172,23 @@ export function QuizPage() {
 
   function getQuizVoiceTitle(questionText: string) {
     if (!quizSpeech.isSupported) {
-      return "Trình duyệt không hỗ trợ đọc câu hỏi";
+      return t("quiz.voice.unsupported");
     }
     if (!quizSpeech.isVoiceEnabled) {
-      return "Quiz voice đang tắt";
+      return t("quiz.voice.disabled");
     }
     if (!questionText.trim()) {
-      return "Câu hỏi không có nội dung để đọc";
+      return t("quiz.voice.empty");
     }
-    return "Đọc câu hỏi";
+    return t("quiz.voice.readQuestion");
   }
 
   if (mode === "guest") {
-    return <Card className="p-6 text-center font-bold text-muted-foreground" data-onboarding="quiz-page">Đăng nhập để làm quiz thật và lưu XP/coin.</Card>;
+    return <Card className="p-6 text-center font-bold text-muted-foreground" data-onboarding="quiz-page">{t("quiz.guestMessage")}</Card>;
   }
 
   if (!quiz) {
-    return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">Đang tải quiz...</Card>;
+    return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
   }
 
   return (
@@ -194,9 +196,9 @@ export function QuizPage() {
       <Card className="p-6 md:p-8" data-onboarding="quiz-page">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="soft-chip">Grammar mission</span>
+            <span className="soft-chip">{t("quiz.grammarMission")}</span>
             <h1 className="mt-4 text-3xl font-black text-foreground">{quiz.title}</h1>
-            <p className="mt-2 text-muted-foreground">Chủ đề: {quiz.topic}</p>
+            <p className="mt-2 text-muted-foreground">{t("quiz.topic")}: {quiz.topic}</p>
           </div>
           <div className="primary-soft rounded-2xl px-4 py-3 text-right text-sm font-bold text-brand-700 dark:text-violet-200">
             <p>+{quiz.rewardXp} XP</p>
@@ -221,7 +223,7 @@ export function QuizPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-3">
                       <h2 className="min-w-0 flex-1 text-lg font-black text-foreground">
-                        Câu {index + 1}. {questionText}
+                        {t("quiz.question", { index: index + 1, text: questionText })}
                       </h2>
                       <QuizSpeechButton
                         disabled={isSpeechDisabled}
@@ -268,7 +270,7 @@ export function QuizPage() {
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Link className="secondary-button" to="/dashboard">
-            Quay lại
+            {t("common.back")}
           </Link>
           <button
             className="primary-button disabled:opacity-55"
@@ -277,7 +279,7 @@ export function QuizPage() {
             onClick={() => void handleSubmit()}
             type="button"
           >
-            {isSubmitting ? "Đang nộp..." : "Nộp bài"}
+            {isSubmitting ? t("quiz.submitting") : t("quiz.submit")}
             <ArrowRight size={18} />
           </button>
         </div>
@@ -303,10 +305,10 @@ export function QuizPage() {
         <Card className="p-6">
           <div className="flex items-center gap-3">
             <Sparkles className="text-brand-700" size={22} />
-            <h3 className="text-lg font-black text-foreground">Mục tiêu lần này</h3>
+            <h3 className="text-lg font-black text-foreground">{t("quiz.goalsTitle")}</h3>
           </div>
           <div className="mt-4 space-y-3">
-            {["Hoàn thành toàn bộ câu hỏi.", "Giữ độ chính xác trên 70%.", "Nhận XP và coin để nuôi buddy."].map((item) => (
+            {[t("quiz.goals.complete"), t("quiz.goals.accuracy"), t("quiz.goals.reward")].map((item) => (
               <div className="soft-tile flex gap-3 rounded-2xl p-3 text-sm font-semibold text-foreground" key={item}>
                 <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-500" size={16} />
                 {item}

@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { Crown, Flame, LogOut, Mail, RefreshCcw, ShieldCheck, Sparkles, Ticket, UserPlus, UserRound, Wallet } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useOnboarding } from "../features/onboarding";
@@ -12,34 +13,6 @@ import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
-const roleLabels = {
-  admin: "Quản trị viên",
-  teacher: "Giáo viên",
-  student: "Học sinh",
-  guest: "Guest Pass",
-};
-
-const roleCapabilities = {
-  admin: ["Quản lý tài khoản", "Cập nhật quyền", "Điều phối hệ thống"],
-  teacher: ["Theo dõi lớp", "Giao nhiệm vụ", "Xem tiến độ học sinh"],
-  student: ["Học và làm quiz", "Nhận XP", "Dùng AI mentor"],
-  guest: ["Xem dashboard", "Thử giao diện", "Nâng cấp thành tài khoản"],
-};
-
-function getErrorMessage(error: unknown) {
-  if (isAxiosError(error)) {
-    const message = error.response?.data?.message;
-    if (typeof message === "string") {
-      return message;
-    }
-    const detail = error.response?.data?.detail;
-    if (typeof detail === "string") {
-      return detail;
-    }
-  }
-  return "Chưa tạo được tài khoản. Hãy thử lại sau.";
-}
-
 function maskEmail(email: string) {
   const [local, domain] = email.split("@");
   if (!local || !domain) return email;
@@ -47,6 +20,7 @@ function maskEmail(email: string) {
 }
 
 export function ProfilePage() {
+  const { t } = useTranslation();
   const { user, mode, register, verifyEmail, logout } = useAuth();
   const { stats: liveStats } = useUserStats();
   const { startReplayOnboarding } = useOnboarding();
@@ -65,6 +39,26 @@ export function ProfilePage() {
     verificationSessionId: string;
   } | null>(null);
   const [stats, setStats] = useState<ApiUser | null>(null);
+  const isGuest = mode === "guest";
+
+  const capabilities = useMemo(() => {
+    const value = t(`profile.capabilities.${user?.role}`, { returnObjects: true });
+    return Array.isArray(value) ? value : [];
+  }, [t, user?.role]);
+
+  function getErrorMessage(errorValue: unknown) {
+    if (isAxiosError(errorValue)) {
+      const messageValue = errorValue.response?.data?.message;
+      if (typeof messageValue === "string") {
+        return messageValue;
+      }
+      const detail = errorValue.response?.data?.detail;
+      if (typeof detail === "string") {
+        return detail;
+      }
+    }
+    return t("profile.errors.createAccountFailed");
+  }
 
   async function refreshProfileStats() {
     if (isGuest) return;
@@ -96,10 +90,10 @@ export function ProfilePage() {
         setOtp("");
         setPassword("");
         setCooldown(RESEND_COOLDOWN_SECONDS);
-        setMessage("Mã OTP đã được gửi tới email của bạn. Nhập mã để hoàn tất nâng cấp.");
+        setMessage(t("profile.messages.upgradeOtpSent"));
         return;
       }
-      setMessage("Nâng cấp tài khoản thành công.");
+      setMessage(t("profile.messages.upgradeSuccess"));
     } catch (nextError) {
       setError(getErrorMessage(nextError));
     } finally {
@@ -117,7 +111,7 @@ export function ProfilePage() {
       await verifyEmail(upgradeVerification.verificationSessionId, otp);
       setUpgradeVerification(null);
       setOtp("");
-      setMessage("Nâng cấp tài khoản thành công. Hồ sơ học tập của bạn đã được kích hoạt.");
+      setMessage(t("profile.messages.verifySuccess"));
       navigate("/profile", { replace: true });
     } catch (nextError) {
       setError(getErrorMessage(nextError));
@@ -139,7 +133,7 @@ export function ProfilePage() {
       });
       setOtp("");
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setMessage("Mã OTP mới đã được gửi. Hãy kiểm tra email của bạn.");
+      setMessage(t("profile.messages.resendSuccess"));
     } catch (nextError) {
       setError(getErrorMessage(nextError));
     } finally {
@@ -151,9 +145,6 @@ export function ProfilePage() {
     logout();
     navigate("/auth", { replace: true });
   }
-
-  const isGuest = mode === "guest";
-  const capabilities = roleCapabilities[user.role];
 
   useEffect(() => {
     if (isGuest) return;
@@ -204,7 +195,7 @@ export function ProfilePage() {
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/78 px-3 py-1 text-sm font-black text-primary shadow-sm dark:bg-slate-900/72">
                 <ShieldCheck size={16} />
-                {roleLabels[user.role]}
+                {t(`roles.${user.role}`)}
               </p>
               <h1 className="mt-4 break-words text-3xl font-black tracking-tight text-foreground sm:text-4xl">{user.name}</h1>
               <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
@@ -212,7 +203,7 @@ export function ProfilePage() {
                 {user.email}
               </p>
               <div className="surface-accent mt-4 inline-flex rounded-full border border-border/60 px-4 py-2 text-sm font-black text-foreground">
-                {isGuest ? "Guest Pass đang bật" : "Session đã được xác thực"}
+                {isGuest ? t("profile.guestActive") : t("profile.verifiedSession")}
               </div>
             </div>
           </div>
@@ -230,7 +221,7 @@ export function ProfilePage() {
             </div>
             <div className="soft-tile rounded-2xl p-4">
               <Flame className="text-orange-500" size={20} />
-              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">Streak</p>
+              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">{t("common.streak")}</p>
               <p className="mt-1 text-2xl font-black text-foreground">{displayStreak}</p>
             </div>
           </div>
@@ -248,10 +239,10 @@ export function ProfilePage() {
                 <ShieldCheck size={24} />
               </div>
               <div>
-                <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">Xác thực email</p>
-                <h2 className="mt-1 text-2xl font-black">Nhập mã OTP</h2>
+                <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">{t("profile.verifyEmail")}</p>
+                <h2 className="mt-1 text-2xl font-black">{t("profile.enterOtp")}</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Chúng tôi đã gửi mã gồm 6 chữ số tới <span className="font-black text-foreground">{maskEmail(upgradeVerification.email)}</span>.
+                  {t("profile.otpSent", { email: maskEmail(upgradeVerification.email) })}
                 </p>
               </div>
               <input
@@ -269,11 +260,11 @@ export function ProfilePage() {
               />
               <button className="primary-button w-full" disabled={otp.length !== 6 || isVerifying} type="submit">
                 <ShieldCheck size={18} />
-                {isVerifying ? "Đang xác thực..." : "Xác nhận OTP"}
+                {isVerifying ? t("profile.verifying") : t("profile.confirmOtp")}
               </button>
               <button className="secondary-button w-full" disabled={cooldown > 0 || isResending} onClick={handleResendUpgradeOtp} type="button">
                 <RefreshCcw size={18} />
-                {isResending ? "Đang gửi..." : cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : "Gửi lại mã"}
+                {isResending ? t("profile.resending") : cooldown > 0 ? t("profile.resendAfter", { seconds: cooldown }) : t("profile.resendCode")}
               </button>
               <button
                 className="secondary-button w-full"
@@ -286,7 +277,7 @@ export function ProfilePage() {
                 }}
                 type="button"
               >
-                Quay lại nhập email
+                {t("profile.backToEmail")}
               </button>
             </form>
           ) : isGuest ? (
@@ -295,10 +286,10 @@ export function ProfilePage() {
                 <Ticket size={24} />
               </div>
               <div>
-                <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">Nâng cấp Guest Pass</p>
-                <h2 className="mt-1 text-2xl font-black">Mở hồ sơ học tập thật</h2>
+                <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">{t("profile.upgradeGuestPass")}</p>
+                <h2 className="mt-1 text-2xl font-black">{t("profile.unlockRealProfile")}</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Tạo tài khoản để lưu tiến độ, giữ buddy, đồng bộ quiz và mở đầy đủ profile học tập của bạn.
+                  {t("profile.upgradeDescription")}
                 </p>
               </div>
               <input
@@ -313,14 +304,14 @@ export function ProfilePage() {
                 className="w-full rounded-2xl border border-input bg-background px-4 py-3 font-semibold text-foreground outline-none placeholder:text-muted-foreground"
                 minLength={8}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Mật khẩu tối thiểu 8 ký tự"
+                placeholder={t("profile.passwordPlaceholder")}
                 required
                 type="password"
                 value={password}
               />
               <button className="primary-button w-full" disabled={isSubmitting} type="submit">
                 <UserPlus size={18} />
-                {isSubmitting ? "Đang nâng cấp..." : "Nâng cấp tài khoản"}
+                {isSubmitting ? t("profile.upgrading") : t("profile.upgradeAccount")}
               </button>
             </form>
           ) : (
@@ -329,13 +320,13 @@ export function ProfilePage() {
                 <UserRound size={24} />
               </div>
               <div>
-                <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">Hồ sơ học tập</p>
-                <h2 className="mt-1 text-2xl font-black">Tài khoản đã sẵn sàng</h2>
+                <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">{t("profile.studyProfile")}</p>
+                <h2 className="mt-1 text-2xl font-black">{t("profile.accountReady")}</h2>
               </div>
               <div className="space-y-3 text-sm font-semibold text-muted-foreground">
-                <p>Thời gian học: {profileStats.studyTime}</p>
-                <p>Quiz hoàn thành: {profileStats.quizCompleted}</p>
-                <p>Độ chính xác: {profileStats.accuracy}%</p>
+                <p>{t("profile.studyTime", { value: profileStats.studyTime })}</p>
+                <p>{t("profile.quizCompleted", { value: profileStats.quizCompleted })}</p>
+                <p>{t("profile.accuracy", { value: profileStats.accuracy })}</p>
               </div>
             </div>
           )}
@@ -344,8 +335,8 @@ export function ProfilePage() {
         <section className="app-card p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">Phân quyền</p>
-              <h2 className="mt-1 text-2xl font-black">Quyền hiện tại</h2>
+              <p className="text-sm font-black uppercase tracking-[0.16em] text-muted-foreground">{t("profile.permissions")}</p>
+              <h2 className="mt-1 text-2xl font-black">{t("profile.currentPermissions")}</h2>
             </div>
             <div className="success-soft grid h-12 w-12 place-items-center rounded-2xl text-emerald-600 dark:text-emerald-200">
               <Crown size={24} />
@@ -363,20 +354,18 @@ export function ProfilePage() {
           <div className="soft-panel mt-6 rounded-2xl p-5" data-onboarding="profile-settings">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="font-black text-foreground">Trạng thái phiên</p>
+                <p className="font-black text-foreground">{t("profile.sessionStatus")}</p>
                 <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                  {isGuest
-                    ? "Bạn đang dùng Guest Pass để xem nhanh giao diện trước khi tạo tài khoản."
-                    : "Tài khoản này đang hoạt động đầy đủ với dữ liệu học tập đã được lưu."}
+                  {isGuest ? t("profile.guestStatus") : t("profile.memberStatus")}
                 </p>
               </div>
               <button className="secondary-button" onClick={handleLogout} type="button">
                 <LogOut size={18} />
-                Đăng xuất
+                {t("common.logout")}
               </button>
               <button className="secondary-button" onClick={startReplayOnboarding} type="button">
                 <Sparkles size={18} />
-                Xem lại hướng dẫn
+                {t("common.viewGuideAgain")}
               </button>
             </div>
           </div>

@@ -18,14 +18,17 @@ import {
   X,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
 import { BuddyAvatar } from "../components/BuddyAvatar";
+import { LanguageToggle } from "../components/LanguageToggle";
 import { StreakPopover } from "../components/StreakPopover";
-import { readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
+import { readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { HeaderNotificationsPopover } from "../features/notifications/HeaderNotificationsPopover";
 import {
@@ -34,25 +37,6 @@ import {
   useOnboarding,
 } from "../features/onboarding";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
-import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
-
-const navItems = [
-  { to: "/dashboard", label: "Tổng quan", icon: Home },
-  { to: "/missions", label: "Nhiệm vụ", icon: CheckSquare },
-  { to: "/quiz", label: "Quiz", icon: Target },
-  { to: "/buddy-room", label: "Buddy Room", icon: Bot },
-  { to: "/progress", label: "Thống kê", icon: BarChart3 },
-  { to: "/achievements", label: "Thành tích", icon: Award },
-  { to: "/buddy-3d", label: "Cửa hàng", icon: ShoppingBag },
-  { to: "/buddies", label: "Buddy", icon: Settings },
-];
-
-const roleLabels = {
-  admin: "Admin",
-  teacher: "Giáo viên",
-  student: "Học sinh",
-  guest: "Guest Pass",
-};
 
 function MetricCard({
   icon,
@@ -125,6 +109,7 @@ function MetricCard({
 }
 
 export function AppLayout() {
+  const { t, i18n } = useTranslation();
   const { user, mode, logout } = useAuth();
   const { stats } = useUserStats();
   const { startReplayOnboarding } = useOnboarding();
@@ -132,7 +117,21 @@ export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const isGuest = mode === "guest";
-  const currentRole = user ? roleLabels[user.role] : "Đã đăng xuất";
+  const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
+  const navItems = useMemo(
+    () => [
+      { to: "/dashboard", label: t("nav.dashboard"), icon: Home },
+      { to: "/missions", label: t("nav.missions"), icon: CheckSquare },
+      { to: "/quiz", label: t("nav.quiz"), icon: Target },
+      { to: "/buddy-room", label: t("nav.buddyRoom"), icon: Bot },
+      { to: "/progress", label: t("nav.progress"), icon: BarChart3 },
+      { to: "/achievements", label: t("nav.achievements"), icon: Award },
+      { to: "/buddy-3d", label: t("nav.store"), icon: ShoppingBag },
+      { to: "/buddies", label: t("nav.buddies"), icon: Settings },
+    ],
+    [t],
+  );
+  const currentRole = user ? t(`roles.${user.role}`) : t("roles.signedOut");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isGuestHeaderExpanded, setIsGuestHeaderExpanded] = useState(false);
   const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
@@ -223,7 +222,7 @@ export function AppLayout() {
     streak: stats?.streak ?? 0,
   };
   const isQuizNavigationLocked = Boolean(activeQuizSession) && !activeQuizSession?.isOnBreak;
-  const lockedNavMessage = "Bạn cần làm quiz xong để mở khóa khu vực này.";
+  const lockedNavMessage = t("layout.lockedMessage");
 
   function renderNavLink(item: (typeof navItems)[number], mobile = false) {
     const Icon = item.icon;
@@ -266,7 +265,7 @@ export function AppLayout() {
         <Icon className="shrink-0" size={20} strokeWidth={2.25} />
         <span className="truncate">{item.label}</span>
         {isLockedTarget ? (
-          <span className="ml-auto text-[10px] font-black uppercase tracking-[0.12em]">Quiz</span>
+          <span className="ml-auto text-[10px] font-black uppercase tracking-[0.12em]">{t("layout.lockedBadge")}</span>
         ) : null}
       </NavLink>
     );
@@ -281,12 +280,14 @@ export function AppLayout() {
               <Target size={20} />
             </div>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Cần làm quiz</p>
-              <h2 className="mt-1 text-2xl font-black leading-tight text-foreground">{lockedNavPrompt.label} đang bị khóa</h2>
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("layout.lockedTitle")}</p>
+              <h2 className="mt-1 text-2xl font-black leading-tight text-foreground">
+                {t("layout.lockedHeading", { label: lockedNavPrompt.label })}
+              </h2>
             </div>
           </div>
           <button
-            aria-label="Đóng thông báo"
+            aria-label={t("layout.closeNotice")}
             className="grid h-9 w-9 place-items-center rounded-xl bg-muted text-muted-foreground transition hover:bg-muted/80 hover:text-foreground"
             onClick={() => setLockedNavPrompt(null)}
             type="button"
@@ -306,10 +307,10 @@ export function AppLayout() {
             }}
             type="button"
           >
-            Làm quiz ngay
+            {t("layout.lockedCta")}
           </button>
           <button className="secondary-button flex-1 justify-center" onClick={() => setLockedNavPrompt(null)} type="button">
-            Đóng
+            {t("common.close")}
           </button>
         </div>
       </div>
@@ -319,16 +320,16 @@ export function AppLayout() {
   const mobileMenu = isMobileMenuOpen ? (
     <div className="fixed inset-0 z-[99999] isolation-isolate lg:hidden">
       <button
-        aria-label="Đóng menu"
+        aria-label={t("layout.closeMenu")}
         className="absolute inset-0 bg-overlay/45 backdrop-blur-[2px]"
         onClick={() => setIsMobileMenuOpen(false)}
         type="button"
       />
       <div className="absolute inset-y-0 left-0 z-[100000] flex w-[88%] max-w-[340px] flex-col border-r border-border/80 bg-white px-4 py-5 text-card-foreground shadow-[18px_0_40px_rgba(15,23,42,0.2)] backdrop-blur-2xl dark:bg-background dark:shadow-[18px_0_40px_rgba(15,23,42,0.18)]">
         <div className="flex items-center justify-between gap-3">
-          <div className="text-sm font-black text-foreground">Buddy Study</div>
+          <div className="text-sm font-black text-foreground">{t("common.appName")}</div>
           <button
-            aria-label="Đóng menu"
+            aria-label={t("layout.closeMenu")}
             className="grid h-11 w-11 place-items-center rounded-xl border border-border/80 bg-white text-foreground shadow-sm transition hover:bg-slate-50 dark:bg-muted/75 dark:hover:bg-card"
             onClick={() => setIsMobileMenuOpen(false)}
             type="button"
@@ -350,17 +351,17 @@ export function AppLayout() {
             />
             <div className="min-w-0">
               <p className="truncate text-base font-black text-foreground">{activeBuddy.name}</p>
-              <p className="text-sm font-semibold text-muted-foreground">{isGuest ? "Guest Pass" : currentRole}</p>
+              <p className="text-sm font-semibold text-muted-foreground">{isGuest ? t("layout.profileRoleGuest") : currentRole}</p>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3" data-onboarding="mobile-progress">
             <div className="rounded-2xl border border-border/75 bg-white px-3 py-3 text-center shadow-sm dark:bg-background" data-onboarding="mobile-coins">
-              <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Xu</p>
-              <p className="mt-1 text-lg font-black text-foreground">{learningStats.coins.toLocaleString("vi-VN")}</p>
+              <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("layout.coinLabel")}</p>
+              <p className="mt-1 text-lg font-black text-foreground">{learningStats.coins.toLocaleString(locale)}</p>
             </div>
             <div className="rounded-2xl border border-border/75 bg-white px-3 py-3 text-center shadow-sm dark:bg-background">
-              <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Streak</p>
-              <p className="mt-1 text-lg font-black text-foreground">{learningStats.streak} ngày</p>
+              <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("layout.streakLabel")}</p>
+              <p className="mt-1 text-lg font-black text-foreground">{t("common.day", { count: learningStats.streak })}</p>
             </div>
           </div>
         </Link>
@@ -369,14 +370,15 @@ export function AppLayout() {
 
         <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-border/70 bg-white/72 p-3 shadow-sm dark:bg-transparent dark:p-0 dark:shadow-none">
           <ThemeToggle className="col-span-2 justify-center" />
+          <LanguageToggle className="col-span-2 justify-center" compact />
           <button className="secondary-button col-span-2 justify-center" onClick={handleReplayGuide} type="button">
-            Xem lại hướng dẫn
+            {t("layout.replayGuide")}
           </button>
           <Link className="secondary-button justify-center" to="/profile">
-            Hồ sơ
+            {t("common.profile")}
           </Link>
           <button className="primary-button justify-center" onClick={handleLogout} type="button">
-            Đăng xuất
+            {t("common.logout")}
           </button>
         </div>
       </div>
@@ -402,20 +404,18 @@ export function AppLayout() {
             />
             <div className="min-w-0">
               <p className="truncate font-black text-foreground">
-                {mode === "guest" ? "Guest Pass đang bật" : "Tài khoản học tập"}
+                {mode === "guest" ? t("layout.guestHeaderTitle") : t("layout.accountTitle")}
               </p>
               <p className="mt-0.5 line-clamp-2 text-sm leading-5 text-muted-foreground">
-                {mode === "guest"
-                  ? "Nâng cấp để lưu tiến độ và đồng bộ hồ sơ."
-                  : "Mở profile và session học tập."}
+                {mode === "guest" ? t("layout.guestHeaderDescription") : t("layout.accountDescription")}
               </p>
             </div>
           </div>
           <Link className="primary-button mt-4 w-full rounded-xl py-2.5 text-sm" to="/profile">
-            {mode === "guest" ? "Nâng cấp Guest Pass" : "Mở profile"}
+            {mode === "guest" ? t("layout.upgradeGuestPass") : t("layout.openProfile")}
           </Link>
           <button className="secondary-button mt-3 w-full justify-center rounded-xl py-2.5 text-sm" onClick={handleReplayGuide} type="button">
-            Xem lại hướng dẫn
+            {t("layout.replayGuide")}
           </button>
           <ThemeToggle className="mt-3 w-full justify-center" />
         </div>
@@ -428,7 +428,7 @@ export function AppLayout() {
           <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-3 lg:h-auto lg:min-h-[4rem] lg:flex-wrap lg:gap-y-3 2xl:flex-nowrap 2xl:gap-4">
             <div className="flex items-center gap-3 lg:hidden">
               <button
-                aria-label="Mở menu"
+                aria-label={t("layout.mobileMenu")}
                 data-onboarding="mobile-menu"
                 className="grid h-11 w-11 place-items-center rounded-xl border border-border/80 bg-card/92 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70"
                 onClick={() => setIsMobileMenuOpen(true)}
@@ -436,14 +436,14 @@ export function AppLayout() {
               >
                 <Menu size={21} />
               </button>
-              <div className="text-sm font-black text-foreground">Buddy Study</div>
+              <div className="text-sm font-black text-foreground">{t("common.appName")}</div>
             </div>
 
             <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
               <MetricCard
                 current={learningStats.xp}
                 icon={<Sparkles size={24} />}
-                label={`Level ${learningStats.level}`}
+                label={t("common.level", { value: learningStats.level })}
                 max={learningStats.nextLevelXp}
                 value={`${learningStats.xp} XP`}
                 wide
@@ -451,35 +451,36 @@ export function AppLayout() {
               <MetricCard
                 icon={<Wallet className="text-amber-500" size={23} />}
                 dataOnboarding="header-coins"
-                label="Xu"
-                value={learningStats.coins.toLocaleString("vi-VN")}
+                label={t("common.coins")}
+                value={learningStats.coins.toLocaleString(locale)}
               />
               <div className="relative" ref={streakPopoverRef}>
                 <MetricCard
                   icon={<Flame className="text-orange-500" size={24} />}
                   interactive
                   isActive={isStreakPopoverOpen}
-                  label="Streak"
+                  label={t("common.streak")}
                   onClick={() => setIsStreakPopoverOpen((current) => !current)}
-                  value={`${learningStats.streak} ngày`}
+                  value={t("common.day", { count: learningStats.streak })}
                 />
                 {isStreakPopoverOpen ? <StreakPopover streak={learningStats.streak} /> : null}
               </div>
             </div>
 
             <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
+              <LanguageToggle compact />
               <ThemeToggle compact />
               <HeaderNotificationsPopover />
               <button
                 className="hidden h-11 w-11 place-items-center rounded-xl border border-border/80 bg-card/92 text-sky-600 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70"
-                title="Phần thưởng"
+                title={t("layout.rewards")}
                 type="button"
               >
                 <Gift size={20} />
               </button>
               <button
                 className="relative hidden h-11 w-11 place-items-center rounded-xl border border-border/80 bg-card/92 text-muted-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70"
-                title="Thông báo"
+                title={t("layout.notifications")}
                 type="button"
               >
                 <Bell size={20} />
@@ -547,7 +548,7 @@ export function AppLayout() {
                         ease: [0.22, 1, 0.36, 1],
                       }}
                     >
-                      <p className="truncate text-sm font-black text-amber-950 dark:text-amber-50">Guest Pass</p>
+                      <p className="truncate text-sm font-black text-amber-950 dark:text-amber-50">{t("common.guestPass")}</p>
                       <motion.div
                         animate={isGuestHeaderExpanded ? { x: 0, opacity: 1 } : { x: -6, opacity: 0 }}
                         className="shrink-0 text-amber-800/80 dark:text-amber-100/80"
@@ -579,7 +580,7 @@ export function AppLayout() {
               <button
                 className="hidden h-11 w-11 place-items-center rounded-xl border border-border/80 bg-card/92 text-muted-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70 sm:grid sm:h-12 sm:w-12"
                 onClick={handleLogout}
-                title="Đăng xuất"
+                title={t("common.logout")}
                 type="button"
               >
                 <LogOut size={20} />
@@ -590,7 +591,7 @@ export function AppLayout() {
 
         {mode === "guest" ? (
           <div className="border-b border-amber-400/20 bg-amber-500/10 px-4 py-3 text-center text-sm font-bold text-amber-800 dark:bg-amber-500/8 dark:text-amber-100/88 lg:px-7">
-            Bạn đang dùng Guest Pass. Mở profile để nâng cấp tài khoản và lưu session.
+            {t("layout.guestBanner")}
           </div>
         ) : null}
 

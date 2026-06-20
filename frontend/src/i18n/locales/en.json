@@ -1,0 +1,628 @@
+{
+  "common": {
+    "appName": "Buddy Study",
+    "loading": "Loading...",
+    "close": "Close",
+    "back": "Back",
+    "cancel": "Cancel",
+    "save": "Save",
+    "retry": "Retry",
+    "confirm": "Confirm",
+    "logout": "Log out",
+    "profile": "Profile",
+    "guestPass": "Guest Pass",
+    "openProfile": "Open profile",
+    "viewGuideAgain": "Replay guide",
+    "day_one": "{{count}} day",
+    "day_other": "{{count}} days",
+    "coins": "Coins",
+    "streak": "Streak",
+    "xp": "XP",
+    "level": "Level {{value}}",
+    "currentLevel": "Current level",
+    "totalXp": "Total XP",
+    "language": "Language",
+    "tagline": "Learn with more joy, grow with more clarity"
+  },
+  "language": {
+    "vi": "VI",
+    "en": "EN"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "routeFallback": {
+    "loading3d": "Loading the 3D experience..."
+  },
+  "authState": {
+    "checkingSession": "Checking your study session..."
+  },
+  "roles": {
+    "admin": "Administrator",
+    "teacher": "Teacher",
+    "student": "Student",
+    "guest": "Guest Pass",
+    "signedOut": "Signed out"
+  },
+  "nav": {
+    "dashboard": "Overview",
+    "missions": "Missions",
+    "quiz": "Quiz",
+    "buddyRoom": "Buddy Room",
+    "progress": "Stats",
+    "achievements": "Achievements",
+    "store": "Store",
+    "buddies": "Buddy"
+  },
+  "layout": {
+    "lockedMessage": "You need to finish the quiz to unlock this area.",
+    "lockedBadge": "QUIZ",
+    "lockedTitle": "Quiz required",
+    "lockedHeading": "{{label}} is locked",
+    "lockedCta": "Start quiz now",
+    "mobileMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "closeNotice": "Close notice",
+    "profileRoleGuest": "Guest Pass",
+    "coinLabel": "Coins",
+    "streakLabel": "Streak",
+    "guestHeaderTitle": "Guest Pass enabled",
+    "accountTitle": "Learning account",
+    "guestHeaderDescription": "Upgrade to save progress and sync your profile.",
+    "accountDescription": "Open your profile and study session.",
+    "upgradeGuestPass": "Upgrade Guest Pass",
+    "openProfile": "Open profile",
+    "replayGuide": "Replay guide",
+    "rewards": "Rewards",
+    "notifications": "Notifications",
+    "guestBanner": "You are using Guest Pass. Open your profile to upgrade and save sessions."
+  },
+  "dashboard": {
+    "loading": "Loading dashboard...",
+    "guestPrompt": "Please sign in or upgrade Guest Pass to enter Buddy Room. Guest Pass can only preview the interface right now.",
+    "heroChip": "AI Study Buddy",
+    "heroTitlePrefix": "Learn with your",
+    "heroTitleAccent": "AI companion",
+    "heroDescription": "Study more effectively with an AI buddy that feels cute and capable. Take quizzes, earn rewards, grow your buddy, and get next-step suggestions based on your progress.",
+    "startQuiz": "Start quiz",
+    "enterBuddyRoom": "Enter buddy room",
+    "loopTitle": "Study loop & buddy growth",
+    "loop": {
+      "quizTitle": "1. Take a quiz",
+      "quizText": "Answer questions to check your understanding.",
+      "rewardTitle": "2. Earn XP & coins",
+      "rewardText": "Rewards help you stay motivated.",
+      "unlockTitle": "3. Unlock Buddy",
+      "unlockText": "Your buddy gains energy from your learning progress.",
+      "aiTitle": "4. Get AI next steps",
+      "aiText": "A personalized path based on strengths and weak points."
+    },
+    "features": {
+      "quizTitle": "Quiz",
+      "quizText": "Level-based quizzes help you review and remember effectively.",
+      "gamificationTitle": "Gamification",
+      "gamificationText": "XP, coins, badges, streaks, and rewards keep momentum high.",
+      "mentorTitle": "AI Mentor",
+      "mentorText": "AI understands your progress, spots weak points, and suggests the right next lesson."
+    },
+    "dailyMissions": "Daily missions",
+    "refreshAfter": "Refreshes in: {{time}}",
+    "viewAllMissions": "View all missions",
+    "yourProgress": "Your progress",
+    "viewDetails": "View details",
+    "encouragementTitle": "You are doing great!",
+    "encouragementText": "Keep going a little more to hit this week’s goal."
+  },
+  "guestPrompt": {
+    "loginRequired": "Sign-in required",
+    "accountFeature": "Account-only feature",
+    "close": "Close notice",
+    "upgrade": "Upgrade Guest Pass",
+    "login": "Sign in",
+    "defaultBody": "Please sign in or upgrade Guest Pass to use {{feature}}. Guest Pass is currently only for previewing the Buddy list."
+  },
+  "auth": {
+    "connectError": "Could not connect to the server. Please try again later.",
+    "login": "Sign in",
+    "register": "Create account",
+    "todaySession": "Today's study session",
+    "heroTitle": "Jump in fast, keep progress tidy.",
+    "heroDescription": "Sign in to sync missions, quizzes, buddies, and your learning profile in one account.",
+    "welcomeBack": "Welcome back",
+    "createProfile": "Create your study profile",
+    "email": "Email",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "processing": "Processing...",
+    "guestEntry": "Continue with Guest Pass",
+    "metrics": {
+      "xp": "XP",
+      "streak": "Streak",
+      "quiz": "Quiz"
+    }
+  },
+  "verifyEmail": {
+    "security": "Account security",
+    "title": "Verify email",
+    "intro": "We sent a 6-digit code to <strong>{{email}}</strong>. The code is valid for 5 minutes.",
+    "otp": "OTP code",
+    "confirm": "Confirm",
+    "confirming": "Confirming...",
+    "resending": "Sending...",
+    "resendIn": "Resend in {{seconds}}s",
+    "resend": "Resend code",
+    "backToLogin": "Back to sign in",
+    "resendSuccess": "A new code has been sent. Please check your email.",
+    "connectError": "Could not connect to the server. Please try again.",
+    "introPrefix": "We sent a 6-digit code to",
+    "introSuffix": "The code is valid for 5 minutes."
+  },
+  "progress": {
+    "title": "Learning statistics",
+    "heroTitle": "Your real progress, clear and compact enough to show what to do next.",
+    "heroDescription": "The charts, metrics, and suggestions below are built from your current learning data. The more you study, the sharper the AI mentor becomes.",
+    "weeklyXpTotal": "Weekly XP total",
+    "currentStreak": "Current streak",
+    "completedQuiz": "Completed quizzes",
+    "continueQuiz": "Continue quiz",
+    "openBuddyRoom": "Open Buddy Room",
+    "mentorSummary": "Mentor Summary",
+    "currentPrioritySummary": "Current priority summary",
+    "topStrength": "Top strength",
+    "priorityWeakness": "Priority weakness",
+    "loadingError": "Could not load your learning statistics. Please try again in a moment.",
+    "status": {
+      "accountRequired": "Statistics require an account",
+      "accountRequiredDescription": "Sign in to view your 7-day XP chart, real learning statistics, and personalized AI mentor suggestions.",
+      "loadFailed": "Could not load statistics data",
+      "empty": "No statistics data yet",
+      "emptyDescription": "There is no data to display right now. Try reloading the page or completing another learning activity.",
+      "retry": "Reload",
+      "retryAlt": "Try again"
+    },
+    "weeklyChart": {
+      "title": "7-day XP chart",
+      "subtitle": "This week's progress",
+      "description": "Track the real XP you earned each day from your recent learning activities.",
+      "summary": "{{value}} XP / 7 days",
+      "emptyTitle": "No XP on the chart this week",
+      "emptyDescription": "Complete a quiz or a new study session so the system can start plotting your real 7-day progress."
+    },
+    "topics": {
+      "label": "Strong and weak topics",
+      "title": "Topics to balance",
+      "strongTitle": "Strong topics",
+      "weakTitle": "Topics to review",
+      "accuracyByTopic": "Accuracy by topic",
+      "strongEmpty": "Not enough data yet to identify strong topics. Take more quizzes so the system can analyze more clearly.",
+      "weakEmpty": "No review topic detected yet. As you complete more attempts, the AI mentor will mark what needs attention."
+    },
+    "roadmap": {
+      "label": "AI roadmap",
+      "title": "Recommended next steps",
+      "empty": "The AI roadmap will appear once the system has enough real study data to make more reliable suggestions."
+    },
+    "stats": {
+      "studyTime": "Total study time",
+      "quizCompleted": "Completed quizzes",
+      "accuracy": "Accuracy",
+      "currentStreak": "Current streak"
+    },
+    "insufficientData": {
+      "title": "Not enough learning data for deeper analysis yet",
+      "description": "Your real metrics are still light right now. As you add more quizzes, study time, and weekly XP, the statistics page will fill in automatically.",
+      "cta": "Start a quiz"
+    },
+    "mentorMessages": {
+      "notEnoughData": "You do not have much learning data yet. Start with a short quiz so the AI mentor can build a more accurate analysis.",
+      "lowAccuracy": "Your accuracy is still low. Prioritize reviewing {{topic}} first, then retake a short quiz to check your progress.",
+      "noWeeklyXp": "No new XP has been recorded this week. Just completing one learning activity today will get your progress chart moving again.",
+      "strongStreak": "You are keeping a solid rhythm with a {{streak}}-day streak. {{topic}} is currently a strength, so it can be your launch point into harder material.",
+      "focusWeakness": "The AI mentor sees {{topic}} as your highest-priority area right now. A short review followed by another quiz will be more effective than spreading yourself thin.",
+      "stableProgress": "Your learning progress looks steady. Keep the rhythm going so the system can update more personalized suggestions."
+    }
+  },
+  "rewards": {
+    "title": "Achievements",
+    "description": "Where Buddy Study stores the badges, items, and rewards you have unlocked.",
+    "coins": "{{value}} coins",
+    "badgeTitle": "Badges and items",
+    "badgeDescription": "Your current Buddy Study reward inventory.",
+    "defaultTitle": "Reward",
+    "defaultDescription": "More rewards will be added as Buddy Room expands.",
+    "unlocked": "Unlocked",
+    "locked": "Locked",
+    "equipped": "Equipped",
+    "equipSkin": "Equip skin",
+    "owned": "Owned",
+    "unlockWithCoins": "Unlock for {{price}} coins",
+    "badgeTypeFallback": "badge"
+  },
+  "store": {
+    "title": "Store",
+    "description": "Use coins to unlock Buddy 3D models and backgrounds, then bring them into Buddy Room.",
+    "unlockModelSuccess": "The 3D model has been unlocked and coins were deducted from your account.",
+    "unlockBackgroundSuccess": "The background has been unlocked and coins were deducted from your account.",
+    "unlockModelFailed": "This model could not be unlocked yet.",
+    "unlockBackgroundFailed": "This background could not be unlocked yet.",
+    "goBuddyRoom": "Go to Buddy Room",
+    "changeBuddy": "Change Buddy",
+    "models": "Buddy 3D models",
+    "backgrounds": "Buddy Room backgrounds",
+    "using": "Using",
+    "selected": "Selected",
+    "unlocked": "Unlocked",
+    "lockedWithCoins": "Locked: {{price}} coins",
+    "usingInRoom": "Currently in Buddy Room",
+    "chooseModel": "Choose this model",
+    "unlockModel": "Unlock for {{price}} coins",
+    "backgroundUsing": "Background in use",
+    "chooseBackground": "Choose this background",
+    "unlockBackground": "Unlock for {{price}} coins"
+  },
+  "buddySelection": {
+    "heroChip": "AI Study Buddy",
+    "title": "Choose Your Buddy",
+    "description": "Choose the buddy that matches how you like to study.",
+    "activeBuddy": "Current buddy",
+    "userLevel": "User level",
+    "userXp": "User XP",
+    "coins": "Coins",
+    "goBuddyRoom": "Go to Buddy Room",
+    "open3d": "Open Buddy 3D",
+    "viewAchievements": "View achievements",
+    "guestFeature": {
+      "selectBuddy": "select a learning buddy",
+      "open3d": "open Buddy 3D",
+      "viewAchievements": "view achievements"
+    },
+    "filters": {
+      "all": "All"
+    },
+    "optionsCount": "{{count}} options"
+  },
+  "onboarding": {
+    "welcomeTitle": "Welcome to Buddy Study",
+    "welcomeMessage": "Hi there. I’ll guide you through the main learning loop: Quiz -> Pomodoro -> Coins -> Store -> Buddy Room -> Mini quiz -> Stats.",
+    "quizTitle": "Tap Start quiz",
+    "quizMessage": "Start from the dashboard using this button. It is the fastest entry point into your first learning loop.",
+    "quizNavTitle": "Quiz in the menu",
+    "quizNavMessage": "This is the Quiz button in the left menu. Whenever you need to return to your main learning task, you can use it from any page.",
+    "pomodoroTitle": "Keep rhythm with Pomodoro",
+    "pomodoroMessage": "Inside the quiz page, Pomodoro helps you take a short break with Buddy and return to exactly the question you left.",
+    "coinsTitle": "Earn coins after studying",
+    "coinsMessage": "After learning, you earn coins. Coins are the game-like reward currency for Buddy and unlockable items.",
+    "shopTitle": "Spend coins in the Store",
+    "shopMessage": "The store is where you use coins to unlock or equip models, backgrounds, and rewards for Buddy.",
+    "buddyRoomTitle": "Enter Buddy Room",
+    "buddyRoomMessage": "Buddy Room is where you interact with your companion, take short breaks, and receive feedback. It is your reward space after studying.",
+    "miniQuizTitle": "Try a mini quiz",
+    "miniQuizMessage": "The mini quiz in Buddy Room is a quick challenge. Completing it can increase Buddy energy, focus, joy, and rewards based on the current logic.",
+    "progressTitle": "See progress in Stats",
+    "progressMessage": "At the end of the loop, open Stats to review XP, streak, accuracy, and suggested next learning steps.",
+    "profileTitle": "Replay the guide anytime",
+    "profileMessage": "In your profile, you can check your account status and replay the guide whenever you want.",
+    "mobileMenuTitle": "Menu on mobile",
+    "mobileMenuMessage": "On mobile, use this menu button to open navigation to Quiz, Store, Buddy Room, and Stats.",
+    "missionTitle": "First mission",
+    "missionMessage": "Your first loop is clear: Quiz -> Pomodoro -> Coins -> Store -> Buddy Room -> Mini quiz -> Stats.",
+    "missionGoal": "Finish your first quiz",
+    "guestWelcomeTitle": "Welcome, Guest Pass",
+    "guestWelcomeMessage": "Hi there. I’ll give you a quick Guest Pass tour: overview, menu, store, Buddy Room, and profile when you’re ready to save progress.",
+    "guestDashboardTitle": "Start from Overview",
+    "guestDashboardMessage": "The dashboard previews the main learning loop and Buddy Study’s gamified feel before you create an account.",
+    "guestShopNavTitle": "Visit the Store",
+    "guestShopNavMessage": "The store lets you preview Buddy 3D models and backgrounds used to personalize the experience.",
+    "guestShopPreviewTitle": "Preview Buddy styling",
+    "guestShopPreviewMessage": "Here you can preview models and backgrounds to imagine how Buddy Room can be personalized.",
+    "guestBuddyRoomNavTitle": "Enter Buddy Room",
+    "guestBuddyRoomNavMessage": "Buddy Room is the space to view Buddy, switch room states, and get a feel for the companion side of the app.",
+    "guestBuddyRoomTitle": "Try Buddy",
+    "guestBuddyRoomMessage": "Inside Buddy Room, you can watch Buddy interact in the study space and preview the short-break companion experience.",
+    "guestProfileTitle": "Manage Guest Pass",
+    "guestProfileMessage": "In Profile, you can check Guest Pass status, upgrade your account, and replay the guide anytime.",
+    "guestFinishTitle": "Ready to explore",
+    "guestFinishMessage": "You now know the main preview areas of Guest Pass. When you want to save learning progress, go to Profile to create an account.",
+    "tutorialLabel": "Buddy Tutorial",
+    "close": "Close tutorial",
+    "loadingTarget": "Loading tutorial target...",
+    "stepLabel": "Step {{index}}: {{title}}",
+    "previous": "Previous step",
+    "next": "Next step",
+    "finish": "Finish tutorial"
+  },
+  "profile": {
+    "guestActive": "Guest Pass enabled",
+    "verifiedSession": "Verified session",
+    "verifyEmail": "Verify email",
+    "enterOtp": "Enter OTP code",
+    "otpSent": "We sent a 6-digit code to <strong>{{email}}</strong>.",
+    "verifying": "Verifying...",
+    "confirmOtp": "Confirm OTP",
+    "resending": "Sending...",
+    "resendAfter": "Resend in {{seconds}}s",
+    "resendCode": "Resend code",
+    "backToEmail": "Back to email",
+    "upgradeGuestPass": "Upgrade Guest Pass",
+    "unlockRealProfile": "Unlock your real study profile",
+    "upgradeDescription": "Create an account to save progress, keep your buddy, sync quizzes, and unlock your full learning profile.",
+    "passwordPlaceholder": "Password must be at least 8 characters",
+    "upgrading": "Upgrading...",
+    "upgradeAccount": "Upgrade account",
+    "studyProfile": "Study profile",
+    "accountReady": "Your account is ready",
+    "studyTime": "Study time: {{value}}",
+    "quizCompleted": "Quizzes completed: {{value}}",
+    "accuracy": "Accuracy: {{value}}%",
+    "permissions": "Permissions",
+    "currentPermissions": "Current permissions",
+    "sessionStatus": "Session status",
+    "guestStatus": "You are using Guest Pass to preview the interface before creating an account.",
+    "memberStatus": "This account is fully active and your learning data is already being saved.",
+    "messages": {
+      "upgradeOtpSent": "An OTP has been sent to your email. Enter it to finish upgrading.",
+      "upgradeSuccess": "Account upgraded successfully.",
+      "verifySuccess": "Account upgraded successfully. Your learning profile is now active.",
+      "resendSuccess": "A new OTP has been sent. Please check your email."
+    },
+    "errors": {
+      "createAccountFailed": "Could not create the account. Please try again later."
+    },
+    "capabilities": {
+      "admin": [
+        "Manage accounts",
+        "Update permissions",
+        "Coordinate the system"
+      ],
+      "teacher": [
+        "Track classes",
+        "Assign missions",
+        "Review student progress"
+      ],
+      "student": [
+        "Study and take quizzes",
+        "Earn XP",
+        "Use AI mentor"
+      ],
+      "guest": [
+        "View the dashboard",
+        "Preview the interface",
+        "Upgrade to a full account"
+      ]
+    }
+  },
+  "quiz": {
+    "grammarMission": "Grammar mission",
+    "topic": "Topic",
+    "needAllAnswers": "Please answer all questions before submitting.",
+    "expiredReloaded": "This quiz expired, so Buddy created a new one for you.",
+    "expiredFailed": "This quiz expired and a new one could not be created yet. Please try again later.",
+    "submitFailed": "Could not submit the quiz. Please try again later.",
+    "guestMessage": "Sign in to take real quizzes and save XP/coins.",
+    "loading": "Loading quiz...",
+    "question": "Question {{index}}. {{text}}",
+    "submit": "Submit",
+    "submitting": "Submitting...",
+    "goalsTitle": "Goals for this round",
+    "goals": {
+      "complete": "Finish every question.",
+      "accuracy": "Keep accuracy above 70%.",
+      "reward": "Earn XP and coins to grow your buddy."
+    },
+    "voice": {
+      "title": "Quiz voice",
+      "hint": "Only reads when you tap the speaker on a question.",
+      "unsupported": "Your browser does not support question reading.",
+      "toggle": "On",
+      "female": "Female",
+      "male": "Male",
+      "rate": "Speed",
+      "volume": "Volume",
+      "readQuestion": "Read question",
+      "disabled": "Quiz voice is turned off",
+      "empty": "This question has no text to read"
+    }
+  },
+  "quizResult": {
+    "title": "Quiz complete!",
+    "loading": "Loading results...",
+    "resultSummary": "Result summary",
+    "summary": "You got {{correct}}/{{total}} correct and earned {{xp}} XP plus {{coins}} coins.",
+    "questionLabel": "Question {{index}}",
+    "selectedAnswer": "You selected",
+    "correctAnswer": "Correct answer",
+    "buddyBadge": "Your buddy is proud of you",
+    "buddyHint": "Keep this rhythm going. When you want a break during a quiz, Pomodoro break will take you into Buddy Room with the new flow.",
+    "cards": {
+      "accuracy": "Accuracy",
+      "earnedXp": "XP earned",
+      "earnedCoins": "Coins earned"
+    },
+    "cta": {
+      "takeQuiz": "Take quiz",
+      "retry": "Try again",
+      "backHome": "Back to home"
+    },
+    "errors": {
+      "missingAttempt": "Missing attemptId. Please retake the quiz.",
+      "loadFailed": "Could not load quiz results."
+    }
+  },
+  "missions": {
+    "title": "Learning missions",
+    "description": "Missions progress automatically as you study and complete quizzes.",
+    "loading": "Loading missions...",
+    "empty": "Guest Pass is viewing the demo. Sign in to save real missions.",
+    "claimReward": "Claim reward",
+    "tabs": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "achievement": "Achievements"
+    }
+  },
+  "streak": {
+    "title": "{{count}}-day streak",
+    "description": "Study today to start or extend your streak.",
+    "clubTitle": "Streak Club",
+    "clubDescription": "Reach a 7-day streak to join Streak Club and unlock exclusive rewards.",
+    "viewMore": "View more"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "recentUpdates": "Recent updates",
+    "empty": "No new notifications yet.",
+    "justNow": "Just now",
+    "permission": {
+      "label": "Study reminders",
+      "enable": "Enable study reminders",
+      "refresh": "Check again",
+      "status": {
+        "default": "Turn on study reminders so Buddy can call you back at the right time.",
+        "denied": "Your browser is blocking notifications. Please enable them again in site settings.",
+        "granted": "Notification permission has been granted. Finish registration to receive study reminders.",
+        "registered": "Study reminders are enabled on this browser.",
+        "registration_error": "Notification registration failed. You can try again.",
+        "unsupported": "This browser does not support Web Push. The app still works normally."
+      }
+    },
+    "unlock": {
+      "close": "Close celebration",
+      "success": "Unlocked successfully",
+      "congrats": "Congrats! You now own {{itemName}}",
+      "description": "Your new {{itemKind}} has been added to your account. This notification is also saved in the header so you can revisit it anytime.",
+      "item": "Item",
+      "cost": "Cost",
+      "costValue": "{{cost}} coins",
+      "useNow": "Use now",
+      "later": "Later"
+    }
+  },
+  "buddy": {
+    "dialogue": {
+      "label": "AI buddy",
+      "suggestion": "Suggestion",
+      "tone": {
+        "care": "Gentle care",
+        "celebrate": "Progress",
+        "focus": "Focus",
+        "gentle": "Companion"
+      }
+    },
+    "mood": {
+      "calm": {
+        "badge": "Keeping rhythm",
+        "dialogue": "Steady study is still progress."
+      },
+      "focus": {
+        "badge": "Focused",
+        "dialogue": "Stay with it a little longer. You are doing really well."
+      },
+      "happy": {
+        "badge": "Feeling positive",
+        "dialogue": "You are making great progress. Do one more quiz to keep the momentum going."
+      },
+      "idle": {
+        "badge": "Ready to learn",
+        "dialogue": "What would you like to learn today? I am ready to join you."
+      },
+      "levelUp": {
+        "badge": "Just leveled up",
+        "dialogue": "Awesome! You just unlocked a new level."
+      },
+      "thinking": {
+        "badge": "AI is analyzing",
+        "dialogue": "I am analyzing your study progress..."
+      }
+    },
+    "status": {
+      "title": "Buddy status",
+      "skillsTitle": "Unlocked skills"
+    },
+    "stats": {
+      "title": "Study status",
+      "energy": "Energy",
+      "focus": "Focus",
+      "motivation": "Motivation"
+    },
+    "pomodoro": {
+      "badge": "Pomodoro break",
+      "title": "Take a short break with Buddy",
+      "description": "Your quiz progress will be saved, then Buddy Room will open in break mode so you can rest and spend a quick moment with Buddy.",
+      "question": "question {{index}}",
+      "breakOnlyTitle": "While you are taking a quiz, Buddy only opens during breaks.",
+      "breakOnlyDescription": "When the break ends, the app will return you to the exact quiz you were doing.",
+      "start": "Start a break with Buddy"
+    },
+    "miniQuiz": {
+      "label": "Mini quiz",
+      "title": "Pomodoro mini quiz",
+      "questionCountTitle": "{{count}} short questions for Buddy",
+      "description": "Take a short mini quiz to earn more XP, coins, and boost Buddy stats right inside the room.",
+      "start": "Start mini quiz",
+      "selectPrompt": "Choose how many questions you want before Buddy generates a random set.",
+      "questionCountButton": "{{count}} questions",
+      "loading": "Loading mini quiz...",
+      "submit": "Submit mini quiz",
+      "submitting": "Buddy is grading...",
+      "completedTitle": "Mini quiz complete",
+      "completedSummary": "You got {{correct}}/{{total}} correct and earned {{xp}} XP plus {{coins}} coins.",
+      "correct": "Correct",
+      "incorrectPrefix": "Incorrect, the right answer is:",
+      "retry": "Retry mini quiz",
+      "guestPrompt": "You need to sign in or upgrade Guest Pass to create quizzes and save XP, coins, and Buddy rewards.",
+      "errors": {
+        "loadFailed": "Buddy could not load the mini quiz. Please try again shortly.",
+        "expired": "The mini quiz expired, so Buddy is creating a new one for you.",
+        "submitFailed": "Buddy could not save the mini quiz result. Please try submitting again."
+      }
+    },
+    "breakMode": {
+      "badge": "Break with Buddy",
+      "description": "You are in Pomodoro Break Mode. Take a short rest, do a mini quiz in the Buddy rewards area, then return to your main task.",
+      "complete": "Break finished",
+      "inProgress": "Taking a quiz break",
+      "pause": "Pause break",
+      "resume": "Resume break",
+      "reset": "Reset timer",
+      "returnToQuiz": "Return to quiz",
+      "footer": "When break time ends, the social lock will turn off for this session and Buddy will remind you to refocus."
+    },
+    "room": {
+      "loadingScene": "Loading model and scene...",
+      "loading3d": "Loading Buddy Room 3D...",
+      "quizOpenBadge": "Quiz in progress",
+      "quizLockedTitle": "Buddy Room is temporarily locked for free play",
+      "quizLockedDescription": "You are taking a quiz. Start Pomodoro break from the quiz page to take a short break with Buddy, then the app will bring you back to the exact question you left.",
+      "backToQuiz": "Back to quiz",
+      "showing2dModel": "Showing this buddy's dedicated 2D model and 2D room background.",
+      "showing3dModel": "Showing the 3D model and 3D room background.",
+      "expand": "Expand",
+      "changeBuddy": "Change buddy",
+      "openStore": "Open store",
+      "turnOff3d": "Turn off Buddy 3D",
+      "turnOn3d": "Turn Buddy 3D back on",
+      "skinButton": "Buddy skins",
+      "showReminders": "Show reminders",
+      "hideReminders": "Hide reminders",
+      "reminderLabel": "Study reminders",
+      "reminderGuestHint": "Sign in to enable study reminders on this browser.",
+      "miniQuizHint": "While you are on a break timer, you can do a small mini quiz to earn Buddy interaction rewards and get ready for the next quiz."
+    },
+    "scene": {
+      "reset": "Reset",
+      "loading": "Loading Buddy...",
+      "warmingUp": "Preparing more actions... {{progress}}%",
+      "loadError": "Could not load the VRM from the current path. Buddy Room is waiting for a valid model file."
+    }
+  },
+  "levelUp": {
+    "close": "Close level up",
+    "badge": "Level Up",
+    "title": "You reached level {{level}}!",
+    "description": "Buddy Study has updated your new progress across the whole app.",
+    "currentXp": "Current XP",
+    "continue": "Keep studying"
+  }
+}

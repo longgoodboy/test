@@ -1,0 +1,628 @@
+{
+  "common": {
+    "appName": "Buddy Study",
+    "loading": "Đang tải...",
+    "close": "Đóng",
+    "back": "Quay lại",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "retry": "Thử lại",
+    "confirm": "Xác nhận",
+    "logout": "Đăng xuất",
+    "profile": "Hồ sơ",
+    "guestPass": "Guest Pass",
+    "openProfile": "Mở profile",
+    "viewGuideAgain": "Xem lại hướng dẫn",
+    "day_one": "{{count}} ngày",
+    "day_other": "{{count}} ngày",
+    "coins": "Xu",
+    "streak": "Streak",
+    "xp": "XP",
+    "level": "Level {{value}}",
+    "currentLevel": "Cấp hiện tại",
+    "totalXp": "Tổng XP",
+    "language": "Ngôn ngữ",
+    "tagline": "Học vui hơn, tiến bộ rõ hơn"
+  },
+  "language": {
+    "vi": "VI",
+    "en": "EN"
+  },
+  "theme": {
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Hệ thống"
+  },
+  "routeFallback": {
+    "loading3d": "Đang tải trải nghiệm 3D..."
+  },
+  "authState": {
+    "checkingSession": "Đang kiểm tra phiên học..."
+  },
+  "roles": {
+    "admin": "Quản trị viên",
+    "teacher": "Giáo viên",
+    "student": "Học sinh",
+    "guest": "Guest Pass",
+    "signedOut": "Đã đăng xuất"
+  },
+  "nav": {
+    "dashboard": "Tổng quan",
+    "missions": "Nhiệm vụ",
+    "quiz": "Trắc nghiệm",
+    "buddyRoom": "Buddy Room",
+    "progress": "Thống kê",
+    "achievements": "Thành tích",
+    "store": "Cửa hàng",
+    "buddies": "Buddy"
+  },
+  "layout": {
+    "lockedMessage": "Bạn cần làm quiz xong để mở khóa khu vực này.",
+    "lockedBadge": "TRẮC NGHIỆM",
+    "lockedTitle": "Cần làm quiz",
+    "lockedHeading": "{{label}} đang bị khóa",
+    "lockedCta": "Làm quiz ngay",
+    "mobileMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "closeNotice": "Đóng thông báo",
+    "profileRoleGuest": "Guest Pass",
+    "coinLabel": "Xu",
+    "streakLabel": "Streak",
+    "guestHeaderTitle": "Guest Pass đang bật",
+    "accountTitle": "Tài khoản học tập",
+    "guestHeaderDescription": "Nâng cấp để lưu tiến độ và đồng bộ hồ sơ.",
+    "accountDescription": "Mở hồ sơ và theo dõi phiên học tập.",
+    "upgradeGuestPass": "Nâng cấp Guest Pass",
+    "openProfile": "Mở profile",
+    "replayGuide": "Xem lại hướng dẫn",
+    "rewards": "Phần thưởng",
+    "notifications": "Thông báo",
+    "guestBanner": "Bạn đang dùng Guest Pass. Mở profile để nâng cấp tài khoản và lưu session."
+  },
+  "dashboard": {
+    "loading": "Đang tải dashboard...",
+    "guestPrompt": "Bạn cần đăng nhập hoặc nâng cấp Guest Pass để vào phòng Buddy. Guest Pass hiện chỉ được xem trước giao diện.",
+    "heroChip": "AI Study Buddy",
+    "heroTitlePrefix": "Học cùng",
+    "heroTitleAccent": "AI companion",
+    "heroDescription": "Học tập hiệu quả hơn nhờ buddy AI đáng yêu nhưng vẫn chuyên nghiệp. Làm quiz, nhận thưởng, nuôi buddy và nhận gợi ý học tiếp theo tiến độ của bạn.",
+    "startQuiz": "Làm quiz ngay",
+    "enterBuddyRoom": "Vào phòng buddy",
+    "loopTitle": "Vòng lặp học tập & nuôi buddy",
+    "loop": {
+      "quizTitle": "1. Làm quiz",
+      "quizText": "Trả lời câu hỏi để kiểm tra kiến thức.",
+      "rewardTitle": "2. Nhận XP & coin",
+      "rewardText": "Phần thưởng giúp bạn duy trì động lực.",
+      "unlockTitle": "3. Mở khóa Buddy",
+      "unlockText": "Buddy nhận năng lượng theo tiến độ học.",
+      "aiTitle": "4. AI gợi ý học tiếp",
+      "aiText": "Lộ trình cá nhân hóa theo điểm mạnh/yếu."
+    },
+    "features": {
+      "quizTitle": "Quiz",
+      "quizText": "Hệ thống quiz theo trình độ, giúp bạn ôn luyện và ghi nhớ hiệu quả.",
+      "gamificationTitle": "Gamification",
+      "gamificationText": "XP, coin, huy hiệu, streak và phần thưởng giúp duy trì động lực.",
+      "mentorTitle": "AI Mentor",
+      "mentorText": "AI hiểu tiến độ, phân tích điểm yếu và gợi ý bài học phù hợp."
+    },
+    "dailyMissions": "Nhiệm vụ mỗi ngày",
+    "refreshAfter": "Cập nhật sau: {{time}}",
+    "viewAllMissions": "Xem tất cả nhiệm vụ",
+    "yourProgress": "Tiến độ của bạn",
+    "viewDetails": "Xem chi tiết",
+    "encouragementTitle": "Bạn đang làm rất tốt!",
+    "encouragementText": "Cố gắng thêm một chút nữa để đạt mục tiêu tuần này nhé."
+  },
+  "guestPrompt": {
+    "loginRequired": "Cần đăng nhập",
+    "accountFeature": "Tính năng dành cho tài khoản",
+    "close": "Đóng thông báo",
+    "upgrade": "Nâng cấp Guest Pass",
+    "login": "Đăng nhập",
+    "defaultBody": "Bạn cần đăng nhập hoặc nâng cấp Guest Pass để sử dụng tính năng {{feature}}. Guest Pass hiện chỉ dùng để xem danh sách Buddy."
+  },
+  "auth": {
+    "connectError": "Chưa kết nối được máy chủ. Hãy thử lại sau.",
+    "login": "Đăng nhập",
+    "register": "Tạo tài khoản",
+    "todaySession": "Phiên học hôm nay",
+    "heroTitle": "Vào học nhanh, lưu tiến độ gọn.",
+    "heroDescription": "Đăng nhập để đồng bộ nhiệm vụ, quiz, buddy và hồ sơ học tập trên cùng một tài khoản.",
+    "welcomeBack": "Chào mừng trở lại",
+    "createProfile": "Tạo hồ sơ học tập",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Tối thiểu 8 ký tự",
+    "processing": "Đang xử lý...",
+    "guestEntry": "Vào thử với Guest Pass",
+    "metrics": {
+      "xp": "XP",
+      "streak": "Streak",
+      "quiz": "Quiz"
+    }
+  },
+  "verifyEmail": {
+    "security": "Bảo mật tài khoản",
+    "title": "Xác nhận email",
+    "intro": "Chúng tôi đã gửi mã gồm 6 chữ số đến <strong>{{email}}</strong>. Mã có hiệu lực trong 5 phút.",
+    "otp": "Mã OTP",
+    "confirm": "Xác nhận",
+    "confirming": "Đang xác nhận...",
+    "resending": "Đang gửi...",
+    "resendIn": "Gửi lại mã sau {{seconds}}s",
+    "resend": "Gửi lại mã",
+    "backToLogin": "Quay lại đăng nhập",
+    "resendSuccess": "Mã mới đã được gửi. Hãy kiểm tra email của bạn.",
+    "connectError": "Không kết nối được máy chủ. Vui lòng thử lại.",
+    "introPrefix": "Chúng tôi đã gửi mã gồm 6 chữ số đến",
+    "introSuffix": "Mã có hiệu lực trong 5 phút."
+  },
+  "progress": {
+    "title": "Thống kê học tập",
+    "heroTitle": "Tiến độ thật của bạn, gọn gàng, dễ đọc và đủ rõ để biết bước tiếp theo nên làm gì.",
+    "heroDescription": "Biểu đồ, chỉ số và gợi ý bên dưới đều được dựng từ dữ liệu học tập hiện có của tài khoản. Nếu bạn học càng nhiều, AI mentor sẽ phân tích càng sát hơn.",
+    "weeklyXpTotal": "Tổng XP tuần",
+    "currentStreak": "Streak hiện tại",
+    "completedQuiz": "Quiz đã hoàn thành",
+    "continueQuiz": "Làm quiz tiếp",
+    "openBuddyRoom": "Mở Buddy Room",
+    "mentorSummary": "Tóm tắt từ AI Mentor",
+    "currentPrioritySummary": "Ưu tiên hiện tại",
+    "topStrength": "Điểm mạnh nổi bật",
+    "priorityWeakness": "Điểm yếu cần ưu tiên",
+    "loadingError": "Không tải được thống kê học tập. Hãy thử lại sau ít phút.",
+    "status": {
+      "accountRequired": "Trang Thống kê cần tài khoản",
+      "accountRequiredDescription": "Đăng nhập để xem biểu đồ XP 7 ngày, thống kê học tập thật và gợi ý cá nhân hóa từ AI mentor.",
+      "loadFailed": "Không tải được dữ liệu thống kê",
+      "empty": "Chưa có dữ liệu thống kê",
+      "emptyDescription": "Hiện chưa có dữ liệu để hiển thị. Hãy thử tải lại trang hoặc làm thêm một hoạt động học.",
+      "retry": "Tải lại",
+      "retryAlt": "Thử lại"
+    },
+    "weeklyChart": {
+      "title": "Biểu đồ XP 7 ngày",
+      "subtitle": "Tiến độ tuần này",
+      "description": "Theo dõi lượng XP thật bạn tích lũy được mỗi ngày từ các hoạt động học gần đây.",
+      "summary": "{{value}} XP / 7 ngày",
+      "emptyTitle": "Biểu đồ tuần này chưa có XP",
+      "emptyDescription": "Hãy hoàn thành một quiz hoặc phiên học mới để hệ thống bắt đầu vẽ tiến độ 7 ngày từ dữ liệu thật của bạn."
+    },
+    "topics": {
+      "label": "Chủ đề mạnh và yếu",
+      "title": "Chủ đề cần cân bằng",
+      "strongTitle": "Chủ đề mạnh",
+      "weakTitle": "Chủ đề cần ôn",
+      "accuracyByTopic": "Độ chính xác theo chủ đề",
+      "strongEmpty": "Chưa có đủ dữ liệu để xác định chủ đề mạnh. Hãy làm thêm quiz để hệ thống phân tích rõ hơn.",
+      "weakEmpty": "Chưa phát hiện chủ đề cần ôn lại. Khi có thêm bài làm, AI mentor sẽ đánh dấu phần cần ưu tiên."
+    },
+    "roadmap": {
+      "label": "Lộ trình AI",
+      "title": "Gợi ý bước tiếp theo",
+      "empty": "Lộ trình AI sẽ xuất hiện khi hệ thống có đủ dữ liệu học tập thực tế để đưa ra đề xuất đáng tin cậy hơn."
+    },
+    "stats": {
+      "studyTime": "Tổng thời gian học",
+      "quizCompleted": "Quiz hoàn thành",
+      "accuracy": "Độ chính xác",
+      "currentStreak": "Streak hiện tại"
+    },
+    "insufficientData": {
+      "title": "Chưa có nhiều dữ liệu học tập để phân tích sâu",
+      "description": "Hiện các chỉ số thật của bạn vẫn còn ít. Khi có thêm quiz, thời gian học và XP trong tuần, trang Thống kê sẽ tự động đầy đủ hơn.",
+      "cta": "Bắt đầu một quiz"
+    },
+    "mentorMessages": {
+      "notEnoughData": "Bạn chưa có nhiều dữ liệu học tập. Hãy bắt đầu bằng một quiz ngắn để AI mentor tạo phân tích chính xác hơn.",
+      "lowAccuracy": "Độ chính xác hiện còn thấp. Hãy ưu tiên ôn lại {{topic}} trước, sau đó làm lại một quiz ngắn để kiểm tra tiến bộ.",
+      "noWeeklyXp": "Tuần này chưa ghi nhận XP mới. Chỉ cần hoàn thành một hoạt động học hôm nay là biểu đồ tiến độ sẽ bắt đầu tăng trở lại.",
+      "strongStreak": "Bạn đang giữ nhịp học khá tốt với streak {{streak}} ngày. {{topic}} hiện là điểm mạnh nên có thể dùng làm đà để mở rộng sang phần khó hơn.",
+      "focusWeakness": "AI mentor đang thấy {{topic}} là phần cần ưu tiên nhất lúc này. Ôn lại ngắn gọn rồi làm thêm một quiz sẽ hiệu quả hơn học dàn trải.",
+      "stableProgress": "Tiến độ học của bạn đang ổn định. Hãy tiếp tục duy trì nhịp học đều để hệ thống cập nhật thêm gợi ý cá nhân hóa."
+    }
+  },
+  "rewards": {
+    "title": "Thành tích",
+    "description": "Nơi lưu trữ badge, item và các phần thưởng bạn đã mở trong Buddy Study.",
+    "coins": "{{value}} xu",
+    "badgeTitle": "Badge và vật phẩm",
+    "badgeDescription": "Kho phần thưởng hiện có của Buddy Study.",
+    "defaultTitle": "Phần thưởng",
+    "defaultDescription": "Phần thưởng sẽ được mở rộng thêm theo tiến trình của Buddy Room.",
+    "unlocked": "Đã mở khóa",
+    "locked": "Chưa mở khóa",
+    "equipped": "Đang trang bị",
+    "equipSkin": "Trang bị skin",
+    "owned": "Đang sở hữu",
+    "unlockWithCoins": "Mở khóa {{price}} xu",
+    "badgeTypeFallback": "badge"
+  },
+  "store": {
+    "title": "Cửa hàng",
+    "description": "Dùng xu để mở khóa model Buddy 3D và background, rồi mang chúng về Buddy Room.",
+    "unlockModelSuccess": "Đã mở khóa model 3D và trừ xu từ tài khoản.",
+    "unlockBackgroundSuccess": "Đã mở khóa background và trừ xu từ tài khoản.",
+    "unlockModelFailed": "Chưa thể mở khóa model này.",
+    "unlockBackgroundFailed": "Chưa thể mở khóa background này.",
+    "goBuddyRoom": "Vào Buddy Room",
+    "changeBuddy": "Đổi Buddy",
+    "models": "Model Buddy 3D",
+    "backgrounds": "Background Buddy Room",
+    "using": "Đang dùng",
+    "selected": "Đã chọn",
+    "unlocked": "Đã mở khóa",
+    "lockedWithCoins": "Khóa {{price}} xu",
+    "usingInRoom": "Đang dùng trong Buddy Room",
+    "chooseModel": "Chọn model này",
+    "unlockModel": "Mở khóa {{price}} xu",
+    "backgroundUsing": "Background đang dùng",
+    "chooseBackground": "Chọn background này",
+    "unlockBackground": "Mở khóa {{price}} xu"
+  },
+  "buddySelection": {
+    "heroChip": "AI Study Buddy",
+    "title": "Chọn Buddy Đồng Hành",
+    "description": "Chọn buddy phù hợp với cách học của bạn.",
+    "activeBuddy": "Đang đồng hành",
+    "userLevel": "Level người dùng",
+    "userXp": "XP người dùng",
+    "coins": "Xu",
+    "goBuddyRoom": "Vào Buddy Room",
+    "open3d": "Mở Buddy 3D",
+    "viewAchievements": "Xem thành tích",
+    "guestFeature": {
+      "selectBuddy": "chọn Buddy đồng hành",
+      "open3d": "mở Buddy 3D",
+      "viewAchievements": "xem thành tích"
+    },
+    "filters": {
+      "all": "Tất cả"
+    },
+    "optionsCount": "{{count}} lựa chọn"
+  },
+  "onboarding": {
+    "welcomeTitle": "Chào mừng đến Buddy Study",
+    "welcomeMessage": "Chào bạn! Mình sẽ hướng dẫn vòng học chính: Quiz -> Pomodoro -> Xu -> Cửa hàng -> Buddy Room -> Mini quiz -> Thống kê.",
+    "quizTitle": "Ấn vào Làm quiz ngay",
+    "quizMessage": "Bắt đầu từ Dashboard bằng nút này. Đây là lối vào nhanh nhất để vào quiz và mở vòng học đầu tiên.",
+    "quizNavTitle": "Nút Quiz ở menu",
+    "quizNavMessage": "Đây là nút Quiz trong menu bên trái. Khi cần quay lại nhiệm vụ học chính, bạn có thể vào từ đây ở mọi trang.",
+    "pomodoroTitle": "Giữ nhịp bằng Pomodoro",
+    "pomodoroMessage": "Ngay trong trang Quiz, Pomodoro giúp bạn nghỉ ngắn đúng lúc với Buddy rồi quay lại đúng bài đang làm dở.",
+    "coinsTitle": "Nhận xu sau khi học",
+    "coinsMessage": "Sau khi học, bạn nhận xu. Xu là phần thưởng kiểu game để dùng cho Buddy và các vật phẩm mở khóa.",
+    "shopTitle": "Dùng xu ở Cửa hàng",
+    "shopMessage": "Cửa hàng là nơi dùng xu để mở khóa hoặc trang bị model, background và phần thưởng cho Buddy.",
+    "buddyRoomTitle": "Vào Buddy Room",
+    "buddyRoomMessage": "Buddy Room là nơi tương tác với companion, nghỉ ngắn và nhận phản hồi. Đây là không gian thưởng sau khi học.",
+    "miniQuizTitle": "Thử mini quiz",
+    "miniQuizMessage": "Mini quiz trong Buddy Room là thử thách nhanh. Khi hoàn thành, Buddy có thể tăng năng lượng, tập trung, niềm vui và nhận thưởng theo logic hiện có.",
+    "progressTitle": "Xem tiến độ ở Thống kê",
+    "progressMessage": "Cuối vòng học, vào Thống kê để xem XP, streak, độ chính xác và gợi ý học tiếp theo.",
+    "profileTitle": "Xem lại hướng dẫn khi cần",
+    "profileMessage": "Trong hồ sơ, bạn có thể xem trạng thái tài khoản và bấm Xem lại hướng dẫn bất cứ lúc nào.",
+    "mobileMenuTitle": "Menu trên điện thoại",
+    "mobileMenuMessage": "Trên điện thoại, dùng nút menu này để mở điều hướng tới Quiz, Cửa hàng, Buddy Room và Thống kê.",
+    "missionTitle": "Nhiệm vụ đầu tiên",
+    "missionMessage": "Vòng đầu tiên của bạn đã rõ: Quiz -> Pomodoro -> Xu -> Cửa hàng -> Buddy Room -> Mini quiz -> Thống kê.",
+    "missionGoal": "Hoàn thành quiz đầu tiên",
+    "guestWelcomeTitle": "Chào mừng Guest Pass",
+    "guestWelcomeMessage": "Chào bạn! Mình sẽ dẫn nhanh một vòng Guest Pass: xem tổng quan, mở menu, ghé Cửa hàng, xem Buddy Room và vào Hồ sơ khi muốn lưu tiến độ.",
+    "guestDashboardTitle": "Bắt đầu từ Tổng quan",
+    "guestDashboardMessage": "Dashboard là nơi xem trước vòng học chính và cảm giác gamification của Buddy Study trước khi tạo tài khoản.",
+    "guestShopNavTitle": "Ghé Cửa hàng",
+    "guestShopNavMessage": "Cửa hàng là nơi xem các model Buddy 3D và background có thể dùng để cá nhân hóa trải nghiệm.",
+    "guestShopPreviewTitle": "Xem mẫu trang trí Buddy",
+    "guestShopPreviewMessage": "Tại đây bạn có thể xem trước danh sách model và background để hình dung cách Buddy Room được cá nhân hóa.",
+    "guestBuddyRoomNavTitle": "Vào Buddy Room",
+    "guestBuddyRoomNavMessage": "Buddy Room là không gian xem Buddy, đổi trạng thái phòng và cảm nhận phần companion trong app.",
+    "guestBuddyRoomTitle": "Trải nghiệm Buddy",
+    "guestBuddyRoomMessage": "Ở Buddy Room, bạn có thể xem Buddy tương tác trong không gian học tập và thử cảm giác nghỉ ngắn cùng companion.",
+    "guestProfileTitle": "Quản lý Guest Pass",
+    "guestProfileMessage": "Trong Hồ sơ, bạn có thể xem trạng thái Guest Pass, nâng cấp tài khoản và dùng nút Xem lại hướng dẫn bất cứ lúc nào.",
+    "guestFinishTitle": "Sẵn sàng khám phá",
+    "guestFinishMessage": "Bạn đã nắm các khu vực xem trước chính của Guest Pass. Khi muốn lưu tiến độ học, hãy vào Hồ sơ để tạo tài khoản.",
+    "tutorialLabel": "Buddy Tutorial",
+    "close": "Đóng hướng dẫn",
+    "loadingTarget": "Đang tải vùng hướng dẫn...",
+    "stepLabel": "Bước {{index}}: {{title}}",
+    "previous": "Bước trước",
+    "next": "Bước tiếp theo",
+    "finish": "Hoàn thành hướng dẫn"
+  },
+  "profile": {
+    "guestActive": "Guest Pass đang bật",
+    "verifiedSession": "Session đã được xác thực",
+    "verifyEmail": "Xác thực email",
+    "enterOtp": "Nhập mã OTP",
+    "otpSent": "Chúng tôi đã gửi mã gồm 6 chữ số tới <strong>{{email}}</strong>.",
+    "verifying": "Đang xác thực...",
+    "confirmOtp": "Xác nhận OTP",
+    "resending": "Đang gửi...",
+    "resendAfter": "Gửi lại mã sau {{seconds}}s",
+    "resendCode": "Gửi lại mã",
+    "backToEmail": "Quay lại nhập email",
+    "upgradeGuestPass": "Nâng cấp Guest Pass",
+    "unlockRealProfile": "Mở hồ sơ học tập thật",
+    "upgradeDescription": "Tạo tài khoản để lưu tiến độ, giữ buddy, đồng bộ quiz và mở đầy đủ profile học tập của bạn.",
+    "passwordPlaceholder": "Mật khẩu tối thiểu 8 ký tự",
+    "upgrading": "Đang nâng cấp...",
+    "upgradeAccount": "Nâng cấp tài khoản",
+    "studyProfile": "Hồ sơ học tập",
+    "accountReady": "Tài khoản đã sẵn sàng",
+    "studyTime": "Thời gian học: {{value}}",
+    "quizCompleted": "Quiz hoàn thành: {{value}}",
+    "accuracy": "Độ chính xác: {{value}}%",
+    "permissions": "Phân quyền",
+    "currentPermissions": "Quyền hiện tại",
+    "sessionStatus": "Trạng thái phiên",
+    "guestStatus": "Bạn đang dùng Guest Pass để xem nhanh giao diện trước khi tạo tài khoản.",
+    "memberStatus": "Tài khoản này đang hoạt động đầy đủ với dữ liệu học tập đã được lưu.",
+    "messages": {
+      "upgradeOtpSent": "Mã OTP đã được gửi tới email của bạn. Nhập mã để hoàn tất nâng cấp.",
+      "upgradeSuccess": "Nâng cấp tài khoản thành công.",
+      "verifySuccess": "Nâng cấp tài khoản thành công. Hồ sơ học tập của bạn đã được kích hoạt.",
+      "resendSuccess": "Mã OTP mới đã được gửi. Hãy kiểm tra email của bạn."
+    },
+    "errors": {
+      "createAccountFailed": "Chưa tạo được tài khoản. Hãy thử lại sau."
+    },
+    "capabilities": {
+      "admin": [
+        "Quản lý tài khoản",
+        "Cập nhật quyền",
+        "Điều phối hệ thống"
+      ],
+      "teacher": [
+        "Theo dõi lớp",
+        "Giao nhiệm vụ",
+        "Xem tiến độ học sinh"
+      ],
+      "student": [
+        "Học và làm quiz",
+        "Nhận XP",
+        "Dùng AI mentor"
+      ],
+      "guest": [
+        "Xem dashboard",
+        "Thử giao diện",
+        "Nâng cấp thành tài khoản"
+      ]
+    }
+  },
+  "quiz": {
+    "grammarMission": "Nhiệm vụ ngữ pháp",
+    "topic": "Chủ đề",
+    "needAllAnswers": "Bạn cần chọn đủ đáp án trước khi nộp bài.",
+    "expiredReloaded": "Quiz đã hết hạn, Buddy đã tạo quiz mới cho bạn.",
+    "expiredFailed": "Quiz đã hết hạn và chưa tạo được quiz mới. Hãy thử lại sau.",
+    "submitFailed": "Không nộp được quiz. Hãy thử lại sau.",
+    "guestMessage": "Đăng nhập để làm quiz thật và lưu XP/coin.",
+    "loading": "Đang tải quiz...",
+    "question": "Câu {{index}}. {{text}}",
+    "submit": "Nộp bài",
+    "submitting": "Đang nộp...",
+    "goalsTitle": "Mục tiêu lần này",
+    "goals": {
+      "complete": "Hoàn thành toàn bộ câu hỏi.",
+      "accuracy": "Giữ độ chính xác trên 70%.",
+      "reward": "Nhận XP và coin để nuôi buddy."
+    },
+    "voice": {
+      "title": "Quiz voice",
+      "hint": "Chỉ đọc khi bấm loa ở từng câu hỏi.",
+      "unsupported": "Trình duyệt không hỗ trợ đọc câu hỏi.",
+      "toggle": "Bật",
+      "female": "Nữ",
+      "male": "Nam",
+      "rate": "Tốc độ",
+      "volume": "Âm lượng",
+      "readQuestion": "Đọc câu hỏi",
+      "disabled": "Quiz voice đang tắt",
+      "empty": "Câu hỏi không có nội dung để đọc"
+    }
+  },
+  "quizResult": {
+    "title": "Hoàn thành quiz!",
+    "loading": "Đang tải kết quả...",
+    "resultSummary": "Tóm tắt kết quả",
+    "summary": "Bạn đạt {{correct}}/{{total}} câu đúng, nhận thêm {{xp}} XP và {{coins}} xu.",
+    "questionLabel": "Câu {{index}}",
+    "selectedAnswer": "Bạn chọn",
+    "correctAnswer": "Đáp án đúng",
+    "buddyBadge": "Buddy rất tự hào về bạn",
+    "buddyHint": "Giữ nhịp học này nhé. Khi muốn nghỉ giữa quiz, Pomodoro break sẽ đưa bạn sang Buddy Room đúng flow mới.",
+    "cards": {
+      "accuracy": "Độ chính xác",
+      "earnedXp": "XP nhận được",
+      "earnedCoins": "Xu nhận được"
+    },
+    "cta": {
+      "takeQuiz": "Làm quiz",
+      "retry": "Làm lại",
+      "backHome": "Về trang chủ"
+    },
+    "errors": {
+      "missingAttempt": "Thiếu attemptId. Hãy làm quiz lại.",
+      "loadFailed": "Không tải được kết quả quiz."
+    }
+  },
+  "missions": {
+    "title": "Nhiệm vụ học tập",
+    "description": "Nhiệm vụ sẽ tự tăng tiến độ theo hoạt động học và quiz của bạn.",
+    "loading": "Đang tải nhiệm vụ...",
+    "empty": "Guest Pass đang xem bản demo. Đăng nhập để lưu nhiệm vụ thật.",
+    "claimReward": "Nhận thưởng",
+    "tabs": {
+      "daily": "Hằng ngày",
+      "weekly": "Hằng tuần",
+      "achievement": "Thành tựu"
+    }
+  },
+  "streak": {
+    "title": "{{count}} ngày streak",
+    "description": "Học mỗi ngày ngay hôm nay để bắt đầu hoặc nối dài chuỗi streak của bạn.",
+    "clubTitle": "Hội Streak",
+    "clubDescription": "Đạt 7 ngày streak để gia nhập Hội Streak và nhận những phần thưởng độc quyền.",
+    "viewMore": "Xem thêm"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "recentUpdates": "Cập nhật gần đây",
+    "empty": "Chưa có thông báo mới.",
+    "justNow": "Vừa xong",
+    "permission": {
+      "label": "Nhắc lịch học",
+      "enable": "Bật nhắc lịch học",
+      "refresh": "Kiểm tra lại",
+      "status": {
+        "default": "Bật nhắc lịch học để Buddy gọi bạn vào đúng giờ.",
+        "denied": "Trình duyệt đang chặn thông báo. Hãy bật lại trong phần cài đặt site.",
+        "granted": "Quyền thông báo đã được cấp. Hoàn tất đăng ký để nhận nhắc lịch học.",
+        "registered": "Đã bật nhắc lịch học trên trình duyệt này.",
+        "registration_error": "Chưa đăng ký được thông báo. Bạn có thể thử lại.",
+        "unsupported": "Trình duyệt này chưa hỗ trợ Web Push. App vẫn dùng được bình thường."
+      }
+    },
+    "unlock": {
+      "close": "Đóng chúc mừng",
+      "success": "Mở khóa thành công",
+      "congrats": "Chúc mừng! Bạn đã sở hữu {{itemName}}",
+      "description": "{{itemKind}} mới đã được thêm vào tài khoản của bạn. Thông báo này cũng đã được lưu trên header để bạn có thể xem lại bất cứ lúc nào.",
+      "item": "Vật phẩm",
+      "cost": "Chi phí",
+      "costValue": "{{cost}} xu",
+      "useNow": "Dùng ngay",
+      "later": "Để sau"
+    }
+  },
+  "buddy": {
+    "dialogue": {
+      "label": "AI buddy",
+      "suggestion": "Gợi ý",
+      "tone": {
+        "care": "Chạm nhẹ",
+        "celebrate": "Tiến bộ",
+        "focus": "Tập trung",
+        "gentle": "Đồng hành"
+      }
+    },
+    "mood": {
+      "calm": {
+        "badge": "Đang giữ nhịp",
+        "dialogue": "Học chậm mà chắc vẫn là tiến bộ."
+      },
+      "focus": {
+        "badge": "Đang tập trung",
+        "dialogue": "Tập trung thêm một chút nữa, bạn đang làm rất tốt."
+      },
+      "happy": {
+        "badge": "Đang tích cực",
+        "dialogue": "Bạn đang tiến bộ tốt! Làm thêm một quiz nữa để giữ nhịp học nhé."
+      },
+      "idle": {
+        "badge": "Sẵn sàng học",
+        "dialogue": "Hôm nay bạn muốn học gì? Mình sẵn sàng đồng hành cùng bạn."
+      },
+      "levelUp": {
+        "badge": "Vừa lên cấp",
+        "dialogue": "Tuyệt vời! Bạn vừa mở khóa một cấp độ mới."
+      },
+      "thinking": {
+        "badge": "AI đang phân tích",
+        "dialogue": "Mình đang phân tích tiến độ học của bạn..."
+      }
+    },
+    "status": {
+      "title": "Trạng thái Buddy",
+      "skillsTitle": "Kỹ năng đã mở"
+    },
+    "stats": {
+      "title": "Trạng thái học tập",
+      "energy": "Năng lượng",
+      "focus": "Tập trung",
+      "motivation": "Động lực"
+    },
+    "pomodoro": {
+      "badge": "Pomodoro break",
+      "title": "Nghỉ ngắn với Buddy",
+      "description": "Tiến trình quiz sẽ được lưu lại, rồi Buddy Room mở ở chế độ break để bạn nghỉ và chơi nhanh với Buddy.",
+      "question": "câu {{index}}",
+      "breakOnlyTitle": "Trong lúc làm quiz, Buddy chỉ mở cho bạn khi vào break.",
+      "breakOnlyDescription": "Hết giờ nghỉ, app sẽ đưa bạn quay lại đúng quiz đang làm dở.",
+      "start": "Bắt đầu break với Buddy"
+    },
+    "miniQuiz": {
+      "label": "Mini quiz",
+      "title": "Pomodoro mini quiz",
+      "questionCountTitle": "{{count}} câu ngắn cho Buddy",
+      "description": "Làm một mini quiz ngắn để lấy thêm XP, xu và tăng chỉ số Buddy ngay trong room.",
+      "start": "Bắt đầu mini quiz",
+      "selectPrompt": "Chọn số câu bạn muốn làm trước khi Buddy lấy đề ngẫu nhiên.",
+      "questionCountButton": "{{count}} câu",
+      "loading": "Đang tải mini quiz...",
+      "submit": "Nộp mini quiz",
+      "submitting": "Buddy đang chấm...",
+      "completedTitle": "Hoàn thành mini quiz",
+      "completedSummary": "Bạn đúng {{correct}}/{{total}} câu, nhận {{xp}} XP và {{coins}} xu.",
+      "correct": "Đúng",
+      "incorrectPrefix": "Sai, đáp án đúng là:",
+      "retry": "Làm lại mini quiz",
+      "guestPrompt": "Bạn cần đăng nhập hoặc nâng cấp Guest Pass để tạo quiz, lưu XP, xu và reward cho Buddy.",
+      "errors": {
+        "loadFailed": "Buddy chưa tải được mini quiz. Bạn thử lại sau một chút nhé.",
+        "expired": "Mini quiz đã hết hạn, Buddy đang tạo đề mới cho bạn.",
+        "submitFailed": "Buddy chưa lưu được kết quả mini quiz. Bạn thử nộp lại một chút nhé."
+      }
+    },
+    "breakMode": {
+      "badge": "Break với Buddy",
+      "description": "Bạn đang ở Pomodoro Break Mode. Nghỉ ngắn một chút, làm mini quiz trong khung Buddy rewards rồi quay lại bài chính.",
+      "complete": "Hết giờ break",
+      "inProgress": "Đang nghỉ giữa quiz",
+      "pause": "Tạm dừng break",
+      "resume": "Tiếp tục break",
+      "reset": "Đặt lại timer",
+      "returnToQuiz": "Quay lại quiz",
+      "footer": "Hết giờ break thì social lock sẽ tắt theo phiên hiện tại, và Buddy sẽ nhắc bạn quay lại focus."
+    },
+    "room": {
+      "loadingScene": "Đang tải model và scene...",
+      "loading3d": "Đang tải Buddy Room 3D...",
+      "quizOpenBadge": "Quiz đang mở",
+      "quizLockedTitle": "Buddy Room tạm khóa chơi tự do",
+      "quizLockedDescription": "Bạn đang làm quiz. Hãy bật Pomodoro break từ trang quiz để vào đây nghỉ ngắn với Buddy rồi app sẽ đưa bạn quay lại đúng bài đang làm dở.",
+      "backToQuiz": "Quay lại quiz",
+      "showing2dModel": "Đang hiển thị model 2D và background room 2D riêng của buddy này.",
+      "showing3dModel": "Đang hiển thị model 3D và background room 3D.",
+      "expand": "Phóng to",
+      "changeBuddy": "Đổi buddy",
+      "openStore": "Mở cửa hàng",
+      "turnOff3d": "Tắt Buddy 3D",
+      "turnOn3d": "Bật lại Buddy 3D",
+      "skinButton": "Skin buddy",
+      "showReminders": "Hiện lịch học",
+      "hideReminders": "Ẩn lịch học",
+      "reminderLabel": "Lịch học",
+      "reminderGuestHint": "Đăng nhập để bật nhắc lịch học trên trình duyệt này.",
+      "miniQuizHint": "Khi đang trong timer break, bạn có thể làm một mini quiz nhỏ để lấy reward tương tác với Buddy và chuẩn bị tinh thần cho quiz tiếp theo."
+    },
+    "scene": {
+      "reset": "Reset",
+      "loading": "Đang tải Buddy...",
+      "warmingUp": "Đang chuẩn bị thêm hành động... {{progress}}%",
+      "loadError": "Không thể tải VRM từ đường dẫn hiện tại. Buddy Room đang chờ file model hợp lệ."
+    }
+  },
+  "levelUp": {
+    "close": "Đóng level up",
+    "badge": "Level Up",
+    "title": "Bạn đã lên cấp {{level}}!",
+    "description": "Buddy Study đã cập nhật tiến độ mới của bạn trên toàn bộ ứng dụng.",
+    "currentXp": "XP hiện tại",
+    "continue": "Tiếp tục học"
+  }
+}

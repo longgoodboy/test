@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Buddy3DCard, type Buddy3DCardData } from "./Buddy3DCard";
 import type { BuddyVariant } from "./BuddyModel";
 
@@ -8,16 +9,16 @@ type BuddySelectionGridProps = {
   selectedBuddyId: BuddyVariant;
 };
 
-const filters = [
-  { label: "Tất cả", value: "all" },
-  { label: "AI", value: "AI" },
-  { label: "Cute", value: "Cute" },
-  { label: "Mentor", value: "Mentor" },
-  { label: "Focus", value: "Focus" },
-  { label: "Growth", value: "Growth" },
-] as const;
-
 export function BuddySelectionGrid({ buddies, onSelect, selectedBuddyId }: BuddySelectionGridProps) {
+  const { t } = useTranslation();
+  const filters = [
+    { label: t("buddySelection.filters.all"), value: "all" },
+    { label: "AI", value: "AI" },
+    { label: "Cute", value: "Cute" },
+    { label: "Mentor", value: "Mentor" },
+    { label: "Focus", value: "Focus" },
+    { label: "Growth", value: "Growth" },
+  ] as const;
   const [activeFilter, setActiveFilter] = useState<(typeof filters)[number]["value"]>("all");
 
   const visibleBuddies = useMemo(() => {
@@ -48,7 +49,7 @@ export function BuddySelectionGrid({ buddies, onSelect, selectedBuddyId }: Buddy
           })}
         </div>
         <div className="rounded-full border border-border/90 bg-white/74 px-4 py-2 text-sm font-black text-slate-600 shadow-sm dark:border-white/18 dark:bg-transparent dark:text-slate-300">
-          {visibleBuddies.length} lựa chọn
+          {t("buddySelection.optionsCount", { count: visibleBuddies.length })}
         </div>
       </div>
 

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { buddies, currentBuddy } from "../../data/mockData";
+import { getLocalizedBuddyContent } from "../../i18n/contentLocalization";
 import { AUTH_TOKEN_KEY } from "../../services/apiClient";
 import { getActiveBuddy, getBuddies, setActiveBuddy as setActiveBuddyApi } from "../../services/buddiesApi";
 import type { Buddy as ApiBuddy } from "../../services/types";
@@ -46,6 +48,7 @@ function mergeBuddyVisuals<T extends ApiBuddy>(buddy: T): T {
 }
 
 export function useActiveBuddy() {
+  const { i18n } = useTranslation();
   const hasAuthSession = typeof window !== "undefined" && Boolean(window.localStorage.getItem(AUTH_TOKEN_KEY));
   const [activeBuddyId, setActiveBuddyId] = useState<BuddyVariant>(() => {
     if (typeof window === "undefined") return currentBuddy.id;
@@ -110,19 +113,22 @@ export function useActiveBuddy() {
 
   const activeBuddy = useMemo(() => {
     if (apiActiveBuddy) {
-      return mergeBuddyVisuals(apiActiveBuddy);
+      return getLocalizedBuddyContent(mergeBuddyVisuals(apiActiveBuddy), i18n.language);
     }
     const selected = buddies.find((buddy) => buddy.id === activeBuddyId) ?? currentBuddy;
-    return {
+    return getLocalizedBuddyContent({
       ...selected,
       energy: currentBuddy.energy,
       focus: currentBuddy.focus,
       motivation: currentBuddy.motivation,
       quote: currentBuddy.quote,
-    };
-  }, [activeBuddyId, apiActiveBuddy]);
+    }, i18n.language);
+  }, [activeBuddyId, apiActiveBuddy, i18n.language]);
 
-  const allBuddies = useMemo(() => (apiBuddies.length ? apiBuddies.map(mergeBuddyVisuals) : buddies), [apiBuddies]);
+  const allBuddies = useMemo(
+    () => (apiBuddies.length ? apiBuddies.map(mergeBuddyVisuals) : buddies).map((buddy) => getLocalizedBuddyContent(buddy, i18n.language)),
+    [apiBuddies, i18n.language],
+  );
 
   const selectBuddy = useCallback((id: BuddyVariant) => {
     setActiveBuddyId(id);

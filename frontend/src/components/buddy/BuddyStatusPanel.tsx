@@ -1,4 +1,5 @@
 import { Bot, Brain, Flame, Sparkles, Target, Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ProgressBar } from "../ProgressBar";
 import { buddyMoodMeta } from "./BuddyMoodBubble";
 import type { BuddyAccent, BuddyMood } from "./BuddyModel";
@@ -30,13 +31,14 @@ const accentPanel: Record<BuddyAccent, string> = {
 };
 
 export function BuddyStatusPanel({ buddy, displayName, mood }: BuddyStatusPanelProps) {
+  const { t } = useTranslation();
   const moodMeta = buddyMoodMeta[mood];
   const MoodIcon = moodMeta.icon;
   const statusRows = [
     { icon: Sparkles, label: "XP", max: buddy.nextLevelXp, value: buddy.xp },
-    { icon: Zap, label: "Năng lượng", max: 100, value: buddy.energy },
-    { icon: Target, label: "Tập trung", max: 100, value: buddy.focus },
-    { icon: Flame, label: "Động lực", max: 100, value: buddy.motivation },
+    { icon: Zap, label: t("buddy.stats.energy"), max: 100, value: buddy.energy },
+    { icon: Target, label: t("buddy.stats.focus"), max: 100, value: buddy.focus },
+    { icon: Flame, label: t("buddy.stats.motivation"), max: 100, value: buddy.motivation },
   ];
 
   return (
@@ -54,7 +56,7 @@ export function BuddyStatusPanel({ buddy, displayName, mood }: BuddyStatusPanelP
 
         <div className="mt-5 rounded-2xl bg-slate-950 p-4 text-white dark:border dark:border-white/10 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-black">Level {buddy.level}</span>
+            <span className="text-sm font-black">{t("common.level", { value: buddy.level })}</span>
             <span className="text-xs font-bold text-white/70">
               {buddy.xp}/{buddy.nextLevelXp} XP
             </span>
@@ -64,12 +66,12 @@ export function BuddyStatusPanel({ buddy, displayName, mood }: BuddyStatusPanelP
 
         <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-sm font-black text-foreground">
           <MoodIcon size={16} />
-          {moodMeta.badge}
+          {t(`buddy.mood.${mood}.badge`)}
         </div>
       </section>
 
       <section className="rounded-[1.75rem] border border-border/70 bg-card/92 p-5 text-card-foreground shadow-soft">
-        <h3 className="text-lg font-black text-foreground">Trạng thái Buddy</h3>
+        <h3 className="text-lg font-black text-foreground">{t("buddy.status.title")}</h3>
         <div className="mt-4 space-y-4">
           {statusRows.slice(1).map(({ icon: Icon, label, max, value }) => (
             <div key={label}>
@@ -87,7 +89,7 @@ export function BuddyStatusPanel({ buddy, displayName, mood }: BuddyStatusPanelP
       </section>
 
       <section className="rounded-[1.75rem] border border-border/70 bg-card/92 p-5 text-card-foreground shadow-soft">
-        <h3 className="text-lg font-black text-foreground">Kỹ năng đã mở</h3>
+        <h3 className="text-lg font-black text-foreground">{t("buddy.status.skillsTitle")}</h3>
         <div className="mt-4 space-y-3">
           {buddy.skills.map((skill, index) => (
             <div className="flex items-center gap-3 rounded-2xl bg-muted/70 p-3 text-sm font-semibold text-foreground" key={skill}>

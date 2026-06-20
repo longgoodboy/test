@@ -69,7 +69,7 @@ export async function fetchBuddyNewsfeed(limit = 8): Promise<ApiNewsfeedItem[]> 
   return response.data.items ?? [];
 }
 
-export async function generateBreakQuest(article: ApiNewsfeedItem): Promise<BreakQuest> {
+export async function generateBreakQuest(article: ApiNewsfeedItem, language = "vi"): Promise<BreakQuest> {
   const response = await apiClient.post<ApiBreakQuestResponse>("/newsfeed/break-quest", {
     article: {
       id: article.id,
@@ -80,11 +80,14 @@ export async function generateBreakQuest(article: ApiNewsfeedItem): Promise<Brea
       url: article.url,
       imageUrl: article.imageUrl,
     },
+    language,
   });
   return normalizeBreakQuest(response.data);
 }
 
-export async function fetchMotivationalLines(): Promise<string[]> {
-  const response = await apiClient.get<string[]>("/newsfeed/motivational-lines");
+export async function fetchMotivationalLines(language = "vi"): Promise<string[]> {
+  const response = await apiClient.get<string[]>("/newsfeed/motivational-lines", {
+    params: { language },
+  });
   return response.data;
 }

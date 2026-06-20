@@ -10,14 +10,32 @@ import {
   Trophy,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
+import { localizeRoadmapText } from "../i18n/contentLocalization";
 import { getProgressSummary } from "../services/progressApi";
 import type { ProgressSummary } from "../services/types";
 
 const defaultWeekLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+function localizeStaticLearningText(value: string, language: string) {
+  if (!value || !language.startsWith("vi")) return value;
+
+  return value
+    .replace(/\bComplete\b/gi, "Hoàn thành")
+    .replace(/\bReview\b/gi, "Ôn lại")
+    .replace(/\bPractice\b/gi, "Luyện")
+    .replace(/\bRead\b/gi, "Đọc")
+    .replace(/\bRecommended next steps\b/gi, "Gợi ý bước tiếp theo")
+    .replace(/\bGrammar mission\b/gi, "Nhiệm vụ ngữ pháp")
+    .replace(/\bGrammar\b/g, "Ngữ pháp")
+    .replace(/\bVocabulary\b/g, "Từ vựng")
+    .replace(/\bReading\b/g, "Đọc hiểu")
+    .replace(/\bquiz\b/gi, "bài quiz");
+}
 
 function ProgressPageLoading() {
   return (
@@ -113,35 +131,36 @@ function TopicSection({ emptyLabel, items, title, tone }: TopicSectionProps) {
   );
 }
 
-function buildMentorSummary(progress: ProgressSummary) {
+function buildMentorSummary(progress: ProgressSummary, t: (key: string, params?: Record<string, unknown>) => string) {
   const weakTopic = progress.weakTopics[0];
   const strongTopic = progress.strongTopics[0];
   const weeklyXp = (progress.xp7Days ?? progress.weeklyActivity ?? []).reduce((total, value) => total + value, 0);
 
   if ((progress.quizCompleted ?? progress.totalQuizzes) <= 0) {
-    return "Bạn chưa có nhiều dữ liệu học tập. Hãy bắt đầu bằng một quiz ngắn để AI mentor tạo phân tích chính xác hơn.";
+    return t("progress.mentorMessages.notEnoughData");
   }
 
   if (progress.accuracy < 60 && weakTopic) {
-    return `Độ chính xác hiện còn thấp. Hãy ưu tiên ôn lại ${weakTopic} trước, sau đó làm lại một quiz ngắn để kiểm tra tiến bộ.`;
+    return t("progress.mentorMessages.lowAccuracy", { topic: weakTopic });
   }
 
   if (weeklyXp <= 0) {
-    return "Tuần này chưa ghi nhận XP mới. Chỉ cần hoàn thành một hoạt động học hôm nay là biểu đồ tiến độ sẽ bắt đầu tăng trở lại.";
+    return t("progress.mentorMessages.noWeeklyXp");
   }
 
   if (progress.streak >= 3 && strongTopic) {
-    return `Bạn đang giữ nhịp học khá tốt với streak ${progress.streak} ngày. ${strongTopic} hiện là điểm mạnh nên có thể dùng làm đà để mở rộng sang phần khó hơn.`;
+    return t("progress.mentorMessages.strongStreak", { streak: progress.streak, topic: strongTopic });
   }
 
   if (weakTopic) {
-    return `AI mentor đang thấy ${weakTopic} là phần cần ưu tiên nhất lúc này. Ôn lại ngắn gọn rồi làm thêm một quiz sẽ hiệu quả hơn học dàn trải.`;
+    return t("progress.mentorMessages.focusWeakness", { topic: weakTopic });
   }
 
-  return "Tiến độ học của bạn đang ổn định. Hãy tiếp tục duy trì nhịp học đều để hệ thống cập nhật thêm gợi ý cá nhân hóa.";
+  return t("progress.mentorMessages.stableProgress");
 }
 
 export function ProgressPage() {
+  const { t, i18n } = useTranslation();
   const { mode } = useAuth();
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState("");
@@ -168,7 +187,7 @@ export function ProgressPage() {
       .catch(() => {
         if (cancelled) return;
         setProgress(null);
-        setError("Không tải được thống kê học tập. Hãy thử lại sau ít phút.");
+        setError(t("progress.loadingError"));
       })
       .finally(() => {
         if (!cancelled) {
@@ -179,7 +198,7 @@ export function ProgressPage() {
     return () => {
       cancelled = true;
     };
-  }, [mode, reloadKey]);
+  }, [mode, reloadKey, t]);
 
   const xp7Days = progress?.xp7Days ?? progress?.weeklyActivity ?? [];
   const xp7DayLabels =
@@ -191,13 +210,13 @@ export function ProgressPage() {
   const hasRoadmap = (progress?.aiRoadmap?.length ?? 0) > 0;
   const hasAnyLearningData = Boolean(progress && (progress.totalQuizzes > 0 || progress.streak > 0 || totalWeeklyXp > 0 || progress.topicProgress.length > 0));
 
-  const mentorSummary = useMemo(() => (progress ? buildMentorSummary(progress) : ""), [progress]);
+  const mentorSummary = useMemo(() => (progress ? buildMentorSummary(progress, t) : ""), [progress, t]);
 
   if (mode === "guest") {
     return (
       <StatusCard
-        description="Đăng nhập để xem biểu đồ XP 7 ngày, thống kê học tập thật và gợi ý cá nhân hóa từ AI mentor."
-        title="Trang Thống kê cần tài khoản"
+        description={t("progress.status.accountRequiredDescription")}
+        title={t("progress.status.accountRequired")}
       />
     );
   }
@@ -209,10 +228,10 @@ export function ProgressPage() {
   if (error) {
     return (
       <StatusCard
-        actionLabel="Tải lại"
+        actionLabel={t("progress.status.retry")}
         description={error}
         onAction={() => setReloadKey((value) => value + 1)}
-        title="Không tải được dữ liệu thống kê"
+        title={t("progress.status.loadFailed")}
       />
     );
   }
@@ -220,10 +239,10 @@ export function ProgressPage() {
   if (!progress) {
     return (
       <StatusCard
-        actionLabel="Thử lại"
-        description="Hiện chưa có dữ liệu để hiển thị. Hãy thử tải lại trang hoặc làm thêm một hoạt động học."
+        actionLabel={t("progress.status.retryAlt")}
+        description={t("progress.status.emptyDescription")}
         onAction={() => setReloadKey((value) => value + 1)}
-        title="Chưa có dữ liệu thống kê"
+        title={t("progress.status.empty")}
       />
     );
   }
@@ -234,37 +253,37 @@ export function ProgressPage() {
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_360px] xl:items-start">
           <div className="min-w-0 space-y-5">
             <div className="space-y-3">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Thống kê học tập</p>
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("progress.title")}</p>
               <h1 className="max-w-4xl text-3xl font-black tracking-tight text-foreground md:text-5xl">
-                Tiến độ thật của bạn, gọn gàng, dễ đọc và đủ rõ để biết bước tiếp theo nên làm gì.
+                {t("progress.heroTitle")}
               </h1>
               <p className="max-w-3xl text-sm leading-7 text-muted-foreground md:text-base">
-                Biểu đồ, chỉ số và gợi ý bên dưới đều được dựng từ dữ liệu học tập hiện có của tài khoản. Nếu bạn học càng nhiều, AI mentor sẽ phân tích càng sát hơn.
+                {t("progress.heroDescription")}
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-[1.4rem] border border-border/70 bg-background/70 p-4 backdrop-blur">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Tổng XP tuần</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("progress.weeklyXpTotal")}</p>
                 <p className="mt-2 text-2xl font-black text-foreground">{totalWeeklyXp}</p>
               </div>
               <div className="rounded-[1.4rem] border border-border/70 bg-background/70 p-4 backdrop-blur">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Streak hiện tại</p>
-                <p className="mt-2 text-2xl font-black text-foreground">{progress.streak} ngày</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("progress.currentStreak")}</p>
+                <p className="mt-2 text-2xl font-black text-foreground">{progress.streak} {t("common.day", { count: progress.streak })}</p>
               </div>
               <div className="rounded-[1.4rem] border border-border/70 bg-background/70 p-4 backdrop-blur">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Quiz đã hoàn thành</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("progress.completedQuiz")}</p>
                 <p className="mt-2 text-2xl font-black text-foreground">{progress.quizCompleted ?? progress.totalQuizzes}</p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3">
               <Link className="primary-button" data-onboarding="progress-action" to="/quiz">
-                Làm quiz tiếp
+                {t("progress.continueQuiz")}
                 <ArrowRight size={16} />
               </Link>
               <Link className="secondary-button" to="/buddy-room">
-                Mở Buddy Room
+                {t("progress.openBuddyRoom")}
               </Link>
             </div>
           </div>
@@ -275,19 +294,19 @@ export function ProgressPage() {
                 <Bot size={22} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Mentor summary</p>
-                <h2 className="mt-1 text-xl font-black text-foreground">Tóm tắt ưu tiên hiện tại</h2>
+                <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("progress.mentorSummary")}</p>
+                <h2 className="mt-1 text-xl font-black text-foreground">{t("progress.currentPrioritySummary")}</h2>
               </div>
             </div>
             <p className="mt-4 text-sm leading-7 text-foreground">{mentorSummary}</p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-muted/80 p-4">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Điểm mạnh nổi bật</p>
-                <p className="mt-2 break-words font-black text-foreground">{progress.strongTopics[0] ?? "Chưa đủ dữ liệu"}</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("progress.topStrength")}</p>
+                <p className="mt-2 break-words font-black text-foreground">{progress.strongTopics[0] ?? t("progress.status.empty")}</p>
               </div>
               <div className="rounded-2xl bg-muted/80 p-4">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Phần nên ưu tiên</p>
-                <p className="mt-2 break-words font-black text-foreground">{progress.weakTopics[0] ?? "Chưa đủ dữ liệu"}</p>
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("progress.priorityWeakness")}</p>
+                <p className="mt-2 break-words font-black text-foreground">{progress.weakTopics[0] ?? t("progress.status.empty")}</p>
               </div>
             </div>
           </Card>
@@ -295,25 +314,25 @@ export function ProgressPage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-onboarding="progress-statistics">
-        <StatCard icon={Clock} label="Tổng thời gian học" value={progress.studyTime} tone="blue" />
-        <StatCard icon={Trophy} label="Quiz hoàn thành" value={String(progress.quizCompleted ?? progress.totalQuizzes)} tone="violet" />
-        <StatCard icon={Target} label="Độ chính xác" value={`${progress.accuracy}%`} tone="green" />
-        <StatCard icon={Flame} label="Streak hiện tại" value={`${progress.streak} ngày`} tone="orange" />
+        <StatCard icon={Clock} label={t("progress.stats.studyTime")} value={progress.studyTime} tone="blue" />
+        <StatCard icon={Trophy} label={t("progress.stats.quizCompleted")} value={String(progress.quizCompleted ?? progress.totalQuizzes)} tone="violet" />
+        <StatCard icon={Target} label={t("progress.stats.accuracy")} value={`${progress.accuracy}%`} tone="green" />
+        <StatCard icon={Flame} label={t("progress.stats.currentStreak")} value={`${progress.streak} ${t("common.day", { count: progress.streak })}`} tone="orange" />
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_380px]">
         <Card className="min-w-0 p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Biểu đồ XP 7 ngày</p>
-              <h2 className="mt-2 text-2xl font-black text-foreground">Tiến độ tuần này</h2>
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("progress.weeklyChart.title")}</p>
+              <h2 className="mt-2 text-2xl font-black text-foreground">{t("progress.weeklyChart.subtitle")}</h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Theo dõi lượng XP thật bạn tích lũy được mỗi ngày từ các hoạt động học gần đây.
+                {t("progress.weeklyChart.description")}
               </p>
             </div>
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-muted px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
               <TrendingUp size={14} />
-              {totalWeeklyXp} XP / 7 ngày
+              {t("progress.weeklyChart.summary", { value: totalWeeklyXp })}
             </span>
           </div>
 
@@ -338,9 +357,9 @@ export function ProgressPage() {
             </div>
           ) : (
             <div className="mt-6 rounded-[1.5rem] border border-dashed border-border/70 bg-muted/30 px-5 py-10 text-center">
-              <p className="text-base font-black text-foreground">Biểu đồ tuần này chưa có XP</p>
+              <p className="text-base font-black text-foreground">{t("progress.weeklyChart.emptyTitle")}</p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Hãy hoàn thành một quiz hoặc phiên học mới để hệ thống bắt đầu vẽ tiến độ 7 ngày từ dữ liệu thật của bạn.
+                {t("progress.weeklyChart.emptyDescription")}
               </p>
             </div>
           )}
@@ -353,26 +372,26 @@ export function ProgressPage() {
                 <Brain size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Strong and weak topics</p>
-                <h2 className="mt-1 text-2xl font-black text-foreground">Chủ đề cần cân bằng</h2>
+                <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("progress.topics.label")}</p>
+                <h2 className="mt-1 text-2xl font-black text-foreground">{t("progress.topics.title")}</h2>
               </div>
             </div>
             <div className="mt-5 space-y-5">
               <TopicSection
-                emptyLabel="Chưa có đủ dữ liệu để xác định chủ đề mạnh. Hãy làm thêm quiz để hệ thống phân tích rõ hơn."
+                emptyLabel={t("progress.topics.strongEmpty")}
                 items={progress.strongTopics}
-                title="Chủ đề mạnh"
+                title={t("progress.topics.strongTitle")}
                 tone="strong"
               />
               <TopicSection
-                emptyLabel="Chưa phát hiện chủ đề cần ôn lại. Khi có thêm bài làm, AI mentor sẽ đánh dấu phần cần ưu tiên."
+                emptyLabel={t("progress.topics.weakEmpty")}
                 items={progress.weakTopics}
-                title="Chủ đề cần ôn"
+                title={t("progress.topics.weakTitle")}
                 tone="weak"
               />
               {hasTopicData ? (
                 <div className="rounded-2xl border border-border/70 bg-muted/35 p-4">
-                  <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Độ chính xác theo chủ đề</p>
+                  <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("progress.topics.accuracyByTopic")}</p>
                   <div className="mt-4 space-y-3">
                     {progress.topicProgress.map((topic) => (
                       <div className="space-y-2" key={topic.topic}>
@@ -397,8 +416,8 @@ export function ProgressPage() {
                 <Bot size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">AI roadmap</p>
-                <h2 className="mt-1 text-2xl font-black text-foreground">Bước nên làm tiếp</h2>
+                <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("progress.roadmap.label")}</p>
+                <h2 className="mt-1 text-2xl font-black text-foreground">{t("progress.roadmap.title")}</h2>
               </div>
             </div>
             {hasRoadmap ? (
@@ -409,14 +428,14 @@ export function ProgressPage() {
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-black text-foreground">
                         {index + 1}
                       </span>
-                      <p className="min-w-0 break-words text-sm leading-6 text-foreground">{item}</p>
+                      <p className="min-w-0 break-words text-sm leading-6 text-foreground">{localizeRoadmapText(item, i18n.language)}</p>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="mt-5 rounded-2xl border border-dashed border-border/70 bg-muted/30 px-4 py-5 text-sm leading-6 text-muted-foreground">
-                AI roadmap sẽ xuất hiện khi hệ thống có đủ dữ liệu học tập thực tế để đưa ra đề xuất đáng tin cậy hơn.
+                {t("progress.roadmap.empty")}
               </div>
             )}
           </Card>
@@ -427,13 +446,13 @@ export function ProgressPage() {
         <Card className="border border-dashed border-border/70 bg-muted/20 p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <p className="text-lg font-black text-foreground">Chưa có nhiều dữ liệu học tập để phân tích sâu</p>
+              <p className="text-lg font-black text-foreground">{t("progress.insufficientData.title")}</p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Hiện các chỉ số thật của bạn vẫn còn ít. Khi có thêm quiz, thời gian học và XP trong tuần, trang Thống kê sẽ tự động đầy đủ hơn.
+                {t("progress.insufficientData.description")}
               </p>
             </div>
             <Link className="secondary-button" data-onboarding="progress-action" to="/quiz">
-              Bắt đầu một quiz
+              {t("progress.insufficientData.cta")}
             </Link>
           </div>
         </Card>

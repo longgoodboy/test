@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BuddyActions } from "./BuddyActions";
 import { Buddy3DStage } from "./Buddy3DStage";
 import { BuddyStatusPanel } from "./BuddyStatusPanel";
@@ -31,6 +32,7 @@ export function BuddyRoom({
   voiceCue = null,
   vrmUrl = "/vrm-models/vita.vrm",
 }) {
+  const { t } = useTranslation();
   const isBuddy3DActive = Boolean(equippedModel);
   const activeModelId = equippedModel?.id ?? buddy.id;
   const activeVrmUrl = resolveCanonicalVRMUrl(equippedModel?.vrmUrl ?? vrmUrl, equippedModel?.id);
@@ -60,7 +62,7 @@ export function BuddyRoom({
       <div className="grid min-h-[540px] place-items-center p-6">
         <div className="rounded-[1.5rem] border border-border/70 bg-card/85 px-5 py-4 text-center shadow-soft backdrop-blur">
           <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Buddy 3D</p>
-          <p className="mt-2 text-sm font-semibold text-foreground">Đang tải model và scene...</p>
+          <p className="mt-2 text-sm font-semibold text-foreground">{t("buddy.room.loadingScene")}</p>
         </div>
       </div>
     </div>

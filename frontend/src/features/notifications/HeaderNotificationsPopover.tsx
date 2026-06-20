@@ -1,5 +1,6 @@
 import { Bell, Gift, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { listRecentNotifications } from "./notificationApi";
@@ -13,15 +14,15 @@ type HeaderNotificationEvent = {
   title: string;
 };
 
-function formatRelativeTime(value?: string | null) {
-  if (!value) return "Vừa xong";
+function formatRelativeTime(value: string | null | undefined, language: string, justNowLabel: string) {
+  if (!value) return justNowLabel;
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Vừa xong";
+  if (Number.isNaN(date.getTime())) return justNowLabel;
 
   const diffMs = date.getTime() - Date.now();
   const diffMinutes = Math.round(diffMs / 60000);
-  const formatter = new Intl.RelativeTimeFormat("vi", { numeric: "auto" });
+  const formatter = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
 
   if (Math.abs(diffMinutes) < 60) return formatter.format(diffMinutes, "minute");
   const diffHours = Math.round(diffMinutes / 60);
@@ -72,6 +73,7 @@ function getNotificationTimestamp(notification: RecentNotification) {
 }
 
 export function HeaderNotificationsPopover() {
+  const { t, i18n } = useTranslation();
   const { mode } = useAuth();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -160,16 +162,14 @@ export function HeaderNotificationsPopover() {
 
   const visibleNotifications = useMemo(() => notifications.slice(0, 8), [notifications]);
 
-  if (mode !== "authenticated") {
-    return null;
-  }
+  if (mode !== "authenticated") return null;
 
   return (
     <div className="relative hidden sm:block" data-onboarding="notifications-entry" ref={containerRef}>
       <button
         className="relative grid h-12 w-12 place-items-center rounded-xl border border-border bg-card text-muted-foreground shadow-sm transition hover:-translate-y-0.5 hover:text-foreground"
         onClick={() => setIsOpen((current) => !current)}
-        title="Thông báo"
+        title={t("notifications.title")}
         type="button"
       >
         <Bell size={20} />
@@ -184,18 +184,16 @@ export function HeaderNotificationsPopover() {
         <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-border bg-card/98 p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Thông báo</p>
-              <h3 className="mt-1 text-lg font-black text-foreground">Cập nhật gần đây</h3>
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("notifications.title")}</p>
+              <h3 className="mt-1 text-lg font-black text-foreground">{t("notifications.recentUpdates")}</h3>
             </div>
-            <span className="rounded-full bg-muted px-3 py-1 text-xs font-black text-muted-foreground">
-              {visibleNotifications.length}
-            </span>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-black text-muted-foreground">{visibleNotifications.length}</span>
           </div>
 
           <div className="mt-4 max-h-[26rem] space-y-3 overflow-y-auto pr-1">
             {visibleNotifications.length === 0 ? (
               <div className="rounded-[1.2rem] border border-dashed border-border bg-muted/40 px-4 py-6 text-center">
-                <p className="text-sm font-semibold text-muted-foreground">Chưa có thông báo mới.</p>
+                <p className="text-sm font-semibold text-muted-foreground">{t("notifications.empty")}</p>
               </div>
             ) : (
               visibleNotifications.map((notification) => (
@@ -213,7 +211,7 @@ export function HeaderNotificationsPopover() {
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-black text-foreground">{notification.payload.title}</p>
                       <span className="shrink-0 text-[11px] font-bold text-muted-foreground">
-                        {formatRelativeTime(notification.payload.createdAt || notification.processedAt)}
+                        {formatRelativeTime(notification.payload.createdAt || notification.processedAt, i18n.language === "vi" ? "vi" : "en", t("notifications.justNow"))}
                       </span>
                     </div>
                     <p className="mt-1 text-sm leading-6 text-muted-foreground">{notification.payload.body}</p>

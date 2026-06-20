@@ -33,6 +33,7 @@ class BreakQuestArticleInput(BaseModel):
 
 class BreakQuestRequest(BaseModel):
     article: BreakQuestArticleInput
+    language: str | None = None
 
 
 class BreakQuestVocabularyItem(BaseModel):

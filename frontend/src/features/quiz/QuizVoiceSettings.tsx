@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { QuizSpeechSettings, QuizVoiceGender } from "./useQuizSpeech";
 
 type QuizVoiceSettingsProps = {
@@ -6,19 +7,20 @@ type QuizVoiceSettingsProps = {
   updateSettings: (patch: Partial<QuizSpeechSettings>) => void;
 };
 
-const GENDER_OPTIONS: Array<{ label: string; value: QuizVoiceGender }> = [
-  { label: "Nữ", value: "female" },
-  { label: "Nam", value: "male" },
-];
-
 export function QuizVoiceSettings({ isSupported, settings, updateSettings }: QuizVoiceSettingsProps) {
+  const { t } = useTranslation();
+  const genderOptions: Array<{ label: string; value: QuizVoiceGender }> = [
+    { label: t("quiz.voice.female"), value: "female" },
+    { label: t("quiz.voice.male"), value: "male" },
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Quiz voice</p>
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("quiz.voice.title")}</p>
           <p className="mt-1 text-sm font-semibold text-muted-foreground">
-            {isSupported ? "Chỉ đọc khi bấm loa ở từng câu hỏi." : "Trình duyệt không hỗ trợ đọc câu hỏi."}
+            {isSupported ? t("quiz.voice.hint") : t("quiz.voice.unsupported")}
           </p>
         </div>
         <label className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
@@ -29,12 +31,12 @@ export function QuizVoiceSettings({ isSupported, settings, updateSettings }: Qui
             onChange={(event) => updateSettings({ enabled: event.target.checked })}
             type="checkbox"
           />
-          Bật
+          {t("quiz.voice.toggle")}
         </label>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {GENDER_OPTIONS.map((option) => {
+        {genderOptions.map((option) => {
           const isActive = settings.gender === option.value;
           return (
             <button
@@ -56,7 +58,7 @@ export function QuizVoiceSettings({ isSupported, settings, updateSettings }: Qui
 
       <label className="grid gap-2">
         <div className="flex items-center justify-between gap-3 text-sm font-bold text-foreground">
-          <span>Tốc độ</span>
+          <span>{t("quiz.voice.rate")}</span>
           <span>{settings.rate.toFixed(2)}x</span>
         </div>
         <input
@@ -73,7 +75,7 @@ export function QuizVoiceSettings({ isSupported, settings, updateSettings }: Qui
 
       <label className="grid gap-2">
         <div className="flex items-center justify-between gap-3 text-sm font-bold text-foreground">
-          <span>Âm lượng</span>
+          <span>{t("quiz.voice.volume")}</span>
           <span>{Math.round(settings.volume * 100)}%</span>
         </div>
         <input

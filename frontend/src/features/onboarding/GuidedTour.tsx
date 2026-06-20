@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ONBOARDING_CLOSE_MOBILE_MENU_EVENT,
@@ -117,6 +118,7 @@ export function GuidedTour({
   runId: number;
   runMode?: "first-time" | "replay";
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [stepIndex, setStepIndex] = useState(0);
@@ -323,12 +325,12 @@ export function GuidedTour({
               <Sparkles size={18} />
             </div>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Buddy Tutorial</p>
-              <h2 className="mt-1 text-xl font-black leading-tight text-foreground">{currentStep.title}</h2>
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("onboarding.tutorialLabel")}</p>
+              <h2 className="mt-1 text-xl font-black leading-tight text-foreground">{t(currentStep.titleKey)}</h2>
             </div>
           </div>
           <button
-            aria-label="Đóng hướng dẫn"
+            aria-label={t("onboarding.close")}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground transition hover:bg-muted/80 hover:text-foreground"
             onClick={() => onClose(false)}
             type="button"
@@ -337,19 +339,19 @@ export function GuidedTour({
           </button>
         </div>
 
-        <p className="mt-4 text-sm font-semibold leading-6 text-muted-foreground">{currentStep.message}</p>
+        <p className="mt-4 text-sm font-semibold leading-6 text-muted-foreground">{t(currentStep.messageKey)}</p>
 
         {shouldWaitForFirstTimeTarget && !targetBox ? (
           <p className="mt-4 rounded-xl border border-border/70 bg-muted/70 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
-            Đang tải vùng hướng dẫn...
+            {t("onboarding.loadingTarget")}
           </p>
         ) : null}
 
-        {currentStep.mission ? (
+        {currentStep.missionKey ? (
           <div className="mt-4 rounded-[1rem] border border-emerald-300/60 bg-emerald-100/70 p-4 text-emerald-900 dark:border-emerald-400/25 dark:bg-emerald-500/12 dark:text-emerald-100">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="shrink-0" size={20} />
-              <p className="font-black">{currentStep.mission}</p>
+              <p className="font-black">{t(currentStep.missionKey)}</p>
             </div>
           </div>
         ) : null}
@@ -358,7 +360,7 @@ export function GuidedTour({
           <div className="flex gap-1.5">
             {steps.map((step, index) => (
               <span
-                aria-label={`Bước ${index + 1}: ${step.title}`}
+                aria-label={t("onboarding.stepLabel", { index: index + 1, title: t(step.titleKey) })}
                 className={`h-2 rounded-full transition-all ${index === stepIndex ? "w-6 bg-primary" : "w-2 bg-muted"}`}
                 key={step.id}
               />
@@ -366,7 +368,7 @@ export function GuidedTour({
           </div>
           <div className="flex w-full gap-2 sm:w-auto">
             <button
-              aria-label="Bước trước"
+              aria-label={t("onboarding.previous")}
               className="secondary-button h-11 w-full justify-center rounded-xl px-0 py-0 text-sm disabled:opacity-45 sm:w-11"
               disabled={stepIndex === 0}
               onClick={() => moveToStep(stepIndex - 1)}
@@ -376,7 +378,7 @@ export function GuidedTour({
             </button>
             {canMoveForward ? (
               <button
-                aria-label={isLastStep ? "Hoàn thành hướng dẫn" : "Bước tiếp theo"}
+                aria-label={isLastStep ? t("onboarding.finish") : t("onboarding.next")}
                 className="primary-button h-11 w-full justify-center rounded-xl px-0 py-0 text-sm sm:w-11"
                 onClick={() => moveToStep(stepIndex + 1)}
                 type="button"

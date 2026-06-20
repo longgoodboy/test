@@ -1,6 +1,7 @@
 import { Award, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/AuthContext";
 import { apiClient } from "../../services/apiClient";
 import type { ApiUser } from "../../services/types";
@@ -44,6 +45,8 @@ function LevelUpModal({
   open: boolean;
   state: LevelUpState | null;
 }) {
+  const { t } = useTranslation();
+
   return (
     <AnimatePresence>
       {open && state ? (
@@ -62,7 +65,7 @@ function LevelUpModal({
           >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.18),transparent_40%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.14),transparent_36%)]" />
             <button
-              aria-label="Đóng level up"
+              aria-label={t("levelUp.close")}
               className="absolute right-4 top-4 z-20 grid h-9 w-9 place-items-center rounded-xl border border-border/70 bg-card/86 text-muted-foreground shadow-sm transition hover:text-foreground"
               onClick={onClose}
               type="button"
@@ -74,19 +77,17 @@ function LevelUpModal({
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-[1.4rem] bg-gradient-to-br from-violet-500 via-fuchsia-500 to-sky-500 text-white shadow-[0_16px_36px_rgba(139,92,246,0.3)]">
                 <Award size={28} />
               </div>
-              <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-violet-500 dark:text-violet-300">Level Up</p>
-              <h2 className="mt-2 text-3xl font-black text-foreground">Bạn đã lên cấp {state.level}!</h2>
-              <p className="mt-3 text-sm font-semibold leading-6 text-muted-foreground">
-                Buddy Study đã cập nhật tiến độ mới của bạn trên toàn bộ ứng dụng.
-              </p>
+              <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-violet-500 dark:text-violet-300">{t("levelUp.badge")}</p>
+              <h2 className="mt-2 text-3xl font-black text-foreground">{t("levelUp.title", { level: state.level })}</h2>
+              <p className="mt-3 text-sm font-semibold leading-6 text-muted-foreground">{t("levelUp.description")}</p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-[1.3rem] border border-border/75 bg-muted/50 p-4 text-left shadow-sm">
-                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">Level hiện tại</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">{t("common.currentLevel")}</p>
                   <p className="mt-2 text-2xl font-black text-foreground">Lv. {state.level}</p>
                 </div>
                 <div className="rounded-[1.3rem] border border-border/75 bg-muted/50 p-4 text-left shadow-sm">
-                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">XP hiện tại</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">{t("levelUp.currentXp")}</p>
                   <p className="mt-2 text-2xl font-black text-foreground">
                     {state.xp}/{state.nextLevelXp}
                   </p>
@@ -95,7 +96,7 @@ function LevelUpModal({
 
               <button className="primary-button mt-6 w-full justify-center" onClick={onClose} type="button">
                 <Sparkles size={18} />
-                Tiếp tục học
+                {t("levelUp.continue")}
               </button>
             </div>
           </motion.div>
