@@ -38,11 +38,11 @@ def ensure_can_send_otp(user_id: str, request: Request | None, enforce_cooldown:
     if enforce_cooldown and latest and not latest.get("used_at") and not latest.get("locked_at"):
         elapsed = (now_utc() - parse_datetime(latest["last_sent_at"])).total_seconds()
         if elapsed < settings.otp_resend_cooldown_seconds:
-            raise otp_error("OTP_RESEND_TOO_SOON", "Vui long doi truoc khi yeu cau gui lai ma.", status.HTTP_429_TOO_MANY_REQUESTS)
+            raise otp_error("OTP_RESEND_TOO_SOON", "Vui lòng đợi trước khi yêu cầu gửi lại mã.", status.HTTP_429_TOO_MANY_REQUESTS)
 
     since = now_utc() - timedelta(minutes=15)
     if store.count_recent_email_otps_for_user(user_id, since) >= settings.otp_max_sends_per_15_minutes:
-        raise otp_error("OTP_RATE_LIMITED", "Ban da yeu cau qua nhieu ma xac thuc. Vui long thu lai sau.", status.HTTP_429_TOO_MANY_REQUESTS)
+        raise otp_error("OTP_RATE_LIMITED", "Bạn đã yêu cầu quá nhiều mã xác thực. Vui lòng thử lại sau.", status.HTTP_429_TOO_MANY_REQUESTS)
     check_ip_rate_limit(client_ip(request))
 
 
@@ -64,10 +64,10 @@ def create_and_send_otp(user: dict[str, Any], request: Request | None, enforce_c
     result = otp_email_client.send(str(user["email"]), otp)
     if not result.is_success:
         store.update_email_verification_otp(verification_session_id, {"used_at": now_utc()})
-        raise otp_error("EMAIL_SEND_FAILED", "Chua gui duoc email xac thuc. Vui long thu lai.", status.HTTP_503_SERVICE_UNAVAILABLE)
+        raise otp_error("EMAIL_SEND_FAILED", "Chưa gửi được email xác thực. Vui lòng thử lại.", status.HTTP_503_SERVICE_UNAVAILABLE)
 
     return {
-        "message": "Ma xac thuc da duoc gui den email cua ban.",
+        "message": "Mã xác thực đã được gửi đến email của bạn.",
         "verification_required": True,
         "verification_session_id": verification_session_id,
         "email": user["email"],
@@ -79,7 +79,7 @@ def register(email: str, password: str, request: Request | None = None) -> dict[
     existing = store.get_user_by_email(normalized_email)
     if existing:
         if is_verified(existing):
-            raise otp_error("EMAIL_ALREADY_REGISTERED", "Email nay da duoc dang ky.", status.HTTP_409_CONFLICT)
+            raise otp_error("EMAIL_ALREADY_REGISTERED", "Email này đã được đăng ký.", status.HTTP_409_CONFLICT)
         return create_and_send_otp(existing, request, enforce_cooldown=True)
 
     user = store.register_user(email=normalized_email, password=password)
@@ -90,7 +90,7 @@ def login(email: str, password: str) -> dict[str, object]:
     user = store.authenticate_user(email=email, password=password)
     if not is_verified(user):
         latest = store.get_latest_email_otp_for_user(str(user["id"]))
-        details = {"code": "EMAIL_NOT_VERIFIED", "message": "Email cua ban chua duoc xac thuc."}
+        details = {"code": "EMAIL_NOT_VERIFIED", "message": "Email của bạn chưa được xác thực."}
         if latest:
             details["verification_session_id"] = str(latest["verification_session_id"])
             details["email"] = user["email"]
@@ -102,16 +102,16 @@ def login(email: str, password: str) -> dict[str, object]:
 def verify_email(verification_session_id: str, otp: str) -> dict[str, object]:
     row = store.get_email_verification_otp(verification_session_id)
     if not row:
-        raise otp_error("VERIFICATION_SESSION_INVALID", "Phien xac thuc khong hop le.", status.HTTP_404_NOT_FOUND)
+        raise otp_error("VERIFICATION_SESSION_INVALID", "Phiên xác thực không hợp lệ.", status.HTTP_404_NOT_FOUND)
     user = store.get_user(str(row["user_id"]))
     if is_verified(user):
-        raise otp_error("OTP_ALREADY_USED", "Email nay da duoc xac thuc.")
+        raise otp_error("OTP_ALREADY_USED", "Email này đã được xác thực.")
     if row.get("used_at"):
-        raise otp_error("OTP_ALREADY_USED", "Ma xac thuc da duoc su dung.")
+        raise otp_error("OTP_ALREADY_USED", "Mã xác thực đã được sử dụng.")
     if row.get("locked_at") or int(row.get("attempt_count") or 0) >= settings.otp_max_attempts:
-        raise otp_error("OTP_MAX_ATTEMPTS_EXCEEDED", "Ban da nhap sai qua so lan cho phep. Vui long yeu cau ma moi.", status.HTTP_429_TOO_MANY_REQUESTS)
+        raise otp_error("OTP_MAX_ATTEMPTS_EXCEEDED", "Bạn đã nhập sai quá số lần cho phép. Vui lòng yêu cầu mã mới.", status.HTTP_429_TOO_MANY_REQUESTS)
     if parse_datetime(row["expires_at"]) <= now_utc():
-        raise otp_error("OTP_EXPIRED", "Ma xac thuc da het han. Vui long yeu cau ma moi.")
+        raise otp_error("OTP_EXPIRED", "Mã xác thực đã hết hạn. Vui lòng yêu cầu mã mới.")
 
     if not otp_matches(otp, verification_session_id, str(row["otp_hash"])):
         next_attempt_count = int(row.get("attempt_count") or 0) + 1
@@ -119,9 +119,9 @@ def verify_email(verification_session_id: str, otp: str) -> dict[str, object]:
         if next_attempt_count >= settings.otp_max_attempts:
             patch["locked_at"] = now_utc()
             store.update_email_verification_otp(verification_session_id, patch)
-            raise otp_error("OTP_MAX_ATTEMPTS_EXCEEDED", "Ban da nhap sai qua so lan cho phep. Vui long yeu cau ma moi.", status.HTTP_429_TOO_MANY_REQUESTS)
+            raise otp_error("OTP_MAX_ATTEMPTS_EXCEEDED", "Bạn đã nhập sai quá số lần cho phép. Vui lòng yêu cầu mã mới.", status.HTTP_429_TOO_MANY_REQUESTS)
         store.update_email_verification_otp(verification_session_id, patch)
-        raise otp_error("OTP_INVALID", "Ma xac thuc khong dung.")
+        raise otp_error("OTP_INVALID", "Mã xác thực không đúng.")
 
     store.update_email_verification_otp(verification_session_id, {"used_at": now_utc()})
     verified_user = store.mark_email_verified(str(user["id"]))
@@ -132,10 +132,10 @@ def verify_email(verification_session_id: str, otp: str) -> dict[str, object]:
 def resend_verification_otp(verification_session_id: str, request: Request | None = None) -> dict[str, object]:
     row = store.get_email_verification_otp(verification_session_id)
     if not row:
-        raise otp_error("VERIFICATION_SESSION_INVALID", "Phien xac thuc khong hop le.", status.HTTP_404_NOT_FOUND)
+        raise otp_error("VERIFICATION_SESSION_INVALID", "Phiên xác thực không hợp lệ.", status.HTTP_404_NOT_FOUND)
     user = store.get_user(str(row["user_id"]))
     if is_verified(user):
-        raise otp_error("OTP_ALREADY_USED", "Email nay da duoc xac thuc.")
+        raise otp_error("OTP_ALREADY_USED", "Email này đã được xác thực.")
     return create_and_send_otp(user, request, enforce_cooldown=True)
 
 
