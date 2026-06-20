@@ -46,11 +46,5 @@ jobs:
           -t study-learn-frontend:development
           .
 
-      - name: Upload frontend artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: frontend-development-dist
-          path: frontend/dist
-
       - name: Staging environment prepared
         run: echo "Frontend development environment is ready for staging deployment. No deploy step runs by default."
