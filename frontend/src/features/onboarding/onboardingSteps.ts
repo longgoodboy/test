@@ -120,18 +120,70 @@ const guestOnboardingSteps: OnboardingStep[] = [
   {
     id: "guest-welcome",
     message:
-      "Đây là Guest Pass. Bạn có thể xem trước giao diện, thử Buddy và vào Hồ sơ để nâng cấp khi sẵn sàng, nhưng Quiz, Nhiệm vụ và Thống kê thật sẽ bị khóa.",
+      "Chào bạn! Mình sẽ dẫn nhanh một vòng Guest Pass: xem tổng quan, mở menu, ghé Cửa hàng, xem Buddy Room và vào Hồ sơ khi muốn lưu tiến độ.",
     placement: "center",
     route: HOME_ROUTE,
     title: "Chào mừng Guest Pass",
   },
   {
+    id: "guest-dashboard",
+    message:
+      "Dashboard là nơi xem trước vòng học chính và cảm giác gamification của Buddy Study trước khi tạo tài khoản.",
+    route: HOME_ROUTE,
+    target: '[data-onboarding="buddy-room-entry"]',
+    title: "Bắt đầu từ Tổng quan",
+  },
+  {
+    beforeStep: "openMobileMenu",
+    id: "guest-shop-nav",
+    message:
+      "Cửa hàng là nơi xem các model Buddy 3D và background có thể dùng để cá nhân hóa trải nghiệm.",
+    mobileTarget: '[data-onboarding="nav-shop"]',
+    route: "/buddy-3d",
+    target: '[data-onboarding="nav-shop"]',
+    title: "Ghé Cửa hàng",
+  },
+  {
+    id: "guest-shop-preview",
+    message:
+      "Tại đây bạn có thể xem trước danh sách model và background để hình dung cách Buddy Room được cá nhân hóa.",
+    route: "/buddy-3d",
+    target: '[data-onboarding="shop-page"]',
+    title: "Xem mẫu trang trí Buddy",
+  },
+  {
+    beforeStep: "openMobileMenu",
+    id: "guest-buddy-room-nav",
+    message:
+      "Buddy Room là không gian xem Buddy, đổi trạng thái phòng và cảm nhận phần companion trong app.",
+    mobileTarget: '[data-onboarding="nav-buddy-room"]',
+    route: "/buddy-room",
+    target: '[data-onboarding="nav-buddy-room"]',
+    title: "Vào Buddy Room",
+  },
+  {
+    id: "guest-buddy-room",
+    message:
+      "Ở Buddy Room, bạn có thể xem Buddy tương tác trong không gian học tập và thử cảm giác nghỉ ngắn cùng companion.",
+    route: "/buddy-room",
+    target: '[data-onboarding="buddy-room-page"]',
+    title: "Trải nghiệm Buddy",
+  },
+  {
     id: "guest-profile",
     message:
-      "Bấm vào Hồ sơ để xem trạng thái Guest Pass và nâng cấp tài khoản. Từ đây bạn sẽ mở khóa Quiz, Nhiệm vụ và các dữ liệu học tập thật.",
+      "Trong Hồ sơ, bạn có thể xem trạng thái Guest Pass, nâng cấp tài khoản và dùng nút Xem lại hướng dẫn bất cứ lúc nào.",
     route: "/profile",
     target: '[data-onboarding="profile-settings"]',
-    title: "Nâng cấp từ Hồ sơ",
+    title: "Quản lý Guest Pass",
+  },
+  {
+    id: "guest-finish",
+    message:
+      "Bạn đã nắm các khu vực xem trước chính của Guest Pass. Khi muốn lưu tiến độ học, hãy vào Hồ sơ để tạo tài khoản.",
+    placement: "center",
+    route: HOME_ROUTE,
+    title: "Sẵn sàng khám phá",
   },
 ];
 
