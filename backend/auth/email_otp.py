@@ -59,21 +59,21 @@ class EmailOtpClient:
 
 def build_otp_message(recipient: str, otp: str) -> EmailMessage:
     message = EmailMessage()
-    message["Subject"] = "Ma xac thuc tai khoan Study Buddy"
+    message["Subject"] = "Mã xác thực tài khoản Study Buddy"
     message["From"] = format_sender()
     message["To"] = recipient
     message.set_content(
         "\n".join(
             [
-                "Xin chao,",
+                "Xin chào,",
                 "",
-                "Ma xac thuc tai khoan Study Buddy cua ban la:",
+                "Mã xác thực tài khoản Study Buddy của bạn là:",
                 "",
                 otp,
                 "",
-                f"Ma nay co hieu luc trong {settings.otp_expires_minutes} phut. Khong chia se ma nay voi bat ky ai.",
+                f"Mã này có hiệu lực trong {settings.otp_expires_minutes} phút. Không chia sẻ mã này với bất kỳ ai.",
                 "",
-                "Neu ban khong thuc hien yeu cau dang ky, ban co the bo qua email nay.",
+                "Nếu bạn không thực hiện yêu cầu đăng ký, bạn có thể bỏ qua email này.",
             ]
         )
     )
@@ -84,11 +84,11 @@ def build_otp_message(recipient: str, otp: str) -> EmailMessage:
             <div style="max-width:560px;margin:0 auto;padding:28px 16px">
               <div style="background:#ffffff;border-radius:18px;padding:28px;border:1px solid #e5e7eb">
                 <p style="font-size:14px;color:#6b7280;margin:0 0 12px">Study Buddy</p>
-                <h1 style="font-size:24px;margin:0 0 16px">Xac thuc email cua ban</h1>
-                <p style="font-size:15px;line-height:1.6">Nhap ma 6 chu so duoi day de hoan tat dang ky.</p>
+                <h1 style="font-size:24px;margin:0 0 16px">Xác thực email của bạn</h1>
+                <p style="font-size:15px;line-height:1.6">Nhập mã 6 chữ số dưới đây để hoàn tất đăng ký.</p>
                 <div style="font-size:36px;letter-spacing:10px;font-weight:800;text-align:center;background:#f3f4f6;border-radius:14px;padding:18px;margin:22px 0">{escape_html(otp)}</div>
-                <p style="font-size:14px;line-height:1.6">Ma nay co hieu luc trong {settings.otp_expires_minutes} phut. Khong chia se ma nay voi bat ky ai.</p>
-                <p style="font-size:13px;color:#6b7280;line-height:1.6">Neu ban khong thuc hien yeu cau dang ky, ban co the bo qua email nay.</p>
+                <p style="font-size:14px;line-height:1.6">Mã này có hiệu lực trong {settings.otp_expires_minutes} phút. Không chia sẻ mã này với bất kỳ ai.</p>
+                <p style="font-size:13px;color:#6b7280;line-height:1.6">Nếu bạn không thực hiện yêu cầu đăng ký, bạn có thể bỏ qua email này.</p>
               </div>
             </div>
           </body>
@@ -136,7 +136,7 @@ def check_ip_rate_limit(ip: str) -> None:
     entries = [item for item in _ip_send_windows.get(ip, []) if item >= window_start]
     if len(entries) >= settings.otp_max_sends_per_15_minutes:
         _ip_send_windows[ip] = entries
-        raise otp_error("OTP_RATE_LIMITED", "Ban da yeu cau qua nhieu ma xac thuc. Vui long thu lai sau.", status.HTTP_429_TOO_MANY_REQUESTS)
+        raise otp_error("OTP_RATE_LIMITED", "Bạn đã yêu cầu quá nhiều mã xác thực. Vui lòng thử lại sau.", status.HTTP_429_TOO_MANY_REQUESTS)
     entries.append(current)
     _ip_send_windows[ip] = entries
 
