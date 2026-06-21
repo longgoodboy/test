@@ -78,7 +78,8 @@ def parse_iso_datetime(value: Any) -> datetime | None:
         return value.astimezone(timezone.utc) if value.tzinfo else value.replace(tzinfo=timezone.utc)
     if isinstance(value, str):
         try:
-            return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
         except ValueError:
             return None
     return None
@@ -89,14 +90,14 @@ def parse_iso_date(value: Any) -> date | None:
         return None
     if isinstance(value, date) and not isinstance(value, datetime):
         return value
-    parsed_datetime = parse_iso_datetime(value)
-    if parsed_datetime:
-        return parsed_datetime.date()
     if isinstance(value, str):
         try:
             return date.fromisoformat(value)
         except ValueError:
-            return None
+            pass
+    parsed_datetime = parse_iso_datetime(value)
+    if parsed_datetime:
+        return parsed_datetime.date()
     return None
 
 

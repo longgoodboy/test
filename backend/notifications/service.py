@@ -66,6 +66,7 @@ def format_reminder(row: dict[str, Any]) -> dict[str, Any]:
         "daysOfWeek": list(row["days_of_week"]),
         "timezone": row["timezone"],
         "isEnabled": bool(row["is_enabled"]),
+        "language": row.get("language", "vi"),
         "nextRunAt": iso(row["next_run_at"]),
         "lastSentAt": iso(row.get("last_sent_at")),
         "createdAt": iso(row.get("created_at")),
@@ -194,6 +195,7 @@ def create_reminder(user_id: str, payload: StudyReminderCreateRequest, repo: Not
         days_of_week=payload.days_of_week,
         timezone_name=payload.timezone,
         is_enabled=payload.is_enabled,
+        language=payload.language,
     )
     return format_reminder(row)
 
@@ -230,7 +232,14 @@ def enqueue_test_notification(user_id: str, repo: NotificationRepository = repos
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No active Web Push subscription")
 
     reminder_id = f"test-{uuid4()}"
-    row = repo.enqueue_outbox(user_id=user_id, reminder_id=None, scheduled_at=now, payload=build_payload(reminder_id, now))
+    reminders = repo.list_reminders(user_id)
+    preferred_language = str(reminders[0].get("language") or "vi") if reminders else "vi"
+    row = repo.enqueue_outbox(
+        user_id=user_id,
+        reminder_id=None,
+        scheduled_at=now,
+        payload=build_payload(reminder_id, now, preferred_language),
+    )
     from backend.notifications.worker import process_event
 
     delivery_status = process_event(row, repo=repo, push_client=push_client) if push_client else process_event(row, repo=repo)

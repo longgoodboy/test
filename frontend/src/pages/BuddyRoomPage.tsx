@@ -28,6 +28,7 @@ import { MiniQuizPanel } from "../components/buddy/MiniQuizPanel";
 import { clearPendingBuddyReward, readPendingBuddyReward } from "../components/buddy/buddyRewardBridge";
 import { patchActiveQuizPomodoroSession, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { BuddyRoom } from "../components/buddy/BuddyRoom";
+import { analyzeBuddyText } from "../components/buddy/actions/buddyActionResolver";
 import { BuddyScene } from "../components/buddy/BuddyScene";
 import { Live2DBuddyCanvas } from "../components/buddy/Live2DBuddyCanvas";
 import { owner2PrimaryBuddy2DContract } from "../components/buddy/owner2Buddy2DContract";
@@ -160,35 +161,35 @@ const rewardActionMeta: Record<
   }
 > = {
   spin: {
-    detail: "Buddy xoay mot vong mung ban vua hoc xong.",
+    detail: "Buddy xoay một vòng mừng bạn vừa học xong.",
     expressionId: "niyari",
     icon: RotateCw,
     label: "Spin",
     motionId: "gsku",
   },
   jump: {
-    detail: "Buddy nhay len de an mung quest hoan thanh.",
+    detail: "Buddy nhảy lên để ăn mừng quest hoàn thành.",
     expressionId: "niyari",
     icon: Zap,
     label: "Jump",
     motionId: "gsku",
   },
   happyDance: {
-    detail: "Buddy lam mot dieu nhay nho rieng cho phien hoc nay.",
+    detail: "Buddy làm một điệu nhảy nhỏ riêng cho phiên học này.",
     expressionId: "niyari",
     icon: Sparkles,
     label: "Happy dance",
     motionId: "gsku",
   },
   laugh: {
-    detail: "Mo khoa voice line cuoi va bieu cam vui hon.",
+    detail: "Mở khóa voice line cười và biểu cảm vui hơn.",
     expressionId: "niyari",
     icon: Laugh,
     label: "Laugh line",
     motionId: "gsku",
   },
   stars: {
-    detail: "Sao nho xuat hien quanh Buddy khi ban xong task.",
+    detail: "Sao nhỏ xuất hiện quanh Buddy khi bạn xong task.",
     expressionId: "niyari",
     icon: Stars,
     label: "Star particles",
@@ -196,12 +197,23 @@ const rewardActionMeta: Record<
   },
 };
 
-const defaultCompanionLine: CompanionLine = {
-  cta: "Bat dau quest nho",
-  source: "Buddy goi y",
-  text: "Neu ban xong quest nay, toi se bieu dien cho ban xem.",
-  tone: "focus",
-};
+function getDefaultCompanionLine(language: "vi" | "en"): CompanionLine {
+  if (language === "en") {
+    return {
+      cta: "Start a tiny quest",
+      source: "Buddy hint",
+      text: "If you finish this quest, I will do a little performance for you.",
+      tone: "focus",
+    };
+  }
+
+  return {
+    cta: "Bắt đầu quest nhỏ",
+    source: "Buddy gợi ý",
+    text: "Nếu bạn xong quest này, tôi sẽ biểu diễn cho bạn xem.",
+    tone: "focus",
+  };
+}
 
 function applyStatDelta(stats: DemoBuddyStats, delta: Partial<DemoBuddyStats>) {
   return {
@@ -251,8 +263,6 @@ const chasamRoomThemes: Record<
   BuddyRoomBackgroundId,
   {
     backgroundClass: string;
-    bubbleOffsetDesktop: string;
-    bubbleOffsetMobile: string;
     floorClass: string;
     image: string;
     layout: { scale: number; x: number; y: number };
@@ -261,8 +271,6 @@ const chasamRoomThemes: Record<
 > = {
   cozy: {
     backgroundClass: "bg-[radial-gradient(circle_at_top,rgba(255,248,249,0.96),rgba(255,240,244,0.74)_40%,rgba(255,255,255,0.96)_100%)]",
-    bubbleOffsetDesktop: "md:-translate-x-[46%]",
-    bubbleOffsetMobile: "-translate-x-[54%]",
     floorClass: "bg-rose-200/28",
     image: "/2d_backgrounds/cozy_study_room.png",
     layout: { scale: 0.082, x: 0.5, y: 0.72 },
@@ -270,8 +278,6 @@ const chasamRoomThemes: Record<
   },
   plant: {
     backgroundClass: "bg-[radial-gradient(circle_at_top,rgba(246,255,249,0.96),rgba(232,251,238,0.72)_42%,rgba(255,255,255,0.96)_100%)]",
-    bubbleOffsetDesktop: "md:-translate-x-[44%]",
-    bubbleOffsetMobile: "-translate-x-[52%]",
     floorClass: "bg-emerald-200/24",
     image: "/2d_backgrounds/bright plant-themed study room.png",
     layout: { scale: 0.08, x: 0.5, y: 0.715 },
@@ -279,8 +285,6 @@ const chasamRoomThemes: Record<
   },
   night: {
     backgroundClass: "bg-[radial-gradient(circle_at_top,rgba(226,232,240,0.94),rgba(203,213,225,0.74)_44%,rgba(241,245,249,0.96)_100%)]",
-    bubbleOffsetDesktop: "md:-translate-x-[47%]",
-    bubbleOffsetMobile: "-translate-x-[55%]",
     floorClass: "bg-sky-200/18",
     image: "/2d_backgrounds/calm night study room.png",
     layout: { scale: 0.079, x: 0.505, y: 0.71 },
@@ -288,8 +292,6 @@ const chasamRoomThemes: Record<
   },
   space: {
     backgroundClass: "bg-[radial-gradient(circle_at_top,rgba(240,244,255,0.96),rgba(221,232,255,0.74)_42%,rgba(248,250,252,0.96)_100%)]",
-    bubbleOffsetDesktop: "md:-translate-x-[45%]",
-    bubbleOffsetMobile: "-translate-x-[53%]",
     floorClass: "bg-indigo-200/20",
     image: "/2d_backgrounds/a dreamy space-themed study room.png",
     layout: { scale: 0.078, x: 0.505, y: 0.708 },
@@ -308,6 +310,17 @@ const MOTIVATIONAL_LINE_INTERVAL_MS = 18000;
 
 function normalizeMotivationalLines(lines: string[]): string[] {
   return lines.map(l => l.trim()).filter(l => l.length > 0);
+}
+
+function repairMojibake(value?: string) {
+  if (!value) return value;
+
+  try {
+    const repaired = decodeURIComponent(escape(value));
+    return repaired === value ? value : repaired;
+  } catch {
+    return value;
+  }
 }
 
 function shuffleMotivationalLines(lines: string[]): string[] {
@@ -360,7 +373,7 @@ export function BuddyRoomPage() {
     motivation: clampStat(activeBuddy.motivation ?? 84),
   });
   const [userStats, setUserStats] = useState<ApiUser | null>(() => (mode === "authenticated" ? readCachedJson<ApiUser>(USER_STATS_CACHE_KEY) : null));
-  const [companionLine, setCompanionLine] = useState<CompanionLine>(defaultCompanionLine);
+  const [companionLine, setCompanionLine] = useState<CompanionLine>(() => getDefaultCompanionLine(currentLanguage));
   const [motivationalQueue, setMotivationalQueue] = useState<string[]>([]);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [breakFlowStage, setBreakFlowStage] = useState<"idle" | "news" | "vocab" | "quiz" | "result">("idle");
@@ -438,6 +451,74 @@ export function BuddyRoomPage() {
     <div className="overflow-hidden rounded-[1.85rem] border border-border/70 bg-card/60 p-6 text-sm font-semibold text-muted-foreground">
       {t("buddy.room.loading3d")}
     </div>
+  );
+  const buddyVoiceText = repairMojibake(companionLine.text) ?? companionLine.text;
+  const buddyVoiceSource = repairMojibake(companionLine.source) ?? companionLine.source;
+  const buddyTextActionCue = useMemo(() => ({
+    actionIntent: analyzeBuddyText(buddyVoiceText),
+    nonce: buddyVoiceText,
+    text: buddyVoiceText,
+  }), [buddyVoiceText]);
+  const buddyVoiceAnchorX = isChasam2D ? chasamRoomTheme.layout.x : 0.5;
+  const buddyVoiceSide: "left" | "right" =
+    buddyVoiceAnchorX >= 0.56 ? "left" : buddyVoiceAnchorX <= 0.44 ? "right" : selectedModelType === "3d" ? "right" : "left";
+
+  const renderBuddyVoiceCard = (className = "") => (
+    <div
+      className={`relative rounded-[1.25rem] border border-white/65 bg-white/88 px-4 py-3 text-slate-900 shadow-[0_16px_36px_rgba(15,23,42,0.12)] backdrop-blur-md dark:border-white/12 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.92),rgba(10,18,34,0.96))] dark:text-slate-50 dark:shadow-[0_20px_44px_rgba(2,6,23,0.34)] ${className}`}
+    >
+      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-300">
+        <Sparkles size={12} /> buddy voice
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-5 text-slate-800 dark:text-slate-50 md:text-[14px]">{buddyVoiceText}</p>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600 dark:bg-white/10 dark:text-slate-200">
+          {buddyVoiceSource}
+        </span>
+        <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600 dark:bg-white/10 dark:text-slate-200">
+          joy: {demoStats.motivation}
+        </span>
+      </div>
+    </div>
+  );
+
+  const renderBuddyVoiceBubble = (
+    side: "left" | "right" = "left",
+    className = "",
+    options?: {
+      desktopOnly?: boolean;
+      inlineOnMobile?: boolean;
+      mobileClassName?: string;
+    },
+  ) => (
+    <>
+      {options?.inlineOnMobile !== false ? (
+        <div
+          className={`pointer-events-none mb-3 flex md:hidden ${
+            side === "right" ? "justify-end" : "justify-start"
+          } ${options?.mobileClassName ?? ""}`}
+        >
+          {renderBuddyVoiceCard("w-[min(74vw,220px)] px-3 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.18)]")}
+        </div>
+      ) : null}
+
+      <div
+        className={`pointer-events-none ${options?.desktopOnly ? "hidden md:block" : "hidden md:block"} absolute top-4 z-20 w-[min(56vw,280px)] md:top-6 md:w-[300px] ${
+          side === "right"
+            ? "right-3 sm:right-4 md:right-6"
+            : "left-3 sm:left-4 md:left-6"
+        } ${className}`}
+      >
+        <div className="relative">
+          {renderBuddyVoiceCard()}
+          <div
+            className={`absolute top-full h-3.5 w-3.5 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/88 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${
+              side === "right" ? "right-8" : "left-8"
+            }`}
+          />
+        </div>
+      </div>
+    </>
   );
 
   useEffect(() => {
@@ -526,7 +607,7 @@ export function BuddyRoomPage() {
     lastShownMotivationalLineRef.current = consumed.nextLine;
     syncMotivationalQueue(consumed.nextQueue);
     setCompanionLine({
-      cta: "LLM Note",
+      cta: currentLanguage === "en" ? "LLM note" : "Gợi ý từ LLM",
       source: "motivation",
       text: consumed.nextLine,
       tone: "focus",
@@ -562,9 +643,9 @@ export function BuddyRoomPage() {
   const nudgeQuizLock = () => {
     markCompanionInteraction();
     setCompanionLine({
-      cta: "Bat Pomodoro break",
+      cta: "Bật Pomodoro break",
       source: "Quiz in progress",
-      text: "Ban dang lam quiz. Bat Pomodoro break trong trang quiz de vao day choi voi Buddy nhe.",
+      text: "Bạn đang làm quiz. Bật Pomodoro break trong trang quiz để vào đây chơi với Buddy nhé.",
       tone: "care",
     });
   };
@@ -591,7 +672,7 @@ export function BuddyRoomPage() {
   const handleBreakMiniQuizComplete = async (attempt: QuizAttempt, elapsedSeconds: number) => {
     const accuracy = attempt.totalQuestions > 0 ? attempt.correctAnswers / attempt.totalQuestions : 0;
     const rewardAction: BuddyRewardAction = accuracy >= 1 ? "happyDance" : accuracy >= 0.67 ? "jump" : "stars";
-    const timeBonus = elapsedSeconds <= 90 && accuracy >= 0.67 ? "Ban lam mini quiz rat gon gang trong luc break." : "Break nay vua du de lay lai nhip hoc.";
+    const timeBonus = elapsedSeconds <= 90 && accuracy >= 0.67 ? "Bạn làm mini quiz rất gọn gàng trong lúc break." : "Break này vừa đủ để lấy lại nhịp học.";
 
     markCompanionInteraction();
     try {
@@ -609,14 +690,14 @@ export function BuddyRoomPage() {
         motivation: clampStat(rewardResult.buddyStats.joy),
       });
       setCompanionLine({
-        cta: "Quay lai quiz khi san sang",
+        cta: "Quay lại quiz khi sẵn sàng",
         source: "Mini quiz complete",
         text: `${timeBonus} ${rewardResult.reward.message}`,
         tone: "celebrate",
       });
     } catch {
       setCompanionLine({
-        cta: "Quay lai quiz khi san sang",
+        cta: "Quay lại quiz khi sẵn sàng",
         source: "Mini quiz complete",
         text: `${timeBonus} Buddy đã vui lên, nhưng reward backend chưa kịp lưu.`,
         tone: "celebrate",
@@ -625,8 +706,12 @@ export function BuddyRoomPage() {
     playBuddyReward(rewardAction, "Mini quiz");
   };
   useEffect(() => {
+    lastShownMotivationalLineRef.current = null;
+    motivationalLinesRequestInFlightRef.current = false;
+    syncMotivationalQueue([]);
+    setCompanionLine(getDefaultCompanionLine(currentLanguage));
     void ensureMotivationalQueue();
-  }, []);
+  }, [currentLanguage]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -764,11 +849,11 @@ export function BuddyRoomPage() {
     setDemoStats((current) => applyStatDelta(current, { motivation: skin.id === activeChasamSkin.id ? 1 : 5 }));
     playBuddyReward("stars", "Skin reaction");
     setCompanionLine({
-      cta: "Thu quest voi skin moi",
+      cta: "Thử quest với skin mới",
       source: "Skin reaction",
       text: skin.id === "maneki"
-        ? "Bo do moi hop voi phong qua. Minh se dung skin nay de an mung quest tiep theo."
-        : "Quay ve classic cung on lam. Minh san sang hoc tiep voi ban.",
+        ? "Bộ đồ mới hợp với phòng quá. Mình sẽ dùng skin này để ăn mừng quest tiếp theo."
+        : "Quay về classic cũng ổn lắm. Mình sẵn sàng học tiếp với bạn.",
       tone: "celebrate",
     });
   };
@@ -781,9 +866,9 @@ export function BuddyRoomPage() {
     markCompanionInteraction();
     setDemoStats((current) => applyStatDelta(current, { energy: 8, focus: 4, motivation: 3 }));
     setCompanionLine({
-      cta: "Focus nhe lai",
+      cta: "Focus nhẹ lại",
       source: "Break return",
-      text: "Quay lai roi ha. Minh giu nhip nhe thoi, bat dau mot quest ngan nua nhe.",
+      text: "Quay lại rồi hả. Mình giữ nhịp nhẹ thôi, bắt đầu một quest ngắn nữa nhé.",
       tone: "care",
     });
   };
@@ -798,10 +883,11 @@ export function BuddyRoomPage() {
 
   useEffect(() => {
     if (!isChasam2D) return;
-    setActiveExpressionId(contractState.expressionId);
-    setActiveMotionId(contractState.motionId as (typeof chasamMotions)[number]["id"]);
+    const celebratory = ["praise", "celebrate", "surprised", "wave"].includes(buddyTextActionCue.actionIntent);
+    setActiveExpressionId(celebratory ? "niyari" : contractState.expressionId);
+    setActiveMotionId(celebratory ? "gsku" : contractState.motionId as (typeof chasamMotions)[number]["id"]);
     setMotionNonce((value) => value + 1);
-  }, [contractState.expressionId, contractState.motionId, isChasam2D, preferences.chasamSkinId]);
+  }, [buddyTextActionCue.actionIntent, buddyTextActionCue.nonce, contractState.expressionId, contractState.motionId, isChasam2D, preferences.chasamSkinId]);
 
   useEffect(() => {
     if (!isChasam2D) return;
@@ -815,7 +901,7 @@ export function BuddyRoomPage() {
     }, 3200 + Math.floor(Math.random() * 2200));
 
     return () => window.clearTimeout(timeoutId);
-  }, [derived2DStateKey, isChasam2D, motionNonce]);
+  }, [buddyTextActionCue.nonce, derived2DStateKey, isChasam2D, motionNonce]);
 
   useEffect(() => {
     if (!rewardBurst) return undefined;
@@ -838,7 +924,7 @@ export function BuddyRoomPage() {
     setDemoStats((current) => applyStatDelta(current, { focus: 4, motivation: pendingReward.joyDelta }));
     playBuddyReward(pendingReward.rewardAction, pendingReward.source);
     setCompanionLine({
-      cta: "Tiep tuc quest nho",
+      cta: "Tiếp tục quest nhỏ",
       source: "Break reward",
       text: pendingReward.message,
       tone: "celebrate",
@@ -852,9 +938,9 @@ export function BuddyRoomPage() {
   useEffect(() => {
     if (isPomodoroBreakMode) {
       setCompanionLine({
-        cta: "Nghi roi quay lai quiz",
+        cta: "Nghỉ rồi quay lại quiz",
         source: "Pomodoro break",
-        text: "Timer break dang chay roi. Ban co the choi voi minh mot chut hoac lam mini quiz nho.",
+        text: "Timer break đang chạy rồi. Bạn có thể chơi với mình một chút hoặc làm mini quiz nhỏ.",
         tone: "gentle",
       });
       return;
@@ -862,9 +948,9 @@ export function BuddyRoomPage() {
 
     if (!isQuizLocked) return;
     setCompanionLine({
-      cta: "Bat Pomodoro break",
+      cta: "Bật Pomodoro break",
       source: "Quiz lock",
-      text: "Ban dang lam quiz do. Muon vao room choi voi Buddy thi bat Pomodoro break tu trang quiz nhe.",
+      text: "Bạn đang làm quiz đó. Muốn vào room chơi với Buddy thì bật Pomodoro break từ trang quiz nhé.",
       tone: "care",
     });
   }, [isPomodoroBreakMode, isQuizLocked]);
@@ -874,9 +960,9 @@ export function BuddyRoomPage() {
       if (Date.now() - lastCompanionInteractionAt < 18000) return;
       setDemoStats((current) => applyStatDelta(current, { motivation: -3 }));
       setCompanionLine({
-        cta: "Quay lai focus",
+        cta: "Quay lại focus",
         source: "Idle nudge",
-        text: "Minh van o day ne. Lam mot quest cuc ngan thoi, xong minh se vui len lien.",
+        text: "Mình vẫn ở đây nè. Làm một quest cực ngắn thôi, xong mình sẽ vui lên liền.",
         tone: "care",
       });
     }, 19000);
@@ -890,9 +976,9 @@ export function BuddyRoomPage() {
     const timeoutId = window.setTimeout(() => {
       setBreakReturnHintShown(true);
       setCompanionLine({
-        cta: "Tro lai focus",
+        cta: "Trở lại focus",
         source: "Sau break",
-        text: "Break xong minh goi nhe thoi: quay lai focus mot vong nho, minh se thu reaction tiep theo.",
+        text: "Break xong mình gọi nhẹ thôi: quay lại focus một vòng nhỏ, mình sẽ thử reaction tiếp theo.",
         tone: "care",
       });
     }, 9000);
@@ -966,10 +1052,16 @@ export function BuddyRoomPage() {
             <Shrink size={20} />
           </button>
 
-          <div className={`absolute inset-y-0 left-0 transition-all duration-300 ease-out ${isFullScreenNewsHidden ? "w-full" : "w-full md:w-[68%]"}`}>
-            <BuddyScene
-              actionNonce={0}
-              backgroundImage={roomBackgroundImage}
+        <div className={`absolute inset-y-0 left-0 transition-all duration-300 ease-out ${isFullScreenNewsHidden ? "w-full" : "w-full md:w-[68%]"}`}>
+          <div className={`pointer-events-none absolute top-4 z-20 w-[min(62vw,230px)] sm:w-[min(52vw,260px)] md:w-[min(88%,390px)] ${buddyVoiceSide === "right" ? "right-3 sm:right-4 md:left-6 md:right-auto" : "left-3 sm:left-4 md:left-6"}`}>
+            <div className="relative">
+              {renderBuddyVoiceCard()}
+              <div className={`absolute top-full h-4 w-4 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
+            </div>
+          </div>
+          <BuddyScene
+            actionNonce={0}
+            backgroundImage={roomBackgroundImage}
               buddy={activeBuddy}
               className="!h-full !w-full !rounded-none !border-none"
               currentAction="idle"
@@ -1048,21 +1140,14 @@ export function BuddyRoomPage() {
         <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
         <div className="absolute inset-x-0 bottom-0 h-[15vh] bg-gradient-to-t from-white/18 via-white/6 to-transparent" />
 
-        <div className={`pointer-events-none absolute top-[8vh] z-20 w-[min(88%,390px)] transition-all duration-350 ease-out ${isFullScreenNewsHidden ? `left-1/2 -translate-x-1/2 ${chasamRoomTheme.bubbleOffsetMobile} md:${chasamRoomTheme.bubbleOffsetDesktop}` : "left-[32%] -translate-x-1/2"}`}>
-          <div className="relative rounded-[1.45rem] border border-white/65 bg-white/86 px-5 py-4 shadow-[0_18px_45px_rgba(15,23,42,0.14)] backdrop-blur-md">
-            <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">
-              <Sparkles size={12} /> buddy voice
-            </div>
-            <p className="mt-2 text-sm font-semibold leading-6 text-slate-800 md:text-[15px]">{companionLine.text}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600">
-                {companionLine.source}
-              </span>
-              <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600">
-                joy: {demoStats.motivation}
-              </span>
-            </div>
-            <div className="absolute left-[54%] top-full h-4 w-4 -translate-x-1/2 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86" />
+        <div
+          className={`pointer-events-none absolute top-[7vh] z-20 w-[min(62vw,220px)] sm:w-[min(52vw,280px)] lg:w-[340px] transition-all duration-350 ease-out ${
+            buddyVoiceSide === "right" ? "right-3 sm:right-4 lg:right-8" : "left-3 sm:left-4 lg:left-8"
+          }`}
+        >
+          <div className="relative">
+            {renderBuddyVoiceCard()}
+            <div className={`absolute top-full h-3.5 w-3.5 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/88 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
           </div>
         </div>
 
@@ -1139,10 +1224,10 @@ export function BuddyRoomPage() {
   return (
     <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">
       {isQuizLocked ? (
-        <section className="rounded-[1.5rem] border border-sky-200 bg-sky-50 p-5 text-sky-950 shadow-soft">
-          <p className="text-xs font-black uppercase tracking-[0.14em]">{t("buddy.room.quizOpenBadge")}</p>
-          <h2 className="mt-2 text-xl font-black">{t("buddy.room.quizLockedTitle")}</h2>
-          <p className="mt-2 text-sm font-semibold leading-6 text-sky-900/80">
+        <section className="rounded-[1.5rem] border border-border/70 bg-card/92 p-5 text-card-foreground shadow-soft backdrop-blur">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-primary/80">{t("buddy.room.quizOpenBadge")}</p>
+          <h2 className="mt-2 text-xl font-black text-foreground">{t("buddy.room.quizLockedTitle")}</h2>
+          <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
             {t("buddy.room.quizLockedDescription")}
           </p>
           <div className="mt-4">
@@ -1227,16 +1312,27 @@ export function BuddyRoomPage() {
           {selectedModelType === "3d" ? (
             <div className="space-y-4">
               {activeEquippedModel ? (
-                <Suspense fallback={buddyRoomFallback}>
-                  <BuddyRoom
-                    backgroundImage={roomBackgroundImage}
-                    buddy={activeBuddy}
-                    equippedModel={activeEquippedModel}
-                    externalAction={buddy3DReactionCue as any}
-                    showStatusPanel={false}
-                    vrmUrl={activeEquippedModel.vrmUrl ?? "/vrm-models/vita.vrm"}
-                  />
-                </Suspense>
+                <div className="relative">
+                  {renderBuddyVoiceBubble(buddyVoiceSide)}
+                  <Suspense fallback={buddyRoomFallback}>
+                    <BuddyRoom
+                      backgroundImage={roomBackgroundImage}
+                      buddy={activeBuddy}
+                      equippedModel={activeEquippedModel}
+                      externalAction={buddy3DReactionCue as any}
+                      showStatusPanel={false}
+                      userProgress={{
+                        coins: userStats?.coins,
+                        level: userStats?.level ?? activeBuddy.level,
+                        ownedModelIds: activeEquippedModel ? [activeEquippedModel.id] : [],
+                        quizCompleted: userStats?.quizCompleted,
+                        streak: userStats?.streak,
+                      }}
+                      buddyTextCue={buddyTextActionCue as any}
+                      vrmUrl={activeEquippedModel.vrmUrl ?? "/vrm-models/vita.vrm"}
+                    />
+                  </Suspense>
+                </div>
               ) : (
                 <div className="overflow-hidden rounded-[1.85rem] border border-border/70 bg-card/60 p-6 text-sm font-semibold text-muted-foreground">
                   {t("buddy.room.showing3dModel")}
@@ -1256,23 +1352,7 @@ export function BuddyRoomPage() {
                 <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white/18 via-white/6 to-transparent" />
 
                 <div className="relative z-10 flex min-h-[460px] flex-col justify-end px-4 pb-4 pt-14 md:min-h-[620px] md:px-6 md:pb-5 md:pt-16">
-                  <div className={`pointer-events-none absolute left-1/2 top-12 z-20 w-[min(88%,390px)] ${chasamRoomTheme.bubbleOffsetMobile} md:top-16 ${chasamRoomTheme.bubbleOffsetDesktop}`}>
-                    <div className="relative rounded-[1.45rem] border border-white/65 bg-white/86 px-5 py-4 shadow-[0_18px_45px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">
-                        <Sparkles size={12} /> buddy voice
-                      </div>
-                      <p className="mt-2 text-sm font-semibold leading-6 text-slate-800 md:text-[15px]">{companionLine.text}</p>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600">
-                          {companionLine.source}
-                        </span>
-                        <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600">
-                          joy: {demoStats.motivation}
-                        </span>
-                      </div>
-                      <div className="absolute left-[54%] top-full h-4 w-4 -translate-x-1/2 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86" />
-                    </div>
-                  </div>
+                  {renderBuddyVoiceBubble(buddyVoiceSide)}
 
                   <motion.div
                     animate={rewardAnimation}
@@ -1398,6 +1478,7 @@ export function BuddyRoomPage() {
             <div className="space-y-4">
               <div className="relative overflow-hidden rounded-[1.85rem] border border-border/70 bg-[radial-gradient(circle_at_top,rgba(248,250,252,0.96),rgba(241,245,249,0.88)_44%,rgba(255,255,255,0.98)_100%)] p-4 shadow-inner backdrop-blur md:p-5">
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(15,23,42,0.08))]" />
+                {renderBuddyVoiceBubble(buddyVoiceSide, "top-4 md:top-6")}
                 <div className="relative z-10">
                   <Buddy3DStage
                     accent={activeBuddy.accent as any}

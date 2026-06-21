@@ -73,10 +73,12 @@ export function BuddyScene({
   buddy,
   className = "",
   currentAction,
+  currentExpression = "neutral",
   entranceSequenceId = 0,
   equippedModel,
   modelId,
   onActionFinished,
+  onBuddyInteraction = null,
   onReady,
   onStateChange,
   vrmUrl,
@@ -281,10 +283,12 @@ export function BuddyScene({
             actionNonce={actionNonce}
             autoEnterOnMount={autoEnterOnMount}
             currentAction={currentAction}
+            currentExpression={currentExpression}
             entranceSequenceId={entranceSequenceId}
             key={modelId ?? vrmUrl}
             modelId={modelId}
             onActionFinished={onActionFinished}
+            onBuddyInteraction={onBuddyInteraction}
             onReady={onReady}
             onStateChange={setSceneState}
             vrmUrl={vrmUrl}

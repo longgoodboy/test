@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Clock3, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -236,7 +236,6 @@ export function QuizPage() {
                       />
                     </div>
                   </div>
-                  <Clock3 className="shrink-0 text-muted-foreground" size={18} />
                 </div>
 
                 <div className="mt-4 grid gap-3">

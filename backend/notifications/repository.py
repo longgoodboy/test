@@ -64,6 +64,20 @@ class NotificationRepository:
         self._user_notifications: dict[str, dict[str, Any]] = {}
         self._profiles: dict[str, dict[str, Any]] = {}
 
+    def _has_study_reminder_language_column(self) -> bool:
+        if not self.use_postgres:
+            return False
+        row = postgres_db.fetch_one(
+            """
+            select 1 as present
+            from information_schema.columns
+            where table_name = 'study_reminders'
+              and column_name = 'language'
+            limit 1
+            """
+        )
+        return bool(row)
+
     @property
     def use_postgres(self) -> bool:
         if self._force_postgres is not None:
@@ -315,22 +329,36 @@ class NotificationRepository:
         days_of_week: list[int],
         timezone_name: str,
         is_enabled: bool,
+        language: str = "vi",
         now_utc: datetime | None = None,
     ) -> dict[str, Any]:
         now = as_utc(now_utc or utc_now())
         next_run_at = calculate_next_run(reminder_time, days_of_week, timezone_name, now)
         if self.use_postgres:
-            row = postgres_db.execute_returning(
-                """
-                insert into study_reminders (
-                  id, user_id, reminder_time, days_of_week, timezone, is_enabled,
-                  next_run_at, created_at, updated_at
+            if self._has_study_reminder_language_column():
+                row = postgres_db.execute_returning(
+                    """
+                    insert into study_reminders (
+                      id, user_id, reminder_time, days_of_week, timezone, is_enabled,
+                      language, next_run_at, created_at, updated_at
+                    )
+                    values (%s::uuid, %s::uuid, %s, %s::smallint[], %s, %s, %s, %s, now(), now())
+                    returning *
+                    """,
+                    (str(uuid4()), user_id, reminder_time, days_of_week, timezone_name, is_enabled, language, next_run_at),
                 )
-                values (%s::uuid, %s::uuid, %s, %s::smallint[], %s, %s, %s, now(), now())
-                returning *
-                """,
-                (str(uuid4()), user_id, reminder_time, days_of_week, timezone_name, is_enabled, next_run_at),
-            )
+            else:
+                row = postgres_db.execute_returning(
+                    """
+                    insert into study_reminders (
+                      id, user_id, reminder_time, days_of_week, timezone, is_enabled,
+                      next_run_at, created_at, updated_at
+                    )
+                    values (%s::uuid, %s::uuid, %s, %s::smallint[], %s, %s, %s, now(), now())
+                    returning *
+                    """,
+                    (str(uuid4()), user_id, reminder_time, days_of_week, timezone_name, is_enabled, next_run_at),
+                )
             return normalize_row(row) or {}
         with self._lock:
             row = {
@@ -340,6 +368,7 @@ class NotificationRepository:
                 "days_of_week": days_of_week,
                 "timezone": timezone_name,
                 "is_enabled": is_enabled,
+                "language": language,
                 "next_run_at": next_run_at,
                 "last_sent_at": None,
                 "created_at": now,
@@ -365,24 +394,43 @@ class NotificationRepository:
         next_days = patch.get("days_of_week", list(current["days_of_week"]))
         next_timezone = patch.get("timezone", current["timezone"])
         next_enabled = patch.get("is_enabled", current["is_enabled"])
+        next_language = patch.get("language", current.get("language", "vi"))
         now = as_utc(now_utc or utc_now())
         next_run_at = calculate_next_run(next_time, next_days, next_timezone, now)
         if self.use_postgres:
-            row = postgres_db.execute_returning(
-                """
-                update study_reminders
-                set reminder_time = %s,
-                    days_of_week = %s::smallint[],
-                    timezone = %s,
-                    is_enabled = %s,
-                    next_run_at = %s,
-                    updated_at = now()
-                where id = %s::uuid
-                  and user_id = %s::uuid
-                returning *
-                """,
-                (next_time, next_days, next_timezone, next_enabled, next_run_at, reminder_id, user_id),
-            )
+            if self._has_study_reminder_language_column():
+                row = postgres_db.execute_returning(
+                    """
+                    update study_reminders
+                    set reminder_time = %s,
+                        days_of_week = %s::smallint[],
+                        timezone = %s,
+                        is_enabled = %s,
+                        language = %s,
+                        next_run_at = %s,
+                        updated_at = now()
+                    where id = %s::uuid
+                      and user_id = %s::uuid
+                    returning *
+                    """,
+                    (next_time, next_days, next_timezone, next_enabled, next_language, next_run_at, reminder_id, user_id),
+                )
+            else:
+                row = postgres_db.execute_returning(
+                    """
+                    update study_reminders
+                    set reminder_time = %s,
+                        days_of_week = %s::smallint[],
+                        timezone = %s,
+                        is_enabled = %s,
+                        next_run_at = %s,
+                        updated_at = now()
+                    where id = %s::uuid
+                      and user_id = %s::uuid
+                    returning *
+                    """,
+                    (next_time, next_days, next_timezone, next_enabled, next_run_at, reminder_id, user_id),
+                )
             return normalize_row(row)
         with self._lock:
             row = self._reminders[reminder_id]
@@ -392,6 +440,7 @@ class NotificationRepository:
                     "days_of_week": next_days,
                     "timezone": next_timezone,
                     "is_enabled": next_enabled,
+                    "language": next_language,
                     "next_run_at": next_run_at,
                     "updated_at": now,
                 }
@@ -516,7 +565,7 @@ class NotificationRepository:
                     reminders = cursor.fetchall()
                     for reminder in reminders:
                         occurrence = as_utc(reminder["next_run_at"])
-                        payload = build_payload(str(reminder["id"]), occurrence)
+                        payload = build_payload(str(reminder["id"]), occurrence, str(reminder.get("language") or "vi"))
                         dedupe_key = reminder_dedupe_key(str(reminder["id"]), occurrence)
                         cursor.execute(
                             """
@@ -575,7 +624,7 @@ class NotificationRepository:
                     user_id=reminder["user_id"],
                     reminder_id=reminder["id"],
                     scheduled_at=occurrence,
-                    payload=build_payload(reminder["id"], occurrence),
+                    payload=build_payload(reminder["id"], occurrence, str(reminder.get("language") or "vi")),
                 )
                 reminder["last_sent_at"] = occurrence
                 reminder["next_run_at"] = calculate_next_run(
@@ -1098,14 +1147,23 @@ def reminder_dedupe_key(reminder_id: str, scheduled_at: datetime) -> str:
     return f"study-reminder:{reminder_id}:{as_utc(scheduled_at).isoformat()}"
 
 
-def build_payload(reminder_id: str, created_at: datetime) -> dict[str, str]:
-    from backend.notifications.constants import DAILY_STUDY_REMINDER_TYPE, REMINDER_BODY, REMINDER_ICON, REMINDER_TITLE
+def build_payload(reminder_id: str, created_at: datetime, language: str = "vi") -> dict[str, str]:
+    from backend.notifications.constants import DAILY_STUDY_REMINDER_TYPE, REMINDER_ICON
+
+    normalized_language = "en" if str(language or "").lower().startswith("en") else "vi"
+    title = "It's study time! 📚" if normalized_language == "en" else "Đến giờ học rồi! 📚"
+    body = (
+        "Buddy is waiting for you. Start a short focus session now!"
+        if normalized_language == "en"
+        else "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!"
+    )
 
     return {
         "type": DAILY_STUDY_REMINDER_TYPE,
         "reminderId": reminder_id,
-        "title": REMINDER_TITLE,
-        "body": REMINDER_BODY,
+        "title": title,
+        "body": body,
+        "language": normalized_language,
         "targetUrl": f"/buddy-room?mode=focus&source=study_reminder&reminderId={reminder_id}",
         "icon": REMINDER_ICON,
         "tag": f"study-reminder:{reminder_id}",

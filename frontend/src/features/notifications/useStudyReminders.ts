@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   createStudyReminder,
   deleteStudyReminder,
@@ -12,19 +13,21 @@ import type { StudyReminder } from "./notificationTypes";
 import { buildFocusModeUrl, showLocalSystemNotification } from "./webPushService";
 
 export const weekDays = [
-  { id: 1, label: "Thứ hai" },
-  { id: 2, label: "Thứ ba" },
-  { id: 3, label: "Thứ tư" },
-  { id: 4, label: "Thứ năm" },
-  { id: 5, label: "Thứ sáu" },
-  { id: 6, label: "Thứ bảy" },
-  { id: 7, label: "Chủ nhật" },
+  { en: "Monday", id: 1, vi: "Thứ hai" },
+  { en: "Tuesday", id: 2, vi: "Thứ ba" },
+  { en: "Wednesday", id: 3, vi: "Thứ tư" },
+  { en: "Thursday", id: 4, vi: "Thứ năm" },
+  { en: "Friday", id: 5, vi: "Thứ sáu" },
+  { en: "Saturday", id: 6, vi: "Thứ bảy" },
+  { en: "Sunday", id: 7, vi: "Chủ nhật" },
 ];
 
 export function useStudyReminders() {
+  const { i18n } = useTranslation();
   const [reminders, setReminders] = useState<StudyReminder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const currentLanguage: "en" | "vi" = i18n.language.startsWith("en") ? "en" : "vi";
 
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Ho_Chi_Minh", []);
 
@@ -33,11 +36,11 @@ export function useStudyReminders() {
     try {
       setReminders(await listStudyReminders());
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Không tải được lịch nhắc.");
+      setMessage(error instanceof Error ? error.message : currentLanguage === "en" ? "Could not load study reminders." : "Không tải được lịch nhắc.");
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [currentLanguage]);
 
   useEffect(() => {
     void refresh();
@@ -47,7 +50,7 @@ export function useStudyReminders() {
     async (payload: { daysOfWeek: number[]; isEnabled: boolean; reminderId?: string; reminderTime: string; timezone: string }) => {
       setMessage("");
       if (!payload.daysOfWeek.length) {
-        setMessage("Hãy chọn ít nhất một ngày trong tuần.");
+        setMessage(currentLanguage === "en" ? "Please choose at least one day of the week." : "Hãy chọn ít nhất một ngày trong tuần.");
         return;
       }
       if (payload.isEnabled) {
@@ -56,6 +59,7 @@ export function useStudyReminders() {
       const body = {
         days_of_week: payload.daysOfWeek,
         is_enabled: payload.isEnabled,
+        language: currentLanguage,
         reminder_time: payload.reminderTime,
         timezone: payload.timezone,
       };
@@ -63,10 +67,10 @@ export function useStudyReminders() {
         ? await updateStudyReminder(payload.reminderId, body)
         : await createStudyReminder(body);
       setReminders((current) => [saved, ...current.filter((item) => item.id !== saved.id)]);
-      setMessage("Đã lưu lịch nhắc học.");
+      setMessage(currentLanguage === "en" ? "Study reminder saved." : "Đã lưu lịch nhắc học.");
       return saved;
     },
-    [],
+    [currentLanguage],
   );
 
   const setReminderEnabled = useCallback(async (reminderId: string, isEnabled: boolean) => {
@@ -74,40 +78,40 @@ export function useStudyReminders() {
       if (isEnabled) {
         await ensureCurrentPushSubscription();
       }
-      const saved = await updateStudyReminder(reminderId, { is_enabled: isEnabled });
+      const saved = await updateStudyReminder(reminderId, { is_enabled: isEnabled, language: currentLanguage });
       setReminders((current) => current.map((item) => (item.id === reminderId ? saved : item)));
-      setMessage(isEnabled ? "Đã bật lịch nhắc học." : "Đã tắt lịch nhắc học.");
+      setMessage(isEnabled ? (currentLanguage === "en" ? "Study reminder enabled." : "Đã bật lịch nhắc học.") : (currentLanguage === "en" ? "Study reminder disabled." : "Đã tắt lịch nhắc học."));
       return saved;
     } catch (error) {
       setMessage(getNotificationErrorMessage(error));
       throw error;
     }
-  }, []);
+  }, [currentLanguage]);
 
   const removeReminder = useCallback(async (reminderId: string) => {
     try {
       await deleteStudyReminder(reminderId);
       setReminders((current) => current.filter((item) => item.id !== reminderId));
-      setMessage("Đã xóa lịch nhắc học.");
+      setMessage(currentLanguage === "en" ? "Study reminder deleted." : "Đã xóa lịch nhắc học.");
     } catch (error) {
       setMessage(getNotificationErrorMessage(error));
       throw error;
     }
-  }, []);
+  }, [currentLanguage]);
 
   const triggerTest = useCallback(async () => {
     await ensureCurrentPushSubscription();
     const result = await sendTestNotification();
     const reminderId = result.reminderId || `test-${Date.now()}`;
     await showLocalSystemNotification({
-      body: "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!",
+      body: currentLanguage === "en" ? "Buddy is waiting for you. Start a short focus session now!" : "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!",
       forceWindowNotification: true,
       reminderId,
       targetUrl: buildFocusModeUrl(reminderId),
-      title: "Đến giờ học rồi!",
+      title: currentLanguage === "en" ? "It's study time! 📚" : "Đến giờ học rồi! 📚",
     });
-    setMessage("Đã gửi thông báo thử.");
-  }, []);
+    setMessage(currentLanguage === "en" ? "Test notification sent." : "Đã gửi thông báo thử.");
+  }, [currentLanguage]);
 
   return {
     isLoading,

@@ -13,6 +13,7 @@ export type StudyReminder = {
   daysOfWeek: number[];
   timezone: string;
   isEnabled: boolean;
+  language?: "vi" | "en";
   nextRunAt: string;
   lastSentAt?: string | null;
 };
@@ -31,6 +32,7 @@ export type NotificationPayload = {
   createdAt: string;
   expiresAt?: string | null;
   icon?: string | null;
+  language?: "vi" | "en";
   metadata?: {
     cost?: number;
     itemKind?: "background" | "buddy" | "model" | string;

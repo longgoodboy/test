@@ -73,6 +73,7 @@ class StudyReminderCreateRequest(BaseModel):
     days_of_week: list[int]
     timezone: str
     is_enabled: bool = True
+    language: str = "vi"
 
     @field_validator("reminder_time")
     @classmethod
@@ -94,12 +95,18 @@ class StudyReminderCreateRequest(BaseModel):
     def parsed_time(self) -> time:
         return parse_reminder_time(self.reminder_time)
 
+    @field_validator("language")
+    @classmethod
+    def validate_language(cls, value: str) -> str:
+        return "en" if str(value or "").strip().lower().startswith("en") else "vi"
+
 
 class StudyReminderUpdateRequest(BaseModel):
     reminder_time: str | None = None
     days_of_week: list[int] | None = None
     timezone: str | None = None
     is_enabled: bool | None = None
+    language: str | None = None
 
     @field_validator("reminder_time")
     @classmethod
@@ -122,3 +129,10 @@ class StudyReminderUpdateRequest(BaseModel):
         if value is None:
             return None
         return validate_timezone(value)
+
+    @field_validator("language")
+    @classmethod
+    def validate_language(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return "en" if str(value).strip().lower().startswith("en") else "vi"

@@ -249,6 +249,29 @@ export function GuidedTour({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [canMoveForward, isOpen, onClose, stepIndex]);
 
+  useEffect(() => {
+    if (!isOpen || typeof document === "undefined") return undefined;
+
+    const { body, documentElement } = document;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyPaddingRight = body.style.paddingRight;
+    const previousHtmlOverflow = documentElement.style.overflow;
+    const scrollbarWidth = Math.max(0, window.innerWidth - documentElement.clientWidth);
+    const computedBodyPaddingRight = Number.parseFloat(window.getComputedStyle(body).paddingRight || "0") || 0;
+
+    body.style.overflow = "hidden";
+    documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${computedBodyPaddingRight + scrollbarWidth}px`;
+    }
+
+    return () => {
+      body.style.overflow = previousBodyOverflow;
+      body.style.paddingRight = previousBodyPaddingRight;
+      documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [isOpen]);
+
   const tooltipPosition = useMemo(
     () => getTooltipPosition(targetBox, currentStep?.placement),
     [currentStep?.placement, targetBox],

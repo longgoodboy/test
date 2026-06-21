@@ -375,11 +375,13 @@ function VRMAvatar({
   actionNonce,
   autoEnterOnMount = false,
   currentAction,
+  currentExpression,
   entranceSequenceId = 0,
   loadedActions,
   modelId,
   modelConfig,
   onActionFinished,
+  onBuddyInteraction,
   onReady,
   proceduralEnabled,
   resolvedActions,
@@ -413,6 +415,7 @@ function VRMAvatar({
   const hasNotifiedReadyRef = useRef(false);
   const [isScenePrimed, setIsScenePrimed] = useState(false);
   const [fit, setFit] = useState(null);
+  const pointerGestureRef = useRef({ dragging: false, pointerId: null, startX: 0, startY: 0 });
   const proceduralBones = useMemo(() => {
     const humanoid = vrm?.humanoid;
 
@@ -433,6 +436,51 @@ function VRMAvatar({
       spine: humanoid.getNormalizedBoneNode("spine"),
     };
   }, [vrm]);
+
+  const handlePointerDown = (event) => {
+    pointerGestureRef.current = { dragging: false, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
+  };
+
+  const handlePointerMove = (event) => {
+    const gesture = pointerGestureRef.current;
+    if (gesture.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 10) gesture.dragging = true;
+  };
+
+  const handlePointerUp = (event) => {
+    const gesture = pointerGestureRef.current;
+    pointerGestureRef.current = { dragging: false, pointerId: null, startX: 0, startY: 0 };
+    if (gesture.pointerId !== event.pointerId || gesture.dragging) return;
+    const zone = event.object.userData?.buddyInteractionZone ?? "body";
+    event.stopPropagation();
+    onBuddyInteraction?.(zone);
+  };
+
+  const renderInteractionHitboxes = () => {
+    const height = modelConfig?.targetHeight ?? 2.1;
+    const zones = [
+      { id: "head", position: [0, height * 0.92, 0], size: [height * 0.28, height * 0.16, height * 0.28] },
+      { id: "face", position: [0, height * 0.79, height * 0.08], size: [height * 0.25, height * 0.13, height * 0.22] },
+      { id: "left_hand", position: [-height * 0.27, height * 0.56, 0], size: [height * 0.16, height * 0.28, height * 0.2] },
+      { id: "right_hand", position: [height * 0.27, height * 0.56, 0], size: [height * 0.16, height * 0.28, height * 0.2] },
+      { id: "body", position: [0, height * 0.47, 0], size: [height * 0.38, height * 0.5, height * 0.24] },
+      { id: "feet", position: [0, height * 0.1, 0], size: [height * 0.34, height * 0.2, height * 0.24] },
+    ];
+
+    return zones.map((zone) => (
+      <mesh
+        key={zone.id}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        position={zone.position}
+        userData={{ buddyInteractionZone: zone.id }}
+      >
+        <boxGeometry args={zone.size} />
+        <meshBasicMaterial color="#ffffff" depthWrite={false} opacity={0} transparent />
+      </mesh>
+    ));
+  };
 
   useEffect(() => {
     onActionFinishedRef.current = onActionFinished;
@@ -1030,6 +1078,7 @@ function VRMAvatar({
         fit={fit}
         groupRef={groupRef}
         modelConfig={modelConfig}
+        interactionHitboxes={renderInteractionHitboxes()}
         scale={scale}
         vrm={vrm}
       />
@@ -1044,6 +1093,7 @@ function VRMAvatar({
           position={[-fit.center.x, -fit.minY + (modelConfig?.yOffset ?? 0), -fit.center.z]}
         />
       </group>
+      {renderInteractionHitboxes()}
     </group>
   );
 }
@@ -1052,9 +1102,11 @@ export function BuddyVRM({
   actionNonce = 0,
   autoEnterOnMount = false,
   currentAction = DEFAULT_ACTION,
+  currentExpression = "neutral",
   entranceSequenceId = 0,
   modelId,
   onActionFinished,
+  onBuddyInteraction,
   onReady,
   onStateChange,
   proceduralFallback = true,
@@ -1081,6 +1133,21 @@ export function BuddyVRM({
 
     return aliasMap;
   }, []);
+
+  useEffect(() => {
+    const manager = vrm?.expressionManager;
+    if (!manager) return;
+    const supported = ["happy", "sad", "surprised", "angry", "relaxed"];
+    supported.forEach((name) => {
+      try { manager.setValue(name, 0); } catch { /* Unsupported expressions are optional. */ }
+    });
+    const expressionMap = { happy: "happy", sad: "sad", surprised: "surprised", angry: "angry", shy: "happy", sleepy: "relaxed" };
+    const resolved = expressionMap[currentExpression];
+    if (resolved) {
+      try { manager.setValue(resolved, currentExpression === "shy" ? 0.55 : 1); } catch { /* Keep animation running without expressions. */ }
+    }
+    manager.update?.();
+  }, [currentExpression, vrm]);
 
   const registerLoadedClip = (actionConfig, actionName, clip, sessionId) => {
     if (sessionId !== modelSessionRef.current) {
@@ -1321,11 +1388,13 @@ export function BuddyVRM({
         actionNonce={actionNonce}
         autoEnterOnMount={autoEnterOnMount}
         currentAction={currentAction}
+        currentExpression={currentExpression}
         entranceSequenceId={entranceSequenceId}
         loadedActions={loadedActions}
         modelId={modelId}
         modelConfig={modelConfig}
         onActionFinished={onActionFinished}
+        onBuddyInteraction={onBuddyInteraction}
         onReady={onReady}
         proceduralEnabled={proceduralFallback}
         resolvedActions={resolvedActions}
