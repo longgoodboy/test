@@ -314,6 +314,13 @@ def _normalize_language(language: str | None) -> str:
     return 'en' if str(language or '').lower().startswith('en') else 'vi'
 
 
+VIETNAMESE_DIACRITIC_PATTERN = re.compile(r"[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴĐ]")
+
+
+def _has_vietnamese_diacritics(value: str) -> bool:
+    return bool(VIETNAMESE_DIACRITIC_PATTERN.search(value or ""))
+
+
 def _extract_candidate_words(article: dict[str, str]) -> list[str]:
     corpus = f"{article.get('title', '')} {article.get('summary', '')}".lower()
     matches = re.findall(r"[a-z][a-z\-]{3,}", corpus)
@@ -405,7 +412,8 @@ def _request_mistral_break_quest(article: dict[str, str], language: str = 'vi') 
                     'Return JSON only. First, generate a short English news excerpt (about 100-150 words) based on the provided article summary, write it like a real engaging news passage. Put this in the englishPassage field. '
                     f'{summary_instruction}, extract exactly 3 vocabulary items from your generated English excerpt, '
                     'create 1 to 3 multiple choice questions grounded only in the generated excerpt to test reading comprehension, '
-                    f'and generate exactly 5 short, encouraging motivational lines in {companion_language} for the companionLines field.'
+                    f'and generate exactly 5 short, encouraging motivational lines in {companion_language} for the companionLines field. '
+                    'If you output Vietnamese in any field, it must be natural Vietnamese with full diacritics. Never write Vietnamese without dấu.'
                 ),
             },
             {
@@ -487,6 +495,12 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
     if not summary or not companion_lines or not isinstance(raw_vocabulary, list) or not isinstance(raw_questions, list):
         raise ValueError('Break quest payload is missing required fields.')
 
+    if language == 'vi':
+        if not _has_vietnamese_diacritics(summary):
+            raise ValueError('Vietnamese break quest summary must contain diacritics.')
+        if any(not _has_vietnamese_diacritics(line) for line in companion_lines):
+            raise ValueError('Vietnamese companion lines must contain diacritics.')
+
     vocabulary: list[dict[str, object]] = []
     for entry in raw_vocabulary[:3]:
         if not isinstance(entry, dict):
@@ -496,6 +510,8 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
         example_en = str(entry.get('exampleEn') or '').strip()
         source_sentence = str(entry.get('sourceSentence') or '').strip() or article.get('summary', '')
         if not word or not meaning_vi or not example_en:
+            continue
+        if language == 'vi' and not _has_vietnamese_diacritics(meaning_vi):
             continue
         vocabulary.append({
             'word': word,
@@ -518,6 +534,8 @@ def _validate_break_quest_payload(article: dict[str, str], payload: dict[str, ob
         question = str(entry.get('question') or '').strip()
         explanation_vi = str(entry.get('explanationVi') or entry.get('explanation') or '').strip()
         if not question or not explanation_vi:
+            continue
+        if language == 'vi' and not _has_vietnamese_diacritics(explanation_vi):
             continue
         questions.append({
             'id': str(entry.get('id') or f'q{index}'),
@@ -554,17 +572,31 @@ def generate_break_quest(article: dict[str, str], language: str | None = None) -
 
 
 def _fallback_motivational_lines(language: str = 'vi') -> list[str]:
+    if language == 'en':
+        return [
+            "You are doing well. A small step today still counts as progress.",
+            "Keep going, even a steady pace can take you far.",
+            "Your effort today is building tomorrow's confidence.",
+            "You are doing great, do not give up now.",
+            "Focus a little longer, you are close to finishing this step.",
+            "Keep your mind relaxed so learning feels lighter.",
+            "As long as you do not stop, slow progress is still progress.",
+            "Learning plants the seeds of knowledge, and knowledge grows into confidence.",
+            "Today you are already doing better than yesterday.",
+            "We can keep going together, one small step at a time.",
+        ]
+
     return [
-        "C? l?n nh?! M?i ng?y h?c th?m m?t ch?t x?u th?i l? gi?i l?m r?i.",
-        "H?y c? b??c ?i, d? ch?m nh?ng ch?c ch?n b?n s? t?i ??ch.",
-        "M?i c? g?ng h?m nay s? ???c ??n ??p v?o ng?y mai.",
-        "B?n ?ang l?m r?t t?t, ??ng b? cu?c nh?!",
-        "T?p trung th?m m?t ch?t n?a n?o!",
-        "H?y gi? tinh th?n tho?i m?i ?? h?c t?p hi?u qu?.",
-        "Ch? c?n b?n kh?ng d?ng l?i, vi?c ti?n ch?m c?ng kh?ng sao.",
-        "H?c t?p l? h?t gi?ng c?a ki?n th?c, ki?n th?c l? h?t gi?ng c?a h?nh ph?c.",
-        "H?m nay b?n ?? ti?n b? h?n ng?y h?m qua r?i ??.",
-        "Ch?ng ta c?ng c? g?ng nh?!",
+        "Cố lên nhé! Mỗi ngày học thêm một chút xíu thôi là giỏi lắm rồi.",
+        "Hãy cứ bước đi, dù chậm nhưng chắc chắn bạn sẽ tới đích.",
+        "Mỗi cố gắng hôm nay sẽ được đền đáp vào ngày mai.",
+        "Bạn đang làm rất tốt, đừng bỏ cuộc nhé!",
+        "Tập trung thêm một chút nữa nào!",
+        "Hãy giữ tinh thần thoải mái để học tập hiệu quả.",
+        "Chỉ cần bạn không dừng lại, tiến chậm cũng không sao.",
+        "Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.",
+        "Hôm nay bạn đã tiến bộ hơn ngày hôm qua rồi đó.",
+        "Chúng ta cùng cố gắng nhé!",
     ]
 
 
@@ -581,7 +613,8 @@ def generate_motivational_lines(language: str | None = None) -> list[str]:
                 'role': 'system',
                 'content': (
                     'You are generating motivational lines for a Study Buddy. '
-                    f'Return JSON only. Generate exactly 10 short, encouraging motivational lines in {"Vietnamese" if normalized_language == "vi" else "English"}.'
+                    f'Return JSON only. Generate exactly 10 short, encouraging motivational lines in {"Vietnamese" if normalized_language == "vi" else "English"}. '
+                    'If the requested language is Vietnamese, every line must use proper Vietnamese diacritics. Never output Vietnamese without dấu.'
                 ),
             },
             {
@@ -623,7 +656,10 @@ def generate_motivational_lines(language: str | None = None) -> list[str]:
         lines = data.get('lines')
         if not isinstance(lines, list) or len(lines) < 1:
             raise ValueError('Invalid lines returned')
-        return [str(line).strip() for line in lines][:10]
+        normalized_lines = [str(line).strip() for line in lines if str(line).strip()][:10]
+        if normalized_language == 'vi' and any(not _has_vietnamese_diacritics(line) for line in normalized_lines):
+            raise ValueError('Vietnamese motivational lines must contain diacritics.')
+        return normalized_lines
     except Exception as e:
         print(f"Error generating motivational lines: {e}")
         return fallback_lines

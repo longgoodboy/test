@@ -7,6 +7,8 @@ const SEEN_NOTIFICATION_KEY = "study-buddy:seen-in-app-notifications";
 
 type InAppNotificationState = {
   body: string;
+  createdAt?: string;
+  id: string;
   reminderId?: string;
   targetUrl: string;
   title: string;
@@ -32,6 +34,8 @@ function rememberSeenNotification(id: string) {
 function toHeaderNotification(payload: NotificationPayload): InAppNotificationState {
   return {
     body: payload.body || "Buddy dang cho ban. Bat dau mot phien tap trung ngan nhe!",
+    createdAt: payload.createdAt,
+    id: payload.reminderId || payload.createdAt || `${payload.title}-${payload.targetUrl}`,
     reminderId: payload.reminderId,
     targetUrl: payload.targetUrl || "/buddy-room?mode=focus&source=study_reminder",
     title: payload.title || "Den gio hoc roi!",

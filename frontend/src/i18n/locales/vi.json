@@ -54,7 +54,7 @@
     "progress": "Thống kê",
     "achievements": "Thành tích",
     "store": "Cửa hàng",
-    "buddies": "Buddy"
+    "buddies": "Bộ sưu tập"
   },
   "layout": {
     "lockedMessage": "Bạn cần làm quiz xong để mở khóa khu vực này.",
@@ -473,6 +473,7 @@
     "title": "Thông báo",
     "recentUpdates": "Cập nhật gần đây",
     "empty": "Chưa có thông báo mới.",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
     "justNow": "Vừa xong",
     "permission": {
       "label": "Nhắc lịch học",
@@ -615,6 +616,64 @@
       "loading": "Đang tải Buddy...",
       "warmingUp": "Đang chuẩn bị thêm hành động... {{progress}}%",
       "loadError": "Không thể tải VRM từ đường dẫn hiện tại. Buddy Room đang chờ file model hợp lệ."
+    },
+    "actions": {
+      "settingsTitle": "Cài đặt hành động nhanh",
+      "settingsDescription": "Đã chọn {{count}}/4 hành động",
+      "searchPlaceholder": "Tìm hành động...",
+      "openSettings": "Tùy chỉnh hành động nhanh",
+      "close": "Đóng cài đặt hành động",
+      "save": "Lưu 4 hành động",
+      "selectedCount": "{{count}}/4 ô đã chọn",
+      "unlocked": "Đã mở khóa và sẵn sàng sử dụng",
+      "incompatible": "Không tương thích với Buddy hiện tại",
+      "clipUnavailable": "Model hiện tại chưa có animation này",
+      "unlockedToast": "Bạn đã mở khóa hành động mới: {{action}}",
+      "categories": {
+        "all": "Tất cả",
+        "emotion": "Cảm xúc",
+        "study": "Học tập",
+        "fun": "Vui vẻ",
+        "special": "Đặc biệt",
+        "locked": "Đã khóa"
+      },
+      "scope": {
+        "global": "Mọi Buddy",
+        "model_specific": "Riêng model"
+      },
+      "unlock": {
+        "default": "Có sẵn từ đầu",
+        "level": "Mở ở cấp {{level}}",
+        "streak": "Mở khi đạt streak {{streak}} ngày",
+        "coin": "Mua với {{coins}} xu",
+        "quest": "Hoàn thành nhiệm vụ {{quest}}",
+        "achievement": "Đạt thành tựu {{achievement}}",
+        "model": "Chỉ mở khi sở hữu và sử dụng model tương ứng",
+        "firstQuiz": "Hoàn thành quiz đầu tiên",
+        "tenQuizzes": "Hoàn thành 10 quiz"
+      },
+      "names": {
+        "idle": "Đứng yên",
+        "wave": "Vẫy chào",
+        "thinking": "Suy nghĩ",
+        "pose": "Tạo dáng",
+        "relax": "Thư giãn",
+        "lookAround": "Nhìn quanh",
+        "sad": "Buồn",
+        "sleepy": "Buồn ngủ",
+        "goodbye": "Chào tạm biệt",
+        "clap": "Vỗ tay",
+        "celebrate": "Ăn mừng",
+        "surprised": "Ngạc nhiên",
+        "shy": "Ngại ngùng",
+        "peace": "Ra dấu peace",
+        "photoPose": "Chụp ảnh",
+        "spin": "Xoay vòng",
+        "catwalk": "Catwalk",
+        "angrySoft": "Giận nhẹ",
+        "exercise": "Vận động",
+        "narutoRasengan": "Rasengan"
+      }
     }
   },
   "levelUp": {

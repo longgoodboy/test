@@ -111,7 +111,9 @@ export function DashboardPage() {
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
           <div className="absolute bottom-0 right-12 hidden h-56 w-56 rounded-full bg-brand-200/40 blur-3xl lg:block" />
-          <div className="absolute right-12 top-8 hidden text-3xl text-amber-400 lg:block">âœ¦</div>
+          <div className="absolute right-12 top-8 hidden text-amber-400 lg:block">
+            <Sparkles size={28} />
+          </div>
           <div className="relative grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center 2xl:grid-cols-[minmax(0,1fr)_330px]">
             <div className="min-w-0">
               <span className="soft-chip">

@@ -5,10 +5,13 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { listRecentNotifications } from "./notificationApi";
 import { USER_NOTIFICATIONS_UPDATED_EVENT } from "./notificationEvents";
+import { isNotificationRead, markNotificationRead, readReadNotificationIds } from "./notificationState";
 import type { RecentNotification } from "./notificationTypes";
 
 type HeaderNotificationEvent = {
   body: string;
+  createdAt?: string;
+  id: string;
   reminderId?: string;
   targetUrl: string;
   title: string;
@@ -48,11 +51,11 @@ function NotificationIcon({ type }: { type: string }) {
 }
 
 function buildLocalReminderNotification(detail: HeaderNotificationEvent): RecentNotification {
-  const createdAt = new Date().toISOString();
+  const createdAt = detail.createdAt || new Date().toISOString();
 
   return {
     eventType: "DAILY_STUDY_REMINDER",
-    id: `local-reminder-${detail.reminderId || Date.now()}`,
+    id: `local-notification:${detail.id}`,
     payload: {
       body: detail.body,
       createdAt,
@@ -72,6 +75,34 @@ function getNotificationTimestamp(notification: RecentNotification) {
   return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
+function getNotificationSignature(notification: RecentNotification) {
+  const createdAt = notification.payload.createdAt || notification.processedAt || "";
+  return [
+    notification.payload.type,
+    notification.payload.title,
+    notification.payload.body,
+    notification.payload.targetUrl,
+    notification.payload.reminderId || "",
+    createdAt,
+  ].join("::");
+}
+
+function dedupeNotifications(items: RecentNotification[]) {
+  const seenIds = new Set<string>();
+  const seenSignatures = new Set<string>();
+  const next: RecentNotification[] = [];
+
+  for (const item of items.sort((left, right) => getNotificationTimestamp(right) - getNotificationTimestamp(left))) {
+    const signature = getNotificationSignature(item);
+    if (seenIds.has(item.id) || seenSignatures.has(signature)) continue;
+    seenIds.add(item.id);
+    seenSignatures.add(signature);
+    next.push(item);
+  }
+
+  return next;
+}
+
 export function HeaderNotificationsPopover() {
   const { t, i18n } = useTranslation();
   const { mode } = useAuth();
@@ -79,6 +110,7 @@ export function HeaderNotificationsPopover() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<RecentNotification[]>([]);
+  const [readIds, setReadIds] = useState<Set<string>>(() => readReadNotificationIds());
 
   async function refreshNotifications() {
     if (mode !== "authenticated") {
@@ -89,11 +121,8 @@ export function HeaderNotificationsPopover() {
     try {
       const nextNotifications = await listRecentNotifications();
       setNotifications((current) => {
-        const localNotifications = current.filter((item) => item.id.startsWith("local-reminder-"));
-        const localIds = new Set(localNotifications.map((item) => item.id));
-        return [...localNotifications, ...nextNotifications.filter((item) => !localIds.has(item.id))].sort(
-          (left, right) => getNotificationTimestamp(right) - getNotificationTimestamp(left),
-        );
+        const localNotifications = current.filter((item) => item.id.startsWith("local-notification:"));
+        return dedupeNotifications([...localNotifications, ...nextNotifications]);
       });
     } catch {
       // Header bell should stay quiet if notifications cannot be loaded.
@@ -113,8 +142,10 @@ export function HeaderNotificationsPopover() {
 
       const localNotification = buildLocalReminderNotification(detail);
       setNotifications((current) => {
-        const withoutDuplicate = current.filter((item) => item.id !== localNotification.id);
-        return [localNotification, ...withoutDuplicate];
+        const withoutDuplicate = current.filter(
+          (item) => item.id !== localNotification.id && getNotificationSignature(item) !== getNotificationSignature(localNotification),
+        );
+        return dedupeNotifications([localNotification, ...withoutDuplicate]);
       });
       setIsOpen(true);
       void refreshNotifications();
@@ -161,6 +192,17 @@ export function HeaderNotificationsPopover() {
   }, [isOpen]);
 
   const visibleNotifications = useMemo(() => notifications.slice(0, 8), [notifications]);
+  const unreadCount = useMemo(
+    () => visibleNotifications.filter((notification) => !readIds.has(notification.id)).length,
+    [readIds, visibleNotifications],
+  );
+
+  function handleMarkAllRead() {
+    visibleNotifications.forEach((notification) => {
+      markNotificationRead(notification.id);
+    });
+    setReadIds(readReadNotificationIds());
+  }
 
   if (mode !== "authenticated") return null;
 
@@ -173,21 +215,32 @@ export function HeaderNotificationsPopover() {
         type="button"
       >
         <Bell size={20} />
-        {visibleNotifications.length > 0 ? (
+        {unreadCount > 0 ? (
           <span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full border border-card bg-rose-500 px-1 text-[9px] font-black leading-none text-white shadow-sm">
-            {Math.min(visibleNotifications.length, 9)}
+            {Math.min(unreadCount, 9)}
           </span>
         ) : null}
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-border bg-card/98 p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl">
+        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-white/10 dark:bg-slate-950">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("notifications.title")}</p>
               <h3 className="mt-1 text-lg font-black text-foreground">{t("notifications.recentUpdates")}</h3>
             </div>
-            <span className="rounded-full bg-muted px-3 py-1 text-xs font-black text-muted-foreground">{visibleNotifications.length}</span>
+            <div className="flex items-center gap-2">
+              {visibleNotifications.length >= 2 ? (
+                <button
+                  className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/20 hover:text-foreground"
+                  onClick={handleMarkAllRead}
+                  type="button"
+                >
+                  {t("notifications.markAllRead")}
+                </button>
+              ) : null}
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-black text-muted-foreground">{unreadCount}</span>
+            </div>
           </div>
 
           <div className="mt-4 max-h-[26rem] space-y-3 overflow-y-auto pr-1">
@@ -196,28 +249,43 @@ export function HeaderNotificationsPopover() {
                 <p className="text-sm font-semibold text-muted-foreground">{t("notifications.empty")}</p>
               </div>
             ) : (
-              visibleNotifications.map((notification) => (
-                <button
-                  className="flex w-full items-start gap-3 rounded-[1.25rem] border border-border/70 bg-background/75 p-3 text-left transition hover:border-primary/30 hover:bg-muted/50"
-                  key={notification.id}
-                  onClick={() => {
-                    setIsOpen(false);
-                    navigate(notification.payload.targetUrl || "/dashboard");
-                  }}
-                  type="button"
-                >
-                  <NotificationIcon type={notification.payload.type} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm font-black text-foreground">{notification.payload.title}</p>
-                      <span className="shrink-0 text-[11px] font-bold text-muted-foreground">
-                        {formatRelativeTime(notification.payload.createdAt || notification.processedAt, i18n.language === "vi" ? "vi" : "en", t("notifications.justNow"))}
-                      </span>
+              visibleNotifications.map((notification) => {
+                const isRead = readIds.has(notification.id) || isNotificationRead(notification.id);
+
+                return (
+                  <button
+                    className={`flex w-full items-start gap-3 rounded-[1.25rem] border p-3 text-left transition ${
+                      isRead
+                        ? "border-border/70 bg-muted/35 opacity-90 hover:border-primary/20 hover:bg-muted/45"
+                        : "border-primary/15 bg-slate-50 hover:border-primary/30 hover:bg-slate-100 dark:bg-slate-900/92 dark:hover:bg-slate-900"
+                    }`}
+                    key={notification.id}
+                    onClick={() => {
+                      markNotificationRead(notification.id);
+                      setReadIds(readReadNotificationIds());
+                      setIsOpen(false);
+                      navigate(notification.payload.targetUrl || "/dashboard");
+                    }}
+                    type="button"
+                  >
+                    <NotificationIcon type={notification.payload.type} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-black text-foreground">{notification.payload.title}</p>
+                            {!isRead ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" /> : null}
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[11px] font-bold text-muted-foreground">
+                          {formatRelativeTime(notification.payload.createdAt || notification.processedAt, i18n.language === "vi" ? "vi" : "en", t("notifications.justNow"))}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">{notification.payload.body}</p>
                     </div>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{notification.payload.body}</p>
-                  </div>
-                </button>
-              ))
+                  </button>
+                );
+              })
             )}
           </div>
         </div>

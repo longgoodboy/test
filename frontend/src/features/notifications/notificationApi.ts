@@ -65,6 +65,7 @@ export async function listRecentNotifications() {
 export async function createStudyReminder(payload: {
   days_of_week: number[];
   is_enabled: boolean;
+  language: "vi" | "en";
   reminder_time: string;
   timezone: string;
 }) {
@@ -77,6 +78,7 @@ export async function updateStudyReminder(
   payload: Partial<{
     days_of_week: number[];
     is_enabled: boolean;
+    language: "vi" | "en";
     reminder_time: string;
     timezone: string;
   }>,

@@ -6,6 +6,7 @@ export function NarutoVRM({
   entranceGroupRef,
   fit,
   groupRef,
+  interactionHitboxes,
   modelConfig,
   scale,
   vrm,
@@ -19,6 +20,7 @@ export function NarutoVRM({
       <group ref={groupRef} scale={scale}>
         <primitive object={vrm.scene} position={[-fit.center.x, -fit.minY + (modelConfig?.yOffset ?? 0), -fit.center.z]} />
       </group>
+      {interactionHitboxes}
       {rasenganConfig ? (
         <RasenganProp
           currentAction={currentAction}

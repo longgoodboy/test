@@ -89,5 +89,7 @@ export async function fetchMotivationalLines(language = "vi"): Promise<string[]>
   const response = await apiClient.get<string[]>("/newsfeed/motivational-lines", {
     params: { language },
   });
-  return response.data;
+  return (response.data ?? [])
+    .map((line) => repairMojibake(line)?.trim() ?? "")
+    .filter((line) => line.length > 0);
 }

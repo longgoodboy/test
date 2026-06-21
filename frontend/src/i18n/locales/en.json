@@ -54,7 +54,7 @@
     "progress": "Stats",
     "achievements": "Achievements",
     "store": "Store",
-    "buddies": "Buddy"
+    "buddies": "Collection"
   },
   "layout": {
     "lockedMessage": "You need to finish the quiz to unlock this area.",
@@ -473,6 +473,7 @@
     "title": "Notifications",
     "recentUpdates": "Recent updates",
     "empty": "No new notifications yet.",
+    "markAllRead": "Mark all as read",
     "justNow": "Just now",
     "permission": {
       "label": "Study reminders",
@@ -615,6 +616,64 @@
       "loading": "Loading Buddy...",
       "warmingUp": "Preparing more actions... {{progress}}%",
       "loadError": "Could not load the VRM from the current path. Buddy Room is waiting for a valid model file."
+    },
+    "actions": {
+      "settingsTitle": "Quick action settings",
+      "settingsDescription": "Selected {{count}}/4 actions",
+      "searchPlaceholder": "Search actions...",
+      "openSettings": "Customize quick actions",
+      "close": "Close action settings",
+      "save": "Save 4 actions",
+      "selectedCount": "{{count}}/4 slots selected",
+      "unlocked": "Unlocked and ready to use",
+      "incompatible": "Not compatible with the current Buddy",
+      "clipUnavailable": "This model does not provide that animation",
+      "unlockedToast": "You unlocked a new action: {{action}}",
+      "categories": {
+        "all": "All",
+        "emotion": "Emotion",
+        "study": "Study",
+        "fun": "Fun",
+        "special": "Special",
+        "locked": "Locked"
+      },
+      "scope": {
+        "global": "All Buddies",
+        "model_specific": "Model only"
+      },
+      "unlock": {
+        "default": "Available from the start",
+        "level": "Unlock at level {{level}}",
+        "streak": "Unlock with a {{streak}} day streak",
+        "coin": "Purchase for {{coins}} coins",
+        "quest": "Complete quest {{quest}}",
+        "achievement": "Earn achievement {{achievement}}",
+        "model": "Only available while owning and using the matching model",
+        "firstQuiz": "Complete your first quiz",
+        "tenQuizzes": "Complete 10 quizzes"
+      },
+      "names": {
+        "idle": "Idle",
+        "wave": "Wave",
+        "thinking": "Thinking",
+        "pose": "Pose",
+        "relax": "Relax",
+        "lookAround": "Look around",
+        "sad": "Sad",
+        "sleepy": "Sleepy",
+        "goodbye": "Goodbye",
+        "clap": "Clap",
+        "celebrate": "Celebrate",
+        "surprised": "Surprised",
+        "shy": "Shy",
+        "peace": "Peace sign",
+        "photoPose": "Photo pose",
+        "spin": "Spin",
+        "catwalk": "Catwalk",
+        "angrySoft": "Mildly angry",
+        "exercise": "Exercise",
+        "narutoRasengan": "Rasengan"
+      }
     }
   },
   "levelUp": {
