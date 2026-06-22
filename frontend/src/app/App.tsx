@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -6,18 +6,18 @@ import { OnboardingProvider } from "../features/onboarding";
 import { UserStatsProvider } from "../features/user-stats/UserStatsProvider";
 import { AppLayout } from "../layouts/AppLayout";
 import { AuthPage } from "../pages/AuthPage";
-import { BuddySelectionPage } from "../pages/BuddySelectionPage";
-import { DashboardPage } from "../pages/DashboardPage";
-import { MissionsPage } from "../pages/MissionsPage";
-import { ProfilePage } from "../pages/ProfilePage";
-import { ProgressPage } from "../pages/ProgressPage";
-import { QuizPage } from "../pages/QuizPage";
-import { QuizResultPage } from "../pages/QuizResultPage";
-import { RewardsPage } from "../pages/RewardsPage";
 import { VerifyEmailPage } from "../pages/VerifyEmailPage";
 
+const BuddySelectionPage = lazy(() => import("../pages/BuddySelectionPage").then((module) => ({ default: module.BuddySelectionPage })));
 const Buddy3DPage = lazy(() => import("../pages/Buddy3DPage").then((module) => ({ default: module.Buddy3DPage })));
 const BuddyRoomPage = lazy(() => import("../pages/BuddyRoomPage").then((module) => ({ default: module.BuddyRoomPage })));
+const DashboardPage = lazy(() => import("../pages/DashboardPage").then((module) => ({ default: module.DashboardPage })));
+const MissionsPage = lazy(() => import("../pages/MissionsPage").then((module) => ({ default: module.MissionsPage })));
+const ProfilePage = lazy(() => import("../pages/ProfilePage").then((module) => ({ default: module.ProfilePage })));
+const ProgressPage = lazy(() => import("../pages/ProgressPage").then((module) => ({ default: module.ProgressPage })));
+const QuizPage = lazy(() => import("../pages/QuizPage").then((module) => ({ default: module.QuizPage })));
+const QuizResultPage = lazy(() => import("../pages/QuizResultPage").then((module) => ({ default: module.QuizResultPage })));
+const RewardsPage = lazy(() => import("../pages/RewardsPage").then((module) => ({ default: module.RewardsPage })));
 
 function RouteFallback() {
   const { t } = useTranslation();
@@ -31,10 +31,6 @@ function RouteFallback() {
     </div>
   );
 }
-
-type NavigatorConnection = {
-  saveData?: boolean;
-};
 
 function ProtectedApp() {
   const { mode, isLoading } = useAuth();
@@ -66,52 +62,6 @@ function ProtectedApp() {
 }
 
 export function App() {
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-
-    const has3DEnabled = window.localStorage.getItem("study-buddy-3d-enabled") === "true";
-    const hasEquippedModel = Boolean(window.localStorage.getItem("study-buddy-equipped-room-model"));
-    const shouldPreloadPrimaryModel = has3DEnabled || hasEquippedModel;
-    const connection = (navigator as Navigator & { connection?: NavigatorConnection }).connection;
-
-    if (!shouldPreloadPrimaryModel || connection?.saveData) {
-      return undefined;
-    }
-
-    const preloadTask = async () => {
-      const equippedModelId = window.localStorage.getItem("study-buddy-equipped-room-model");
-      const [{ preloadVRMModel }, { DEFAULT_VRM_URL, MODEL_URLS_BY_ID }] = await Promise.all([
-        import("../components/buddy/utils/loadVRMModel"),
-        import("../components/buddy/config/buddyModels"),
-      ]);
-      const primaryModelUrl = (equippedModelId && (MODEL_URLS_BY_ID as Record<string, string>)[equippedModelId]) || DEFAULT_VRM_URL;
-
-      await preloadVRMModel(primaryModelUrl);
-    };
-
-    let timeoutId = 0;
-    let idleCallbackId = 0;
-
-    if (typeof window.requestIdleCallback === "function") {
-      idleCallbackId = window.requestIdleCallback(() => {
-        void preloadTask();
-      }, { timeout: 2500 });
-    } else {
-      timeoutId = window.setTimeout(() => {
-        void preloadTask();
-      }, 2200);
-    }
-
-    return () => {
-      if (idleCallbackId) {
-        window.cancelIdleCallback?.(idleCallbackId);
-      }
-      if (timeoutId) {
-        window.clearTimeout(timeoutId);
-      }
-    };
-  }, []);
-
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>

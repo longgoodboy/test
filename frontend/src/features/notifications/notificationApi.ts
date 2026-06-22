@@ -20,6 +20,14 @@ type SubscriptionPayload = {
   platform: string;
 };
 
+const RECENT_NOTIFICATIONS_CACHE_TTL_MS = 15000;
+
+let recentNotificationsCache: {
+  data: RecentNotification[];
+  fetchedAt: number;
+} | null = null;
+let recentNotificationsPromise: Promise<RecentNotification[]> | null = null;
+
 export async function registerPushSubscription(payload: SubscriptionPayload) {
   const response = await apiClient.post<WebPushSubscriptionSummary>("/notifications/subscriptions", payload);
   return response.data;
@@ -58,8 +66,32 @@ export async function listStudyReminders() {
 }
 
 export async function listRecentNotifications() {
-  const response = await apiClient.get<RecentNotification[]>("/notifications/recent");
-  return response.data;
+  const now = Date.now();
+  if (recentNotificationsCache && now - recentNotificationsCache.fetchedAt < RECENT_NOTIFICATIONS_CACHE_TTL_MS) {
+    return recentNotificationsCache.data;
+  }
+  if (recentNotificationsPromise) {
+    return recentNotificationsPromise;
+  }
+
+  recentNotificationsPromise = apiClient
+    .get<RecentNotification[]>("/notifications/recent")
+    .then((response) => {
+      recentNotificationsCache = {
+        data: response.data,
+        fetchedAt: Date.now(),
+      };
+      return response.data;
+    })
+    .finally(() => {
+      recentNotificationsPromise = null;
+    });
+
+  return recentNotificationsPromise;
+}
+
+export function invalidateRecentNotificationsCache() {
+  recentNotificationsCache = null;
 }
 
 export async function createStudyReminder(payload: {

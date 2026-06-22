@@ -1,4 +1,5 @@
 import axios from "axios";
+import { persistInAppNotification } from "../features/notifications/notificationState";
 import type { DailyCheckInStatus } from "./types";
 
 export const AUTH_TOKEN_KEY = "study_learn_access_token";
@@ -24,16 +25,30 @@ apiClient.interceptors.response.use(
       response.data = response.data.data;
     }
     const dailyCheckIn = (response.data as { dailyCheckIn?: DailyCheckInStatus } | undefined)?.dailyCheckIn;
-    if (dailyCheckIn?.awarded && typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("study-buddy:in-app-notification", {
-          detail: {
-            body: `Bạn đã giữ streak ${dailyCheckIn.streakCount} ngày và nhận +${dailyCheckIn.reward} xu!`,
-            targetUrl: "/dashboard",
-            title: "Thưởng streak hằng ngày",
-          },
-        }),
-      );
+    if (dailyCheckIn && (dailyCheckIn.awarded || dailyCheckIn.alreadyCheckedInToday) && dailyCheckIn.streakCount > 0 && typeof window !== "undefined") {
+      const responseUser = response.data as { id?: string | number; user?: { id?: string | number } } | undefined;
+      const userId = String(responseUser?.user?.id ?? responseUser?.id ?? "current-user");
+      const detail = {
+        awarded: dailyCheckIn.awarded,
+        body: dailyCheckIn.awarded
+          ? `Bạn đã giữ streak ${dailyCheckIn.streakCount} ngày và nhận +${dailyCheckIn.reward} xu!`
+          : `Bạn đã duy trì streak ${dailyCheckIn.streakCount} ngày hôm nay.`,
+        createdAt: new Date().toISOString(),
+        id: `daily-streak:${userId}:${dailyCheckIn.checkedInDate}`,
+        reward: dailyCheckIn.reward,
+        streakCount: dailyCheckIn.streakCount,
+        targetUrl: "/dashboard",
+        title: "Thưởng streak hằng ngày",
+        type: "daily_streak_reward" as const,
+        userId,
+      };
+      if (persistInAppNotification(detail)) {
+        window.dispatchEvent(
+          new CustomEvent("study-buddy:in-app-notification", {
+            detail,
+          }),
+        );
+      }
     }
     return response;
   },

@@ -29,6 +29,12 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     stop_event: Event | None = None
     worker_thread: Thread | None = None
+    from backend.database.store import store
+
+    try:
+        store.ensure_catalog_seeded()
+    except Exception:
+        logger.exception("catalog_seed_failed_during_startup")
     if settings.notification_worker_embedded_enabled:
         stop_event = Event()
         worker_thread = Thread(

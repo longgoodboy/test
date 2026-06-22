@@ -45,11 +45,16 @@ function getTargetBox(element: Element | null): TargetBox | null {
 
   const rect = element.getBoundingClientRect();
   const padding = 10;
+  const left = Math.max(12, Math.min(window.innerWidth - 12, rect.left - padding));
+  const right = Math.max(left, Math.min(window.innerWidth - 12, rect.right + padding));
+  const top = Math.max(12, Math.min(window.innerHeight - 12, rect.top - padding));
+  const bottom = Math.max(top, Math.min(window.innerHeight - 12, rect.bottom + padding));
+
   return {
-    height: Math.min(window.innerHeight - 24, rect.height + padding * 2),
-    left: Math.max(12, rect.left - padding),
-    top: Math.max(12, rect.top - padding),
-    width: Math.min(window.innerWidth - 24, rect.width + padding * 2),
+    height: bottom - top,
+    left,
+    top,
+    width: right - left,
   };
 }
 
@@ -124,10 +129,10 @@ export function GuidedTour({
   const [stepIndex, setStepIndex] = useState(0);
   const [targetBox, setTargetBox] = useState<TargetBox | null>(null);
   const [isPreparingStep, setIsPreparingStep] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => isMobileViewport());
   const shouldFollowTourRouteRef = useRef(false);
   const currentStep = steps[stepIndex];
   const isLastStep = stepIndex === steps.length - 1;
-  const isMobile = isMobileViewport();
   const activeTarget = isMobile && currentStep?.mobileTarget ? currentStep.mobileTarget : currentStep?.target;
   const shouldWaitForFirstTimeTarget = runMode === "first-time" && Boolean(activeTarget) && !currentStep?.optional;
   const canMoveForward = !shouldWaitForFirstTimeTarget || Boolean(targetBox);
@@ -147,6 +152,14 @@ export function GuidedTour({
     shouldFollowTourRouteRef.current = false;
     setStepIndex(0);
   }, [isOpen, runId]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+    const syncViewport = () => setIsMobile(mediaQuery.matches);
+    syncViewport();
+    mediaQuery.addEventListener("change", syncViewport);
+    return () => mediaQuery.removeEventListener("change", syncViewport);
+  }, []);
 
   useEffect(() => {
     if (!isOpen || !currentStep) return undefined;
@@ -197,12 +210,12 @@ export function GuidedTour({
         return;
       }
 
-      target.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+      target.scrollIntoView({ block: "center", inline: "center", behavior: isMobile ? "auto" : "smooth" });
       window.setTimeout(() => {
         if (controller.signal.aborted) return;
         setTargetBox(getTargetBox(target));
         setIsPreparingStep(false);
-      }, 220);
+      }, isMobile ? 80 : 220);
     }
 
     void prepareStep();
@@ -253,22 +266,29 @@ export function GuidedTour({
     if (!isOpen || typeof document === "undefined") return undefined;
 
     const { body, documentElement } = document;
-    const previousBodyOverflow = body.style.overflow;
-    const previousBodyPaddingRight = body.style.paddingRight;
-    const previousHtmlOverflow = documentElement.style.overflow;
-    const scrollbarWidth = Math.max(0, window.innerWidth - documentElement.clientWidth);
-    const computedBodyPaddingRight = Number.parseFloat(window.getComputedStyle(body).paddingRight || "0") || 0;
+    const previousBodyOverscroll = body.style.overscrollBehavior;
+    const previousHtmlOverscroll = documentElement.style.overscrollBehavior;
+    const blockedKeys = new Set(["PageUp", "PageDown", "Home", "End"]);
+    const preventPointerScroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-tour-scroll-container="true"]')) return;
+      event.preventDefault();
+    };
+    const preventKeyboardScroll = (event: KeyboardEvent) => {
+      if (blockedKeys.has(event.key)) event.preventDefault();
+    };
 
-    body.style.overflow = "hidden";
-    documentElement.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${computedBodyPaddingRight + scrollbarWidth}px`;
-    }
+    body.style.overscrollBehavior = "none";
+    documentElement.style.overscrollBehavior = "none";
+    window.addEventListener("wheel", preventPointerScroll, { passive: false });
+    window.addEventListener("touchmove", preventPointerScroll, { passive: false });
+    document.addEventListener("keydown", preventKeyboardScroll);
 
     return () => {
-      body.style.overflow = previousBodyOverflow;
-      body.style.paddingRight = previousBodyPaddingRight;
-      documentElement.style.overflow = previousHtmlOverflow;
+      body.style.overscrollBehavior = previousBodyOverscroll;
+      documentElement.style.overscrollBehavior = previousHtmlOverscroll;
+      window.removeEventListener("wheel", preventPointerScroll);
+      window.removeEventListener("touchmove", preventPointerScroll);
+      document.removeEventListener("keydown", preventKeyboardScroll);
     };
   }, [isOpen]);
 
@@ -276,6 +296,7 @@ export function GuidedTour({
     () => getTooltipPosition(targetBox, currentStep?.placement),
     [currentStep?.placement, targetBox],
   );
+  const mobileTooltipAtTop = Boolean(targetBox && targetBox.top + targetBox.height / 2 > window.innerHeight / 2);
 
   if (!isOpen || typeof document === "undefined" || !currentStep || isPreparingStep) {
     return null;
@@ -327,14 +348,16 @@ export function GuidedTour({
 
       <section
         aria-live="polite"
-        className="absolute w-[min(420px,calc(100vw-32px))] rounded-[1.35rem] border border-border/80 bg-card p-5 text-card-foreground shadow-[0_26px_80px_rgba(2,6,23,0.34)]"
+        className={`absolute rounded-[1.35rem] border border-border/80 bg-card text-card-foreground shadow-[0_26px_80px_rgba(2,6,23,0.34)] ${
+          isMobile
+            ? `left-3 max-h-[calc(50dvh-18px)] w-[calc(100vw-24px)] overflow-y-auto overscroll-contain p-4 ${mobileTooltipAtTop ? "top-3" : "bottom-3"}`
+            : "w-[min(420px,calc(100vw-32px))] p-5"
+        }`}
+        data-tour-scroll-container="true"
         role="dialog"
-        style={{
-          left: tooltipPosition.left,
-          top: tooltipPosition.top,
-        }}
+        style={isMobile ? undefined : { left: tooltipPosition.left, top: tooltipPosition.top }}
       >
-        {targetBox && tooltipPosition.placement !== "center" ? (
+        {!isMobile && targetBox && tooltipPosition.placement !== "center" ? (
           <span
             className={`absolute left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-border/80 bg-card ${
               tooltipPosition.placement === "bottom" ? "-top-2 border-l border-t" : "-bottom-2 border-b border-r"

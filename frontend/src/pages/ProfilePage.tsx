@@ -6,10 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useOnboarding } from "../features/onboarding";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
-import { apiClient } from "../services/apiClient";
 import { resendVerificationOtpWithApi } from "../services/authApi";
-import type { ApiUser } from "../services/types";
-import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -38,7 +35,6 @@ export function ProfilePage() {
     email: string;
     verificationSessionId: string;
   } | null>(null);
-  const [stats, setStats] = useState<ApiUser | null>(null);
   const isGuest = mode === "guest";
 
   const capabilities = useMemo(() => {
@@ -58,17 +54,6 @@ export function ProfilePage() {
       }
     }
     return t("profile.errors.createAccountFailed");
-  }
-
-  async function refreshProfileStats() {
-    if (isGuest) return;
-
-    try {
-      const response = await apiClient.get<ApiUser>("/users/me/stats");
-      setStats(response.data);
-    } catch {
-      // Keep the current values if realtime refresh fails.
-    }
   }
 
   if (!user) {
@@ -147,32 +132,12 @@ export function ProfilePage() {
   }
 
   useEffect(() => {
-    if (isGuest) return;
-    let cancelled = false;
-    apiClient.get<ApiUser>("/users/me/stats").then((response) => {
-      if (!cancelled) setStats(response.data);
-    }).catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [isGuest]);
-
-  useEffect(() => {
-    const handleStatsUpdated = () => {
-      void refreshProfileStats();
-    };
-
-    window.addEventListener(USER_STATS_UPDATED_EVENT, handleStatsUpdated);
-    return () => window.removeEventListener(USER_STATS_UPDATED_EVENT, handleStatsUpdated);
-  }, [isGuest]);
-
-  useEffect(() => {
     if (cooldown <= 0) return undefined;
     const timer = window.setTimeout(() => setCooldown((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  const profileStats = stats ?? {
+  const profileStats = liveStats ?? {
     level: 0,
     xp: 0,
     streak: 0,
@@ -180,9 +145,9 @@ export function ProfilePage() {
     quizCompleted: 0,
     accuracy: 0,
   };
-  const displayLevel = liveStats?.level ?? profileStats.level;
-  const displayXp = liveStats?.xp ?? profileStats.xp;
-  const displayStreak = liveStats?.streak ?? profileStats.streak;
+  const displayLevel = profileStats.level;
+  const displayXp = profileStats.xp;
+  const displayStreak = profileStats.streak;
 
   return (
     <div className="space-y-6">

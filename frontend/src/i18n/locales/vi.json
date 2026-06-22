@@ -226,9 +226,9 @@
   },
   "rewards": {
     "title": "Thành tích",
-    "description": "Nơi lưu trữ badge, item và các phần thưởng bạn đã mở trong Buddy Study.",
+    "description": "Nơi lưu trữ huy hiệu, vật phẩm và các phần thưởng bạn đã mở khóa trong Buddy Study.",
     "coins": "{{value}} xu",
-    "badgeTitle": "Badge và vật phẩm",
+    "badgeTitle": "Huy hiệu và vật phẩm",
     "badgeDescription": "Kho phần thưởng hiện có của Buddy Study.",
     "defaultTitle": "Phần thưởng",
     "defaultDescription": "Phần thưởng sẽ được mở rộng thêm theo tiến trình của Buddy Room.",
@@ -237,8 +237,99 @@
     "equipped": "Đang trang bị",
     "equipSkin": "Trang bị skin",
     "owned": "Đang sở hữu",
+    "claimed": "Đã nhận thưởng",
+    "claiming": "Đang nhận thưởng...",
+    "claimReward": "Nhận {{xp}} XP và {{coins}} xu",
+    "claimSuccess": "Đã nhận phần thưởng của thành tích {{title}}.",
+    "claimFailed": "Chưa thể nhận phần thưởng. Vui lòng thử lại.",
+    "progress": "Tiến độ: {{progress}}/{{target}}",
     "unlockWithCoins": "Mở khóa {{price}} xu",
-    "badgeTypeFallback": "badge"
+    "badgeTypeFallback": "Huy hiệu",
+    "types": {
+      "badge": "Huy hiệu",
+      "item": "Vật phẩm",
+      "theme": "Chủ đề"
+    },
+    "achievements": {
+      "starter": {
+        "title": "Học giả khởi đầu",
+        "description": "Hoàn thành bài trắc nghiệm đầu tiên."
+      },
+      "streak": {
+        "title": "Tập trung 7 ngày",
+        "description": "Đạt chuỗi học tập liên tiếp 7 ngày."
+      },
+      "grammar": {
+        "title": "Nhà khám phá ngữ pháp",
+        "description": "Hoàn thành 3 bài trắc nghiệm ngữ pháp."
+      }
+    }
+  },
+  "rewardsAchievements": {
+    "starter": {
+      "title": "Học giả khởi đầu",
+      "description": "Hoàn thành quiz đầu tiên."
+    },
+    "quiz-spark-3": {
+      "title": "Bật nhịp quiz",
+      "description": "Hoàn thành 3 quiz."
+    },
+    "grammar": {
+      "title": "Nhà khám phá quiz",
+      "description": "Hoàn thành 5 quiz."
+    },
+    "quiz-runner-10": {
+      "title": "Nước rút 10 quiz",
+      "description": "Hoàn thành 10 quiz."
+    },
+    "quiz-marathon-25": {
+      "title": "Marathon quiz",
+      "description": "Hoàn thành 25 quiz."
+    },
+    "quiz-legend-50": {
+      "title": "Huyền thoại quiz",
+      "description": "Hoàn thành 50 quiz."
+    },
+    "streak-3": {
+      "title": "Nhịp học 3 ngày",
+      "description": "Đạt streak học tập 3 ngày liên tiếp."
+    },
+    "streak": {
+      "title": "Tập trung 7 ngày",
+      "description": "Đạt streak học tập 7 ngày liên tiếp."
+    },
+    "streak-14": {
+      "title": "Hai tuần bền bỉ",
+      "description": "Đạt streak học tập 14 ngày liên tiếp."
+    },
+    "streak-30": {
+      "title": "Một tháng đều đặn",
+      "description": "Đạt streak học tập 30 ngày liên tiếp."
+    },
+    "xp-100": {
+      "title": "Khởi động XP",
+      "description": "Tích lũy 100 XP tổng."
+    },
+    "xp-500": {
+      "title": "Xây nền XP",
+      "description": "Tích lũy 500 XP tổng."
+    },
+    "xp-1000": {
+      "title": "Làm chủ XP",
+      "description": "Tích lũy 1000 XP tổng."
+    },
+    "level-3": {
+      "title": "Leo tới level 3",
+      "description": "Đạt level 3."
+    },
+    "level-5": {
+      "title": "Tiên phong level 5",
+      "description": "Đạt level 5."
+    },
+    "level-10": {
+      "title": "Anh hùng level 10",
+      "description": "Đạt level 10."
+    }
   },
   "store": {
     "title": "Cửa hàng",
@@ -454,12 +545,44 @@
     "title": "Nhiệm vụ học tập",
     "description": "Nhiệm vụ sẽ tự tăng tiến độ theo hoạt động học và quiz của bạn.",
     "loading": "Đang tải nhiệm vụ...",
+    "loadErrorTitle": "Không tải được nhiệm vụ",
+    "loadErrorDescription": "Kết nối tới dữ liệu nhiệm vụ mất quá nhiều thời gian hoặc đang tạm gián đoạn.",
     "empty": "Guest Pass đang xem bản demo. Đăng nhập để lưu nhiệm vụ thật.",
     "claimReward": "Nhận thưởng",
     "tabs": {
       "daily": "Hằng ngày",
       "weekly": "Hằng tuần",
       "achievement": "Thành tựu"
+    }
+  },
+  "missionsCatalog": {
+    "daily-quiz-1": {
+      "title": "Hoàn thành 1 quiz hôm nay",
+      "description": "Làm xong một quiz trong ngày để giữ nhịp học."
+    },
+    "daily-quiz-2": {
+      "title": "Ngày học tăng tốc",
+      "description": "Hoàn thành 2 quiz trong cùng một ngày."
+    },
+    "weekly-quiz-3": {
+      "title": "Khởi động tuần học",
+      "description": "Hoàn thành 3 quiz trong tuần này."
+    },
+    "weekly-quiz-5": {
+      "title": "Giữ đà cả tuần",
+      "description": "Hoàn thành 5 quiz trong tuần này."
+    },
+    "weekly-streak-3": {
+      "title": "Quay lại guồng học",
+      "description": "Giữ streak học tập 3 ngày liên tiếp."
+    },
+    "weekly-streak-5": {
+      "title": "Người học đều đặn",
+      "description": "Đạt streak học tập 5 ngày liên tiếp."
+    },
+    "achievement-first": {
+      "title": "Quiz đầu tiên",
+      "description": "Hoàn thành quiz đầu tiên của bạn."
     }
   },
   "streak": {
@@ -475,6 +598,11 @@
     "empty": "Chưa có thông báo mới.",
     "markAllRead": "Đánh dấu tất cả đã đọc",
     "justNow": "Vừa xong",
+    "streak": {
+      "title": "Thưởng streak hằng ngày",
+      "rewardBody": "Bạn đã giữ streak {{count}} ngày và nhận +{{coins}} xu!",
+      "maintainedBody": "Bạn đã duy trì streak {{count}} ngày hôm nay."
+    },
     "permission": {
       "label": "Nhắc lịch học",
       "enable": "Bật nhắc lịch học",
