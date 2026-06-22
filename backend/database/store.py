@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
@@ -578,14 +578,16 @@ class AppStore:
 
     def get_stats(self, user_id: str) -> dict[str, Any]:
         if self.use_postgres:
-
             with postgres_db.connect() as connection:
                 with connection.cursor() as cursor:
-                    self._ensure_user_defaults_postgres(user_id, cursor)
                     cursor.execute("select * from user_stats where user_id = %s::uuid", (user_id,))
                     row = cursor.fetchone()
                     if not row:
-                        raise HTTPException(status_code=404, detail="User stats not found")
+                        self._ensure_user_defaults_postgres(user_id, cursor)
+                        cursor.execute("select * from user_stats where user_id = %s::uuid", (user_id,))
+                        row = cursor.fetchone()
+                        if not row:
+                            raise HTTPException(status_code=404, detail="User stats not found")
                 connection.commit()
 
             return self.normalize_stats_row(dict(row))
@@ -1471,6 +1473,19 @@ class AppStore:
             }
         ]
 
+    def list_topics(self) -> list[dict[str, Any]]:
+        if not self.use_postgres:
+            return []
+        rows = postgres_db.fetch_all("select id, slug, name, description from quiz_topics where is_active = true order by display_order, name")
+        return [
+            {
+                "id": str(r["id"]),
+                "slug": r["slug"],
+                "name": r["name"],
+                "description": r["description"]
+            } for r in rows
+        ]
+
     def get_quiz(self, quiz_id: str) -> dict[str, Any]:
         if not self.use_postgres:
             quiz = next((quiz for quiz in QUIZZES if quiz["id"] == quiz_id), None)
@@ -1558,7 +1573,149 @@ class AppStore:
 
         return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct)
 
-    def generate_quiz(self, user_id: str, count: int = 10, difficulty: str = "beginner", question_types: list[str] | None = None) -> dict[str, Any]:
+    def list_new_vocabulary_words(
+        self,
+        user_id: str,
+        cefr_level: str,
+        count: int | None = None,
+        topic_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        where = ["q.cefr_level = %s", "q.skill = 'vocabulary'", "dw.is_active = true", "q.dictionary_word_id is not null"]
+        params: list[Any] = [cefr_level]
+        if topic_id:
+            where.append("q.topic_id = %s::uuid")
+            params.append(topic_id)
+
+        def lemma_expr(alias: str) -> str:
+            normalized = f"lower(regexp_replace({alias}.word, '[^a-z0-9-]', '', 'g'))"
+            return f"""
+              case
+                when nullif({alias}.normalized_word, '') is not null then lower({alias}.normalized_word)
+                when right({normalized}, 3) = 'ies' and length({normalized}) > 4
+                  then left({normalized}, length({normalized}) - 3) || 'y'
+                when right({normalized}, 3) in ('ses', 'xes', 'zes')
+                  and length({normalized}) > 4
+                  then left({normalized}, length({normalized}) - 2)
+                when right({normalized}, 4) in ('ches', 'shes')
+                  and length({normalized}) > 4
+                  then left({normalized}, length({normalized}) - 2)
+                when right({normalized}, 1) = 's'
+                  and right({normalized}, 2) <> 'ss'
+                  and length({normalized}) > 3
+                  then left({normalized}, length({normalized}) - 1)
+                else {normalized}
+              end
+            """
+
+        word_lemma = lemma_expr("dw")
+        studied_lemma = lemma_expr("studied_dw")
+
+        limit_clause = "limit %s" if count is not None else ""
+        limit_params: tuple[Any, ...] = (count * 3,) if count is not None else ()
+
+        rows = postgres_db.fetch_all(
+            f"""
+            with candidate_words as (
+            select
+              dw.id,
+              dw.word,
+              lower(regexp_replace(dw.word, '[^a-z0-9-]', '', 'g')) as word_key,
+              {word_lemma} as lemma_key,
+              coalesce(nullif(dw.type, 'unknown'), nullif(translated.type, ''), dw.type) as type,
+              coalesce(translated.meaning, dw.meaning) as meaning,
+              coalesce(nullif(dw.example, ''), translated.example, '') as example,
+              coalesce(nullif(dw.pronunciation, ''), translated.pronunciation, '') as pronunciation,
+              dw.difficulty_level
+            from quiz_bank_questions q
+            join dictionary_words dw on dw.id = q.dictionary_word_id
+            left join lateral (
+              select
+                candidate.meaning,
+                candidate.type,
+                candidate.example,
+                candidate.pronunciation
+              from dictionary_words candidate
+              where lower(candidate.word) = lower(dw.word)
+                and candidate.meaning not ilike 'Needs Vietnamese review%%'
+                and candidate.is_active = true
+              order by
+                case when candidate.difficulty_level = dw.difficulty_level then 0 else 1 end,
+                candidate.updated_at desc
+              limit 1
+            ) translated on true
+            where {' and '.join(where)}
+              and (
+                dw.meaning not ilike 'Needs Vietnamese review%%'
+                or translated.meaning is not null
+              )
+              and not exists (
+                select 1
+                from quiz_attempts attempt
+                join quiz_attempt_answers answer on answer.attempt_id = attempt.id
+                join quiz_session_questions session_question on session_question.id::text = answer.question_id
+                join dictionary_words studied_dw on studied_dw.id = session_question.dictionary_word_id
+                where attempt.user_id = %s::uuid
+                  and {studied_lemma} = {word_lemma}
+              )
+            )
+            select distinct on (lemma_key)
+              id,
+              word,
+              word_key,
+              lemma_key,
+              type,
+              meaning,
+              example,
+              pronunciation,
+              difficulty_level
+            from candidate_words
+            order by lemma_key, case when word_key = lemma_key then 0 else 1 end, random()
+            {limit_clause}
+            """,
+            (*params, user_id, *limit_params),
+        )
+
+        words: list[dict[str, Any]] = []
+        seen_lemmas: set[str] = set()
+        for row in rows:
+            lemma_key = str(row.get("lemma_key") or row.get("word") or "").strip().lower()
+            if lemma_key in seen_lemmas:
+                continue
+            seen_lemmas.add(lemma_key)
+            words.append(dict(row))
+            if count is not None and len(words) >= count:
+                break
+        return words
+
+    def build_vocabulary_flashcard_question(self, word: dict[str, Any]) -> dict[str, Any]:
+        meaning = str(word.get("meaning") or "").strip()
+        value = str(word.get("word") or "").strip()
+        option_id = str(uuid4())
+        return {
+            "id": str(uuid4()),
+            "dictionaryWordId": str(word["id"]),
+            "type": "vocabulary_card",
+            "questionText": value,
+            "frontText": value,
+            "backText": meaning,
+            "partOfSpeech": str(word.get("type") or "").strip(),
+            "pronunciation": str(word.get("pronunciation") or "").strip(),
+            "example": str(word.get("example") or "").strip(),
+            "correctAnswerText": meaning,
+            "explanation": str(word.get("example") or "") or f"{value} means {meaning}.",
+            "options": [{"id": option_id, "text": meaning, "optionText": meaning, "isCorrect": True}],
+        }
+
+    def generate_quiz(
+        self,
+        user_id: str,
+        count: int | None = None,
+        difficulty: str = "beginner",
+        question_types: list[str] | None = None,
+        cefr_level: str | None = None,
+        mode: str | None = None,
+        topic_id: str | None = None
+    ) -> dict[str, Any]:
         if not self.use_postgres:
             quiz = self.format_quiz_detail(QUIZZES[0])
             quiz["quizId"] = quiz["id"]
@@ -1571,48 +1728,284 @@ class AppStore:
             quiz["submissionToken"] = self.create_quiz_submission_token(user_id, str(quiz["quizId"]), deepcopy(quiz.get("questions", [])))
             return quiz
 
-        allowed_types = {"meaning", "reverse", "pronunciation", "type", "fill_blank"}
-        requested_types = [item for item in (question_types or []) if item in allowed_types] or ["meaning", "reverse"]
-        safe_count = max(1, min(count, 50))
-        safe_difficulty = difficulty if difficulty in {"beginner", "elementary", "intermediate", "advanced", "mixed"} else "mixed"
+        # Custom levels and skills from bank
+        if cefr_level:
+            questions: list[dict[str, Any]] = []
+            passage_title = None
+            passage_content = None
+            passage_audio_text = None
+            
+            safe_cefr = cefr_level if cefr_level in {"A1", "A2", "B1", "B2"} else "A1"
+            safe_count = max(1, min(count, 500)) if count is not None else None
+            
+            if mode == "reading":
+                passage_where = ["cefr_level = %s"]
+                passage_params = [safe_cefr]
+                if topic_id:
+                    passage_where.append("topic_id = %s::uuid")
+                    passage_params.append(topic_id)
+                passage = postgres_db.fetch_one(
+                    f"""
+                    select *
+                    from reading_passages rp
+                    where {' and '.join(passage_where)}
+                      and exists (
+                        select 1
+                        from quiz_bank_questions q
+                        where q.passage_id = rp.id
+                          and q.skill = 'reading'
+                          and q.status = 'published'
+                      )
+                    order by random()
+                    limit 1
+                    """,
+                    tuple(passage_params)
+                )
+                if not passage and topic_id:
+                    passage = postgres_db.fetch_one(
+                        """
+                        select *
+                        from reading_passages rp
+                        where cefr_level = %s
+                          and exists (
+                            select 1
+                            from quiz_bank_questions q
+                            where q.passage_id = rp.id
+                              and q.skill = 'reading'
+                              and q.status = 'published'
+                          )
+                        order by random()
+                        limit 1
+                        """,
+                        (safe_cefr,)
+                    )
+                if not passage:
+                    passage = postgres_db.fetch_one(
+                        """
+                        select *
+                        from reading_passages rp
+                        where exists (
+                          select 1
+                          from quiz_bank_questions q
+                          where q.passage_id = rp.id
+                            and q.skill = 'reading'
+                            and q.status = 'published'
+                        )
+                        order by random()
+                        limit 1
+                        """
+                    )
+                
+                if passage:
+                    passage_title = passage["title"]
+                    passage_content = passage["content"]
+                    if safe_count is None:
+                        bank_questions = postgres_db.fetch_all(
+                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'reading' order by difficulty, subtype, id",
+                            (passage["id"],)
+                        )
+                    else:
+                        bank_questions = postgres_db.fetch_all(
+                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'reading' order by difficulty, subtype, id limit %s",
+                            (passage["id"], safe_count)
+                        )
+                else:
+                    bank_questions = []
+                
+                if not bank_questions:
+                    if safe_count is None:
+                        bank_questions = postgres_db.fetch_all(
+                            "select * from quiz_bank_questions where cefr_level = %s and skill = 'reading' order by random()",
+                            (safe_cefr,)
+                        )
+                    else:
+                        bank_questions = postgres_db.fetch_all(
+                            "select * from quiz_bank_questions where cefr_level = %s and skill = 'reading' order by random() limit %s",
+                            (safe_cefr, safe_count)
+                        )
+            elif mode == "listening":
+                passage_where = ["cefr_level = %s"]
+                passage_params = [safe_cefr]
+                if topic_id:
+                    passage_where.append("topic_id = %s::uuid")
+                    passage_params.append(topic_id)
+                passage = postgres_db.fetch_one(
+                    f"""
+                    select *
+                    from reading_passages rp
+                    where {' and '.join(passage_where)}
+                      and exists (
+                        select 1
+                        from quiz_bank_questions q
+                        where q.passage_id = rp.id
+                          and q.skill = 'listening'
+                          and q.status = 'published'
+                      )
+                    order by random()
+                    limit 1
+                    """,
+                    tuple(passage_params)
+                )
+                if not passage and topic_id:
+                    passage = postgres_db.fetch_one(
+                        """
+                        select *
+                        from reading_passages rp
+                        where cefr_level = %s
+                          and exists (
+                            select 1
+                            from quiz_bank_questions q
+                            where q.passage_id = rp.id
+                              and q.skill = 'listening'
+                              and q.status = 'published'
+                          )
+                        order by random()
+                        limit 1
+                        """,
+                        (safe_cefr,)
+                    )
+                if not passage:
+                    passage = postgres_db.fetch_one(
+                        """
+                        select *
+                        from reading_passages rp
+                        where exists (
+                          select 1
+                          from quiz_bank_questions q
+                          where q.passage_id = rp.id
+                            and q.skill = 'listening'
+                            and q.status = 'published'
+                        )
+                        order by random()
+                        limit 1
+                        """
+                    )
 
-        params: list[Any] = []
-        where = ["is_active = true"]
-        if safe_difficulty != "mixed":
-            where.append("difficulty_level = %s")
-            params.append(safe_difficulty)
-        words = postgres_db.fetch_all(
-            f"""
-            select *
-            from dictionary_words
-            where {' and '.join(where)}
-            order by random()
-            limit %s
-            """,
-            (*params, safe_count * 4),
-        )
-        if not words:
-            raise HTTPException(status_code=400, detail="Dictionary is empty. Please import dictionary data first.")
+                if passage:
+                    passage_title = passage["title"]
+                    passage_content = passage["content"]
+                    passage_audio_text = passage.get("audio_text") or passage["content"]
+                    if safe_count is None:
+                        bank_questions = postgres_db.fetch_all(
+                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'listening' order by difficulty, subtype, id",
+                            (passage["id"],)
+                        )
+                    else:
+                        bank_questions = postgres_db.fetch_all(
+                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'listening' order by difficulty, subtype, id limit %s",
+                            (passage["id"], safe_count)
+                        )
+                else:
+                    bank_questions = []
+            else:
+                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, safe_count, topic_id)
+                questions = [self.build_vocabulary_flashcard_question(word) for word in vocabulary_words]
+                bank_questions = []
+                
+            if mode != "vocabulary" and not questions and not bank_questions:
+                if safe_count is None:
+                    bank_questions = postgres_db.fetch_all(
+                        "select * from quiz_bank_questions where skill = 'vocabulary' order by random()"
+                    )
+                else:
+                    bank_questions = postgres_db.fetch_all(
+                        "select * from quiz_bank_questions where skill = 'vocabulary' order by random() limit %s",
+                        (safe_count,)
+                    )
+            # Batch fetch all options in a single query to eliminate N+1 latency
+            options_by_question: dict[str, list[dict[str, Any]]] = {}
+            if bank_questions:
+                q_ids = [str(q["id"]) for q in bank_questions]
+                placeholders = ", ".join(["%s::uuid"] * len(q_ids))
+                opts = postgres_db.fetch_all(
+                    f"select * from quiz_bank_options where question_id in ({placeholders}) order by order_index",
+                    tuple(q_ids)
+                )
+                for opt in opts:
+                    q_id = str(opt["question_id"])
+                    if q_id not in options_by_question:
+                        options_by_question[q_id] = []
+                    options_by_question[q_id].append({
+                        "id": str(uuid4()), # Generate unique ID for this session option
+                        "bankOptionId": str(opt["id"]),
+                        "text": opt["option_text"],
+                        "optionText": opt["option_text"],
+                        "isCorrect": bool(opt["is_correct"])
+                    })
 
-        all_words = postgres_db.fetch_all("select * from dictionary_words where is_active = true order by random() limit 500")
-        questions: list[dict[str, Any]] = []
-        used_word_ids: set[str] = set()
-        for word in words:
-            if str(word["id"]) in used_word_ids:
-                continue
-            available_types = self.available_question_types(word, requested_types)
-            random.shuffle(available_types)
-            for question_type in available_types:
-                question = self.build_dictionary_question(word, question_type, all_words)
-                if question:
-                    used_word_ids.add(str(word["id"]))
-                    questions.append(question)
+            for q in bank_questions:
+                options = options_by_question.get(str(q["id"]), [])
+                
+                correct_answer = ""
+                correct_opt = next((o for o in options if o["isCorrect"]), None)
+                if correct_opt:
+                    correct_answer = correct_opt["text"]
+                elif q.get("correct_answer_payload"):
+                    correct_answer = q["correct_answer_payload"].get("text", "")
+                
+                questions.append({
+                    "id": str(uuid4()), # Generate unique ID for this session question
+                    "bankQuestionId": str(q["id"]),
+                    "passageId": str(q["passage_id"]) if q.get("passage_id") else None,
+                    "dictionaryWordId": str(q["dictionary_word_id"]) if q.get("dictionary_word_id") else None,
+                    "type": q["subtype"] or q["skill"] or "vocabulary",
+                    "skill": q["skill"] or mode or "vocabulary",
+                    "interactionType": q["interaction_type"] or "multiple_choice",
+                    "questionText": q["question_text"],
+                    "correctAnswerText": correct_answer,
+                    "explanation": q["explanation"] or "",
+                    "questionPayload": q.get("question_payload") or {},
+                    "correctAnswerPayload": q.get("correct_answer_payload") or {},
+                    "options": options
+                })
+        else:
+            # Fallback to old dictionary generation
+            allowed_types = {"meaning", "reverse", "pronunciation", "type", "fill_blank"}
+            requested_types = [item for item in (question_types or []) if item in allowed_types] or ["meaning", "reverse"]
+            safe_count = max(1, min(count, 500)) if count is not None else None
+            safe_difficulty = difficulty if difficulty in {"beginner", "elementary", "intermediate", "advanced", "mixed"} else "mixed"
+
+            params: list[Any] = []
+            where = ["is_active = true"]
+            if safe_difficulty != "mixed":
+                where.append("difficulty_level = %s")
+                params.append(safe_difficulty)
+            limit_clause = "limit %s" if safe_count is not None else ""
+            limit_params = (safe_count * 4,) if safe_count is not None else ()
+            words = postgres_db.fetch_all(
+                f"""
+                select *
+                from dictionary_words
+                where {' and '.join(where)}
+                order by random()
+                {limit_clause}
+                """,
+                (*params, *limit_params),
+            )
+            if not words:
+                raise HTTPException(status_code=400, detail="Dictionary is empty. Please import dictionary data first.")
+
+            all_words = postgres_db.fetch_all("select * from dictionary_words where is_active = true order by random() limit 500")
+            questions = []
+            used_word_ids: set[str] = set()
+            for word in words:
+                if str(word["id"]) in used_word_ids:
+                    continue
+                available_types = self.available_question_types(word, requested_types)
+                random.shuffle(available_types)
+                for question_type in available_types:
+                    question = self.build_dictionary_question(word, question_type, all_words)
+                    if question:
+                        used_word_ids.add(str(word["id"]))
+                        questions.append(question)
+                        break
+                if safe_count is not None and len(questions) >= safe_count:
                     break
-            if len(questions) >= safe_count:
-                break
 
-        if not questions:
-            raise HTTPException(status_code=400, detail="Dictionary is empty. Please import dictionary data first.")
+            if not questions:
+                raise HTTPException(status_code=400, detail="Dictionary is empty. Please import dictionary data first.")
+            passage_title = None
+            passage_content = None
 
         session_id = str(uuid4())
         with postgres_db.connect() as connection:
@@ -1622,14 +2015,14 @@ class AppStore:
                     insert into quiz_sessions (id, user_id, title, difficulty, question_types, total_questions, created_at, expires_at)
                     values (%s::uuid, %s::uuid, %s, %s, %s, %s, now(), now() + interval '2 hours')
                     """,
-                    (session_id, user_id, "Vocabulary Quiz", safe_difficulty, requested_types, len(questions)),
+                    (session_id, user_id, f"{mode.capitalize() if mode else 'Vocabulary'} Quiz", cefr_level or "mixed", [], len(questions)),
                 )
                 question_values = []
                 question_params: list[Any] = []
                 option_values = []
                 option_params: list[Any] = []
                 for index, question in enumerate(questions, start=1):
-                    question_values.append("(%s::uuid, %s::uuid, %s::uuid, %s, %s, %s, %s, %s, now())")
+                    question_values.append("(%s::uuid, %s::uuid, %s::uuid, %s, %s, %s, %s, %s, now(), %s::uuid, %s::uuid, %s, %s, %s, %s::jsonb, %s::jsonb)")
                     question_params.extend(
                         [
                             question["id"],
@@ -1640,6 +2033,13 @@ class AppStore:
                             question["correctAnswerText"],
                             question["explanation"],
                             index,
+                            question.get("bankQuestionId"),
+                            question.get("passageId"),
+                            question.get("skill"),
+                            question.get("interactionType"),
+                            question.get("type"),
+                            json.dumps(question.get("questionPayload") or {}),
+                            json.dumps(question.get("correctAnswerPayload") or {}),
                         ]
                     )
                     for option_index, option in enumerate(question["options"], start=1):
@@ -1648,7 +2048,12 @@ class AppStore:
                 if question_values:
                     cursor.execute(
                         f"""
-                        insert into quiz_session_questions (id, session_id, dictionary_word_id, question_type, question_text, correct_answer_text, explanation, order_index, created_at)
+                        insert into quiz_session_questions (
+                          id, session_id, dictionary_word_id, question_type, question_text,
+                          correct_answer_text, explanation, order_index, created_at,
+                          bank_question_id, passage_id, skill, interaction_type, subtype,
+                          question_payload, correct_answer_payload
+                        )
                         values {", ".join(question_values)}
                         """,
                         tuple(question_params),
@@ -1672,26 +2077,39 @@ class AppStore:
             "id": session_id,
             "quizId": session_id,
             "submissionToken": self.create_quiz_submission_token(user_id, session_id, deepcopy(questions)),
-            "title": "Vocabulary Quiz",
-            "description": "Practice English vocabulary from dictionary",
-            "difficulty": safe_difficulty,
-            "topic": "Vocabulary",
-            "rewardXp": None,
-            "rewardCoin": None,
-            "rewardCoins": None,
+            "title": f"{mode.capitalize() if mode else 'Vocabulary'} Quiz",
+            "description": f"Practice {mode if mode else 'vocabulary'} at {cefr_level or 'mixed'} level",
+            "difficulty": cefr_level or "mixed",
+            "topic": mode.capitalize() if mode else "Vocabulary",
+            "rewardXp": len(questions) * 2,
+            "rewardCoin": len(questions) // 2,
+            "rewardCoins": len(questions) // 2,
             "totalQuestions": len(questions),
+            "mode": mode,
+            "cefrLevel": cefr_level,
+            "passageTitle": passage_title,
+            "passageContent": passage_content,
+            "passageAudioText": passage_audio_text,
             "questions": [
                 {
                     "id": question["id"],
                     "dictionaryWordId": question["dictionaryWordId"],
+                    "passageId": question.get("passageId"),
                     "type": question["type"],
                     "question": question["questionText"],
                     "questionText": question["questionText"],
+                    "frontText": question.get("frontText"),
+                    "backText": question.get("backText"),
+                    "partOfSpeech": question.get("partOfSpeech"),
+                    "pronunciation": question.get("pronunciation"),
+                    "example": question.get("example"),
+                    "explanation": question.get("explanation"),
                     "options": [{"id": option["id"], "text": option["text"], "optionText": option["text"]} for option in question["options"]],
                 }
                 for question in questions
             ],
         }
+
 
     def _score_generated_quiz_snapshot(self, quiz_id: str, session_snapshot: dict[str, Any], answers: list[dict[str, str]]) -> dict[str, Any]:
         answer_map = {answer["questionId"]: answer["selectedOptionId"] for answer in answers}
@@ -1810,9 +2228,9 @@ class AppStore:
             options = question.get("options", [])
             correct_option = next((option for option in options if option.get("isCorrect")), None)
             dictionary_word_id = question.get("dictionaryWordId")
-            if not dictionary_word_id or not correct_option:
+            if not correct_option:
                 return
-            question_values.append("(%s::uuid, %s::uuid, %s::uuid, %s, %s, %s, %s, %s, now())")
+            question_values.append("(%s::uuid, %s::uuid, %s::uuid, %s, %s, %s, %s, %s, now(), %s::uuid, %s::uuid, %s, %s, %s, %s::jsonb, %s::jsonb)")
             question_params.extend(
                 [
                     question["id"],
@@ -1823,6 +2241,13 @@ class AppStore:
                     correct_option.get("text") or correct_option.get("optionText") or "",
                     question.get("explanation") or "",
                     index,
+                    question.get("bankQuestionId"),
+                    question.get("passageId"),
+                    question.get("skill"),
+                    question.get("interactionType"),
+                    question.get("type") or "meaning",
+                    json.dumps(question.get("questionPayload") or {}),
+                    json.dumps(question.get("correctAnswerPayload") or {}),
                 ]
             )
             for option_index, option in enumerate(options, start=1):
@@ -1832,7 +2257,12 @@ class AppStore:
         if question_values:
             cursor.execute(
                 f"""
-                insert into quiz_session_questions (id, session_id, dictionary_word_id, question_type, question_text, correct_answer_text, explanation, order_index, created_at)
+                insert into quiz_session_questions (
+                  id, session_id, dictionary_word_id, question_type, question_text,
+                  correct_answer_text, explanation, order_index, created_at,
+                  bank_question_id, passage_id, skill, interaction_type, subtype,
+                  question_payload, correct_answer_payload
+                )
                 values {", ".join(question_values)}
                 on conflict (id) do nothing
                 """,

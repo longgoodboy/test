@@ -1,16 +1,14 @@
-import { ArrowRight, CheckCircle2, Sparkles, Trophy, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Trophy, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { BuddyAvatar } from "../components/BuddyAvatar";
-import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { Card, GradientCard } from "../components/Card";
 import { getQuizAttempt } from "../services/quizzesApi";
 import type { QuizAttempt } from "../services/types";
 
+
 export function QuizResultPage() {
   const { t } = useTranslation();
-  const { activeBuddy } = useActiveBuddy();
   const [searchParams] = useSearchParams();
   const attemptId = searchParams.get("attemptId");
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
@@ -66,8 +64,7 @@ export function QuizResultPage() {
         </p>
       </GradientCard>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <Card className="p-6">
+      <Card className="p-6">
           <h2 className="text-2xl font-black text-foreground">{t("quizResult.resultSummary")}</h2>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {[
@@ -112,17 +109,6 @@ export function QuizResultPage() {
             </Link>
           </div>
         </Card>
-
-        <Card className="p-6 text-center">
-          <BuddyAvatar emoji={activeBuddy.emoji} fallbackImage={activeBuddy.fallbackImage} gradient={activeBuddy.gradient} size="xl" variant={activeBuddy.id as any} />
-          <h2 className="mt-4 text-xl font-black text-foreground">{activeBuddy.name}</h2>
-          <div className="primary-soft mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-black text-brand-700 dark:text-violet-200">
-            <Sparkles size={16} />
-            {t("quizResult.buddyBadge")}
-          </div>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("quizResult.buddyHint")}</p>
-        </Card>
-      </div>
     </div>
   );
 }

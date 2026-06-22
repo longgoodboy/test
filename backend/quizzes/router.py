@@ -18,15 +18,24 @@ def get_attempt(attempt_id: str, _user_id: str = Depends(get_current_user_id)):
     return ok(service.get_attempt(attempt_id))
 
 
+@router.get("/topics")
+def list_topics(_user_id: str = Depends(get_current_user_id)):
+    return ok(service.list_topics())
+
+
 @router.get("/generate")
 def generate_quiz(
-    count: int = Query(default=10, ge=1, le=50),
+    count: int | None = Query(default=None, ge=1, le=500),
     difficulty: str = "beginner",
     questionTypes: str = "meaning,reverse,pronunciation,type,fill_blank",
+    cefrLevel: str | None = None,
+    mode: str | None = None,
+    topicId: str | None = None,
     user_id: str = Depends(get_current_user_id),
 ):
     question_types = [item.strip() for item in questionTypes.split(",") if item.strip()]
-    return ok(service.generate_quiz(user_id, count, difficulty, question_types))
+    return ok(service.generate_quiz(user_id, count, difficulty, question_types, cefrLevel, mode, topicId))
+
 
 
 @router.post("/generated/attempts")

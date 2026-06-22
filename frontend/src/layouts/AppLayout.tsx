@@ -144,6 +144,11 @@ export function AppLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (typeof document === "undefined" || isMobileMenuOpen) return;
+    document.body.style.overflow = "";
+  }, [isMobileMenuOpen, location.pathname]);
+
+  useEffect(() => {
     const openMobileMenuForOnboarding = () => setIsMobileMenuOpen(true);
     const closeMobileMenuForOnboarding = () => setIsMobileMenuOpen(false);
     window.addEventListener(ONBOARDING_OPEN_MOBILE_MENU_EVENT, openMobileMenuForOnboarding);

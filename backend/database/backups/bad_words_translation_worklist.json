@@ -1,0 +1,4202 @@
+[
+  {
+    "word_key": "ability",
+    "word": "ability",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "abiotic",
+    "word": "abiotic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "absence",
+    "word": "absence",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "accessories",
+    "word": "accessories",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "accordance",
+    "word": "accordance",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "according",
+    "word": "according",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "achieve",
+    "word": "achieve",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "activities",
+    "word": "activities",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "activity",
+    "word": "activity",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "acts",
+    "word": "acts",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "adapt",
+    "word": "adapt",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "adapted",
+    "word": "adapted",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "adaptive",
+    "word": "adaptive",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "adding",
+    "word": "adding",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "additives",
+    "word": "additives",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "adults",
+    "word": "adults",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "adventure",
+    "word": "adventure",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "affect",
+    "word": "affect",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "affected",
+    "word": "affected",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "affects",
+    "word": "affects",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "afford",
+    "word": "afford",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "africa",
+    "word": "africa",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "again",
+    "word": "again",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "airplane",
+    "word": "airplane",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "airplanes",
+    "word": "airplanes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "airports",
+    "word": "airports",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "alcoholic",
+    "word": "alcoholic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "allows",
+    "word": "allows",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "along",
+    "word": "along",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "always",
+    "word": "always",
+    "good_id": "c893f60c-f334-4232-9364-bad933dbf57e",
+    "good_meaning": "luôn luôn",
+    "good_type": "adverb",
+    "good_pronunciation": "/ˈɔːlweɪz/"
+  },
+  {
+    "word_key": "ambipolar",
+    "word": "ambipolar",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "america",
+    "word": "america",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "american",
+    "word": "american",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "among",
+    "word": "among",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "amounts",
+    "word": "amounts",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "ancient",
+    "word": "ancient",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "animal",
+    "word": "animal",
+    "good_id": "23e2fae9-a3d7-49a8-a6c9-ec25e51d445e",
+    "good_meaning": "động vật",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈænɪməl/"
+  },
+  {
+    "word_key": "animals",
+    "word": "animals",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "another",
+    "word": "another",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "anthropologist",
+    "word": "anthropologist",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "anthropologists",
+    "word": "anthropologists",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "anthropology",
+    "word": "anthropology",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "antioxidants",
+    "word": "antioxidants",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "antiques",
+    "word": "antiques",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "anxiety",
+    "word": "anxiety",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "apart",
+    "word": "apart",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "appetizer",
+    "word": "appetizer",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "appetizers",
+    "word": "appetizers",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "apple",
+    "word": "apple",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "area",
+    "word": "area",
+    "good_id": "fc987134-21cf-406d-b9da-72125b710248",
+    "good_meaning": "khu vực",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈɛriə/"
+  },
+  {
+    "word_key": "areas",
+    "word": "areas",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "around",
+    "word": "around",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "arrange",
+    "word": "arrange",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "articles",
+    "word": "articles",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "arts",
+    "word": "arts",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "artwork",
+    "word": "artwork",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "aside",
+    "word": "aside",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "aspects",
+    "word": "aspects",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "astronomy",
+    "word": "astronomy",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "atmosphere",
+    "word": "atmosphere",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "atmospheric",
+    "word": "atmospheric",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "avoid",
+    "word": "avoid",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "back",
+    "word": "back",
+    "good_id": "d0c9b269-81e2-4065-8b53-382dc36bf8b6",
+    "good_meaning": "lưng",
+    "good_type": "noun",
+    "good_pronunciation": "/bæk/"
+  },
+  {
+    "word_key": "banana",
+    "word": "banana",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bans",
+    "word": "bans",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "base",
+    "word": "base",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "basic",
+    "word": "basic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bathroom",
+    "word": "bathroom",
+    "good_id": "844de907-8e32-4e8b-9722-1e5e747ff154",
+    "good_meaning": "phòng tắm",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈbæθˌrum/"
+  },
+  {
+    "word_key": "beach",
+    "word": "beach",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "became",
+    "word": "became",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "become",
+    "word": "become",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "been",
+    "word": "been",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "beer",
+    "word": "beer",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "being",
+    "word": "being",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "beings",
+    "word": "beings",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "better",
+    "word": "better",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "billie",
+    "word": "billie",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "biological",
+    "word": "biological",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "biologists",
+    "word": "biologists",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bison",
+    "word": "bison",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "boat",
+    "word": "boat",
+    "good_id": "d869c670-cb31-457b-906f-206fcdfa1c20",
+    "good_meaning": "thuyền",
+    "good_type": "noun",
+    "good_pronunciation": "/boʊt/"
+  },
+  {
+    "word_key": "bodies",
+    "word": "bodies",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "body",
+    "word": "body",
+    "good_id": "c750aa27-2a5f-47c3-bdcb-cab705c77456",
+    "good_meaning": "cơ thể",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈbɑdi/"
+  },
+  {
+    "word_key": "books",
+    "word": "books",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "both",
+    "word": "both",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bother",
+    "word": "bother",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bound",
+    "word": "bound",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bowl",
+    "word": "bowl",
+    "good_id": "0b262f60-416a-4c8e-8941-31225c453b95",
+    "good_meaning": "bát, tô",
+    "good_type": "noun",
+    "good_pronunciation": "/boʊl/"
+  },
+  {
+    "word_key": "bread",
+    "word": "bread",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "break",
+    "word": "break",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "breakfast",
+    "word": "breakfast",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "bring",
+    "word": "bring",
+    "good_id": "c6405696-ddfb-4ce2-a5bd-8b311f054ae1",
+    "good_meaning": "mang đến",
+    "good_type": "verb",
+    "good_pronunciation": "/brɪŋ/"
+  },
+  {
+    "word_key": "brother",
+    "word": "brother",
+    "good_id": "146d5572-36af-4733-90f8-7d2276435ca9",
+    "good_meaning": "anh trai, em trai",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈbrəðər/"
+  },
+  {
+    "word_key": "brothers",
+    "word": "brothers",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "build",
+    "word": "build",
+    "good_id": "88329dda-ab88-40ae-95d5-3ee7281caf47",
+    "good_meaning": "xây dựng",
+    "good_type": "verb",
+    "good_pronunciation": "/bɪld/"
+  },
+  {
+    "word_key": "building",
+    "word": "building",
+    "good_id": "3985cf56-99a8-467a-b66a-519ad61a6b3c",
+    "good_meaning": "tòa nhà",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈbɪldɪŋ/"
+  },
+  {
+    "word_key": "buildings",
+    "word": "buildings",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "burning",
+    "word": "burning",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cable",
+    "word": "cable",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "called",
+    "word": "called",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "came",
+    "word": "came",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "camping",
+    "word": "camping",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "canals",
+    "word": "canals",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cannot",
+    "word": "cannot",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "captain",
+    "word": "captain",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "carbohydrates",
+    "word": "carbohydrates",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "care",
+    "word": "care",
+    "good_id": "1eacd545-b1c5-4bc0-8bba-9ee5b2ec6b1f",
+    "good_meaning": "sự chăm sóc",
+    "good_type": "noun",
+    "good_pronunciation": "/kɛr/"
+  },
+  {
+    "word_key": "cared",
+    "word": "cared",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "carry",
+    "word": "carry",
+    "good_id": "6b7fa36c-c995-4ba7-b39c-5acb2456ba89",
+    "good_meaning": "mang, xách",
+    "good_type": "verb",
+    "good_pronunciation": "/ˈkɛri/"
+  },
+  {
+    "word_key": "cars",
+    "word": "cars",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cases",
+    "word": "cases",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "catching",
+    "word": "catching",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "catechism",
+    "word": "catechism",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "catholic",
+    "word": "catholic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "causes",
+    "word": "causes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cells",
+    "word": "cells",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "century",
+    "word": "century",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "certain",
+    "word": "certain",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "chance",
+    "word": "chance",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "change",
+    "word": "change",
+    "good_id": "ac7f52de-72d7-48f9-8211-47143ef82c02",
+    "good_meaning": "thay đổi",
+    "good_type": "verb",
+    "good_pronunciation": "/ʧeɪnʤ/"
+  },
+  {
+    "word_key": "changed",
+    "word": "changed",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "changes",
+    "word": "changes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "changing",
+    "word": "changing",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "charged",
+    "word": "charged",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cheaper",
+    "word": "cheaper",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cheese",
+    "word": "cheese",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "child",
+    "word": "child",
+    "good_id": "ea947c83-2a8e-40e3-a962-a21fe3a52657",
+    "good_meaning": "đứa trẻ",
+    "good_type": "noun",
+    "good_pronunciation": "/ʧaɪld/"
+  },
+  {
+    "word_key": "children",
+    "word": "children",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "choose",
+    "word": "choose",
+    "good_id": "9419c1ae-bdb3-40a1-aef1-fb654bbf3d95",
+    "good_meaning": "chọn",
+    "good_type": "verb",
+    "good_pronunciation": "/ʧuz/"
+  },
+  {
+    "word_key": "chopsticks",
+    "word": "chopsticks",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "church",
+    "word": "church",
+    "good_id": "a58cfe6f-b2c6-4b97-863d-da6ff7eb1bde",
+    "good_meaning": "nhà thờ",
+    "good_type": "noun",
+    "good_pronunciation": "/ʧərʧ/"
+  },
+  {
+    "word_key": "circulation",
+    "word": "circulation",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "classroom",
+    "word": "classroom",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "climate",
+    "word": "climate",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "clothes",
+    "word": "clothes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "clothing",
+    "word": "clothing",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "club",
+    "word": "club",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "clubs",
+    "word": "clubs",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "coats",
+    "word": "coats",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cold",
+    "word": "cold",
+    "good_id": "4573265a-4c04-479c-ba64-634f6b5acc94",
+    "good_meaning": "cảm lạnh",
+    "good_type": "noun",
+    "good_pronunciation": "/koʊld/"
+  },
+  {
+    "word_key": "collect",
+    "word": "collect",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "collecting",
+    "word": "collecting",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "colleges",
+    "word": "colleges",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "collinson",
+    "word": "collinson",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "color",
+    "word": "color",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "comes",
+    "word": "comes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "common",
+    "word": "common",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "communication",
+    "word": "communication",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "companies",
+    "word": "companies",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "company",
+    "word": "company",
+    "good_id": "b4e96772-d791-4f59-a78e-2ef8e43e29a5",
+    "good_meaning": "công ty",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈkəmpəˌni/"
+  },
+  {
+    "word_key": "computer",
+    "word": "computer",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "conditions",
+    "word": "conditions",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "contains",
+    "word": "contains",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "continue",
+    "word": "continue",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "control",
+    "word": "control",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cook",
+    "word": "cook",
+    "good_id": "55660f85-f49d-48e4-9201-04ae147cca16",
+    "good_meaning": "nấu ăn",
+    "good_type": "verb",
+    "good_pronunciation": "/kʊk/"
+  },
+  {
+    "word_key": "coral",
+    "word": "coral",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "countries",
+    "word": "countries",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "country",
+    "word": "country",
+    "good_id": "c1dac10f-f1bf-439b-a58c-616143bc5398",
+    "good_meaning": "đất nước, quốc gia",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈkʌntri/"
+  },
+  {
+    "word_key": "crafts",
+    "word": "crafts",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "crane",
+    "word": "crane",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "credits",
+    "word": "credits",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "crowded",
+    "word": "crowded",
+    "good_id": "3a981ca5-99f2-475f-8704-c54d1ca41a74",
+    "good_meaning": "đông đúc",
+    "good_type": "adjective",
+    "good_pronunciation": ""
+  },
+  {
+    "word_key": "cultural",
+    "word": "cultural",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "culture",
+    "word": "culture",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "cultures",
+    "word": "cultures",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "damage",
+    "word": "damage",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "decorations",
+    "word": "decorations",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "deforestation",
+    "word": "deforestation",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "degree",
+    "word": "degree",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "dermatologist",
+    "word": "dermatologist",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "designed",
+    "word": "designed",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "destinations",
+    "word": "destinations",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "development",
+    "word": "development",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "diagnose",
+    "word": "diagnose",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "different",
+    "word": "different",
+    "good_id": "e4ed88d4-1425-4d74-adb9-495383601964",
+    "good_meaning": "khác nhau",
+    "good_type": "adjective",
+    "good_pronunciation": "/ˈdɪfərənt/"
+  },
+  {
+    "word_key": "dinner",
+    "word": "dinner",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "discovery",
+    "word": "discovery",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "disease",
+    "word": "disease",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "diseases",
+    "word": "diseases",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "diving",
+    "word": "diving",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "docks",
+    "word": "docks",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "does",
+    "word": "does",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "doing",
+    "word": "doing",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "drink",
+    "word": "drink",
+    "good_id": "507bea29-ca82-4966-89b9-809d377f7aae",
+    "good_meaning": "uống",
+    "good_type": "verb",
+    "good_pronunciation": "/drɪŋk/"
+  },
+  {
+    "word_key": "drive",
+    "word": "drive",
+    "good_id": "f92d0c5b-e24a-4815-8dc7-70f0bde984f5",
+    "good_meaning": "lái xe",
+    "good_type": "verb",
+    "good_pronunciation": "/draɪv/"
+  },
+  {
+    "word_key": "driver's",
+    "word": "driver's",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "during",
+    "word": "during",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "each",
+    "word": "each",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "early",
+    "word": "early",
+    "good_id": "82b821f1-1df2-41ef-8151-355070e0f034",
+    "good_meaning": "sớm",
+    "good_type": "adverb",
+    "good_pronunciation": "/ˈərli/"
+  },
+  {
+    "word_key": "earn",
+    "word": "earn",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "earth",
+    "word": "earth",
+    "good_id": "23714efa-a3fc-4f66-8018-b6ff389e7b78",
+    "good_meaning": "trái đất, đất",
+    "good_type": "noun",
+    "good_pronunciation": "/ərθ/"
+  },
+  {
+    "word_key": "easier",
+    "word": "easier",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "eaten",
+    "word": "eaten",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "eating",
+    "word": "eating",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "economic",
+    "word": "economic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "education",
+    "word": "education",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "educational",
+    "word": "educational",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "electric",
+    "word": "electric",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "electromagnetic",
+    "word": "electromagnetic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "elements",
+    "word": "elements",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "else",
+    "word": "else",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "empire",
+    "word": "empire",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "employer",
+    "word": "employer",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "endurance",
+    "word": "endurance",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "energy",
+    "word": "energy",
+    "good_id": "a94d879d-6dd7-4535-8816-b6598c0bd1e0",
+    "good_meaning": "năng lượng",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈɛnərʤi/"
+  },
+  {
+    "word_key": "engineers",
+    "word": "engineers",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "enjoy",
+    "word": "enjoy",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "environment",
+    "word": "environment",
+    "good_id": "c248ebcf-d2ae-49b3-a56f-762e77a8a08b",
+    "good_meaning": "môi trường",
+    "good_type": "noun",
+    "good_pronunciation": "/ɪnˈvaɪrənmənt/"
+  },
+  {
+    "word_key": "environments",
+    "word": "environments",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "especially",
+    "word": "especially",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "established",
+    "word": "established",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "estimates",
+    "word": "estimates",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "etymology",
+    "word": "etymology",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "eukaryotes",
+    "word": "eukaryotes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "europe",
+    "word": "europe",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "even",
+    "word": "even",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "example",
+    "word": "example",
+    "good_id": "b9f54c34-5729-4f65-8f33-a6ad97ff2c1d",
+    "good_meaning": "ví dụ",
+    "good_type": "noun",
+    "good_pronunciation": "/ɪgˈzæmpəl/"
+  },
+  {
+    "word_key": "experiments",
+    "word": "experiments",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "explain",
+    "word": "explain",
+    "good_id": "c0afa697-8d24-4fec-aab2-1328ee9f87d9",
+    "good_meaning": "giải thích",
+    "good_type": "verb",
+    "good_pronunciation": "/ɪkˈspleɪn/"
+  },
+  {
+    "word_key": "expression",
+    "word": "expression",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "factors",
+    "word": "factors",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "falls",
+    "word": "falls",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "families",
+    "word": "families",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "family",
+    "word": "family",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "fashion",
+    "word": "fashion",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "feel",
+    "word": "feel",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "feelings",
+    "word": "feelings",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "field",
+    "word": "field",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "fields",
+    "word": "fields",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "find",
+    "word": "find",
+    "good_id": "46dc34c8-b67e-4b83-b350-79aa114a95f4",
+    "good_meaning": "tìm thấy",
+    "good_type": "verb",
+    "good_pronunciation": "/faɪnd/"
+  },
+  {
+    "word_key": "fire",
+    "word": "fire",
+    "good_id": "11ba3718-38ee-47a7-834f-9e0d26edadcd",
+    "good_meaning": "lửa",
+    "good_type": "noun",
+    "good_pronunciation": "/faɪər/"
+  },
+  {
+    "word_key": "firefighter",
+    "word": "firefighter",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "fires",
+    "word": "fires",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "first",
+    "word": "first",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "fish",
+    "word": "fish",
+    "good_id": "d05d43d5-c862-4e70-a698-a0cc21396d44",
+    "good_meaning": "cá",
+    "good_type": "noun",
+    "good_pronunciation": "/fɪʃ/"
+  },
+  {
+    "word_key": "flight",
+    "word": "flight",
+    "good_id": "34addcd9-fd35-4452-8933-91b025cb9b0a",
+    "good_meaning": "chuyến bay, sự bay",
+    "good_type": "noun",
+    "good_pronunciation": "/flaɪt/"
+  },
+  {
+    "word_key": "flights",
+    "word": "flights",
+    "good_id": "85efb50b-b318-4143-b731-82a82eb5a0d3",
+    "good_meaning": "những chuyến bay",
+    "good_type": "noun",
+    "good_pronunciation": "/fla?ts/"
+  },
+  {
+    "word_key": "floor",
+    "word": "floor",
+    "good_id": "7f8459f7-4bfe-4197-9420-7cd4477f4be9",
+    "good_meaning": "sàn nhà, tầng",
+    "good_type": "noun",
+    "good_pronunciation": "/flɔr/"
+  },
+  {
+    "word_key": "flying",
+    "word": "flying",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "food",
+    "word": "food",
+    "good_id": "bfa9c337-05d6-4107-bb5e-9411fb64935d",
+    "good_meaning": "thức ăn",
+    "good_type": "noun",
+    "good_pronunciation": "/fuːd/"
+  },
+  {
+    "word_key": "foods",
+    "word": "foods",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "form",
+    "word": "form",
+    "good_id": "33872dca-8db1-4c77-ae35-b69b4bd67668",
+    "good_meaning": "biểu mẫu",
+    "good_type": "noun",
+    "good_pronunciation": "/fɔrm/"
+  },
+  {
+    "word_key": "found",
+    "word": "found",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "four",
+    "word": "four",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "front",
+    "word": "front",
+    "good_id": "0b1c43fd-d10f-4146-a07c-b72a661cd9c6",
+    "good_meaning": "phía trước",
+    "good_type": "noun",
+    "good_pronunciation": "/frənt/"
+  },
+  {
+    "word_key": "fruit",
+    "word": "fruit",
+    "good_id": "449021e5-ec09-4c8b-98b2-99064da1e4eb",
+    "good_meaning": "trái cây",
+    "good_type": "noun",
+    "good_pronunciation": "/frut/"
+  },
+  {
+    "word_key": "fungi",
+    "word": "fungi",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "games",
+    "word": "games",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "genetics",
+    "word": "genetics",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "geysers",
+    "word": "geysers",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "globalization",
+    "word": "globalization",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "goals",
+    "word": "goals",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "going",
+    "word": "going",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "golden",
+    "word": "golden",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "good",
+    "word": "good",
+    "good_id": "78f7702c-2d91-4f09-9507-5e708a2ec38c",
+    "good_meaning": "tốt",
+    "good_type": "adjective",
+    "good_pronunciation": "/ɡʊd/"
+  },
+  {
+    "word_key": "goods",
+    "word": "goods",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "gravity",
+    "word": "gravity",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "greek",
+    "word": "greek",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "green",
+    "word": "green",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "green-eyed",
+    "word": "green-eyed",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "greenhorn",
+    "word": "greenhorn",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "ground",
+    "word": "ground",
+    "good_id": "9fd74365-5193-4bf0-b1b6-ab7e05d22a06",
+    "good_meaning": "mặt đất",
+    "good_type": "noun",
+    "good_pronunciation": "/graʊnd/"
+  },
+  {
+    "word_key": "group",
+    "word": "group",
+    "good_id": "b893cabe-d84e-48e9-9c80-9924eb8a94b2",
+    "good_meaning": "nhóm",
+    "good_type": "noun",
+    "good_pronunciation": "/grup/"
+  },
+  {
+    "word_key": "groups",
+    "word": "groups",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "grow",
+    "word": "grow",
+    "good_id": "5e6b63ba-ea58-43f5-81fa-c167e25a9bf2",
+    "good_meaning": "trồng, phát triển",
+    "good_type": "verb",
+    "good_pronunciation": "/groʊ/"
+  },
+  {
+    "word_key": "hair",
+    "word": "hair",
+    "good_id": "0493728c-f6b3-4735-ad5f-97f5db52d590",
+    "good_meaning": "tóc",
+    "good_type": "noun",
+    "good_pronunciation": "/hɛr/"
+  },
+  {
+    "word_key": "health",
+    "word": "health",
+    "good_id": "00332d72-a978-4169-be8e-8995e7767c92",
+    "good_meaning": "sức khỏe",
+    "good_type": "noun",
+    "good_pronunciation": "/hɛlθ/"
+  },
+  {
+    "word_key": "height",
+    "word": "height",
+    "good_id": "81b789eb-79f9-4774-b23f-ac07112f6d0e",
+    "good_meaning": "chiều cao",
+    "good_type": "noun",
+    "good_pronunciation": "/haɪt/"
+  },
+  {
+    "word_key": "help",
+    "word": "help",
+    "good_id": "1a421987-862a-4288-a28a-6da4ce5c4cdc",
+    "good_meaning": "giúp đỡ",
+    "good_type": "verb",
+    "good_pronunciation": "/help/"
+  },
+  {
+    "word_key": "helped",
+    "word": "helped",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "here",
+    "word": "here",
+    "good_id": "b7a82412-e54a-4d9f-bc6f-ce484b1652b7",
+    "good_meaning": "ở đây",
+    "good_type": "adverb",
+    "good_pronunciation": "/hir/"
+  },
+  {
+    "word_key": "hobbies",
+    "word": "hobbies",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "hobby",
+    "word": "hobby",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "home",
+    "word": "home",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "house",
+    "word": "house",
+    "good_id": "e2fe3f4a-6670-4ffd-a862-8df0615daed0",
+    "good_meaning": "ngôi nhà",
+    "good_type": "noun",
+    "good_pronunciation": "/haʊs/"
+  },
+  {
+    "word_key": "houses",
+    "word": "houses",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "human",
+    "word": "human",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "humans",
+    "word": "humans",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "hundreds",
+    "word": "hundreds",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "hypotheses",
+    "word": "hypotheses",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "idea",
+    "word": "idea",
+    "good_id": "fe6b03b0-e490-4213-b149-c25f563b372b",
+    "good_meaning": "ý tưởng",
+    "good_type": "noun",
+    "good_pronunciation": "/aɪˈdiə/"
+  },
+  {
+    "word_key": "ideas",
+    "word": "ideas",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "important",
+    "word": "important",
+    "good_id": "db468c2f-df57-4f3b-ad23-e59e37034f92",
+    "good_meaning": "quan trọng",
+    "good_type": "adjective",
+    "good_pronunciation": "/ɪmˈpɔːrtənt/"
+  },
+  {
+    "word_key": "include",
+    "word": "include",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "includes",
+    "word": "includes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "increase",
+    "word": "increase",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "individual",
+    "word": "individual",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "industry",
+    "word": "industry",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "information",
+    "word": "information",
+    "good_id": "fe4f2c52-d551-4255-8adf-3ed661347be5",
+    "good_meaning": "thông tin",
+    "good_type": "noun",
+    "good_pronunciation": "/ˌɪnˌfɔrˈmeɪʃən/"
+  },
+  {
+    "word_key": "infrastructure",
+    "word": "infrastructure",
+    "good_id": "4b5e1d06-d947-41d7-9969-d0b0c0d51583",
+    "good_meaning": "cơ sở hạ tầng",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈɪnfrəˌstrʌkʧər/"
+  },
+  {
+    "word_key": "interactions",
+    "word": "interactions",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "interacts",
+    "word": "interacts",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "international",
+    "word": "international",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "internet",
+    "word": "internet",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "inventions",
+    "word": "inventions",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "invertebrates",
+    "word": "invertebrates",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "involve",
+    "word": "involve",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "islamic",
+    "word": "islamic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "japanese",
+    "word": "japanese",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "jobs",
+    "word": "jobs",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "keep",
+    "word": "keep",
+    "good_id": "be01d325-bae6-4028-8538-c7e29bfc44a7",
+    "good_meaning": "giữ",
+    "good_type": "verb",
+    "good_pronunciation": "/kip/"
+  },
+  {
+    "word_key": "kingdom",
+    "word": "kingdom",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "knowing",
+    "word": "knowing",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "knowledge",
+    "word": "knowledge",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "known",
+    "word": "known",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "land",
+    "word": "land",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "largest",
+    "word": "largest",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "last",
+    "word": "last",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "later",
+    "word": "later",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "leadership",
+    "word": "leadership",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "learn",
+    "word": "learn",
+    "good_id": "a9694d8b-8b63-4da3-8a93-2c05c326a585",
+    "good_meaning": "học",
+    "good_type": "verb",
+    "good_pronunciation": "/lɜːrn/"
+  },
+  {
+    "word_key": "learners",
+    "word": "learners",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "lets",
+    "word": "lets",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "levels",
+    "word": "levels",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "lice",
+    "word": "lice",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "life",
+    "word": "life",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "light",
+    "word": "light",
+    "good_id": "f6bee2e0-2763-425a-890a-377c7956faca",
+    "good_meaning": "ánh sáng",
+    "good_type": "noun",
+    "good_pronunciation": "/laɪt/"
+  },
+  {
+    "word_key": "lighthouse",
+    "word": "lighthouse",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "like",
+    "word": "like",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "litter",
+    "word": "litter",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "live",
+    "word": "live",
+    "good_id": "932bc25b-fa45-42ab-b732-ca19fac7386f",
+    "good_meaning": "sống",
+    "good_type": "verb",
+    "good_pronunciation": "/lɪv/"
+  },
+  {
+    "word_key": "lives",
+    "word": "lives",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "living",
+    "word": "living",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "local",
+    "word": "local",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "location",
+    "word": "location",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "long",
+    "word": "long",
+    "good_id": "7f5c313f-fec2-452d-b71a-00d57d1394e8",
+    "good_meaning": "dài",
+    "good_type": "adjective",
+    "good_pronunciation": "/lɔŋ/"
+  },
+  {
+    "word_key": "looked",
+    "word": "looked",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "louse",
+    "word": "louse",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "lunch",
+    "word": "lunch",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "machine",
+    "word": "machine",
+    "good_id": "8e40edfe-5d5b-4d69-b389-97ea5963e3f9",
+    "good_meaning": "máy móc",
+    "good_type": "noun",
+    "good_pronunciation": "/məˈʃin/"
+  },
+  {
+    "word_key": "machines",
+    "word": "machines",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "made",
+    "word": "made",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "make",
+    "word": "make",
+    "good_id": "48be837f-f3e9-46c1-b8c9-439ff820a152",
+    "good_meaning": "làm, tạo ra",
+    "good_type": "verb",
+    "good_pronunciation": "/meɪk/"
+  },
+  {
+    "word_key": "makeup",
+    "word": "makeup",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "making",
+    "word": "making",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "many",
+    "word": "many",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "materials",
+    "word": "materials",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "meal",
+    "word": "meal",
+    "good_id": "0751fb02-da57-431d-bf70-e0508712d4e8",
+    "good_meaning": "bữa ăn",
+    "good_type": "noun",
+    "good_pronunciation": "/mil/"
+  },
+  {
+    "word_key": "meals",
+    "word": "meals",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "mean",
+    "word": "mean",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "meaning",
+    "word": "meaning",
+    "good_id": "5bed6fe3-9679-4169-afbc-4c7e58fff831",
+    "good_meaning": "nghĩa, ý nghĩa",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈminɪŋ/"
+  },
+  {
+    "word_key": "means",
+    "word": "means",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "measure",
+    "word": "measure",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "meat",
+    "word": "meat",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "medicine",
+    "word": "medicine",
+    "good_id": "62fe6de9-5a7d-4434-a29e-98e6d09bee8a",
+    "good_meaning": "thuốc",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈmɛdəsən/"
+  },
+  {
+    "word_key": "meet",
+    "word": "meet",
+    "good_id": "b3ab59a6-8f17-4e9c-9ffc-10c61c946886",
+    "good_meaning": "gặp",
+    "good_type": "verb",
+    "good_pronunciation": "/mit/"
+  },
+  {
+    "word_key": "meeting",
+    "word": "meeting",
+    "good_id": "f5e611cc-97c3-44c1-835b-f348fc535388",
+    "good_meaning": "cuộc họp",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈmitɪŋ/"
+  },
+  {
+    "word_key": "meetings",
+    "word": "meetings",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "members",
+    "word": "members",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "mental",
+    "word": "mental",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "meters",
+    "word": "meters",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "methods",
+    "word": "methods",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "milk",
+    "word": "milk",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "million",
+    "word": "million",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "mission",
+    "word": "mission",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "model",
+    "word": "model",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "model-building",
+    "word": "model-building",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "modern",
+    "word": "modern",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "monster",
+    "word": "monster",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "move",
+    "word": "move",
+    "good_id": "4f554d74-01a8-449e-8dc4-cc99ec196cf2",
+    "good_meaning": "di chuyển",
+    "good_type": "verb",
+    "good_pronunciation": "/muv/"
+  },
+  {
+    "word_key": "musical",
+    "word": "musical",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "must",
+    "word": "must",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "naked",
+    "word": "naked",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "nasa",
+    "word": "nasa",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "national",
+    "word": "national",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "natural",
+    "word": "natural",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "night",
+    "word": "night",
+    "good_id": "e2124d4e-d976-4aac-aeee-33fd0fac6a5f",
+    "good_meaning": "đêm",
+    "good_type": "noun",
+    "good_pronunciation": "/naɪt/"
+  },
+  {
+    "word_key": "non-living",
+    "word": "non-living",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "normal",
+    "word": "normal",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "north",
+    "word": "north",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "nuclear",
+    "word": "nuclear",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "number",
+    "word": "number",
+    "good_id": "aadf953a-78a8-4f48-b224-0c83e0fa43d0",
+    "good_meaning": "số",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈnəmbər/"
+  },
+  {
+    "word_key": "nutrition",
+    "word": "nutrition",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "oars",
+    "word": "oars",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "often",
+    "word": "often",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "only",
+    "word": "only",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "open",
+    "word": "open",
+    "good_id": "02ba9a3e-0f33-4633-bf9d-36691c4f5e61",
+    "good_meaning": "mở",
+    "good_type": "verb",
+    "good_pronunciation": "/ˈoʊpən/"
+  },
+  {
+    "word_key": "operations",
+    "word": "operations",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "organism",
+    "word": "organism",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "organization",
+    "word": "organization",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "orville",
+    "word": "orville",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "others",
+    "word": "others",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "park",
+    "word": "park",
+    "good_id": "cacc245d-871f-454b-9e37-8fbd97f7bf1e",
+    "good_meaning": "công viên",
+    "good_type": "noun",
+    "good_pronunciation": "/pɑrk/"
+  },
+  {
+    "word_key": "part",
+    "word": "part",
+    "good_id": "88ef2219-afcc-4c83-8587-df2188ab22fd",
+    "good_meaning": "phần, bộ phận",
+    "good_type": "noun",
+    "good_pronunciation": "/pɑrt/"
+  },
+  {
+    "word_key": "particles",
+    "word": "particles",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "parts",
+    "word": "parts",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "passed",
+    "word": "passed",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "people",
+    "word": "people",
+    "good_id": "6f4ef283-ae3b-4739-b951-25484a3ec308",
+    "good_meaning": "mọi người, người ta",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈpipəl/"
+  },
+  {
+    "word_key": "person",
+    "word": "person",
+    "good_id": "9215e487-4eb3-4625-bc04-6e7d2d606342",
+    "good_meaning": "người",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈpərsən/"
+  },
+  {
+    "word_key": "person's",
+    "word": "person's",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "physical",
+    "word": "physical",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "place",
+    "word": "place",
+    "good_id": "78eaf29e-ab7d-47cc-b3a6-270febed86bb",
+    "good_meaning": "nơi, địa điểm",
+    "good_type": "noun",
+    "good_pronunciation": "/pleɪs/"
+  },
+  {
+    "word_key": "places",
+    "word": "places",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "plane",
+    "word": "plane",
+    "good_id": "9556d693-7e1c-4263-a316-7dc2b18eec89",
+    "good_meaning": "máy bay",
+    "good_type": "noun",
+    "good_pronunciation": "/pleɪn/"
+  },
+  {
+    "word_key": "plants",
+    "word": "plants",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "playing",
+    "word": "playing",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "pollution",
+    "word": "pollution",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "popular",
+    "word": "popular",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "practice",
+    "word": "practice",
+    "good_id": "958102e7-f3bd-492e-9733-fa8c5a0e01a4",
+    "good_meaning": "luyện tập",
+    "good_type": "verb",
+    "good_pronunciation": "/ˈpræktɪs/"
+  },
+  {
+    "word_key": "pressure",
+    "word": "pressure",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "primary",
+    "word": "primary",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "problems",
+    "word": "problems",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "processed",
+    "word": "processed",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "products",
+    "word": "products",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "progress",
+    "word": "progress",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "proper",
+    "word": "proper",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "public",
+    "word": "public",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "puzzles",
+    "word": "puzzles",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "railway",
+    "word": "railway",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "railways",
+    "word": "railways",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "rain",
+    "word": "rain",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "refers",
+    "word": "refers",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "region",
+    "word": "region",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "regular",
+    "word": "regular",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "religion",
+    "word": "religion",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "repair",
+    "word": "repair",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "reporter",
+    "word": "reporter",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "research",
+    "word": "research",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "resources",
+    "word": "resources",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "rises",
+    "word": "rises",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "roads",
+    "word": "roads",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "rocket",
+    "word": "rocket",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "room",
+    "word": "room",
+    "good_id": "d427f70c-e475-4cd7-bbfa-3e66d86b3625",
+    "good_meaning": "căn phòng",
+    "good_type": "noun",
+    "good_pronunciation": "/ruːm/"
+  },
+  {
+    "word_key": "rooms",
+    "word": "rooms",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "root",
+    "word": "root",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "rowed",
+    "word": "rowed",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "sailor",
+    "word": "sailor",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "same",
+    "word": "same",
+    "good_id": "833f2a46-82ac-42d9-a728-7317a54d2e47",
+    "good_meaning": "giống nhau",
+    "good_type": "adjective",
+    "good_pronunciation": "/seɪm/"
+  },
+  {
+    "word_key": "scholars",
+    "word": "scholars",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "school",
+    "word": "school",
+    "good_id": "b22b45e9-9d41-4bb5-bde8-b7285a52ff27",
+    "good_meaning": "trường học",
+    "good_type": "noun",
+    "good_pronunciation": "/skuːl/"
+  },
+  {
+    "word_key": "schools",
+    "word": "schools",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "science",
+    "word": "science",
+    "good_id": "4eacdef1-7027-4e7e-9b26-8490722f092d",
+    "good_meaning": "môn khoa học",
+    "good_type": "noun",
+    "good_pronunciation": "/saɪəns/"
+  },
+  {
+    "word_key": "sciences",
+    "word": "sciences",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "scientific",
+    "word": "scientific",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "scientists",
+    "word": "scientists",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "seaports",
+    "word": "seaports",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "secondary",
+    "word": "secondary",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "separate",
+    "word": "separate",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "serve",
+    "word": "serve",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "serving",
+    "word": "serving",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "severe",
+    "word": "severe",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "shapes",
+    "word": "shapes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "share",
+    "word": "share",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "ship",
+    "word": "ship",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "shore",
+    "word": "shore",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "signals",
+    "word": "signals",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "single-parent",
+    "word": "single-parent",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "slowly",
+    "word": "slowly",
+    "good_id": "498428a7-d5cc-46fb-ae1f-1b30aaa5cca7",
+    "good_meaning": "một cách chậm rãi",
+    "good_type": "adverb",
+    "good_pronunciation": "/ˈsloʊli/"
+  },
+  {
+    "word_key": "small",
+    "word": "small",
+    "good_id": "54f86377-a620-4cc0-ac5e-2fe634ac3673",
+    "good_meaning": "nhỏ",
+    "good_type": "adjective",
+    "good_pronunciation": "/smɔːl/"
+  },
+  {
+    "word_key": "snow",
+    "word": "snow",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "social",
+    "word": "social",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "soil",
+    "word": "soil",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "someone",
+    "word": "someone",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "something",
+    "word": "something",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "space",
+    "word": "space",
+    "good_id": "5a92d73f-fc3c-4bf6-ad82-8872c759e544",
+    "good_meaning": "không gian",
+    "good_type": "noun",
+    "good_pronunciation": "/speɪs/"
+  },
+  {
+    "word_key": "special",
+    "word": "special",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "states",
+    "word": "states",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "stations",
+    "word": "stations",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "stay",
+    "word": "stay",
+    "good_id": "78356838-0cc2-4892-accc-ce540bd95802",
+    "good_meaning": "ở lại",
+    "good_type": "verb",
+    "good_pronunciation": "/steɪ/"
+  },
+  {
+    "word_key": "step",
+    "word": "step",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "story",
+    "word": "story",
+    "good_id": "d4a4260a-a581-4cea-b00f-2e574ab2b41a",
+    "good_meaning": "câu chuyện",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈstɔri/"
+  },
+  {
+    "word_key": "struct",
+    "word": "struct",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "students",
+    "word": "students",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "study",
+    "word": "study",
+    "good_id": "3ea1b45e-bd4f-4f35-9b07-c26f274858f1",
+    "good_meaning": "học tập, nghiên cứu",
+    "good_type": "verb",
+    "good_pronunciation": "/ˈstʌdi/"
+  },
+  {
+    "word_key": "studying",
+    "word": "studying",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "styles",
+    "word": "styles",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "subjects",
+    "word": "subjects",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "suffixes",
+    "word": "suffixes",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "sunlight",
+    "word": "sunlight",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "swim",
+    "word": "swim",
+    "good_id": "f5fd8ac4-8833-4ec2-80a5-689c40e7bcdd",
+    "good_meaning": "bơi",
+    "good_type": "verb",
+    "good_pronunciation": "/swɪm/"
+  },
+  {
+    "word_key": "systems",
+    "word": "systems",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "take",
+    "word": "take",
+    "good_id": "502d41cb-4702-42cd-8087-38d2fde992c0",
+    "good_meaning": "lấy, mang, đưa",
+    "good_type": "verb",
+    "good_pronunciation": "/teɪk/"
+  },
+  {
+    "word_key": "tattoos",
+    "word": "tattoos",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "taxi",
+    "word": "taxi",
+    "good_id": "c5664643-9a1e-4a79-b016-e07862889f91",
+    "good_meaning": "taxi",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈtæksi/"
+  },
+  {
+    "word_key": "teach",
+    "word": "teach",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "technology",
+    "word": "technology",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "them",
+    "word": "them",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "then",
+    "word": "then",
+    "good_id": "a5edd975-2e99-4370-a9ad-fdf4792bd1ab",
+    "good_meaning": "sau đó, khi đó",
+    "good_type": "adverb",
+    "good_pronunciation": "/ðɛn/"
+  },
+  {
+    "word_key": "thick",
+    "word": "thick",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "things",
+    "word": "things",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "thought",
+    "word": "thought",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "time",
+    "word": "time",
+    "good_id": "8126102f-5fdd-4e18-85e8-8d1409008d77",
+    "good_meaning": "thời gian, giờ",
+    "good_type": "noun",
+    "good_pronunciation": "/taɪm/"
+  },
+  {
+    "word_key": "toilet",
+    "word": "toilet",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "tourism",
+    "word": "tourism",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "tourists",
+    "word": "tourists",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "traffic",
+    "word": "traffic",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "train",
+    "word": "train",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "trains",
+    "word": "trains",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "transport",
+    "word": "transport",
+    "good_id": "a2f6fcf5-eafa-46f9-8efd-0a71f149e80e",
+    "good_meaning": "sự vận chuyển, phương tiện vận tải",
+    "good_type": "noun",
+    "good_pronunciation": "/ˈtrænspɔːrt/"
+  },
+  {
+    "word_key": "transportation",
+    "word": "transportation",
+    "good_id": "427fbec4-a4ff-435b-9e73-0c368073ad65",
+    "good_meaning": "phương tiện giao thông",
+    "good_type": "noun",
+    "good_pronunciation": "/ˌtrænspɔːˈteɪʃn/"
+  },
+  {
+    "word_key": "travel",
+    "word": "travel",
+    "good_id": "5b923694-2e4a-4ccd-8a4e-30609edf2a7f",
+    "good_meaning": "du lịch, đi lại",
+    "good_type": "verb",
+    "good_pronunciation": "/ˈtrævəl/"
+  },
+  {
+    "word_key": "types",
+    "word": "types",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "university",
+    "word": "university",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "used",
+    "word": "used",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "uses",
+    "word": "uses",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "usually",
+    "word": "usually",
+    "good_id": "40bb484c-0b06-4fe0-a79a-17e96a456f2c",
+    "good_meaning": "thường xuyên, thường thường",
+    "good_type": "adverb",
+    "good_pronunciation": "/ˈjuːʒuəli/"
+  },
+  {
+    "word_key": "utensils",
+    "word": "utensils",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "vegetables",
+    "word": "vegetables",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "vehicles",
+    "word": "vehicles",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "vertebrates",
+    "word": "vertebrates",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "vocabulary",
+    "word": "vocabulary",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "water",
+    "word": "water",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "wave",
+    "word": "wave",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "waves",
+    "word": "waves",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "ways",
+    "word": "ways",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "wear",
+    "word": "wear",
+    "good_id": "520e8eda-d3c8-4d21-a388-92a9b0ef8819",
+    "good_meaning": "mặc, đeo",
+    "good_type": "verb",
+    "good_pronunciation": "/wɛr/"
+  },
+  {
+    "word_key": "weather",
+    "word": "weather",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "weight",
+    "word": "weight",
+    "good_id": "99eac7f9-b926-437d-8b48-0dcdb626ed81",
+    "good_meaning": "cân nặng, trọng lượng",
+    "good_type": "noun",
+    "good_pronunciation": "/weɪt/"
+  },
+  {
+    "word_key": "well-being",
+    "word": "well-being",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "wilbur",
+    "word": "wilbur",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "wild",
+    "word": "wild",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "will",
+    "word": "will",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "wind",
+    "word": "wind",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "within",
+    "word": "within",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "without",
+    "word": "without",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "word",
+    "word": "word",
+    "good_id": "9eef578e-2961-4c70-80a6-ac3c0b1284da",
+    "good_meaning": "từ",
+    "good_type": "noun",
+    "good_pronunciation": "/wərd/"
+  },
+  {
+    "word_key": "words",
+    "word": "words",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "work",
+    "word": "work",
+    "good_id": "3dd7afbd-ef93-4bb1-b046-2f7eff0e644c",
+    "good_meaning": "làm việc",
+    "good_type": "verb",
+    "good_pronunciation": "/wɜːrk/"
+  },
+  {
+    "word_key": "world",
+    "word": "world",
+    "good_id": "47b73b85-92af-4b2d-aeb7-b9d57f558b0a",
+    "good_meaning": "thế giới",
+    "good_type": "noun",
+    "good_pronunciation": "/wɜːrld/"
+  },
+  {
+    "word_key": "worn",
+    "word": "worn",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "wright",
+    "word": "wright",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "writing",
+    "word": "writing",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "years",
+    "word": "years",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  },
+  {
+    "word_key": "yellowstone",
+    "word": "yellowstone",
+    "good_id": null,
+    "good_meaning": null,
+    "good_type": null,
+    "good_pronunciation": null
+  }
+]

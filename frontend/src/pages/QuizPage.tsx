@@ -1,24 +1,23 @@
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { BuddyAvatar } from "../components/BuddyAvatar";
 import { QuizPomodoroEntry } from "../components/buddy/QuizPomodoroEntry";
 import {
   clearActiveQuizPomodoroSession,
   readActiveQuizPomodoroSession,
   writeActiveQuizPomodoroSession,
 } from "../components/buddy/quizPomodoroBridge";
-import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { Card } from "../components/Card";
 import { QuizSpeechButton } from "../features/quiz/QuizSpeechButton";
 import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
-import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt } from "../services/quizzesApi";
+import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz } from "../services/types";
+
 
 export function QuizPage() {
   const { t } = useTranslation();
@@ -26,13 +25,40 @@ export function QuizPage() {
   const location = useLocation();
   const { mode } = useAuth();
   const { applyStatsSnapshot } = useUserStats();
-  const { activeBuddy } = useActiveBuddy();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
+  const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const quizSpeech = useQuizSpeech();
+  const [listeningPlaybackStatus, setListeningPlaybackStatus] = useState<"idle" | "speaking" | "paused">("idle");
+  const [listeningRate, setListeningRate] = useState(0.9);
+  const listeningAudioText = quiz?.passageAudioText || quiz?.passageContent || "";
+
+  // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
+  const [showLobby, setShowLobby] = useState(true);
+  const [selectedCefr, setSelectedCefr] = useState<"A1" | "A2" | "B1" | "B2">("A1");
+  const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
+  const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
+  const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
+
+  const [topics, setTopics] = useState<Array<{ id: string; name: string; description: string }>>([]);
+  const [selectedTopic, setSelectedTopic] = useState<string>("");
+  const [topicSearch, setTopicSearch] = useState("");
+
+  useEffect(() => {
+    if (mode === "guest") return;
+    getQuizTopics()
+      .then((data) => setTopics(data))
+      .catch((err) => console.error("Failed to load topics:", err));
+  }, [mode]);
+
+
+  function triggerBuddyAction(_action: string, _message?: string) {
+    // 3D companion is temporarily disabled on the quiz page.
+  }
+
 
   useEffect(() => {
     if (mode === "guest") return;
@@ -42,6 +68,7 @@ export function QuizPage() {
       setQuiz(storedSession.quiz);
       setSelectedAnswers(storedSession.selectedAnswers);
       setActiveQuestionIndex(storedSession.currentQuestionIndex);
+      setShowLobby(false);
       writeActiveQuizPomodoroSession({
         ...storedSession,
         isOnBreak: false,
@@ -50,22 +77,34 @@ export function QuizPage() {
       return;
     }
 
-    let cancelled = false;
-    generateQuiz({ count: 10, difficulty: "beginner", questionTypes: ["meaning", "reverse", "pronunciation", "type", "fill_blank"] })
-      .then((data) => {
-        if (cancelled) return;
-        setQuiz(data);
-        setSelectedAnswers({});
-        setActiveQuestionIndex(0);
-      })
-      .catch(() => {
-        if (!cancelled) setError(t("quiz.submitFailed"));
-      });
+    setShowLobby(true);
+  }, [mode]);
+
+  useEffect(() => {
+    if (showLobby || !quiz) return;
+    const timer = setTimeout(() => {
+      triggerBuddyAction("thinking", "Thử đoán nghĩa trước khi lật thẻ nhé.");
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [activeQuestionIndex, quiz, showLobby]);
+
+  useEffect(() => {
+    setIsCardFlipped(false);
+  }, [activeQuestionIndex]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setListeningPlaybackStatus("idle");
 
     return () => {
-      cancelled = true;
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
     };
-  }, [mode, t]);
+  }, [quiz?.id, listeningAudioText]);
+
 
   useEffect(() => {
     if (!quiz) return;
@@ -97,11 +136,107 @@ export function QuizPage() {
     return questions.length > 0 && questions.every((question) => selectedAnswers[question.id]);
   }, [quiz, selectedAnswers]);
 
+  const filteredTopics = useMemo(() => {
+    const keyword = topicSearch.trim().toLowerCase();
+    if (!keyword) return topics;
+    return topics.filter((topic) => {
+      const name = topic.name.toLowerCase();
+      const description = topic.description.toLowerCase();
+      return name.includes(keyword) || description.includes(keyword);
+    });
+  }, [topicSearch, topics]);
+
+  const selectedTopicInfo = useMemo(
+    () => topics.find((topic) => topic.id === selectedTopic) ?? null,
+    [selectedTopic, topics],
+  );
+
+  const questions = quiz?.questions ?? [];
+  const activeQuestion = questions[activeQuestionIndex] ?? null;
+  const activeQuestionText = activeQuestion?.questionText ?? activeQuestion?.question ?? "";
+  const activeFrontText = activeQuestion?.frontText ?? activeQuestionText;
+  const activeBackText = activeQuestion?.backText ?? activeQuestion?.options?.[0]?.text ?? "";
+  const isActiveVocabularyCard = activeQuestion?.type === "vocabulary_card" || Boolean(activeQuestion?.frontText && activeQuestion?.backText);
+  const answeredCount = questions.filter((question) => selectedAnswers[question.id]).length;
+  const progressPercentage = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
+  const activeSelectedOptionId = activeQuestion ? selectedAnswers[activeQuestion.id] : undefined;
+
+  function handlePlayListeningPassage() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !listeningAudioText.trim()) return;
+
+    if (listeningPlaybackStatus === "paused" && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setListeningPlaybackStatus("speaking");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(listeningAudioText);
+    utterance.lang = "en-US";
+    utterance.rate = listeningRate;
+    utterance.pitch = 1;
+    utterance.onend = () => setListeningPlaybackStatus("idle");
+    utterance.onerror = () => setListeningPlaybackStatus("idle");
+    setListeningPlaybackStatus("speaking");
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function handlePauseListeningPassage() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.pause();
+    setListeningPlaybackStatus("paused");
+  }
+
+  function handleStopListeningPassage() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    setListeningPlaybackStatus("idle");
+  }
+
+  async function handleStartQuiz() {
+    setError("");
+    setIsSubmitting(true);
+    handleStopListeningPassage();
+    try {
+      const data = await generateQuiz({
+        cefrLevel: selectedCefr,
+        mode: selectedMode,
+        topicId: selectedTopic || undefined,
+      });
+      setQuiz(data);
+      setSelectedAnswers({});
+      setActiveQuestionIndex(0);
+      setIsCardFlipped(false);
+      setShowLobby(false);
+      writeActiveQuizPomodoroSession({
+        currentQuestionIndex: 0,
+        isOnBreak: false,
+        quiz: data,
+        returnTo: "/quiz",
+        selectedAnswers: {},
+        updatedAt: new Date().toISOString(),
+      });
+      setTimeout(() => {
+        triggerBuddyAction("greeting", "Sẵn sàng rồi, mình học từ đầu tiên nhé.");
+      }, 500);
+    } catch (e) {
+      setError(t("quiz.submitFailed"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   async function loadFreshQuiz() {
-    const data = await generateQuiz({ count: 10, difficulty: "beginner", questionTypes: ["meaning", "reverse", "pronunciation", "type", "fill_blank"] });
+    handleStopListeningPassage();
+    const data = await generateQuiz({
+      cefrLevel: selectedCefr,
+      mode: selectedMode,
+      topicId: selectedTopic || undefined,
+    });
     setQuiz(data);
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
+    setIsCardFlipped(false);
     writeActiveQuizPomodoroSession({
       currentQuestionIndex: 0,
       isOnBreak: false,
@@ -110,7 +245,84 @@ export function QuizPage() {
       selectedAnswers: {},
       updatedAt: new Date().toISOString(),
     });
+    setTimeout(() => {
+      triggerBuddyAction("greeting", "Bộ thẻ mới đã sẵn sàng.");
+    }, 500);
   }
+
+  function handleSelectAnswer(questionId: string, optionId: string) {
+    setSelectedAnswers((current) => ({ ...current, [questionId]: optionId }));
+    const animations = ["clapping", "pose", "peace", "lookAround"];
+    const randomAnim = animations[Math.floor(Math.random() * animations.length)];
+    triggerBuddyAction(randomAnim, "Tốt lắm, mình qua câu tiếp theo.");
+    const nextIndex = activeQuestionIndex + 1;
+    if (nextIndex < questions.length) {
+      window.setTimeout(() => {
+        setActiveQuestionIndex(nextIndex);
+        setIsCardFlipped(false);
+      }, 650);
+    }
+  }
+
+  function handleFlipCard() {
+    if (isActiveVocabularyCard && activeQuestion) {
+      if (!isCardFlipped) {
+        const meaningOption = activeQuestion.options[0];
+        if (meaningOption && !selectedAnswers[activeQuestion.id]) {
+          setSelectedAnswers((current) => ({ ...current, [activeQuestion.id]: meaningOption.id }));
+        }
+        setIsCardFlipped(true);
+        triggerBuddyAction("surprised", "Đáp án đây. Nhìn kỹ nghĩa tiếng Việt nhé.");
+        return;
+      }
+    }
+    setIsCardFlipped((current) => !current);
+    triggerBuddyAction(isCardFlipped ? "lookAround" : "surprised", isCardFlipped ? "Quay lại mặt trước để tự nhớ lại." : "Đáp án đây. Nhìn kỹ nghĩa tiếng Việt nhé.");
+  }
+
+  function goToQuestion(nextIndex: number) {
+    const safeIndex = Math.max(0, Math.min(questions.length - 1, nextIndex));
+    if (safeIndex === activeQuestionIndex) return;
+    setActiveQuestionIndex(safeIndex);
+    const nextCardNumber = safeIndex + 1;
+    if (safeIndex > activeQuestionIndex && nextCardNumber % 5 === 0) {
+      triggerBuddyAction("clapping", `Bạn đã tới thẻ ${nextCardNumber}. Giữ nhịp tốt lắm.`);
+      return;
+    }
+    if (safeIndex === questions.length - 1 && safeIndex > activeQuestionIndex) {
+      triggerBuddyAction("peace", "Từ cuối rồi. Chốt lại thật chắc nhé.");
+      return;
+    }
+    triggerBuddyAction(
+      safeIndex > activeQuestionIndex ? "lookAround" : "thinking",
+      safeIndex > activeQuestionIndex ? "Từ mới nào. Đoán trước rồi hãy lật." : "Ôn lại từ này một chút nhé.",
+    );
+  }
+
+  function handleSubmitWithBuddy() {
+    triggerBuddyAction(allAnswered ? "jump" : "thinking", allAnswered ? "Hoàn thành bộ thẻ rồi, tuyệt!" : "Còn vài thẻ chưa xem kỹ đó.");
+    void handleSubmit();
+  }
+
+  function handleTypeAnswer(questionId: string, text: string, options: any[]) {
+    setTypedAnswers((current) => ({ ...current, [questionId]: text }));
+    
+    const entered = text.trim().toLowerCase();
+    const matched = options.find(
+      (opt) => (opt.text ?? opt.optionText ?? "").trim().toLowerCase() === entered
+    );
+    
+    setSelectedAnswers((current) => ({
+      ...current,
+      [questionId]: matched ? matched.id : "wrong-answer-id-" + text,
+    }));
+    
+    if (text.length % 3 === 0) {
+      triggerBuddyAction("thinking", "Mình đang theo dõi câu trả lời của bạn.");
+    }
+  }
+
+
 
   async function handleSubmit() {
     if (!quiz) return;
@@ -187,108 +399,861 @@ export function QuizPage() {
     return <Card className="p-6 text-center font-bold text-muted-foreground" data-onboarding="quiz-page">{t("quiz.guestMessage")}</Card>;
   }
 
-  if (!quiz) {
-    return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
-  }
-
-  return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_330px]">
-      <Card className="p-6 md:p-8" data-onboarding="quiz-page">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="soft-chip">{t("quiz.grammarMission")}</span>
-            <h1 className="mt-4 text-3xl font-black text-foreground">{quiz.title}</h1>
-            <p className="mt-2 text-muted-foreground">{t("quiz.topic")}: {quiz.topic}</p>
+  if (showLobby) {
+    return (
+      <div className="grid gap-6">
+        <Card className="p-6 md:p-8" data-onboarding="quiz-lobby">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
+            <div>
+              <span className="soft-chip">LUYỆN TẬP TIẾNG ANH</span>
+              <h1 className="mt-2 text-3xl font-black text-foreground">Hệ thống Trắc nghiệm Thông minh</h1>
+              <p className="mt-1 text-muted-foreground text-sm">
+                Tận dụng ngân hàng câu hỏi khổng lồ để cải thiện trình độ của bạn
+              </p>
+            </div>
+            <div className="primary-soft rounded-2xl px-4 py-3 text-right text-sm font-bold text-brand-700 dark:text-violet-200">
+              <Sparkles className="inline-block mr-1" size={16} />
+              Mục tiêu: Đạt tỷ lệ đúng &gt; 70%
+            </div>
           </div>
-          <div className="primary-soft rounded-2xl px-4 py-3 text-right text-sm font-bold text-brand-700 dark:text-violet-200">
-            <p>+{quiz.rewardXp} XP</p>
-            <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
-          </div>
-        </div>
 
-        <div className="mt-8 space-y-5">
-          {(quiz.questions ?? []).map((question, index) => {
-            const questionText = question.questionText ?? question.question ?? "";
-            const speechKey = `quiz-question-${question.id}`;
-            const isSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !questionText.trim();
+          <div className="mt-8 space-y-6">
+            {/* CEFR Level Selection */}
+            <div>
+              <label className="text-sm font-black uppercase tracking-wider text-muted-foreground block mb-3">
+                1. Chọn Trình độ (CEFR Level)
+              </label>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {(["A1", "A2", "B1", "B2"] as const).map((level) => {
+                  const isSelected = selectedCefr === level;
+                  return (
+                    <button
+                      key={level}
+                      onClick={() => setSelectedCefr(level)}
+                      type="button"
+                      className={`rounded-2xl border px-4 py-4 text-center font-black transition ${
+                        isSelected
+                          ? "border-primary bg-primary text-primary-foreground shadow-md"
+                          : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted"
+                      }`}
+                    >
+                      <p className="text-lg">{level}</p>
+                      <p className="text-[10px] opacity-70 font-semibold mt-0.5">
+                        {level === "A1" ? "Sơ cấp" : level === "A2" ? "Sơ trung" : level === "B1" ? "Trung cấp" : "Trung cao"}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-            return (
-              <div
-                className={`soft-panel rounded-[1.5rem] p-5 transition ${
-                  activeQuestionIndex === index ? "ring-2 ring-primary/35" : ""
-                }`}
-                key={question.id}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start gap-3">
-                      <h2 className="min-w-0 flex-1 text-lg font-black text-foreground">
-                        {t("quiz.question", { index: index + 1, text: questionText })}
-                      </h2>
-                      <QuizSpeechButton
-                        disabled={isSpeechDisabled}
-                        isSpeaking={quizSpeech.speakingKey === speechKey}
-                        onClick={() => {
-                          setActiveQuestionIndex(index);
-                          quizSpeech.speakQuestion({ key: speechKey, text: questionText });
-                        }}
-                        title={getQuizVoiceTitle(questionText)}
-                      />
-                    </div>
-                  </div>
+            {/* Mode Selection */}
+            <div>
+              <label className="text-sm font-black uppercase tracking-wider text-muted-foreground block mb-3">
+                2. Chọn Kỹ năng ôn luyện
+              </label>
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  { id: "vocabulary", title: "Từ vựng (Vocabulary)", desc: "Học flashcard từ vựng curated theo CEFR A1-B2 và chủ đề.", icon: BookOpen },
+                  { id: "reading", title: "Đọc hiểu (Reading)", desc: "Đọc passage theo CEFR và trả lời câu hỏi main idea, detail, inference, vocabulary.", icon: Layers },
+                  { id: "listening", title: "Nghe hiểu (Listening)", desc: "Nghe audio passage theo CEFR rồi trả lời câu hỏi main idea, detail, inference, purpose.", icon: Headphones },
+                ].map((m) => {
+                  const isSelected = selectedMode === m.id;
+                  const Icon = m.icon;
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => setSelectedMode(m.id as any)}
+                      type="button"
+                      className={`rounded-2xl border p-4 text-left transition flex flex-col justify-between h-[120px] ${
+                        isSelected
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                          : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className={`text-xs font-black uppercase tracking-wider ${isSelected ? "text-primary" : "text-slate-500"} flex items-center gap-1.5`}>
+                            <Icon size={14} />
+                            {m.id}
+                          </span>
+                          {isSelected && <CheckCircle2 className="text-primary" size={16} />}
+                        </div>
+                        <h3 className="mt-2 text-sm font-black text-foreground">{m.title}</h3>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {m.desc}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+            </div>
+
+            {/* Topic Selection */}
+            <div>
+              <label className="text-sm font-black uppercase tracking-wider text-muted-foreground block mb-3">
+                3. Chọn Chủ đề (Topic)
+              </label>
+              <div className="rounded-[1.35rem] border border-border/80 bg-card/70 p-3 shadow-sm">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    Chọn nhanh một chủ đề, hoặc để ngẫu nhiên nếu bạn muốn ôn tổng hợp.
+                  </p>
+                  <span className="soft-chip text-xs">
+                    {selectedTopicInfo ? selectedTopicInfo.name : "Ngẫu nhiên"}
+                  </span>
                 </div>
 
-                <div className="mt-4 grid gap-3">
-                  {question.options.map((option) => {
-                    const isSelected = selectedAnswers[question.id] === option.id;
+                <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
+                  <button
+                    aria-pressed={!selectedTopic}
+                    className={`flex min-h-[72px] items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+                      !selectedTopic
+                        ? "border-primary bg-primary text-primary-foreground shadow-md"
+                        : "border-border bg-card/90 text-foreground hover:border-primary/40 hover:bg-muted"
+                    }`}
+                    onClick={() => setSelectedTopic("")}
+                    type="button"
+                  >
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${!selectedTopic ? "bg-white/18" : "primary-soft text-primary"}`}>
+                      <Globe2 size={19} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-black">Tất cả chủ đề</span>
+                      <span className={`mt-1 block text-xs font-semibold leading-5 ${!selectedTopic ? "text-primary-foreground/78" : "text-muted-foreground"}`}>
+                        Hệ thống chọn ngẫu nhiên từ toàn bộ ngân hàng câu hỏi.
+                      </span>
+                    </span>
+                    {!selectedTopic && <CheckCircle2 className="ml-auto shrink-0" size={18} />}
+                  </button>
+
+                  <label className="relative block">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+                    <input
+                      className="h-full min-h-[48px] w-full rounded-2xl border border-border bg-background/80 px-10 py-3 text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+                      onChange={(event) => setTopicSearch(event.target.value)}
+                      placeholder="Tìm chủ đề..."
+                      type="search"
+                      value={topicSearch}
+                    />
+                  </label>
+                </div>
+
+                <div className="mt-3 grid max-h-[260px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {filteredTopics.map((topic) => {
+                    const isSelected = selectedTopic === topic.id;
                     return (
                       <button
-                        className={`rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                        aria-pressed={isSelected}
+                        className={`group flex min-h-[78px] items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition ${
                           isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground"
+                            ? "border-primary bg-primary/10 ring-1 ring-primary/20"
+                            : "border-border/75 bg-card/80 hover:border-primary/35 hover:bg-muted/70"
                         }`}
-                        key={option.id}
-                        onClick={() => {
-                          setActiveQuestionIndex(index);
-                          setSelectedAnswers((current) => ({ ...current, [question.id]: option.id }));
-                        }}
+                        key={topic.id}
+                        onClick={() => setSelectedTopic(topic.id)}
                         type="button"
                       >
-                        {option.text ?? option.optionText}
+                        <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                          isSelected ? "bg-primary text-primary-foreground" : "primary-soft text-primary"
+                        }`}>
+                          <FolderOpen size={17} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-black text-foreground">{topic.name}</span>
+                          <span className="mt-1 line-clamp-2 block text-xs font-semibold leading-5 text-muted-foreground">
+                            {topic.description}
+                          </span>
+                        </span>
+                        {isSelected && <CheckCircle2 className="mt-1 shrink-0 text-primary" size={17} />}
                       </button>
                     );
                   })}
                 </div>
+
+                {topics.length === 0 ? (
+                  <p className="mt-3 rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-3 text-sm font-semibold text-muted-foreground">
+                    Chưa tải được danh sách chủ đề. Bạn vẫn có thể bắt đầu với chế độ ngẫu nhiên.
+                  </p>
+                ) : filteredTopics.length === 0 ? (
+                  <p className="mt-3 rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-3 text-sm font-semibold text-muted-foreground">
+                    Không tìm thấy chủ đề phù hợp.
+                  </p>
+                ) : null}
+
+                <select
+                  value={selectedTopic}
+                  onChange={(e) => setSelectedTopic(e.target.value)}
+                  className="hidden"
+                >
+                  <option value="">🌍 Tất cả chủ đề (Ngẫu nhiên)</option>
+                  {topics.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      📂 {t.name} ({t.description})
+                    </option>
+                  ))}
+                </select>
+                <div className="hidden">
+                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                  </svg>
+                </div>
               </div>
-            );
-          })}
+            </div>
+
+          </div>
+
+          {error && <p className="mt-6 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p>}
+
+          <div className="mt-8 flex justify-end gap-3 border-t border-border/60 pt-6">
+            <button
+              onClick={() => void handleStartQuiz()}
+              disabled={isSubmitting}
+              className="primary-button font-black text-base px-8 py-3.5 rounded-2xl shadow-lg disabled:opacity-55"
+              type="button"
+            >
+              {isSubmitting ? "Đang tạo đề..." : "Bắt đầu làm bài"}
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </Card>
+
+      </div>
+    );
+  }
+
+  if (!quiz) {
+    return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
+  }
+
+  const isReadingMode = quiz.mode === "reading";
+  const isListeningMode = quiz.mode === "listening";
+  const isVocabMode = quiz.mode === "vocabulary" || !quiz.mode;
+  const activeSpeechKey = activeQuestion ? `quiz-question-${activeQuestion.id}` : "";
+  const isActiveSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !activeQuestionText.trim();
+
+  if (!activeQuestion) {
+    return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
+  }
+
+  if (isReadingMode || isListeningMode) {
+    return (
+      <div className="grid gap-6">
+        <Card className="border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
+          <div className="border-b border-border/60 px-6 py-5 md:px-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-black uppercase text-muted-foreground">
+                  {isListeningMode ? <Headphones size={14} /> : <BookOpen size={14} />}
+                  {isListeningMode ? "Listening Quiz" : "Reading Quiz"} · CEFR {quiz.difficulty}
+                </span>
+                <h1 className="mt-3 text-3xl font-black leading-tight text-foreground">{quiz.title}</h1>
+                <p className="mt-1 text-sm font-bold text-muted-foreground">
+                  {quiz.topic ?? (isListeningMode ? "Listening" : "Reading")} · {answeredCount}/{questions.length} câu đã trả lời
+                </p>
+              </div>
+              <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
+                <p>+{quiz.rewardXp} XP</p>
+                <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
+                <Layers size={15} />
+                Tiến độ
+              </div>
+              <div className="min-w-[180px] flex-1">
+                <div className="h-2 rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-gradient-to-r from-teal-500 to-primary" style={{ width: `${progressPercentage}%` }} />
+                </div>
+              </div>
+              <span className="text-xs font-black tabular-nums text-muted-foreground">{progressPercentage}%</span>
+            </div>
+          </div>
+
+          <section className="border-b border-border/60 bg-background/70 px-6 py-6 md:px-8">
+            <div className="mx-auto max-w-5xl">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span className="soft-chip">{isListeningMode ? "LISTENING PASSAGE" : "READING PASSAGE"}</span>
+                  <h2 className="mt-3 text-2xl font-black leading-tight text-foreground">{quiz.passageTitle}</h2>
+                </div>
+                <span className="rounded-full bg-muted px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
+                  {quiz.cefrLevel ?? quiz.difficulty}
+                </span>
+              </div>
+              {isListeningMode ? (
+                <div className="mt-5 rounded-2xl border border-border/70 bg-card/90 p-5 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                        <Headphones size={22} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-black uppercase tracking-[0.12em] text-muted-foreground">Audio only</p>
+                        <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                          Nghe đoạn audio rồi trả lời câu hỏi bên dưới. Transcript sẽ không hiện trong lúc làm bài.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        className="primary-button h-11 px-4 py-0"
+                        disabled={!listeningAudioText.trim()}
+                        onClick={handlePlayListeningPassage}
+                        type="button"
+                      >
+                        <Play size={17} />
+                        {listeningPlaybackStatus === "paused" ? "Tiếp tục" : "Nghe"}
+                      </button>
+                      <button
+                        className="secondary-button h-11 px-4 py-0"
+                        disabled={listeningPlaybackStatus !== "speaking"}
+                        onClick={handlePauseListeningPassage}
+                        type="button"
+                      >
+                        <Pause size={17} />
+                        Tạm dừng
+                      </button>
+                      <button
+                        className="secondary-button h-11 px-4 py-0"
+                        disabled={listeningPlaybackStatus === "idle"}
+                        onClick={handleStopListeningPassage}
+                        type="button"
+                      >
+                        <Square size={15} />
+                        Dừng
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
+                    <div className="rounded-2xl bg-muted/50 px-4 py-3">
+                      <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Trạng thái</p>
+                      <p className="mt-1 text-sm font-black text-foreground">
+                        {listeningPlaybackStatus === "speaking" ? "Đang phát audio" : listeningPlaybackStatus === "paused" ? "Đang tạm dừng" : "Sẵn sàng"}
+                      </p>
+                    </div>
+                    <label className="rounded-2xl bg-muted/50 px-4 py-3">
+                      <span className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Tốc độ {listeningRate.toFixed(2)}x</span>
+                      <input
+                        className="mt-3 w-full accent-primary"
+                        max="1.2"
+                        min="0.7"
+                        onChange={(event) => setListeningRate(Number(event.target.value))}
+                        step="0.05"
+                        type="range"
+                        value={listeningRate}
+                      />
+                    </label>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-5 whitespace-pre-line rounded-2xl border border-border/70 bg-card/90 px-5 py-4 text-base font-semibold leading-8 text-foreground shadow-sm">
+                  {quiz.passageContent}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="px-6 py-6 md:px-8">
+            <div className="mx-auto max-w-5xl space-y-4">
+              {(quiz.questions ?? []).map((question, index) => {
+                const questionText = question.questionText ?? question.question ?? "";
+                const selectedOptionId = selectedAnswers[question.id];
+
+                return (
+                  <div
+                    className={`rounded-2xl border p-5 transition ${
+                      activeQuestionIndex === index ? "border-primary/45 bg-primary/5 ring-1 ring-primary/15" : "border-border/75 bg-background/80"
+                    }`}
+                    key={question.id}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-muted text-sm font-black text-muted-foreground">
+                        {index + 1}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start gap-3">
+                          <h3 className="min-w-0 flex-1 text-base font-black leading-7 text-foreground">{questionText}</h3>
+                        </div>
+
+                        <div className="mt-4 grid gap-2.5">
+                          {question.options.map((option) => {
+                            const isSelected = selectedOptionId === option.id;
+                            return (
+                              <button
+                                className={`rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                                  isSelected
+                                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                                    : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted"
+                                }`}
+                                key={option.id}
+                                onClick={() => {
+                                  setActiveQuestionIndex(index);
+                                  handleSelectAnswer(question.id, option.id);
+                                }}
+                                type="button"
+                              >
+                                {option.text ?? option.optionText}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {error ? <p className="mx-auto mt-5 max-w-5xl rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
+
+            <div className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/80 px-4 py-3 shadow-sm">
+              <p className="text-sm font-black text-muted-foreground">
+                {answeredCount}/{questions.length} câu đã trả lời
+              </p>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <button
+                  onClick={() => {
+                    setShowLobby(true);
+                    setQuiz(null);
+                    clearActiveQuizPomodoroSession();
+                  }}
+                  className="secondary-button h-12 px-5 py-0"
+                  type="button"
+                >
+                  Về sảnh
+                </button>
+                <button
+                  className="primary-button h-12 px-6 py-0 disabled:opacity-55"
+                  data-onboarding="quiz-action"
+                  disabled={!allAnswered || isSubmitting}
+                  onClick={handleSubmitWithBuddy}
+                  type="button"
+                >
+                  {isSubmitting ? t("quiz.submitting") : t("quiz.submit")}
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            </div>
+          </section>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`grid gap-5 ${isReadingMode ? "xl:grid-cols-[minmax(0,1fr)_430px]" : "xl:grid-cols-[minmax(0,1fr)_310px]"}`}>
+      <Card className="min-h-[calc(100vh-9rem)] overflow-hidden border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
+        <div className="flex h-full min-h-[620px] flex-col">
+          <div className="border-b border-border/60 px-6 py-5 md:px-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-black uppercase text-muted-foreground">
+                  <BookOpen size={14} />
+                  {isReadingMode ? "Reading Cards" : isListeningMode ? "Listening Cards" : "Vocabulary Cards"} · CEFR {quiz.difficulty}
+                </span>
+                <h1 className="mt-3 text-3xl font-black leading-tight text-foreground">{quiz.title}</h1>
+                <p className="mt-1 text-sm font-bold text-muted-foreground">
+                  {quiz.topic ?? "Vocabulary"} · Thẻ {activeQuestionIndex + 1}/{questions.length}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
+                <p>+{quiz.rewardXp} XP</p>
+                <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
+                <Layers size={15} />
+                Đã xem {answeredCount}/{questions.length}
+              </div>
+              <div className="min-w-[180px] flex-1">
+                <div className="h-2 rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-gradient-to-r from-teal-500 to-primary" style={{ width: `${progressPercentage}%` }} />
+                </div>
+              </div>
+              <span className="text-xs font-black tabular-nums text-muted-foreground">{progressPercentage}%</span>
+            </div>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-center px-5 py-6 md:px-8">
+          <div className="mx-auto w-full max-w-4xl [perspective:1400px]">
+            <div
+              className="relative min-h-[420px] transition-transform duration-500 [transform-style:preserve-3d]"
+              style={{ transform: isCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
+            >
+              <section
+                className="absolute inset-0 flex cursor-pointer flex-col rounded-[2rem] border border-border/80 bg-background p-6 shadow-[0_28px_90px_rgba(15,23,42,0.10)] transition hover:border-primary/30 [backface-visibility:hidden] md:p-8"
+                onClick={handleFlipCard}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleFlipCard();
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-black uppercase text-muted-foreground">Mặt trước</span>
+                    <span onClick={(event) => event.stopPropagation()}>
+                      <QuizSpeechButton
+                        disabled={isActiveSpeechDisabled}
+                        isSpeaking={quizSpeech.speakingKey === activeSpeechKey}
+                        onClick={() => {
+                          triggerBuddyAction("thinking");
+                          quizSpeech.speakQuestion({ key: activeSpeechKey, text: activeQuestionText });
+                        }}
+                        title={getQuizVoiceTitle(activeQuestionText)}
+                      />
+                    </span>
+                  </div>
+                  <div className="flex min-h-[285px] flex-col items-center justify-center text-center">
+                    <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
+                      Thẻ {activeQuestionIndex + 1}
+                    </p>
+                    <h2 className={`mt-5 max-w-4xl font-black leading-tight text-foreground ${isReadingMode ? "text-2xl md:text-3xl" : "text-5xl md:text-6xl"}`}>
+                      {activeFrontText}
+                    </h2>
+                    <p className="mt-6 max-w-2xl text-sm font-bold leading-6 text-muted-foreground">
+                      {isReadingMode ? "Đọc passage bên cạnh, sau đó lật thẻ để chọn đáp án." : "Chạm vào thẻ để xem nghĩa tiếng Việt."}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="hidden">
+                  <button className="secondary-button" onClick={() => goToQuestion(activeQuestionIndex - 1)} disabled={activeQuestionIndex === 0} type="button">
+                    <ChevronLeft size={18} />
+                    Câu trước
+                  </button>
+                  <button className="primary-button px-7" onClick={handleFlipCard} type="button">
+                    <RotateCcw size={18} />
+                    Lật thẻ
+                  </button>
+                  <button className="secondary-button" onClick={() => goToQuestion(activeQuestionIndex + 1)} disabled={activeQuestionIndex >= questions.length - 1} type="button">
+                    Câu sau
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+              </section>
+
+              <section
+                className="absolute inset-0 flex cursor-pointer flex-col rounded-[2rem] border border-primary/20 bg-background p-6 shadow-[0_28px_90px_rgba(15,23,42,0.10)] transition hover:border-primary/35 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-8"
+                onClick={handleFlipCard}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleFlipCard();
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+              >
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-black uppercase text-primary">Mặt sau</span>
+                      <p className="mt-3 text-sm font-black text-muted-foreground">{isActiveVocabularyCard ? "Nghĩa tiếng Việt" : "Chọn đáp án đúng"}</p>
+                    </div>
+                    {activeSelectedOptionId ? (
+                      <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-2 text-xs font-black text-emerald-700">
+                        <BadgeCheck size={15} />
+                        Đã chọn
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {isActiveVocabularyCard ? (
+                    <div className="flex min-h-[280px] flex-col items-center justify-center text-center">
+                      {activeQuestion.partOfSpeech ? (
+                        <p className="rounded-full bg-muted px-3 py-1 text-sm font-black text-muted-foreground">{activeQuestion.partOfSpeech}</p>
+                      ) : null}
+                      <h2 className="mt-5 max-w-3xl text-5xl font-black leading-tight text-foreground md:text-6xl">
+                        {activeBackText}
+                      </h2>
+                      {activeQuestion.example ? (
+                        <p className="mt-7 max-w-2xl rounded-2xl bg-muted/60 px-5 py-3 text-sm font-semibold italic leading-6 text-muted-foreground">
+                          {activeQuestion.example}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <div className="mt-7 grid gap-3">
+                      {activeQuestion.options.map((option) => {
+                        const isSelected = activeSelectedOptionId === option.id;
+                        return (
+                          <button
+                            className={`rounded-2xl border px-5 py-4 text-left text-sm font-black transition ${
+                              isSelected
+                                ? "border-primary bg-primary text-primary-foreground shadow-lift"
+                                : "border-border bg-background/70 text-foreground hover:border-primary/40 hover:bg-muted"
+                            }`}
+                            key={option.id}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              handleSelectAnswer(activeQuestion.id, option.id);
+                            }}
+                            type="button"
+                          >
+                            {option.text ?? option.optionText}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="hidden">
+                  <button className="secondary-button" onClick={handleFlipCard} type="button">
+                    <RotateCcw size={18} />
+                    Xem lại câu hỏi
+                  </button>
+                  <div className="flex flex-wrap justify-end gap-3">
+                    <button className="secondary-button" onClick={() => goToQuestion(activeQuestionIndex - 1)} disabled={activeQuestionIndex === 0} type="button">
+                      <ChevronLeft size={18} />
+                      Trước
+                    </button>
+                    <button className="primary-button" onClick={() => goToQuestion(activeQuestionIndex + 1)} disabled={activeQuestionIndex >= questions.length - 1} type="button">
+                      Tiếp
+                      <ChevronRight size={18} />
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center justify-center gap-5">
+            <button
+              aria-label="Câu trước"
+              className="grid h-14 w-24 place-items-center rounded-full bg-muted/70 text-muted-foreground shadow-sm transition hover:-translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0"
+              disabled={activeQuestionIndex === 0}
+              onClick={() => goToQuestion(activeQuestionIndex - 1)}
+              type="button"
+            >
+              <ChevronLeft size={28} strokeWidth={2.2} />
+            </button>
+            <div className="min-w-[88px] rounded-full bg-background px-3 py-3 text-center text-2xl font-black tabular-nums text-slate-500 shadow-sm ring-1 ring-border/70">
+              {activeQuestionIndex + 1} / {questions.length}
+            </div>
+            <button
+              aria-label="Câu tiếp theo"
+              className="grid h-14 w-24 place-items-center rounded-full bg-muted/70 text-slate-600 shadow-sm transition hover:translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0"
+              disabled={activeQuestionIndex >= questions.length - 1}
+              onClick={() => goToQuestion(activeQuestionIndex + 1)}
+              type="button"
+            >
+              <ChevronRight size={28} strokeWidth={2.2} />
+            </button>
+          </div>
+
+          {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
+
+          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-border/60 pt-5">
+            <button
+              onClick={() => {
+                setShowLobby(true);
+                setQuiz(null);
+                clearActiveQuizPomodoroSession();
+              }}
+              className="secondary-button"
+              type="button"
+            >
+              Về sảnh
+            </button>
+            <button
+              className="primary-button disabled:opacity-55"
+              data-onboarding="quiz-action"
+              disabled={!allAnswered || isSubmitting}
+              onClick={handleSubmitWithBuddy}
+              type="button"
+            >
+              {isSubmitting ? t("quiz.submitting") : t("quiz.submit")}
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+        </div>
+      </Card>
+
+      <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
+        {isReadingMode && quiz.passageContent ? (
+          <Card className="max-h-[calc(100vh-8rem)] overflow-hidden p-0">
+            <div className="border-b border-border/60 p-5">
+              <span className="soft-chip">READING PASSAGE</span>
+              <h2 className="mt-3 text-xl font-black leading-tight text-foreground">{quiz.passageTitle}</h2>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                CEFR {quiz.difficulty} - {quiz.topic}
+              </p>
+            </div>
+            <div className="max-h-[calc(100vh-18rem)] overflow-y-auto whitespace-pre-line p-5 text-sm font-semibold leading-7 text-muted-foreground">
+              {quiz.passageContent}
+            </div>
+          </Card>
+        ) : null}
+        <Card className="p-6">
+          <QuizVoiceSettings
+            isSupported={quizSpeech.isSupported}
+            settings={quizSpeech.settings}
+            updateSettings={quizSpeech.updateSettings}
+          />
+        </Card>
+      </aside>
+    </div>
+  );
+
+  /*
+  return (
+    <div className={`grid gap-6 ${isReadingMode ? "xl:grid-cols-[1.2fr_1fr_330px]" : "xl:grid-cols-[1fr_330px]"}`}>
+      {isReadingMode && quiz.passageContent && (
+        <Card className="p-6 md:p-8 overflow-y-auto max-h-[75vh] border border-border/80 flex flex-col">
+          <span className="soft-chip self-start mb-4">BÀI ĐỌC HIỂU (READING)</span>
+          <h2 className="text-2xl font-black text-foreground mb-4 leading-tight">{quiz.passageTitle}</h2>
+          <div className="prose dark:prose-invert max-w-none text-base leading-relaxed text-muted-foreground font-medium space-y-4 whitespace-pre-line overflow-y-auto pr-2">
+            {quiz.passageContent}
+          </div>
+        </Card>
+      )}
+
+      <Card className="p-6 md:p-8 flex flex-col justify-between" data-onboarding="quiz-page">
+        <div>
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border/60 pb-5">
+            <div>
+              <span className="soft-chip uppercase">
+                {isReadingMode ? "Kỹ năng Đọc" : isListeningMode ? "Kỹ năng Nghe" : "Từ vựng"} - CEFR {quiz.difficulty}
+              </span>
+              <h1 className="mt-3 text-2xl font-black text-foreground">{quiz.title}</h1>
+              <p className="mt-1 text-muted-foreground text-sm">{t("quiz.topic")}: {quiz.topic}</p>
+            </div>
+            <div className="primary-soft rounded-2xl px-4 py-3 text-right text-sm font-bold text-brand-700 dark:text-violet-200">
+              <p>+{quiz.rewardXp} XP</p>
+              <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+            </div>
+          </div>
+
+          <div className="mt-6 space-y-5 overflow-y-auto max-h-[50vh] pr-2">
+            {(quiz.questions ?? []).map((question, index) => {
+              const questionText = question.questionText ?? question.question ?? "";
+              const speechKey = `quiz-question-${question.id}`;
+              const isSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !questionText.trim();
+              const hasAnswered = Boolean(selectedAnswers[question.id]);
+
+              return (
+                <div
+                  className={`soft-panel rounded-[1.5rem] p-5 transition ${
+                    activeQuestionIndex === index ? "ring-2 ring-primary/35" : ""
+                  }`}
+                  key={question.id}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start gap-3">
+                        {isListeningMode && !hasAnswered ? (
+                          <div className="flex items-center gap-2 py-2 px-4 bg-amber-500/10 border border-dashed border-amber-500/30 rounded-xl">
+                            <span className="animate-pulse text-amber-600 dark:text-amber-400 text-sm font-black flex items-center gap-1.5">
+                              <Headphones size={15} />
+                              Hãy click nút loa để nghe câu hỏi!
+                            </span>
+                          </div>
+                        ) : (
+                          <h2 className="min-w-0 flex-1 text-base font-black text-foreground leading-relaxed">
+                            {t("quiz.question", { index: index + 1, text: questionText })}
+                          </h2>
+                        )}
+                        <QuizSpeechButton
+                          disabled={isSpeechDisabled}
+                          isSpeaking={quizSpeech.speakingKey === speechKey}
+                          onClick={() => {
+                            setActiveQuestionIndex(index);
+                            quizSpeech.speakQuestion({ key: speechKey, text: questionText });
+                          }}
+                          title={getQuizVoiceTitle(questionText)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid gap-2.5">
+                    {question.options.map((option) => {
+                      const isSelected = selectedAnswers[question.id] === option.id;
+                      return (
+                        <button
+                          className={`rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                              : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground"
+                          }`}
+                          key={option.id}
+                          onClick={() => {
+                            setActiveQuestionIndex(index);
+                            handleSelectAnswer(question.id, option.id);
+                          }}
+                          type="button"
+                        >
+                          {option.text ?? option.optionText}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
+        <div>
+          {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
 
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <Link className="secondary-button" to="/dashboard">
-            {t("common.back")}
-          </Link>
-          <button
-            className="primary-button disabled:opacity-55"
-            data-onboarding="quiz-action"
-            disabled={!allAnswered || isSubmitting}
-            onClick={() => void handleSubmit()}
-            type="button"
-          >
-            {isSubmitting ? t("quiz.submitting") : t("quiz.submit")}
-            <ArrowRight size={18} />
-          </button>
+          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-border/60 pt-4">
+            <button
+              onClick={() => {
+                setShowLobby(true);
+                setQuiz(null);
+                clearActiveQuizPomodoroSession();
+              }}
+              className="secondary-button"
+              type="button"
+            >
+              Về sảnh
+            </button>
+            <button
+              className="primary-button disabled:opacity-55"
+              data-onboarding="quiz-action"
+              disabled={!allAnswered || isSubmitting}
+              onClick={() => void handleSubmit()}
+              type="button"
+            >
+              {isSubmitting ? t("quiz.submitting") : t("quiz.submit")}
+              <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
       </Card>
 
       <aside className="space-y-6">
-        <Card className="p-6 text-center">
-          <BuddyAvatar className="mx-auto" emoji={activeBuddy.emoji} fallbackImage={activeBuddy.fallbackImage} gradient={activeBuddy.gradient} size="lg" variant={activeBuddy.id as any} />
-          <h2 className="mt-4 text-xl font-black text-foreground">{activeBuddy.name}</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">{activeBuddy.personality}</p>
+        <Card className="p-0 overflow-hidden relative h-[320px] rounded-3xl border border-border shadow-md">
+          <BuddyScene
+            actionNonce={buddyActionNonce}
+            buddy={activeBuddy}
+            className="h-full w-full"
+            currentAction={buddyAction}
+            equippedModel={carlottaModel}
+            modelId="carlotta-vrm"
+            onActionFinished={handleBuddyActionFinished}
+            onReady={() => {}}
+            onStateChange={() => {}}
+            vrmUrl="/vrm-models/Carlotta.vrm"
+          />
+          <div className="absolute bottom-4 left-0 right-0 text-center pointer-events-none">
+            <h2 className="text-lg font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Carlotta</h2>
+            <p className="text-xs text-violet-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] font-semibold">Đồng hành ôn luyện 3D</p>
+          </div>
         </Card>
 
         <Card className="p-6">
@@ -318,4 +1283,6 @@ export function QuizPage() {
       </aside>
     </div>
   );
+  */
 }
+
