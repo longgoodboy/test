@@ -12,7 +12,7 @@ import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { Card, GradientCard } from "../components/Card";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { localizeMissionText } from "../i18n/contentLocalization";
-import { getDashboard } from "../services/dashboardApi";
+import { getCachedDashboard, getDashboard } from "../services/dashboardApi";
 import type { DashboardData, Mission } from "../services/types";
 
 export function DashboardPage() {
@@ -22,8 +22,8 @@ export function DashboardPage() {
   const { stats } = useUserStats();
   const navigate = useNavigate();
   const { activeBuddy } = useActiveBuddy();
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [isLoading, setIsLoading] = useState(mode !== "guest");
+  const [dashboard, setDashboard] = useState<DashboardData | null>(() => (mode === "guest" ? null : getCachedDashboard()));
+  const [isLoading, setIsLoading] = useState(mode !== "guest" && !getCachedDashboard());
   const [showGuestBuddyPrompt, setShowGuestBuddyPrompt] = useState(false);
 
   const loopSteps = useMemo(
@@ -68,6 +68,9 @@ export function DashboardPage() {
     }
 
     let cancelled = false;
+    if (!dashboard) {
+      setIsLoading(true);
+    }
     getDashboard()
       .then((data) => {
         if (!cancelled) setDashboard(data);
@@ -89,6 +92,20 @@ export function DashboardPage() {
   };
   const dailyQuests: Mission[] = dashboard?.dailyQuests ?? [];
   const displayedBuddy = dashboard?.currentBuddy ?? activeBuddy;
+
+  function localizeMissionTitle(mission: Mission) {
+    if (mission.titleKey) {
+      return t(mission.titleKey, { defaultValue: localizeMissionText(mission.title, i18n.language) });
+    }
+    return localizeMissionText(mission.title, i18n.language);
+  }
+
+  function localizeMissionDescription(mission: Mission) {
+    if (mission.descriptionKey) {
+      return t(mission.descriptionKey, { defaultValue: localizeMissionText(mission.description, i18n.language) });
+    }
+    return localizeMissionText(mission.description, i18n.language);
+  }
 
   if (isLoading) {
     return <Card className="p-6 text-center font-black text-foreground">{t("dashboard.loading")}</Card>;
@@ -198,12 +215,12 @@ export function DashboardPage() {
           </div>
           <div className="mt-5 space-y-4">
             {dailyQuests.map((quest) => (
-              <QuestCard
+            <QuestCard
                 {...quest}
-                description={localizeMissionText(quest.description, i18n.language)}
+                description={localizeMissionDescription(quest)}
                 icon={ClipboardList}
                 key={quest.id}
-                title={localizeMissionText(quest.title, i18n.language)}
+                title={localizeMissionTitle(quest)}
               />
             ))}
           </div>

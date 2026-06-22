@@ -8,6 +8,7 @@ import type { ApiUser } from "../../services/types";
 import { USER_STATS_UPDATED_EVENT } from "../../services/userStatsEvents";
 
 const USER_STATS_CACHE_KEY = "study-buddy-user-stats-cache";
+const USER_STATS_REFRESH_COOLDOWN_MS = 15000;
 
 type LevelUpState = {
   level: number;
@@ -113,6 +114,8 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [levelUpState, setLevelUpState] = useState<LevelUpState | null>(null);
   const previousLevelRef = useRef<number | null>(stats?.level ?? null);
+  const lastFetchedAtRef = useRef(0);
+  const inFlightRefreshRef = useRef<Promise<ApiUser | null> | null>(null);
 
   function applyStatsSnapshot(nextStats: UserStatsSnapshot | null, options?: { levelUp?: LevelUpState | null }) {
     if (!nextStats) return;
@@ -149,34 +152,50 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
       return null;
     }
 
+    const isManual = options?.trigger === "manual";
+    const hasFreshStats = stats && Date.now() - lastFetchedAtRef.current < USER_STATS_REFRESH_COOLDOWN_MS;
+    if (!isManual && hasFreshStats) {
+      return stats;
+    }
+    if (inFlightRefreshRef.current) {
+      return inFlightRefreshRef.current;
+    }
+
     if (!options?.silent) {
       setIsLoading(true);
     }
 
-    try {
-      const response = await apiClient.get<ApiUser>("/users/me/stats");
-      const nextStats = response.data;
-      const previousLevel = previousLevelRef.current;
-      const nextLevel = nextStats.level ?? 0;
+    const request = (async () => {
+      try {
+        const response = await apiClient.get<ApiUser>("/users/me/stats");
+        const nextStats = response.data;
+        const previousLevel = previousLevelRef.current;
+        const nextLevel = nextStats.level ?? 0;
 
-      applyStatsSnapshot(nextStats);
+        applyStatsSnapshot(nextStats);
+        lastFetchedAtRef.current = Date.now();
 
-      if (options?.trigger === "event" && previousLevel !== null && nextLevel > previousLevel) {
-        setLevelUpState({
-          level: nextLevel,
-          nextLevelXp: nextStats.nextLevelXp ?? 0,
-          xp: nextStats.xp ?? 0,
-        });
+        if (options?.trigger === "event" && previousLevel !== null && nextLevel > previousLevel) {
+          setLevelUpState({
+            level: nextLevel,
+            nextLevelXp: nextStats.nextLevelXp ?? 0,
+            xp: nextStats.xp ?? 0,
+          });
+        }
+
+        return nextStats;
+      } catch {
+        return null;
+      } finally {
+        inFlightRefreshRef.current = null;
+        if (!options?.silent) {
+          setIsLoading(false);
+        }
       }
+    })();
 
-      return nextStats;
-    } catch {
-      return null;
-    } finally {
-      if (!options?.silent) {
-        setIsLoading(false);
-      }
-    }
+    inFlightRefreshRef.current = request;
+    return request;
   }
 
   useEffect(() => {

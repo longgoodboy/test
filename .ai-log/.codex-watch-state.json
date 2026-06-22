@@ -1,0 +1,2563 @@
+{
+  "files": {
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\02\\rollout-2026-06-02T14-50-28-019e8750-02cb-7243-93d3-bb15cc7bd377.jsonl": {
+      "offset": 1320797,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e8750-02cb-7243-93d3-bb15cc7bd377",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\03\\rollout-2026-06-03T16-20-17-019e8cc8-9973-7363-adc6-8b96c5a34408.jsonl": {
+      "offset": 1192050,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e8cc8-9973-7363-adc6-8b96c5a34408",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T11-55-36-019e90fc-916c-7662-b070-105a86f0fe78.jsonl": {
+      "offset": 53809,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e90fc-916c-7662-b070-105a86f0fe78",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T13-28-22-019e9151-921c-7861-af9c-de96a0cbd6aa.jsonl": {
+      "offset": 146088,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9151-921c-7861-af9c-de96a0cbd6aa",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T14-45-13-019e9197-ec26-7ab2-812c-afbf4bb5920a.jsonl": {
+      "offset": 63376715,
+      "turns": {
+        "019e919e-9ecf-7181-96ae-007f832dff63": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91a0-d00e-7b23-a31b-e1093cb443fd": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91a1-4cad-7972-87ef-448b790322ee": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91a6-3a6f-7be2-9782-ecb5db1bd554": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91a6-be04-7b70-9618-bfab0af369b9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91a8-bd79-7c63-8e65-fada4e47565e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91ad-c719-79e0-855a-0402e9edcdbb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91b1-c674-79c2-9278-d799ea1ae054": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91b4-f681-7b50-9ff2-49c4a80f2d01": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91bd-36d9-7f22-9f83-d97baad3344d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e9333-1fae-7862-ba2b-a93d2ec354f4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e934c-e9e0-7620-a25a-98909077601d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9360-d3e7-7603-96ff-6305734f80e6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9370-da0a-7170-9827-1800ca3561f7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9376-47bc-7f21-bc32-2c8a8bca1f6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e937a-89f8-7e12-a517-c73825f0c633": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e937e-f279-78c2-bf1a-0b67171a89d7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9583-f7aa-7a21-8ae8-759ec74967fc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9587-b64c-7261-a010-4830c70c9779": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e958a-fe48-7b42-91dd-85c6c0bb0f2c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e958e-9a21-7f53-97b9-14cdb35cb1e9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9596-f303-7262-8ff4-7d24ee538d7d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e95a2-78ee-73a1-851b-6f78d9f1167c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e95ac-37ff-7a92-8ec3-65897f30590b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e95c0-3914-78b3-b0d5-73ef7e95a06b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019e95c0-3914-78b3-b0d5-73ef7e95a06b",
+      "session_id": "019e9197-ec26-7ab2-812c-afbf4bb5920a",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T15-27-48-019e91be-ea5d-7521-b4ec-d06846b5809f.jsonl": {
+      "offset": 213295,
+      "turns": {
+        "019e91c0-0742-7083-bc81-4b5931fe6ada": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e91c2-fa82-71b3-9371-88c2901e97e8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        }
+      },
+      "last_turn_id": "019e91c2-fa82-71b3-9371-88c2901e97e8",
+      "session_id": "019e91be-ea5d-7521-b4ec-d06846b5809f",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T15-36-15-019e91c6-a6c5-70c2-9f71-5d9b7a3f001b.jsonl": {
+      "offset": 163008,
+      "turns": {
+        "019e91c7-42e3-7d13-a80c-7affdff932b8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        }
+      },
+      "last_turn_id": "019e91c7-42e3-7d13-a80c-7affdff932b8",
+      "session_id": "019e91c6-a6c5-70c2-9f71-5d9b7a3f001b",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T22-06-02-019e932b-8277-7770-9706-5ce1d4b71563.jsonl": {
+      "offset": 14947784,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e932b-8277-7770-9706-5ce1d4b71563",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T22-51-21-019e9354-eae6-7133-8963-963cb23b0736.jsonl": {
+      "offset": 107754,
+      "turns": {
+        "019e9354-fead-7ec3-8d94-3335aa01f723": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019e9355-dd9e-7ee3-a74e-1110c7ca91a6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019e9356-bfbe-7800-a9d3-de9e612dba6d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019e9356-bfbe-7800-a9d3-de9e612dba6d",
+      "session_id": "019e9354-eae6-7133-8963-963cb23b0736",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T09-16-40-019e9591-695b-7c33-bb99-aaf9a48f96e1.jsonl": {
+      "offset": 101535,
+      "turns": {
+        "019e9591-7d2b-79e3-be40-43b8c24f49b2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019e9591-7d2b-79e3-be40-43b8c24f49b2",
+      "session_id": "019e9591-695b-7c33-bb99-aaf9a48f96e1",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T09-47-23-019e95ad-8721-7331-9eca-64779226d8da.jsonl": {
+      "offset": 113335,
+      "turns": {
+        "019e95ad-9af9-7ea3-8e2d-70be23028aad": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019e95ad-9af9-7ea3-8e2d-70be23028aad",
+      "session_id": "019e95ad-8721-7331-9eca-64779226d8da",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T14-34-11-019e96b4-30f5-7fa2-b837-6fa36c512172.jsonl": {
+      "offset": 5763414,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e96b4-30f5-7fa2-b837-6fa36c512172",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T20-16-14-019e97ed-437b-7431-beb9-abf0787e7712.jsonl": {
+      "offset": 4251085,
+      "turns": {
+        "019e97ee-3088-7e91-a1bc-cdb73260fdfa": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e97ee-9550-7fd0-8439-333a36c421f6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e97fb-63fb-7f93-b5bd-91d018569fb9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9805-fa8d-7e33-aff0-6206aba7bba3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e980d-62f8-7850-9756-f494685fa2a2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019e9814-e5a0-7121-8ecf-81cb386902c4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019e9821-8d2f-76a2-ae57-eb6528d0fc45": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e9831-157f-72e2-a4bd-9792b4caf6fb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9840-af62-7121-a05e-4a96bd238dae": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e984e-fe3e-7b03-b47f-ffe22af9fcb6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9851-974a-7d62-a3bc-314445778ab4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9853-c502-7cf3-bff2-6a6d1e70b63e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019e9861-f174-76f3-b85b-fdab4f352b7e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019e9861-f174-76f3-b85b-fdab4f352b7e",
+      "session_id": "019e97ed-437b-7431-beb9-abf0787e7712",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T09-48-22-019e9ffb-28cb-7d70-b965-90a11701cd30.jsonl": {
+      "offset": 10777517,
+      "turns": {
+        "019e9ffb-9cfe-7292-8236-caae8a6c49a2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019e9ffb-f55d-7182-923a-1f98731cd6e5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea006-af26-7062-a2a4-79611ecd6e82": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea010-e8b8-7e33-acb3-2bf431194ddb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea014-951a-7f52-b309-e894f5bd83c9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea017-cff9-77d3-9055-f24e32dc0e1f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea01e-eef1-7fd0-b1e0-db8ec4cc09f8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea027-50fe-7052-a01e-9f9b5fb5d851": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea029-1d50-7b02-8434-a7274d46f9f6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea02c-cc94-7ea1-ba70-5b57ddbcafef": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea034-1bcf-7833-b38e-c8088539928d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea034-ef34-75c1-b94b-84993b52eba1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea03c-1a82-7a70-8a15-4b8c217d4cb8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea040-6dd6-7f92-acd5-6ab3a8fdbed6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea04c-c5a5-7b83-a75e-077f766cf14d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea057-a924-74a0-b655-2e8320aacb46": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea05c-597a-7941-a024-55a0b26ef10f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea067-a4b6-74f3-9205-a0d161222b01": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea080-1b5f-7363-9676-4952d7831f62": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea08a-6684-7ec3-8517-01b04e714871": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea08e-0d10-7862-bae8-c6bc56ddbbc9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea09b-b8fb-7370-b333-6eaae45a3add": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea0ab-f0fa-7150-aa61-8368d250f67a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea0b3-01d0-7183-9b28-7480bfbcb653": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ea0b3-01d0-7183-9b28-7480bfbcb653",
+      "session_id": "019e9ffb-28cb-7d70-b965-90a11701cd30",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T13-24-34-019ea0c1-15b6-7143-a5ca-059d9bdc85d9.jsonl": {
+      "offset": 12216511,
+      "turns": {
+        "019ea0c1-3106-7c53-b5fc-2ad90f374d29": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea180-e6a5-7e03-a77a-600b2a32aab1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea1d1-a2c3-71d0-8c0f-7dafc883ce42": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019ea1d1-a2c3-71d0-8c0f-7dafc883ce42",
+      "session_id": "019ea0c1-15b6-7143-a5ca-059d9bdc85d9",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T18-43-40-019ea1e5-3bae-7292-a84a-ad2a838568b0.jsonl": {
+      "offset": 9468599,
+      "turns": {
+        "019ea1e6-3deb-7d32-a364-9da1edfab288": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea1fb-429c-7e53-b6e3-e38feecaa43b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea207-f552-7352-8e31-ea2086672173": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea20b-bbc1-7d31-92cc-c2bfad707376": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea210-309c-7f10-88a6-2f91e17ef233": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea215-5f40-7662-ae89-5f77127819d7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea21a-3750-7e50-ba68-10dcaf7de2e4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea224-4ba1-7463-b09d-247e4b08c11a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea229-4177-74a3-955b-21f86cb31296": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea23e-3696-7d51-b9c7-866bcae753f9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea247-a1d4-73b0-b47e-bc8b2bbe6bff": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019ea247-a1d4-73b0-b47e-bc8b2bbe6bff",
+      "session_id": "019ea1e5-3bae-7292-a84a-ad2a838568b0",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T09-15-36-019ea503-82e3-7f80-99ac-370de1e56b9b.jsonl": {
+      "offset": 100215805,
+      "turns": {
+        "019ea504-759c-78c2-adc0-dbcde5ceb53c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea508-cfcd-7fa3-8454-f4685a45001e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea511-7525-7fa0-a6fb-902e909e014c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea525-5900-70e2-8938-92f7a9781ca4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea534-b51c-7bf1-8d55-c2e525dc1136": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea541-26e4-7e30-b376-acc36c50d48f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea54e-1e4c-7ef2-9ad1-cf5ef9f6412c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea596-ad41-7e32-8e99-4886145aa974": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea59e-2b84-7390-9073-ee5c9c4d6756": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea617-fc8c-7d60-8bb1-a7c4915cb3b8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea61d-3606-7f40-9203-cea72fa19096": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea623-9778-7c12-8fab-e1376260175f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea627-5408-7c03-aac8-b9d95b7e1b51": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea62b-f0bb-7fa3-ba21-dfe5d3e500a3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea635-d5c5-7082-8fca-37a3f9703f28": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea637-3eff-7d93-a85b-3e3bbf666d7a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea639-2c53-75f0-81a2-a55eca117868": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea63c-a8b9-72d3-934d-360a4b4c265e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea641-ea1e-7152-a869-bfa40e6f39c7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea646-c6b7-7992-8315-0770874f78c3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea6c1-5974-78d1-a334-0032cc72240f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ea6cb-323c-7e00-a3d2-32991cd61b48": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed570-66dc-7a53-a23f-518eae713317": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed584-dc5b-7e71-b45e-251a2ebf72d2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed58f-e0a9-7de3-885a-b32ea137c50b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed594-44ed-72c1-889e-0a1ddd7fd51c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed599-d869-79d1-8f4b-7428a6ecb1d5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed59a-c5c7-7cf0-8e00-213038e0b79f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5a4-147a-7040-aca9-f89d43477c7f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5a7-4f46-7103-8de9-5ea054a901ff": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5b5-d25a-7493-a4e5-84ba6673f3f8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5c8-2700-7d53-bd4d-ef9f191a1217": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5cf-a9bd-7861-8b31-7beeae684574": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5d5-45a0-7dd2-8b98-b870529b338d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5de-64bd-7190-97d9-0f0020848bb7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed5f2-9e96-7dd2-9ff0-d4848a95b2f7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed605-59dd-75c1-a08c-8ee3540656f7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed60a-8a99-7bd0-95d5-f2cf501c5351": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed60c-f7e4-7540-a4b3-76f3a1b8753d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed60f-8483-7a02-83a3-812f98c072ca": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed611-68f6-73c2-987c-9c0023712971": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed622-ad05-75a3-93ad-4b564b6aabf9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed636-125a-7502-b3ad-92c580726f4d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed637-0950-7e00-86bc-256047465eb4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed640-5f66-7ab0-9f2f-c202729de351": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed651-cc40-7433-b831-a182be96bf2c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed672-7dd1-7ca0-9afa-7338c8a84647": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed678-2d36-7833-92da-2ee4f293cccf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed67b-79b0-7382-9ca9-718c00a81795": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed67d-fe79-71e3-a5b6-c37d3b3f9e57": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed680-1380-71a1-a085-81c5b0b8f97f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed683-c333-7772-bc7c-d39652634881": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed691-2cf1-7c62-b66a-398804053fe1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed694-4fea-70d0-a046-9ce8c05867fd": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed695-476c-75c3-82d8-0f14485438eb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed699-dd1f-77a3-864d-1b878dc5617e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed69c-5524-7551-88c0-cd069758f4eb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edab1-7a87-7ed1-b9b7-4f64d422e414": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edabe-4c36-7390-88f6-0fdf7217a3bf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edacc-b895-72c1-886c-852252e578a7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edadc-f8fd-7431-a823-d9a059564d43": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edaeb-8ce8-7f80-aa5f-37865a7bbd8f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb0c-57d2-7ef0-96ac-6b22346ceeba": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb0d-8e16-7e21-841c-5045899f4569": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb10-5263-7431-abec-a0e853b1300b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb17-59c1-7e01-9d6d-671d5cc57029": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb20-54b4-7712-8bd5-664167e75d77": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb24-b317-7721-8353-9300b675d2b2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb25-88a0-71d1-a318-bcdb1c206899": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edb2c-3c63-7631-be71-1b1014c63140": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb35-578f-7e10-84d0-608bd1155880": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb3c-1275-7c01-8fa4-bd30f4d9e2e5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb48-9993-74b2-ad64-b390615d80b8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb4b-5a50-7e70-93e7-cda7d9c668ae": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb59-bba5-7dd3-a9c5-8b0aa5850189": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb5c-d12d-7881-9ee7-edfa0513a01b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edb5e-64d2-7dd0-8ee7-4c8011452bd0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019edb5e-64d2-7dd0-8ee7-4c8011452bd0",
+      "session_id": "019ea503-82e3-7f80-99ac-370de1e56b9b",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T15-24-37-019ea655-710e-7d13-8c57-d10a395d8ec0.jsonl": {
+      "offset": 674960,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea655-710e-7d13-8c57-d10a395d8ec0",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T09-11-33-019eaa26-2a23-7d93-b0e5-4112ce45c245.jsonl": {
+      "offset": 6667844,
+      "turns": {
+        "019eaa26-d770-7041-9141-631215c89e3a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa2d-36d8-7ff2-8ba4-176e2754d7f9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa31-b0d0-79b1-b1ad-a2fdeac72c83": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa35-447d-78b1-9bf6-e8d8066062cc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa3a-3297-7362-9ae5-e94cb5bfb8da": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa3e-3355-7092-a5ef-30fd731f1ef3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa43-7a74-7ce3-a4f4-5b0d6667cc28": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa45-a2f2-7f42-a6aa-2c046c7d782d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa51-4005-7ee0-8848-1741da153d53": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa54-4146-7490-89e9-01dbb84dc8a8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa55-dd4d-7be0-b2b3-15f6562d08b1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa5c-1c58-7542-9ffb-fd0d561039e3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa5f-3781-78b2-acc2-c8054cad7dab": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa61-e7af-7b60-89bf-3fd81e26d5fe": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa64-bbe5-72e2-9625-2af2e2c2468f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa66-6d66-7071-8a08-8b4138155bcf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa68-0211-7961-8031-8700cb8bc35f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa6c-07ab-7922-ae0a-55f5a2fd5b5c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa72-1051-7e32-8270-d36dcf7fd491": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa76-9cda-7030-a5a9-e45f30b122c8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa79-fccc-7551-8395-b3f85c65f88c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa7d-4d48-7900-888d-2992a50a1fcb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa86-e72e-7f62-b5a1-3be3b843412c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa8e-e679-7730-810b-89cd63e1c96e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa91-24fe-7022-bb05-e9d333b739c2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa93-23f8-73b0-af4a-d2103a8f4c7d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa97-a4f0-7ae0-b3a7-31b0afc48fd8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa9c-3549-7101-a1e6-153dd9b97007": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa9f-50f3-7e71-90db-8cff38dd0a6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaab-b413-7492-b655-843bb2709e8e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaad-4055-71a1-b484-5e574b456ff9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaab1-9ea4-7681-a0e3-2db80cc60b6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaac0-9af6-7562-ac56-1150816dba2b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaca-1e3c-77d1-ae0b-782664c70da2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ece44-6ca4-7210-b061-523b00d9027b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019ece44-6ca4-7210-b061-523b00d9027b",
+      "session_id": "019eaa26-2a23-7d93-b0e5-4112ce45c245",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T15-49-53-019eab92-ec3c-7601-b17d-a1481b089583.jsonl": {
+      "offset": 541508,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eab92-ec3c-7601-b17d-a1481b089583",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T17-19-29-019eabe4-e179-7c21-9ec3-f4304739bef2.jsonl": {
+      "offset": 111184677,
+      "turns": {
+        "019eaa26-d770-7041-9141-631215c89e3a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa2d-36d8-7ff2-8ba4-176e2754d7f9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa31-b0d0-79b1-b1ad-a2fdeac72c83": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa35-447d-78b1-9bf6-e8d8066062cc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa3a-3297-7362-9ae5-e94cb5bfb8da": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa3e-3355-7092-a5ef-30fd731f1ef3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa43-7a74-7ce3-a4f4-5b0d6667cc28": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa45-a2f2-7f42-a6aa-2c046c7d782d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa51-4005-7ee0-8848-1741da153d53": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa54-4146-7490-89e9-01dbb84dc8a8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa55-dd4d-7be0-b2b3-15f6562d08b1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa5c-1c58-7542-9ffb-fd0d561039e3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa5f-3781-78b2-acc2-c8054cad7dab": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa61-e7af-7b60-89bf-3fd81e26d5fe": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa64-bbe5-72e2-9625-2af2e2c2468f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa66-6d66-7071-8a08-8b4138155bcf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa68-0211-7961-8031-8700cb8bc35f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa6c-07ab-7922-ae0a-55f5a2fd5b5c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa72-1051-7e32-8270-d36dcf7fd491": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa76-9cda-7030-a5a9-e45f30b122c8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa79-fccc-7551-8395-b3f85c65f88c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa7d-4d48-7900-888d-2992a50a1fcb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa86-e72e-7f62-b5a1-3be3b843412c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa8e-e679-7730-810b-89cd63e1c96e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa91-24fe-7022-bb05-e9d333b739c2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa93-23f8-73b0-af4a-d2103a8f4c7d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa97-a4f0-7ae0-b3a7-31b0afc48fd8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa9c-3549-7101-a1e6-153dd9b97007": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa9f-50f3-7e71-90db-8cff38dd0a6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaab-b413-7492-b655-843bb2709e8e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaad-4055-71a1-b484-5e574b456ff9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaab1-9ea4-7681-a0e3-2db80cc60b6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaac0-9af6-7562-ac56-1150816dba2b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaca-1e3c-77d1-ae0b-782664c70da2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eabe6-6897-7ce2-846e-9bb213482c3d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf56-523b-77a2-8322-9fb959d418cd": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf57-2330-7e51-a8c8-403964f5284a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf70-b002-7503-bec5-2eecb97a402f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf77-cfbd-7563-ac6a-419cfc62d3f5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf7c-2709-7cb0-9a44-6a81c40d0365": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf9d-efe4-7d13-b294-86644e228721": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafa9-e6b1-73c0-8705-2691e56f9ed9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafac-4868-7501-a38c-e74977bbda46": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafb6-11d4-73a0-bbb2-30661729aeab": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafb7-209e-7ed2-8857-66fd855463d1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb06c-6c5b-7252-859e-ffd70a01c61e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb076-9400-7813-97bc-f454deb6a050": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb07b-56eb-7e12-a8af-48caa69c3627": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb07f-1d6d-7471-ba2d-5509065d961f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb082-7de6-76a3-9e23-4bdd2bf99ca2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb085-9688-7792-ae54-cd19b0442d88": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb087-9da8-7232-81f4-798afdf18326": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb08a-0d48-7233-9ef5-62f2038fca35": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb08f-1836-77f1-9b5d-6458364226bf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb092-c6d7-7d92-b83c-7cee3dc72c0d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb09c-0bf9-7053-813f-6b983ef2ea47": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0ae-70e7-7853-8d9f-0ac483d29700": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0b0-7629-72d0-99e0-68f6604dc3e7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0b5-33b9-72b1-9e71-ce9c3cf6dff1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0b5-fc4f-7612-bc5f-083b0ca2e75e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0cd-ddcb-75e3-9c5b-698d648e587c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb623-4312-72f0-91d0-bafa2119dea5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb625-c3bf-7690-80c6-7c2255386e85": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb628-1757-7863-89df-7f98cdd37a78": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb62a-1597-78e2-8ff4-54479b7cc3f2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb62d-62a9-79c1-8f94-33026a07b361": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb62f-9cb3-7933-90c5-130dd25a2ade": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb631-d279-70a1-a148-7144f7dad2e2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9ab-9dc3-7063-b6f2-b19f5f95661f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9b1-7508-7bb0-a63f-93ab19771317": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9b7-d50e-7ed0-8999-fa24d84f4270": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9bb-a716-7f83-8f80-c3c6d4869b33": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9cd-e5a3-7983-ad68-23978b0083d3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9da-7c77-7d92-bc54-c96b4132f8af": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9de-b648-7541-a269-48b48f5f217c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb9ec-b69c-7373-a3ed-cded26edfcd5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba04-36e4-7a42-9563-01bd1290b8d3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba10-7ed8-7530-aeb7-efc5547f2a0d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba19-e590-7bc1-959d-0d17502be370": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba1e-5115-7491-9909-d236dfbfcc21": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba20-50db-7542-a374-0973c246dca4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba25-6353-7592-b918-131df7fbd3e9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba2b-fb5c-7e01-a5c5-129f414cc7bb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba3e-55a0-7832-afc4-7eccec628b15": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba53-43a2-77f2-bd06-ffc6846b1bb6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba55-25a8-7fd3-93ed-c830c67068dc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba58-00dd-7c33-98f4-8db218eac268": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba5c-532a-7051-bbaa-84ef918ab207": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba69-4d4f-7262-b8a1-0baea1545295": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba6b-aa16-7ef3-995f-87019fcd75bf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eba71-de5b-7980-90a6-9855aade16f6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebaa7-8d1b-71e3-bab7-33d391b21d64": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebab3-391c-7e51-8779-14fddd877a63": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebab7-f3b5-7b21-9cf9-8eb0a827f00b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebabb-eb7d-7833-8e05-694c5ced7116": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebac7-770f-7f53-bd22-073bdd7073a3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebace-e809-7bb1-830f-1d7b716adb7f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebad2-f85b-7c63-ab00-6dabf464cf68": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebad5-ac7a-7743-8191-ec38e1ff6abe": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebad8-4993-72d1-9802-1f8656a5f40a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebae2-3c7f-7660-9df6-cb23875f5db5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebaee-43be-7832-8c08-10062e8ebff6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebaf4-9607-7ac1-bd68-4ae52f0b76a1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebaf7-9f11-7ab3-bb6d-eda261ffe3bc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebafe-3316-7590-bd65-8567ebf13e7f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb08-cc4a-7000-b92f-6c7d66fbb72a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb11-7299-7703-9c0b-37f6969ab22c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb14-23b5-7311-917a-adbfe175cbd4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb17-089d-74b3-8677-7ad16a528f44": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb1a-97ae-7331-b577-298030ee3322": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb20-a8e7-7852-b323-c776fe81e6ed": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb25-a4b8-71a1-b0db-e58c35ba5d5a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb33-1e9e-7b01-95c8-78ae898a5fa6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb6a-4c08-71e3-9f07-60d429bceb34": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb72-18f5-7040-8ebd-d32d6dbe9753": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebb75-47b5-7fa2-891a-75fad3d7ff9b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebbbe-2c8c-72e3-82f3-78b458c8d5ab": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec437-bbb8-7ac1-be1f-468272f9469e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec43d-7e80-7742-89cc-fa617be2cabb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec445-cba9-71e2-8f27-4b37da3b9f8a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec449-3025-7ce1-b5c3-cbc013317692": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec44b-37c4-78e0-87ea-8a6d3ed8543e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec452-b3fe-7cd0-9b46-f4a4f4ba1937": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec45d-e2db-7060-acc5-0ae260d0e1ed": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec466-6551-79d1-a496-efd242f538e1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec474-289c-7420-bb16-a2720d989269": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec48b-61a6-7df1-aa62-33e1f807d9ac": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec490-5c0a-7e43-a357-f6ece8a4ae4c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec494-a8ec-7f60-ae97-26f1dcf3724b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec4a1-d1cf-73f3-85a5-080e113db511": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4b0-ee44-7c01-bae0-ff2a334e3b47": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4c6-92ce-76f0-bef5-617ffbf25157": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4cc-05b6-7d60-9352-68b21dbf2569": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4d6-3dc4-7911-a4cb-a2d132d1af41": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4e1-b610-7b33-bf03-29fee941cd91": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4e6-1402-7eb2-8005-9979042f05ec": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4e9-940e-7170-9913-edc76255e076": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec4ee-17b3-7db3-a36a-cc2614b56468": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ec4ee-17b3-7db3-a36a-cc2614b56468",
+      "session_id": "019eabe4-e179-7c21-9ec3-f4304739bef2",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\10\\rollout-2026-06-10T16-18-01-019eb0d2-f5ae-78e2-aaa0-337e72eb2b3c.jsonl": {
+      "offset": 43738566,
+      "turns": {
+        "019eaa26-d770-7041-9141-631215c89e3a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa2d-36d8-7ff2-8ba4-176e2754d7f9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa31-b0d0-79b1-b1ad-a2fdeac72c83": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa35-447d-78b1-9bf6-e8d8066062cc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa3a-3297-7362-9ae5-e94cb5bfb8da": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa3e-3355-7092-a5ef-30fd731f1ef3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa43-7a74-7ce3-a4f4-5b0d6667cc28": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa45-a2f2-7f42-a6aa-2c046c7d782d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa51-4005-7ee0-8848-1741da153d53": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa54-4146-7490-89e9-01dbb84dc8a8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa55-dd4d-7be0-b2b3-15f6562d08b1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa5c-1c58-7542-9ffb-fd0d561039e3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa5f-3781-78b2-acc2-c8054cad7dab": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa61-e7af-7b60-89bf-3fd81e26d5fe": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa64-bbe5-72e2-9625-2af2e2c2468f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa66-6d66-7071-8a08-8b4138155bcf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa68-0211-7961-8031-8700cb8bc35f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa6c-07ab-7922-ae0a-55f5a2fd5b5c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa72-1051-7e32-8270-d36dcf7fd491": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa76-9cda-7030-a5a9-e45f30b122c8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa79-fccc-7551-8395-b3f85c65f88c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa7d-4d48-7900-888d-2992a50a1fcb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa86-e72e-7f62-b5a1-3be3b843412c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa8e-e679-7730-810b-89cd63e1c96e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa91-24fe-7022-bb05-e9d333b739c2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa93-23f8-73b0-af4a-d2103a8f4c7d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa97-a4f0-7ae0-b3a7-31b0afc48fd8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa9c-3549-7101-a1e6-153dd9b97007": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaa9f-50f3-7e71-90db-8cff38dd0a6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaab-b413-7492-b655-843bb2709e8e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaad-4055-71a1-b484-5e574b456ff9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaab1-9ea4-7681-a0e3-2db80cc60b6c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaac0-9af6-7562-ac56-1150816dba2b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaaca-1e3c-77d1-ae0b-782664c70da2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eabe6-6897-7ce2-846e-9bb213482c3d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf56-523b-77a2-8322-9fb959d418cd": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf57-2330-7e51-a8c8-403964f5284a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf70-b002-7503-bec5-2eecb97a402f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf77-cfbd-7563-ac6a-419cfc62d3f5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf7c-2709-7cb0-9a44-6a81c40d0365": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eaf9d-efe4-7d13-b294-86644e228721": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafa9-e6b1-73c0-8705-2691e56f9ed9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafac-4868-7501-a38c-e74977bbda46": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafb6-11d4-73a0-bbb2-30661729aeab": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eafb7-209e-7ed2-8857-66fd855463d1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb06c-6c5b-7252-859e-ffd70a01c61e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb076-9400-7813-97bc-f454deb6a050": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb07b-56eb-7e12-a8af-48caa69c3627": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb07f-1d6d-7471-ba2d-5509065d961f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb082-7de6-76a3-9e23-4bdd2bf99ca2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb085-9688-7792-ae54-cd19b0442d88": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb087-9da8-7232-81f4-798afdf18326": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb08a-0d48-7233-9ef5-62f2038fca35": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb08f-1836-77f1-9b5d-6458364226bf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb092-c6d7-7d92-b83c-7cee3dc72c0d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb09c-0bf9-7053-813f-6b983ef2ea47": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0ae-70e7-7853-8d9f-0ac483d29700": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0b0-7629-72d0-99e0-68f6604dc3e7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0b5-33b9-72b1-9e71-ce9c3cf6dff1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0b5-fc4f-7612-bc5f-083b0ca2e75e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb0cd-ddcb-75e3-9c5b-698d648e587c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb47e-cc94-7562-9d95-8e30a23b090a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb492-3e0e-77f2-bce3-45c3513881b5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4a1-45d0-7402-8df1-441c4e398579": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4a6-657a-76f1-ae1f-1adffff54093": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4b2-01ab-7c22-801b-983f482872c9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4b8-d8f8-7421-96da-611280482440": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4c2-7416-7421-83f2-60d7037f2e20": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4d2-6cf1-7e83-b9bb-35e86ee0312d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4da-cfd0-7761-9d60-9e88f7f86de0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4df-e10d-7440-ab08-3b98d87b6cd9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4e2-e6a4-7213-b597-35d5157812f4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4ec-3c61-7243-9a16-865bd6066072": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb4fe-7ab5-7fb3-8d12-0af0ce8fbb72": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb510-2d85-7553-88c1-234ee503ccb5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb510-e1c6-7333-a166-65247019b526": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb517-7043-76c3-8ded-641afdca800c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eb57d-03e3-7b60-a4e0-b27c49c216e1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebef5-b938-77a1-884b-9aec39ad7dc6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebeff-d3ea-7190-894c-0d736b0e8cfb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebf02-cb8e-7103-8ff7-98060632097f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ebf05-a804-7483-8afd-485eb040853c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019ebf05-a804-7483-8afd-485eb040853c",
+      "session_id": "019eb0d2-f5ae-78e2-aaa0-337e72eb2b3c",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T17-00-53-019ebb47-03bf-7341-b830-8e66ca36421a.jsonl": {
+      "offset": 5709871,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ebb47-03bf-7341-b830-8e66ca36421a",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T21-31-57-019ebc3f-2e4e-7c72-9e5b-dc9726a9e23d.jsonl": {
+      "offset": 10393430,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ebc3f-2e4e-7c72-9e5b-dc9726a9e23d",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T09-53-41-019ec932-e3cc-77e2-b7c8-d82bd15fe3c1.jsonl": {
+      "offset": 14770598,
+      "turns": {
+        "019ec933-7b40-7ba1-b548-599eb54fee77": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec93f-45f0-7b10-952d-a78218fd2ea3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ec953-3753-7443-b4c0-b2f5ae56020c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec967-56b2-7a81-be49-e47c0e9bad3c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec973-fe2c-7411-9857-bb4606b72035": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec97d-be5b-7122-b899-a2872491c84f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec980-fa17-76f2-9615-1da892d7d31c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec984-d4bc-79b2-9816-da4cc5ffca16": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec990-4441-7f03-b966-e2c52cf97c83": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec99a-dd5d-7b81-88fb-c0563acc897d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecb69-fef8-7bd3-b20c-3fad29d6092b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecb72-93f8-7183-b41e-360469b3a52b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecba6-c559-7201-b2fc-259f5cad65dc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece77-fd48-7c13-8ba3-554abe4e1f5c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece7b-6404-7422-bd89-25e2d3290dff": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece7d-46ef-7d43-8987-7958e2ea66a7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece81-73d0-7800-9ab6-10de501ff99f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ece8a-1484-74f2-aa76-513d4202e310": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ece8a-4d73-7a13-aee2-5d85deae8da0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece8e-1b4c-7e93-88cc-d7a1d47be2e1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ece8e-1b4c-7e93-88cc-d7a1d47be2e1",
+      "session_id": "019ec932-e3cc-77e2-b7c8-d82bd15fe3c1",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T14-36-37-019eca36-0260-7f20-8b0d-1868f908c8ee.jsonl": {
+      "offset": 1116516,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eca36-0260-7f20-8b0d-1868f908c8ee",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T16-00-22-019eca82-aeb8-78f0-b37b-00d192a2b554.jsonl": {
+      "offset": 1231259,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eca82-aeb8-78f0-b37b-00d192a2b554",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T11-04-30-019ece9a-15f5-7d60-85c2-83e45fe68b2a.jsonl": {
+      "offset": 8936320,
+      "turns": {
+        "019ece9a-2a18-7240-85de-65e3cd2c2fd3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecea5-b2c0-7ce2-b1e2-abbfa69f145e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eceb5-3612-7103-9e31-bc05ff349fa8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecebe-fa89-7a92-9185-3a1c197c29d3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecec2-d198-7e70-a1dd-e5971b2fab55": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ececf-c443-7a81-8ed3-4bb328e92e43": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecee0-1397-7ca3-a073-995906056c3e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecef4-50ee-74a0-aa42-74aac0982b46": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecf50-bf91-7a20-afd7-238c729d2c20": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecf62-9ff1-7a10-b4d1-fb3a17ee4ad6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecf74-ad1a-74c3-95d5-313f4a0b4ed5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecf7d-ce35-7380-9e00-724d409e6326": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecf80-2e5e-78e1-a319-e66a30448be5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecfcc-3e17-7803-9f00-d4312c98aedf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecfdb-9565-7b00-a453-f0f3472bb591": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ecff4-0a2b-7ed2-9938-4d1c365d86bb": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed099-a159-74e3-9e3b-03f3131661f1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed0c8-4724-7b72-9f10-cd0b19607481": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed0d7-5184-78c0-b247-b017b262e4ce": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed36c-0f30-76b1-9ca3-cf0b9896b30f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed372-7c85-71a0-9758-3f443ae9e19e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed374-5059-7431-97d1-54b1102009d6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed378-f028-7ff1-901e-4b830dde8687": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed37d-7eb4-77b3-97f7-6f1c81732499": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed382-f519-7232-89be-e7f7e81d2b30": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed38c-33c8-7de1-b181-9ed8607ce4f4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ed4ce-96c2-7972-b814-f63f5912f349": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019ed4ce-96c2-7972-b814-f63f5912f349",
+      "session_id": "019ece9a-15f5-7d60-85c2-83e45fe68b2a",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T15-50-31-019ecfa0-059d-7b90-82ed-7dcbc00038c7.jsonl": {
+      "offset": 490935,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ecfa0-059d-7b90-82ed-7dcbc00038c7",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T16-12-30-019ecfb4-26b7-70b1-b84c-a4d4ca082e51.jsonl": {
+      "offset": 418867,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ecfb4-26b7-70b1-b84c-a4d4ca082e51",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\18\\rollout-2026-06-18T10-09-40-019ed8b4-b0a2-7d73-a0ae-308e19d9c4f7.jsonl": {
+      "offset": 1471266,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ed8b4-b0a2-7d73-a0ae-308e19d9c4f7",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T10-07-02-019eddd8-a0d3-74f3-92d4-6ce2112ac4e1.jsonl": {
+      "offset": 3329079,
+      "turns": {
+        "019eddd8-c399-7371-b94b-2a5676837c55": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eddeb-d20a-7312-a3ad-8aa0d305d59f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eddf1-db7f-7690-ba4b-088bf02e36e0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eddfc-621b-7011-91da-094d0f24b2b2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ede00-19d4-7282-9e65-961579480a87": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ede02-54ed-7fc0-8bc6-91ceca375464": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ede05-892c-79e1-ac55-d49a295e33bd": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ede09-a9b3-78a1-931b-248e15c75c4d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ede0d-2e36-74b1-86ea-84dba3fa64de": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ede11-d536-7403-b763-bff40ac01f05": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede16-b2bc-71a1-b011-44d265157bc0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede1d-807f-7c51-b553-0ee8cc04e352": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede23-5580-7531-9c06-fb4d7e295ae4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede2e-a039-7c53-be99-8aba78bd5c73": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede37-9563-7d63-9e2d-213eddf48efd": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede39-bffb-7f22-8dd6-9e67af1ba851": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ede47-59ff-7070-a8ef-8590f827a0f4": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019edf86-51a5-7810-9ffa-c2da4fcc2970": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019edf86-51a5-7810-9ffa-c2da4fcc2970",
+      "session_id": "019eddd8-a0d3-74f3-92d4-6ce2112ac4e1",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T18-05-55-019edf8f-111e-7f12-90fe-d0f01c23431b.jsonl": {
+      "offset": 823148,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019edf8f-111e-7f12-90fe-d0f01c23431b",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T19-36-26-019edfe1-da35-7740-9157-30edbee5a811.jsonl": {
+      "offset": 34086660,
+      "turns": {
+        "019edfe2-fe94-79c3-8132-2cd88c1dcdef": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edfea-8fbd-7752-9ce8-e4ee1c3eb382": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edfee-c92c-7a50-8f9a-e66d447e4729": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019edff0-d225-7470-bc98-5fedae1d45d9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee002-2a87-7e23-97e3-884eb8ebb571": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee00a-adef-7be2-965f-691633f33f7d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee00d-0cbf-73e1-8ff4-c2c83ce2f320": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee00e-9d5b-7ab3-8948-654ea2398a1f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee012-c8a2-7f63-a6c2-3ac69965c270": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee014-2880-7430-85d0-e23c9d836c42": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee018-9c2d-7153-acc9-4a1d0eca027a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee01c-60b3-7dc1-b8d6-b6aae173afb5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee020-6543-7ac1-98da-789a45a7eb4c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee022-bafc-7561-9177-e98365c296ca": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee029-3e61-7223-85ea-8f472908f34d": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee02a-6085-7433-89b9-d3e3fd8b2fd5": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee038-02de-71d0-acd1-a74bf28ab5a9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee038-e199-72b3-b8b5-0da2cd4d5274": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee03f-7a4c-7301-89b1-86a835172494": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee048-8409-7692-9176-9c02347868d1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee04a-1a10-7c23-ab2e-481c91e82b39": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee0a6-f6fd-7f21-87a3-65a86db0540c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee0c8-a254-7da3-a577-696751b10817": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee2c1-5a70-7422-8416-61fa600cf0de": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee2d0-1bfb-7a21-99a2-f36793c0f49f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee2dd-9daf-7690-b71e-e11197b350db": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee2e1-9fcb-7752-a694-4d7ed2c212d6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee2ec-ffa2-78f1-8a9a-02942b644c57": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee304-ebff-7e00-960c-b635f0e50979": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee397-b891-7372-be89-93daa3d14cbf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee4cf-1690-75d0-a342-71090886a44a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee4d8-7ff1-78d0-8a41-ac092d53cb4c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee4e1-23f4-7931-86ce-19d6c8ffe2e8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee4e3-91bd-7f60-8d2e-a4ba25ed208b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee539-64c4-75c3-854e-0570a0ddfdf1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee54c-aa7c-7521-8d81-2f343a0c3f09": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee56c-aa1e-76a1-9bcd-91b6b55b83b7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee57a-a531-71c1-95a4-a969c52bd7e0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee57b-291b-7e13-8297-04bdccdcfaa2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee57b-cee9-7160-8280-e2aa025211aa": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee584-8159-7de0-b718-b383d825dd57": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee599-f2a8-7130-9707-d4843a710fb0": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9c2-9732-78e1-8e02-6ac789530b61": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9c7-8ad7-7890-a607-062e0a5e67ce": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9cb-9753-7451-bfaa-3d8904bb828a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9d6-db8f-7063-96d1-d3f67126239a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9d9-a39d-7fe1-b722-5ccc98c8e3ba": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9dc-1099-70f0-838f-99435054a99c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9e1-8754-70e0-9140-626180a011a7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9e5-92ff-7113-93ce-a044918ef9c9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9e7-4fec-7c83-ab57-126812ecddcf": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9ea-971b-7260-806b-83adef90b18f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9ef-6ee5-78f0-a48d-c771ba3c9958": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9f1-0aff-72f3-bd71-1ec9806d3452": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee9f6-273c-7d20-8e27-978b9d73d647": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eea01-3e24-7241-9935-197650a7afe6": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eea08-8a09-7362-b050-f043da0ae676": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eea3c-cacb-71d3-a06b-c8586237ebba": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eea6a-c7de-7cb3-aa14-436f17b05132": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eeacc-353a-74d2-a14b-b7855c8ea0e2": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eeace-c240-7ce3-9208-8188a9207032": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eeadf-0c49-7f93-975f-3ba1524d8563": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeaf0-e36c-7a80-b11d-5fc68a0b8a5e": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeaf3-0cd8-7b32-802b-7c27793d38a3": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed2d-5b02-7811-b4a8-12bc0770d28b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed31-a28d-74a0-b3d6-a6cea3fde1d7": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed3f-6636-7f52-b6b0-910aa3ee3be9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed49-2fa2-79f3-8f85-55c0906c35ec": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed53-cbbf-7700-97d4-3f78fedbd888": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed58-6b8a-7792-9390-6b78dff4a5fc": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed5d-3208-7cc0-ac89-15dc9d119b35": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eed6f-e131-7cd2-a4b5-08a75651145a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eed71-ce73-7752-82f8-08547f24c596": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eed84-ea96-7140-a903-43e3e1e2836c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eeda8-cb4d-7830-bcfb-743da38198df": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefad-fb48-7652-96b8-c7503b4a4e0a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefb7-7518-7010-b331-95a4e746e45a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefc7-2793-7782-b985-1de078a66e43": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefcf-3f29-7240-b8e9-28898e15251c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefd3-75f4-7040-9554-d8d88a7b7f7b": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefdc-5b7b-73c0-816d-e63e0a21627f": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019eefdc-5b7b-73c0-816d-e63e0a21627f",
+      "session_id": "019edfe1-da35-7740-9157-30edbee5a811",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T23-15-21-019ee0aa-5d6c-7f80-9cae-30fca39681fa.jsonl": {
+      "offset": 282090,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ee0aa-5d6c-7f80-9cae-30fca39681fa",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T19-21-55-019ee4fa-ec8f-7581-8246-750c5bb3a1d2.jsonl": {
+      "offset": 438769,
+      "turns": {
+        "019ee4fb-01b9-7191-ac3c-5242223db40a": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019ee4fb-4339-7662-adcd-dd0e754074b1": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019ee4fb-4339-7662-adcd-dd0e754074b1",
+      "session_id": "019ee4fa-ec8f-7581-8246-750c5bb3a1d2",
+      "session_model": ""
+    },
+    "C:\\Users\\minhk\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T11-31-48-019eed99-3ce1-7111-b348-d05164a0a2b7.jsonl": {
+      "offset": 1206528,
+      "turns": {
+        "019eed99-ce13-78b2-96b3-fb7aeccf73f9": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefa2-5ce2-7cb3-bc42-07f1ee96ffad": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefa4-0dc2-7ab2-8bba-de308d7006f8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefa5-37f5-7e91-95c1-deaffce54a5c": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefb2-4df7-7401-a4c0-a4b04c04a1b8": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        },
+        "019eefc2-0f72-7cb0-b53f-45ee0fa48883": {
+          "cwd": "D:\\Ai team 10\\C2-App-010",
+          "model": "gpt-5.4"
+        }
+      },
+      "last_turn_id": "019eefc2-0f72-7cb0-b53f-45ee0fa48883",
+      "session_id": "019eed99-3ce1-7111-b348-d05164a0a2b7",
+      "session_model": ""
+    }
+  }
+}

@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useAuth } from "../../auth/AuthContext";
-import { listRecentNotifications } from "./notificationApi";
+import { invalidateRecentNotificationsCache, listRecentNotifications } from "./notificationApi";
+import { isNotificationRead } from "./notificationState";
 import type { NotificationPayload } from "./notificationTypes";
 
 const SEEN_NOTIFICATION_KEY = "study-buddy:seen-in-app-notifications";
+const NOTIFICATION_POLL_INTERVAL_MS = 45000;
 
 type InAppNotificationState = {
   body: string;
@@ -50,13 +52,14 @@ export function InAppNotification() {
     let isMounted = true;
 
     async function pollRecentNotifications() {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       try {
         const seen = readSeenNotificationIds();
         const recent = await listRecentNotifications();
         const unseen = recent
           .slice()
           .reverse()
-          .find((item) => item.payload?.type === "daily_study_reminder" && !seen.has(item.id));
+          .find((item) => item.payload?.type === "daily_study_reminder" && !seen.has(item.id) && !isNotificationRead(item.id));
         if (!unseen || !isMounted) return;
         rememberSeenNotification(unseen.id);
         window.dispatchEvent(
@@ -69,10 +72,18 @@ export function InAppNotification() {
       }
     }
 
+    function handleVisibilityChange() {
+      if (document.visibilityState !== "visible") return;
+      invalidateRecentNotificationsCache();
+      void pollRecentNotifications();
+    }
+
     void pollRecentNotifications();
-    const intervalId = window.setInterval(() => void pollRecentNotifications(), 10000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const intervalId = window.setInterval(() => void pollRecentNotifications(), NOTIFICATION_POLL_INTERVAL_MS);
     return () => {
       isMounted = false;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.clearInterval(intervalId);
     };
   }, [mode]);

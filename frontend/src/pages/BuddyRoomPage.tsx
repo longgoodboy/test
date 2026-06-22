@@ -29,7 +29,6 @@ import { clearPendingBuddyReward, readPendingBuddyReward } from "../components/b
 import { patchActiveQuizPomodoroSession, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { BuddyRoom } from "../components/buddy/BuddyRoom";
 import { analyzeBuddyText } from "../components/buddy/actions/buddyActionResolver";
-import { BuddyScene } from "../components/buddy/BuddyScene";
 import { Live2DBuddyCanvas } from "../components/buddy/Live2DBuddyCanvas";
 import { owner2PrimaryBuddy2DContract } from "../components/buddy/owner2Buddy2DContract";
 import type { BuddyRoomFeedItem } from "../components/buddy/useOwner2BuddyRoomExperience";
@@ -37,16 +36,17 @@ import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { BuddyRoomBackgroundId, useBuddyRoomPreferences } from "../components/buddy/useBuddyRoomPreferences";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { useOwner2BuddyRoomExperience } from "../components/buddy/useOwner2BuddyRoomExperience";
+import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { NotificationPermissionCard } from "../features/notifications/NotificationPermissionCard";
 import { StudyReminderSettings } from "../features/notifications/StudyReminderSettings";
 import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
-import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
 import type { ApiUser, QuizAttempt, BreakQuest, BreakQuestResult } from "../services/types";
-import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
 
 import { BreakQuestJourneyPanel } from "../components/buddy/BreakQuestJourneyPanel";
 import { fetchMotivationalLines, type ApiNewsfeedItem } from "../services/newsfeedApi";
+
+const BuddyScene = lazy(() => import("../components/buddy/BuddyScene").then((module) => ({ default: module.BuddyScene })));
 
 const chasamSkins = [
   {
@@ -1066,9 +1066,10 @@ export function BuddyRoomPage() {
               <div className={`absolute top-full h-4 w-4 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
             </div>
           </div>
-          <BuddyScene
-            actionNonce={0}
-            backgroundImage={roomBackgroundImage}
+          <Suspense fallback={buddyRoomFallback}>
+            <BuddyScene
+              actionNonce={0}
+              backgroundImage={roomBackgroundImage}
               buddy={activeBuddy}
               className="!h-full !w-full !rounded-none !border-none"
               currentAction="idle"
@@ -1079,6 +1080,7 @@ export function BuddyRoomPage() {
               onStateChange={() => {}}
               vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
             />
+          </Suspense>
           </div>
 
           {isFullScreenNewsHidden ? (

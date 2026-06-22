@@ -237,8 +237,151 @@
     "equipped": "Equipped",
     "equipSkin": "Equip skin",
     "owned": "Owned",
+    "claimed": "Reward claimed",
+    "claiming": "Claiming reward...",
+    "claimReward": "Claim {{xp}} XP and {{coins}} coins",
+    "claimSuccess": "Reward claimed for {{title}}.",
+    "claimFailed": "The reward could not be claimed. Please try again.",
+    "progress": "Progress: {{progress}}/{{target}}",
     "unlockWithCoins": "Unlock for {{price}} coins",
-    "badgeTypeFallback": "badge"
+    "badgeTypeFallback": "Badge",
+    "types": {
+      "badge": "Badge",
+      "item": "Item",
+      "theme": "Theme"
+    },
+    "achievements": {
+      "starter": {
+        "title": "Starter Scholar",
+        "description": "Complete your first quiz."
+      },
+      "quiz-spark-3": {
+        "title": "Quiz Spark",
+        "description": "Complete 3 quizzes."
+      },
+      "streak": {
+        "title": "7-Day Focus",
+        "description": "Reach a 7-day learning streak."
+      },
+      "streak-3": {
+        "title": "3-Day Focus",
+        "description": "Reach a 3-day learning streak."
+      },
+      "streak-14": {
+        "title": "Focus Fortnight",
+        "description": "Reach a 14-day learning streak."
+      },
+      "streak-30": {
+        "title": "Monthly Rhythm",
+        "description": "Reach a 30-day learning streak."
+      },
+      "grammar": {
+        "title": "Grammar Explorer",
+        "description": "Complete 5 quizzes."
+      },
+      "quiz-runner-10": {
+        "title": "Quiz Runner",
+        "description": "Complete 10 quizzes."
+      },
+      "quiz-marathon-25": {
+        "title": "Quiz Marathon",
+        "description": "Complete 25 quizzes."
+      },
+      "quiz-legend-50": {
+        "title": "Quiz Legend",
+        "description": "Complete 50 quizzes."
+      },
+      "xp-100": {
+        "title": "XP Starter",
+        "description": "Earn 100 total XP."
+      },
+      "xp-500": {
+        "title": "XP Builder",
+        "description": "Earn 500 total XP."
+      },
+      "xp-1000": {
+        "title": "XP Master",
+        "description": "Earn 1000 total XP."
+      },
+      "level-3": {
+        "title": "Level Climber",
+        "description": "Reach level 3."
+      },
+      "level-5": {
+        "title": "Level Vanguard",
+        "description": "Reach level 5."
+      },
+      "level-10": {
+        "title": "Level Hero",
+        "description": "Reach level 10."
+      }
+    }
+  },
+  "rewardsAchievements": {
+    "starter": {
+      "title": "Starter Scholar",
+      "description": "Complete your first quiz."
+    },
+    "quiz-spark-3": {
+      "title": "Quiz Spark",
+      "description": "Complete 3 quizzes."
+    },
+    "grammar": {
+      "title": "Grammar Explorer",
+      "description": "Complete 5 quizzes."
+    },
+    "quiz-runner-10": {
+      "title": "Quiz Runner",
+      "description": "Complete 10 quizzes."
+    },
+    "quiz-marathon-25": {
+      "title": "Quiz Marathon",
+      "description": "Complete 25 quizzes."
+    },
+    "quiz-legend-50": {
+      "title": "Quiz Legend",
+      "description": "Complete 50 quizzes."
+    },
+    "streak-3": {
+      "title": "3-Day Focus",
+      "description": "Reach a 3-day learning streak."
+    },
+    "streak": {
+      "title": "7-Day Focus",
+      "description": "Reach a 7-day learning streak."
+    },
+    "streak-14": {
+      "title": "Focus Fortnight",
+      "description": "Reach a 14-day learning streak."
+    },
+    "streak-30": {
+      "title": "Monthly Rhythm",
+      "description": "Reach a 30-day learning streak."
+    },
+    "xp-100": {
+      "title": "XP Starter",
+      "description": "Earn 100 total XP."
+    },
+    "xp-500": {
+      "title": "XP Builder",
+      "description": "Earn 500 total XP."
+    },
+    "xp-1000": {
+      "title": "XP Master",
+      "description": "Earn 1000 total XP."
+    },
+    "level-3": {
+      "title": "Level Climber",
+      "description": "Reach level 3."
+    },
+    "level-5": {
+      "title": "Level Vanguard",
+      "description": "Reach level 5."
+    },
+    "level-10": {
+      "title": "Level Hero",
+      "description": "Reach level 10."
+    }
   },
   "store": {
     "title": "Store",
@@ -454,12 +597,74 @@
     "title": "Learning missions",
     "description": "Missions progress automatically as you study and complete quizzes.",
     "loading": "Loading missions...",
+    "loadErrorTitle": "Missions could not be loaded",
+    "loadErrorDescription": "The mission data connection took too long or is temporarily unavailable.",
     "empty": "Guest Pass is viewing the demo. Sign in to save real missions.",
     "claimReward": "Claim reward",
     "tabs": {
       "daily": "Daily",
       "weekly": "Weekly",
       "achievement": "Achievements"
+    },
+    "catalog": {
+      "daily-quiz-1": {
+        "title": "Daily quiz",
+        "description": "Complete one quiz today."
+      },
+      "daily-quiz-2": {
+        "title": "Double quiz day",
+        "description": "Finish two quizzes in the same day."
+      },
+      "weekly-quiz-3": {
+        "title": "Weekly warm-up",
+        "description": "Complete three quizzes this week."
+      },
+      "weekly-quiz-5": {
+        "title": "Weekly momentum",
+        "description": "Finish five quizzes this week."
+      },
+      "weekly-streak-3": {
+        "title": "Back on track",
+        "description": "Keep a three-day learning streak."
+      },
+      "weekly-streak-5": {
+        "title": "Steady learner",
+        "description": "Reach a five-day learning streak."
+      },
+      "achievement-first": {
+        "title": "First quiz",
+        "description": "Complete your first quiz."
+      }
+    }
+  },
+  "missionsCatalog": {
+    "daily-quiz-1": {
+      "title": "Daily quiz",
+      "description": "Complete one quiz today."
+    },
+    "daily-quiz-2": {
+      "title": "Double quiz day",
+      "description": "Finish two quizzes in the same day."
+    },
+    "weekly-quiz-3": {
+      "title": "Weekly warm-up",
+      "description": "Complete three quizzes this week."
+    },
+    "weekly-quiz-5": {
+      "title": "Weekly momentum",
+      "description": "Finish five quizzes this week."
+    },
+    "weekly-streak-3": {
+      "title": "Back on track",
+      "description": "Keep a three-day learning streak."
+    },
+    "weekly-streak-5": {
+      "title": "Steady learner",
+      "description": "Reach a five-day learning streak."
+    },
+    "achievement-first": {
+      "title": "First quiz",
+      "description": "Complete your first quiz."
     }
   },
   "streak": {
@@ -475,6 +680,11 @@
     "empty": "No new notifications yet.",
     "markAllRead": "Mark all as read",
     "justNow": "Just now",
+    "streak": {
+      "title": "Daily streak reward",
+      "rewardBody": "You kept a {{count}}-day streak and earned +{{coins}} coins!",
+      "maintainedBody": "You maintained your {{count}}-day streak today."
+    },
     "permission": {
       "label": "Study reminders",
       "enable": "Enable study reminders",

@@ -193,7 +193,6 @@ export function Buddy3DPage() {
                 </div>
 
                 <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{model.description}</p>
 
                 <button
                   className={`${isActive ? "secondary-button" : "primary-button"} mt-6 w-full`}
@@ -249,7 +248,6 @@ export function Buddy3DPage() {
                 <div className="mt-4 flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <h3 className="text-xl font-black text-foreground">{background.name}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{background.description}</p>
                   </div>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold ${

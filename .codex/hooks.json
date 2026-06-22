@@ -7,7 +7,7 @@
           {
             "type": "command",
             "name": "log-prompt",
-            "command": "cmd /c \"scripts\\_pyrun.cmd scripts\\log_hook.py --tool=codex >NUL 2>NUL & echo {}\"",
+            "command": "powershell -ExecutionPolicy Bypass -File scripts\\log_codex_hook.ps1",
             "timeout": 10
           }
         ]
@@ -19,7 +19,7 @@
           {
             "type": "command",
             "name": "log-stop",
-            "command": "cmd /c \"scripts\\_pyrun.cmd scripts\\log_hook.py --tool=codex >NUL 2>NUL & echo {}\"",
+            "command": "powershell -ExecutionPolicy Bypass -File scripts\\log_codex_hook.ps1",
             "timeout": 10
           }
         ]

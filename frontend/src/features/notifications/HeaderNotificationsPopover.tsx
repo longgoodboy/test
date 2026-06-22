@@ -1,20 +1,25 @@
-import { Bell, Gift, Sparkles } from "lucide-react";
+import { Bell, Flame, Gift, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
-import { listRecentNotifications } from "./notificationApi";
+import { invalidateRecentNotificationsCache, listRecentNotifications } from "./notificationApi";
 import { USER_NOTIFICATIONS_UPDATED_EVENT } from "./notificationEvents";
-import { isNotificationRead, markNotificationRead, readReadNotificationIds } from "./notificationState";
+import { isNotificationRead, markNotificationRead, readPersistedInAppNotifications, readReadNotificationIds } from "./notificationState";
 import type { RecentNotification } from "./notificationTypes";
 
 type HeaderNotificationEvent = {
+  awarded?: boolean;
   body: string;
   createdAt?: string;
   id: string;
   reminderId?: string;
+  reward?: number;
+  streakCount?: number;
   targetUrl: string;
   title: string;
+  type?: "daily_streak_reward" | "daily_study_reminder";
+  userId?: string;
 };
 
 function formatRelativeTime(value: string | null | undefined, language: string, justNowLabel: string) {
@@ -35,6 +40,14 @@ function formatRelativeTime(value: string | null | undefined, language: string, 
 }
 
 function NotificationIcon({ type }: { type: string }) {
+  if (type === "daily_streak_reward") {
+    return (
+      <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 text-white shadow-sm">
+        <Flame size={18} />
+      </div>
+    );
+  }
+
   if (type === "shop_unlock") {
     return (
       <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm">
@@ -54,7 +67,7 @@ function buildLocalReminderNotification(detail: HeaderNotificationEvent): Recent
   const createdAt = detail.createdAt || new Date().toISOString();
 
   return {
-    eventType: "DAILY_STUDY_REMINDER",
+    eventType: detail.type === "daily_streak_reward" ? "DAILY_STREAK_REWARD" : "DAILY_STUDY_REMINDER",
     id: `local-notification:${detail.id}`,
     payload: {
       body: detail.body,
@@ -62,7 +75,7 @@ function buildLocalReminderNotification(detail: HeaderNotificationEvent): Recent
       reminderId: detail.reminderId,
       targetUrl: detail.targetUrl || "/buddy-room?mode=focus&source=study_reminder",
       title: detail.title,
-      type: "daily_study_reminder",
+      type: detail.type ?? "daily_study_reminder",
     },
     processedAt: createdAt,
     status: "stored",
@@ -105,12 +118,23 @@ function dedupeNotifications(items: RecentNotification[]) {
 
 export function HeaderNotificationsPopover() {
   const { t, i18n } = useTranslation();
-  const { mode } = useAuth();
+  const { mode, user } = useAuth();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<RecentNotification[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(() => readReadNotificationIds());
+
+  function localizeNotification(detail: HeaderNotificationEvent): HeaderNotificationEvent {
+    if (detail.type !== "daily_streak_reward" || typeof detail.streakCount !== "number") return detail;
+    return {
+      ...detail,
+      body: detail.awarded
+        ? t("notifications.streak.rewardBody", { coins: detail.reward ?? 0, count: detail.streakCount })
+        : t("notifications.streak.maintainedBody", { count: detail.streakCount }),
+      title: t("notifications.streak.title"),
+    };
+  }
 
   async function refreshNotifications() {
     if (mode !== "authenticated") {
@@ -120,9 +144,14 @@ export function HeaderNotificationsPopover() {
 
     try {
       const nextNotifications = await listRecentNotifications();
+      const hiddenIds = readReadNotificationIds();
       setNotifications((current) => {
         const localNotifications = current.filter((item) => item.id.startsWith("local-notification:"));
-        return dedupeNotifications([...localNotifications, ...nextNotifications]);
+        const persistedNotifications = readPersistedInAppNotifications(user?.id)
+          .map((item) => buildLocalReminderNotification(localizeNotification(item)));
+        return dedupeNotifications([...persistedNotifications, ...localNotifications, ...nextNotifications]).filter(
+          (item) => !hiddenIds.has(item.id),
+        );
       });
     } catch {
       // Header bell should stay quiet if notifications cannot be loaded.
@@ -131,7 +160,13 @@ export function HeaderNotificationsPopover() {
 
   useEffect(() => {
     void refreshNotifications();
-  }, [mode]);
+  }, [i18n.language, mode, user?.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    invalidateRecentNotificationsCache();
+    void refreshNotifications();
+  }, [isOpen]);
 
   useEffect(() => {
     if (mode !== "authenticated") return undefined;
@@ -140,7 +175,10 @@ export function HeaderNotificationsPopover() {
       const detail = (event as CustomEvent<HeaderNotificationEvent>).detail;
       if (!detail) return;
 
-      const localNotification = buildLocalReminderNotification(detail);
+      const localNotification = buildLocalReminderNotification(localizeNotification(detail));
+      if (isNotificationRead(localNotification.id)) {
+        return;
+      }
       setNotifications((current) => {
         const withoutDuplicate = current.filter(
           (item) => item.id !== localNotification.id && getNotificationSignature(item) !== getNotificationSignature(localNotification),
@@ -152,21 +190,20 @@ export function HeaderNotificationsPopover() {
     }
 
     const handleRefresh = () => {
+      invalidateRecentNotificationsCache();
       void refreshNotifications();
     };
 
     window.addEventListener("study-buddy:in-app-notification", handleInAppNotification);
     window.addEventListener(USER_NOTIFICATIONS_UPDATED_EVENT, handleRefresh);
     window.addEventListener("focus", handleRefresh);
-    const intervalId = window.setInterval(() => void refreshNotifications(), 30000);
 
     return () => {
       window.removeEventListener("study-buddy:in-app-notification", handleInAppNotification);
       window.removeEventListener(USER_NOTIFICATIONS_UPDATED_EVENT, handleRefresh);
       window.removeEventListener("focus", handleRefresh);
-      window.clearInterval(intervalId);
     };
-  }, [mode]);
+  }, [i18n.language, mode, user?.id]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -202,6 +239,7 @@ export function HeaderNotificationsPopover() {
       markNotificationRead(notification.id);
     });
     setReadIds(readReadNotificationIds());
+    setNotifications((current) => current.filter((notification) => !visibleNotifications.some((item) => item.id === notification.id)));
   }
 
   if (mode !== "authenticated") return null;
@@ -223,7 +261,7 @@ export function HeaderNotificationsPopover() {
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-white/10 dark:bg-slate-950">
+        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-slate-700/70 dark:bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.08),transparent_38%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(15,23,42,0.94))] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("notifications.title")}</p>
@@ -263,6 +301,7 @@ export function HeaderNotificationsPopover() {
                     onClick={() => {
                       markNotificationRead(notification.id);
                       setReadIds(readReadNotificationIds());
+                      setNotifications((current) => current.filter((item) => item.id !== notification.id));
                       setIsOpen(false);
                       navigate(notification.payload.targetUrl || "/dashboard");
                     }}

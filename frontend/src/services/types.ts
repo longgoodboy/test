@@ -31,7 +31,9 @@ export type Mission = {
   id: string;
   type: "daily" | "weekly" | "achievement";
   title: string;
+  titleKey?: string;
   description: string;
+  descriptionKey?: string;
   progress: number;
   target: number;
   reward: string;
@@ -178,11 +180,15 @@ export type Achievement = {
   id: string;
   name: string;
   title?: string;
+  titleKey?: string;
   description: string;
+  descriptionKey?: string;
   icon?: string;
   type: "badge" | "item" | "theme";
   rewardXp?: number;
   rewardCoins?: number;
+  progress?: number;
+  target?: number;
   unlocked: boolean;
   isClaimed?: boolean;
   price?: number;

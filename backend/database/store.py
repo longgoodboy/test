@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
@@ -6,6 +6,7 @@ import json
 import logging
 import random
 import re
+from time import monotonic
 from typing import Any
 from uuid import uuid4
 
@@ -28,6 +29,38 @@ from backend.database.seed_data import (
 
 STREAK_DAILY_COIN_REWARD = 15
 logger = logging.getLogger(__name__)
+PROGRESS_SUMMARY_CACHE_TTL_SECONDS = 20
+FAST_RESPONSE_CACHE_TTL_SECONDS = 5
+DASHBOARD_CACHE_TTL_SECONDS = 8
+
+MISSION_DEFINITIONS: list[dict[str, Any]] = [
+    {"id": "daily-quiz-1", "type": "daily", "target_type": "quiz_completed", "target_value": 1, "title": "Daily quiz", "description": "Complete one quiz today.", "reward_xp": 20, "reward_coins": 5},
+    {"id": "daily-quiz-2", "type": "daily", "target_type": "quiz_completed", "target_value": 2, "title": "Double quiz day", "description": "Finish two quizzes in the same day.", "reward_xp": 35, "reward_coins": 8},
+    {"id": "weekly-quiz-3", "type": "weekly", "target_type": "quiz_completed", "target_value": 3, "title": "Weekly warm-up", "description": "Complete three quizzes this week.", "reward_xp": 60, "reward_coins": 12},
+    {"id": "weekly-quiz-5", "type": "weekly", "target_type": "quiz_completed", "target_value": 5, "title": "Weekly momentum", "description": "Finish five quizzes this week.", "reward_xp": 90, "reward_coins": 20},
+    {"id": "weekly-streak-3", "type": "weekly", "target_type": "login_streak", "target_value": 3, "title": "Back on track", "description": "Keep a three-day learning streak.", "reward_xp": 45, "reward_coins": 10},
+    {"id": "weekly-streak-5", "type": "weekly", "target_type": "login_streak", "target_value": 5, "title": "Steady learner", "description": "Reach a five-day learning streak.", "reward_xp": 80, "reward_coins": 18},
+    {"id": "achievement-first", "type": "achievement", "target_type": "quiz_completed", "target_value": 1, "title": "First quiz", "description": "Complete your first quiz.", "reward_xp": 30, "reward_coins": 5},
+]
+
+ACHIEVEMENT_DEFINITIONS: list[dict[str, Any]] = [
+    {"id": "starter", "title": "Starter Scholar", "description": "Complete your first quiz.", "icon": "Medal", "condition_type": "quiz_completed", "condition_value": 1, "reward_xp": 20, "reward_coins": 5},
+    {"id": "quiz-spark-3", "title": "Quiz Spark", "description": "Complete 3 quizzes.", "icon": "BadgeCheck", "condition_type": "quiz_completed", "condition_value": 3, "reward_xp": 25, "reward_coins": 6},
+    {"id": "grammar", "title": "Grammar Explorer", "description": "Complete 5 quizzes.", "icon": "BookOpenCheck", "condition_type": "quiz_completed", "condition_value": 5, "reward_xp": 60, "reward_coins": 15},
+    {"id": "quiz-runner-10", "title": "Quiz Runner", "description": "Complete 10 quizzes.", "icon": "Rocket", "condition_type": "quiz_completed", "condition_value": 10, "reward_xp": 90, "reward_coins": 20},
+    {"id": "quiz-marathon-25", "title": "Quiz Marathon", "description": "Complete 25 quizzes.", "icon": "Trophy", "condition_type": "quiz_completed", "condition_value": 25, "reward_xp": 140, "reward_coins": 30},
+    {"id": "quiz-legend-50", "title": "Quiz Legend", "description": "Complete 50 quizzes.", "icon": "Crown", "condition_type": "quiz_completed", "condition_value": 50, "reward_xp": 220, "reward_coins": 45},
+    {"id": "streak-3", "title": "3-Day Focus", "description": "Reach a 3-day learning streak.", "icon": "Flame", "condition_type": "login_streak", "condition_value": 3, "reward_xp": 25, "reward_coins": 6},
+    {"id": "streak", "title": "7-Day Focus", "description": "Reach a 7-day learning streak.", "icon": "CalendarCheck2", "condition_type": "login_streak", "condition_value": 7, "reward_xp": 50, "reward_coins": 10},
+    {"id": "streak-14", "title": "Focus Fortnight", "description": "Reach a 14-day learning streak.", "icon": "Star", "condition_type": "login_streak", "condition_value": 14, "reward_xp": 100, "reward_coins": 22},
+    {"id": "streak-30", "title": "Monthly Rhythm", "description": "Reach a 30-day learning streak.", "icon": "Gem", "condition_type": "login_streak", "condition_value": 30, "reward_xp": 180, "reward_coins": 40},
+    {"id": "xp-100", "title": "XP Starter", "description": "Earn 100 total XP.", "icon": "Sparkles", "condition_type": "total_xp", "condition_value": 100, "reward_xp": 20, "reward_coins": 5},
+    {"id": "xp-500", "title": "XP Builder", "description": "Earn 500 total XP.", "icon": "Brain", "condition_type": "total_xp", "condition_value": 500, "reward_xp": 50, "reward_coins": 12},
+    {"id": "xp-1000", "title": "XP Master", "description": "Earn 1000 total XP.", "icon": "Target", "condition_type": "total_xp", "condition_value": 1000, "reward_xp": 100, "reward_coins": 24},
+    {"id": "level-3", "title": "Level Climber", "description": "Reach level 3.", "icon": "Award", "condition_type": "level_reached", "condition_value": 3, "reward_xp": 25, "reward_coins": 6},
+    {"id": "level-5", "title": "Level Vanguard", "description": "Reach level 5.", "icon": "ShieldCheck", "condition_type": "level_reached", "condition_value": 5, "reward_xp": 70, "reward_coins": 15},
+    {"id": "level-10", "title": "Level Hero", "description": "Reach level 10.", "icon": "Crown", "condition_type": "level_reached", "condition_value": 10, "reward_xp": 150, "reward_coins": 35},
+]
 
 
 def utc_now() -> str:
@@ -40,6 +73,20 @@ def current_utc_date() -> date:
 
 def today_scope() -> str:
     return date.today().isoformat()
+
+
+def week_scope(reference_day: date | None = None) -> str:
+    value = reference_day or date.today()
+    iso_year, iso_week, _ = value.isocalendar()
+    return f"{iso_year}-W{iso_week:02d}"
+
+
+def mission_scope_for_type(mission_type: str) -> str:
+    if mission_type == "daily":
+        return today_scope()
+    if mission_type == "weekly":
+        return week_scope()
+    return "global"
 
 
 def public_user(row: dict[str, Any]) -> dict[str, Any]:
@@ -228,6 +275,12 @@ class AppStore:
         self._generated_quiz_sessions: dict[str, dict[str, Any]] = {}
         self._postgres_table_exists_cache: dict[str, bool] = {}
         self._postgres_column_exists_cache: dict[tuple[str, str], bool] = {}
+        self._progress_summary_cache: dict[str, dict[str, Any]] = {}
+        self._stats_with_daily_check_in_cache: dict[str, dict[str, Any]] = {}
+        self._dashboard_cache: dict[str, dict[str, Any]] = {}
+        self._missions_cache: dict[str, dict[str, Any]] = {}
+        self._ensured_default_users: set[str] = set()
+        self._postgres_progress_catalog_seeded = False
 
     @property
     def use_postgres(self) -> bool:
@@ -284,6 +337,119 @@ class AppStore:
         if not supabase:
             raise RuntimeError("Supabase is not configured")
         return supabase.table(table)
+
+    def _invalidate_user_caches(self, user_id: str) -> None:
+        cache_key = str(user_id)
+        self._progress_summary_cache.pop(cache_key, None)
+        self._stats_with_daily_check_in_cache.pop(cache_key, None)
+        self._dashboard_cache.pop(cache_key, None)
+        mission_cache_keys = [key for key in self._missions_cache if key.startswith(f"{cache_key}:")]
+        for mission_cache_key in mission_cache_keys:
+            self._missions_cache.pop(mission_cache_key, None)
+
+    def _mark_user_defaults_ensured(self, user_id: str) -> None:
+        self._ensured_default_users.add(str(user_id))
+
+    def _ensure_user_defaults_postgres_cached(self, user_id: str, cursor: Any) -> None:
+        if str(user_id) in self._ensured_default_users:
+            return
+        self._ensure_user_defaults_postgres(user_id, cursor)
+        self._mark_user_defaults_ensured(user_id)
+
+    def _progress_summary_fingerprint(self, stats: dict[str, Any]) -> tuple[int, int, int, int, int, int]:
+        normalized = self.normalize_stats_row(stats)
+        return (
+            int(normalized.get("total_quizzes", 0) or 0),
+            int(normalized.get("total_correct_answers", 0) or 0),
+            int(normalized.get("total_study_minutes", 0) or 0),
+            int(normalized.get("xp", 0) or 0),
+            int(normalized.get("coins", 0) or 0),
+            int(normalized.get("streak", 0) or 0),
+        )
+
+    def _mission_definitions(self) -> list[dict[str, Any]]:
+        return MISSION_DEFINITIONS
+
+    def _achievement_definitions(self) -> list[dict[str, Any]]:
+        return ACHIEVEMENT_DEFINITIONS
+
+    def _row_matches_scope(self, row: dict[str, Any], mission_type: str) -> bool:
+        return str(row.get("date_scope") or "") == mission_scope_for_type(mission_type)
+
+    def _metric_value(self, stats: dict[str, Any], metric_type: str) -> int:
+        normalized = self.normalize_stats_row(stats)
+        if metric_type == "quiz_completed":
+            return int(normalized.get("total_quizzes", 0) or 0)
+        if metric_type == "login_streak":
+            return int(normalized.get("streak", 0) or 0)
+        if metric_type == "total_xp":
+            return int(normalized.get("xp", 0) or 0)
+        if metric_type == "level_reached":
+            return int(normalized.get("level", 0) or 0)
+        if metric_type == "coins_collected":
+            return int(normalized.get("coins", 0) or 0)
+        return 0
+
+    def _seed_progress_catalog_postgres(self) -> None:
+        if not self.use_postgres:
+            return
+        if self._postgres_progress_catalog_seeded:
+            return
+        with postgres_db.connect() as connection:
+            with connection.cursor() as cursor:
+                for mission in self._mission_definitions():
+                    cursor.execute(
+                        """
+                        insert into missions (id, title, description, type, target_type, target_value, reward_xp, reward_coins, is_active)
+                        values (%s, %s, %s, %s, %s, %s, %s, %s, true)
+                        on conflict (id) do update set
+                          title = excluded.title,
+                          description = excluded.description,
+                          type = excluded.type,
+                          target_type = excluded.target_type,
+                          target_value = excluded.target_value,
+                          reward_xp = excluded.reward_xp,
+                          reward_coins = excluded.reward_coins,
+                          is_active = true
+                        """,
+                        (
+                            mission["id"],
+                            mission["title"],
+                            mission["description"],
+                            mission["type"],
+                            mission["target_type"],
+                            mission["target_value"],
+                            mission["reward_xp"],
+                            mission["reward_coins"],
+                        ),
+                    )
+                for achievement in self._achievement_definitions():
+                    cursor.execute(
+                        """
+                        insert into achievements (id, title, description, icon, condition_type, condition_value, reward_xp, reward_coins, created_at)
+                        values (%s, %s, %s, %s, %s, %s, %s, %s, now())
+                        on conflict (id) do update set
+                          title = excluded.title,
+                          description = excluded.description,
+                          icon = excluded.icon,
+                          condition_type = excluded.condition_type,
+                          condition_value = excluded.condition_value,
+                          reward_xp = excluded.reward_xp,
+                          reward_coins = excluded.reward_coins
+                        """,
+                        (
+                            achievement["id"],
+                            achievement["title"],
+                            achievement["description"],
+                            achievement["icon"],
+                            achievement["condition_type"],
+                            achievement["condition_value"],
+                            achievement["reward_xp"],
+                            achievement["reward_coins"],
+                        ),
+                    )
+            connection.commit()
+        self._postgres_progress_catalog_seeded = True
 
     def register_user(self, email: str, password: str, display_name: str | None = None) -> dict[str, Any]:
         email = email.strip().lower()
@@ -601,21 +767,36 @@ class AppStore:
         return self.normalize_stats_row(self._stats[user_id])
 
     def get_stats_with_daily_check_in(self, user_id: str, reference_at: Any | None = None) -> dict[str, Any]:
+        cache_key = str(user_id)
+        if reference_at is None:
+            cached = self._stats_with_daily_check_in_cache.get(cache_key)
+            if cached and monotonic() - float(cached.get("created_at", 0.0)) < FAST_RESPONSE_CACHE_TTL_SECONDS:
+                return deepcopy(cached["value"])
         daily_result = self.apply_daily_check_in(user_id, reference_at=reference_at)
-        return {
+        value = {
             "dailyCheckIn": daily_result["dailyCheckIn"],
             "stats": self.normalize_stats_row(daily_result["stats"]),
         }
+        if reference_at is None:
+            self._stats_with_daily_check_in_cache[cache_key] = {
+                "created_at": monotonic(),
+                "value": deepcopy(value),
+            }
+        return value
 
     def apply_daily_check_in(self, user_id: str, reference_at: Any | None = None) -> dict[str, Any]:
         reference_dt = parse_iso_datetime(reference_at) or datetime.now(timezone.utc)
+        self._invalidate_user_caches(user_id)
         if self.use_postgres:
             has_daily_columns = self.postgres_column_exists("user_stats", "streak_count")
             with postgres_db.connect() as connection:
                 with connection.cursor() as cursor:
-                    self._ensure_user_defaults_postgres(user_id, cursor)
                     cursor.execute("select * from user_stats where user_id = %s::uuid for update", (user_id,))
                     row = cursor.fetchone()
+                    if not row:
+                        self._ensure_user_defaults_postgres_cached(user_id, cursor)
+                        cursor.execute("select * from user_stats where user_id = %s::uuid for update", (user_id,))
+                        row = cursor.fetchone()
                     if not row:
                         raise HTTPException(status_code=404, detail="User stats not found")
                     current = self.normalize_stats_row(dict(row))
@@ -766,7 +947,13 @@ class AppStore:
 
     def update_stats(self, user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
         current = self.get_stats(user_id)
-        next_row = self.normalize_stats_row({**current, **patch, "updated_at": utc_now()})
+        normalized_patch = dict(patch)
+        if "streak" in normalized_patch and "streak_count" not in normalized_patch:
+            normalized_patch["streak_count"] = normalized_patch["streak"]
+        if "streak_count" in normalized_patch and "streak" not in normalized_patch:
+            normalized_patch["streak"] = normalized_patch["streak_count"]
+        next_row = self.normalize_stats_row({**current, **normalized_patch, "updated_at": utc_now()})
+        self._invalidate_user_caches(user_id)
         if self.use_postgres:
             allowed = {
                 "level",
@@ -828,6 +1015,7 @@ class AppStore:
         return self.normalize_stats_row(self._stats[user_id])
 
     def _ensure_user_defaults_postgres(self, user_id: str, cursor: Any) -> None:
+        self._seed_progress_catalog_postgres()
         cursor.execute(
             """
             insert into user_stats (user_id, level, xp, coins, streak, total_quizzes, total_correct_answers, total_study_minutes, last_active_at, updated_at)
@@ -890,12 +1078,11 @@ class AppStore:
                 (user_id, "cozy-night"),
             )
 
-        scope = today_scope()
         cursor.execute("select mission_id, date_scope from user_missions where user_id = %s::uuid", (user_id,))
         existing_keys = {(row["mission_id"], row.get("date_scope")) for row in cursor.fetchall()}
         rows_to_insert = []
-        for mission in MISSIONS:
-            date_scope = scope if mission["type"] == "daily" else "global"
+        for mission in self._mission_definitions():
+            date_scope = mission_scope_for_type(mission["type"])
             if (mission["id"], date_scope) not in existing_keys:
                 rows_to_insert.append((str(uuid4()), user_id, mission["id"], date_scope))
         if rows_to_insert:
@@ -916,6 +1103,7 @@ class AppStore:
                 with connection.cursor() as cursor:
                     self._ensure_user_defaults_postgres(user_id, cursor)
                 connection.commit()
+            self._mark_user_defaults_ensured(user_id)
             return
 
         if self.use_supabase:
@@ -991,6 +1179,7 @@ class AppStore:
         return self._settings[user_id]
 
     def update_settings(self, user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+        self._invalidate_user_caches(user_id)
         if self.use_postgres:
             allowed = {"active_buddy_id", "equipped_model_id", "room_background_id", "buddy_3d_enabled"}
             assignments = [f"{key} = %s" for key in patch if key in allowed]
@@ -1014,6 +1203,7 @@ class AppStore:
     def set_active_buddy(self, user_id: str, buddy_id: str) -> dict[str, Any]:
         if not any(buddy["id"] == buddy_id for buddy in self.list_buddies()):
             raise HTTPException(status_code=404, detail="Buddy not found")
+        self._invalidate_user_caches(user_id)
         if self.use_postgres:
             with postgres_db.connect() as connection:
                 with connection.cursor() as cursor:
@@ -1298,10 +1488,23 @@ class AppStore:
             "quote": "Bạn đang tiến bộ tốt, làm thêm một quiz nữa nhé!",
         }
     def list_missions(self, user_id: str, mission_type: str | None = None) -> list[dict[str, Any]]:
+        mission_cache_key = f"{user_id}:{mission_type or 'all'}:{today_scope()}:{week_scope()}"
+        cached = self._missions_cache.get(mission_cache_key)
+        if cached and monotonic() - float(cached.get("created_at", 0.0)) < FAST_RESPONSE_CACHE_TTL_SECONDS:
+            return deepcopy(cached["value"])
         self.ensure_mission_rows(user_id)
-        definitions = [mission for mission in MISSIONS if not mission_type or mission["type"] == mission_type]
+        self.sync_stat_based_missions(user_id)
+        definitions = [mission for mission in self._mission_definitions() if not mission_type or mission["type"] == mission_type]
         user_rows = self._mission_rows(user_id)
-        return [self.format_mission(mission, next((row for row in user_rows if row["mission_id"] == mission["id"]), None)) for mission in definitions]
+        value = [
+            self.format_mission(
+                mission,
+                next((row for row in user_rows if row["mission_id"] == mission["id"] and self._row_matches_scope(row, mission["type"])), None),
+            )
+            for mission in definitions
+        ]
+        self._missions_cache[mission_cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
+        return value
 
     def _mission_rows(self, user_id: str) -> list[dict[str, Any]]:
         if self.use_postgres:
@@ -1311,13 +1514,13 @@ class AppStore:
         return self._user_missions[user_id]
 
     def ensure_mission_rows(self, user_id: str) -> None:
-        scope = today_scope()
         if self.use_postgres:
+            self._seed_progress_catalog_postgres()
             existing = postgres_db.fetch_all("select mission_id, date_scope from user_missions where user_id = %s::uuid", (user_id,))
             existing_keys = {(row["mission_id"], row.get("date_scope")) for row in existing}
             rows_to_insert = []
-            for mission in MISSIONS:
-                date_scope = scope if mission["type"] == "daily" else "global"
+            for mission in self._mission_definitions():
+                date_scope = mission_scope_for_type(mission["type"])
                 if (mission["id"], date_scope) in existing_keys:
                     continue
                 rows_to_insert.append((str(uuid4()), user_id, mission["id"], date_scope))
@@ -1338,8 +1541,8 @@ class AppStore:
             existing = self._table("user_missions").select("*").eq("user_id", user_id).execute().data
             existing_keys = {(row["mission_id"], row.get("date_scope")) for row in existing}
             rows = []
-            for mission in MISSIONS:
-                date_scope = scope if mission["type"] == "daily" else "global"
+            for mission in self._mission_definitions():
+                date_scope = mission_scope_for_type(mission["type"])
                 if (mission["id"], date_scope) not in existing_keys:
                     rows.append({"id": str(uuid4()), "user_id": user_id, "mission_id": mission["id"], "progress": 0, "is_completed": False, "is_claimed": False, "date_scope": date_scope, "created_at": utc_now(), "updated_at": utc_now()})
             if rows:
@@ -1348,10 +1551,53 @@ class AppStore:
 
         rows = self._user_missions.setdefault(user_id, [])
         existing_keys = {(row["mission_id"], row.get("date_scope")) for row in rows}
-        for mission in MISSIONS:
-            date_scope = scope if mission["type"] == "daily" else "global"
+        for mission in self._mission_definitions():
+            date_scope = mission_scope_for_type(mission["type"])
             if (mission["id"], date_scope) not in existing_keys:
                 rows.append({"id": str(uuid4()), "user_id": user_id, "mission_id": mission["id"], "progress": 0, "is_completed": False, "is_claimed": False, "date_scope": date_scope, "created_at": utc_now(), "updated_at": utc_now()})
+
+    def sync_stat_based_missions(self, user_id: str) -> None:
+        stats = self.get_stats(user_id)
+        rows = self._mission_rows(user_id)
+        changed_rows: list[dict[str, Any]] = []
+
+        for mission in self._mission_definitions():
+            if mission["target_type"] not in {"login_streak"}:
+                continue
+            row = next((item for item in rows if item["mission_id"] == mission["id"] and self._row_matches_scope(item, mission["type"])), None)
+            if not row:
+                continue
+            next_progress = min(mission["target_value"], self._metric_value(stats, mission["target_type"]))
+            next_completed = next_progress >= mission["target_value"]
+            if row.get("progress") == next_progress and bool(row.get("is_completed")) == next_completed:
+                continue
+            row["progress"] = next_progress
+            row["is_completed"] = next_completed
+            row["completed_at"] = utc_now() if next_completed else None
+            row["updated_at"] = utc_now()
+            changed_rows.append(row)
+
+        if not changed_rows:
+            return
+
+        if self.use_postgres:
+            for row in changed_rows:
+                postgres_db.execute(
+                    """
+                    update user_missions
+                    set progress = %s,
+                        is_completed = %s,
+                        completed_at = %s,
+                        updated_at = now()
+                    where id = %s::uuid
+                    """,
+                    (row["progress"], row["is_completed"], row.get("completed_at"), row["id"]),
+                )
+            return
+
+        if self.use_supabase:
+            for row in changed_rows:
+                self._table("user_missions").update(row).eq("id", row["id"]).execute()
 
     def format_mission(self, mission: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
         progress = row.get("progress", 0) if row else 0
@@ -1360,7 +1606,9 @@ class AppStore:
             "id": mission["id"],
             "type": mission["type"],
             "title": mission["title"],
+            "titleKey": f"missionsCatalog.{mission['id']}.title",
             "description": mission["description"],
+            "descriptionKey": f"missionsCatalog.{mission['id']}.description",
             "progress": progress,
             "target": mission["target_value"],
             "targetValue": mission["target_value"],
@@ -1375,7 +1623,7 @@ class AppStore:
     def complete_mission(self, user_id: str, mission_id: str) -> dict[str, Any]:
         mission = self.get_mission_definition(mission_id)
         rows = self._mission_rows(user_id)
-        row = next((item for item in rows if item["mission_id"] == mission_id and (mission["type"] != "daily" or item.get("date_scope") == today_scope())), None)
+        row = next((item for item in rows if item["mission_id"] == mission_id and self._row_matches_scope(item, mission["type"])), None)
         if not row:
             self.ensure_mission_rows(user_id)
             return self.complete_mission(user_id, mission_id)
@@ -1394,6 +1642,7 @@ class AppStore:
 
     def claim_mission(self, user_id: str, mission_id: str) -> dict[str, Any]:
         mission = self.get_mission_definition(mission_id)
+        self.sync_stat_based_missions(user_id)
         if self.use_postgres:
             with postgres_db.connect() as connection:
                 with connection.cursor() as cursor:
@@ -1403,10 +1652,11 @@ class AppStore:
                         from user_missions
                         where user_id = %s::uuid
                           and mission_id = %s
+                          and date_scope = %s
                         order by created_at desc
                         limit 1
                         """,
-                        (user_id, mission_id),
+                        (user_id, mission_id, mission_scope_for_type(mission["type"])),
                     )
                     row = cursor.fetchone()
                     if not row or not row.get("is_completed"):
@@ -1434,7 +1684,7 @@ class AppStore:
             row["updated_at"] = utc_now()
             return self.format_mission(mission, row)
 
-        row = next((item for item in self._mission_rows(user_id) if item["mission_id"] == mission_id), None)
+        row = next((item for item in self._mission_rows(user_id) if item["mission_id"] == mission_id and self._row_matches_scope(item, mission["type"])), None)
         if not row or not row.get("is_completed"):
             raise HTTPException(status_code=400, detail="Mission is not completed")
         if row.get("is_claimed"):
@@ -1454,7 +1704,7 @@ class AppStore:
         return self.format_mission(mission, row)
 
     def get_mission_definition(self, mission_id: str) -> dict[str, Any]:
-        mission = next((mission for mission in MISSIONS if mission["id"] == mission_id), None)
+        mission = next((mission for mission in self._mission_definitions() if mission["id"] == mission_id), None)
         if not mission:
             raise HTTPException(status_code=404, detail="Mission not found")
         return mission
@@ -2709,64 +2959,186 @@ class AppStore:
     def increment_missions(self, user_id: str, target_type: str, amount: int) -> None:
         self.ensure_mission_rows(user_id)
         rows = self._mission_rows(user_id)
-        for mission in MISSIONS:
+        changed_rows: list[dict[str, Any]] = []
+        for mission in self._mission_definitions():
             if mission["target_type"] != target_type:
                 continue
-            row = next((item for item in rows if item["mission_id"] == mission["id"]), None)
+            row = next((item for item in rows if item["mission_id"] == mission["id"] and self._row_matches_scope(item, mission["type"])), None)
             if not row or row.get("is_completed"):
                 continue
             row["progress"] = min(mission["target_value"], row.get("progress", 0) + amount)
             row["is_completed"] = row["progress"] >= mission["target_value"]
             row["completed_at"] = utc_now() if row["is_completed"] else None
             row["updated_at"] = utc_now()
+            changed_rows.append(row)
+
+        if self.use_postgres:
+            for row in changed_rows:
+                postgres_db.execute(
+                    """
+                    update user_missions
+                    set progress = %s,
+                        is_completed = %s,
+                        completed_at = %s,
+                        updated_at = now()
+                    where id = %s::uuid
+                    """,
+                    (row["progress"], row["is_completed"], row.get("completed_at"), row["id"]),
+                )
+            return
+
+        if self.use_supabase:
+            for row in changed_rows:
+                self._table("user_missions").update(row).eq("id", row["id"]).execute()
+
+    def _achievement_rows(self, user_id: str) -> list[dict[str, Any]]:
+        if self.use_postgres:
+            return [dict(row) for row in postgres_db.fetch_all("select * from user_achievements where user_id = %s::uuid", (user_id,))]
+        if self.use_supabase:
+            return self._table("user_achievements").select("*").eq("user_id", user_id).execute().data
+        return self._user_achievements.setdefault(user_id, [])
 
     def unlock_achievements(self, user_id: str) -> None:
+        if self.use_postgres:
+            self._seed_progress_catalog_postgres()
         stats = self.get_stats(user_id)
-        unlocked = self._user_achievements.setdefault(user_id, [])
+        unlocked = self._achievement_rows(user_id)
         unlocked_ids = {row["achievement_id"] for row in unlocked}
-        for achievement in ACHIEVEMENTS:
+        newly_unlocked: list[dict[str, Any]] = []
+        for achievement in self._achievement_definitions():
             if achievement["id"] in unlocked_ids:
                 continue
-            condition_type = achievement["condition_type"]
-            value = stats.get("total_quizzes" if condition_type == "quiz_completed" else "streak", 0)
+            value = self._metric_value(stats, achievement["condition_type"])
             if value >= achievement["condition_value"]:
-                unlocked.append({"id": str(uuid4()), "user_id": user_id, "achievement_id": achievement["id"], "unlocked_at": utc_now(), "is_claimed": False, "claimed_at": None})
+                row = {"id": str(uuid4()), "user_id": user_id, "achievement_id": achievement["id"], "unlocked_at": utc_now(), "is_claimed": False, "claimed_at": None}
+                newly_unlocked.append(row)
+                unlocked_ids.add(achievement["id"])
+
+        if not newly_unlocked:
+            return
+
+        if self.use_postgres:
+            has_created_at = self.postgres_column_exists("user_achievements", "created_at")
+            has_updated_at = self.postgres_column_exists("user_achievements", "updated_at")
+            extra_columns: list[str] = []
+            extra_values_sql_parts: list[str] = []
+
+            if has_created_at:
+                extra_columns.append("created_at")
+                extra_values_sql_parts.append("now()")
+            if has_updated_at:
+                extra_columns.append("updated_at")
+                extra_values_sql_parts.append("now()")
+
+            values_sql = ", ".join(
+                [
+                    f"(%s::uuid, %s::uuid, %s, %s, false, null{', ' if extra_values_sql_parts else ''}{', '.join(extra_values_sql_parts)})"
+                ]
+                * len(newly_unlocked)
+            )
+            params = tuple(
+                value
+                for row in newly_unlocked
+                for value in (row["id"], row["user_id"], row["achievement_id"], row["unlocked_at"])
+            )
+            postgres_db.execute(
+                f"""
+                insert into user_achievements (id, user_id, achievement_id, unlocked_at, is_claimed, claimed_at{', ' if extra_columns else ''}{', '.join(extra_columns)})
+                values {values_sql}
+                on conflict (user_id, achievement_id) do nothing
+                """,
+                params,
+            )
+            return
+
+        if self.use_supabase:
+            self._table("user_achievements").insert(newly_unlocked).execute()
+            return
+
+        self._user_achievements.setdefault(user_id, []).extend(newly_unlocked)
 
     def list_achievements(self, user_id: str) -> list[dict[str, Any]]:
         self.unlock_achievements(user_id)
-        user_rows = self._user_achievements.setdefault(user_id, [])
-        return [self.format_achievement(item, next((row for row in user_rows if row["achievement_id"] == item["id"]), None)) for item in ACHIEVEMENTS]
+        user_rows = self._achievement_rows(user_id)
+        stats = self.get_stats(user_id)
+        return [
+            self.format_achievement(
+                item,
+                next((row for row in user_rows if row["achievement_id"] == item["id"]), None),
+                self.achievement_progress(item, stats),
+            )
+            for item in self._achievement_definitions()
+        ]
 
-    def format_achievement(self, achievement: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
+    def achievement_progress(self, achievement: dict[str, Any], stats: dict[str, Any]) -> int:
+        value = self._metric_value(stats, achievement["condition_type"])
+        return min(int(value or 0), int(achievement["condition_value"]))
+
+    def format_achievement(
+        self,
+        achievement: dict[str, Any],
+        row: dict[str, Any] | None,
+        progress: int | None = None,
+    ) -> dict[str, Any]:
         return {
             "id": achievement["id"],
             "name": achievement["title"],
             "title": achievement["title"],
+            "titleKey": f"rewardsAchievements.{achievement['id']}.title",
             "description": achievement["description"],
+            "descriptionKey": f"rewardsAchievements.{achievement['id']}.description",
             "icon": achievement["icon"],
             "type": "badge",
             "rewardXp": achievement["reward_xp"],
             "rewardCoins": achievement["reward_coins"],
+            "progress": progress,
+            "target": achievement["condition_value"],
             "unlocked": bool(row),
             "isClaimed": bool(row and row.get("is_claimed")),
             "unlockedAt": row.get("unlocked_at") if row else None,
         }
 
     def claim_achievement(self, user_id: str, achievement_id: str) -> dict[str, Any]:
-        achievement = next((item for item in ACHIEVEMENTS if item["id"] == achievement_id), None)
+        achievement = next((item for item in self._achievement_definitions() if item["id"] == achievement_id), None)
         if not achievement:
             raise HTTPException(status_code=404, detail="Achievement not found")
         self.unlock_achievements(user_id)
-        row = next((item for item in self._user_achievements[user_id] if item["achievement_id"] == achievement_id), None)
+        row = next((item for item in self._achievement_rows(user_id) if item["achievement_id"] == achievement_id), None)
         if not row:
             raise HTTPException(status_code=400, detail="Achievement is locked")
         if row.get("is_claimed"):
             raise HTTPException(status_code=409, detail="Achievement already claimed")
         row["is_claimed"] = True
         row["claimed_at"] = utc_now()
+        if self.use_postgres and self.postgres_column_exists("user_achievements", "updated_at"):
+            row["updated_at"] = utc_now()
+        if self.use_postgres:
+            if self.postgres_column_exists("user_achievements", "updated_at"):
+                postgres_db.execute(
+                    """
+                    update user_achievements
+                    set is_claimed = true,
+                        claimed_at = now(),
+                        updated_at = now()
+                    where id = %s::uuid
+                    """,
+                    (row["id"],),
+                )
+            else:
+                postgres_db.execute(
+                    """
+                    update user_achievements
+                    set is_claimed = true,
+                        claimed_at = now()
+                    where id = %s::uuid
+                    """,
+                    (row["id"],),
+                )
+        elif self.use_supabase:
+            self._table("user_achievements").update(row).eq("id", row["id"]).execute()
         stats = self.get_stats(user_id)
         self.update_stats(user_id, {"xp": stats["xp"] + achievement["reward_xp"], "coins": stats["coins"] + achievement["reward_coins"]})
-        return self.format_achievement(achievement, row)
+        return self.format_achievement(achievement, row, achievement["condition_value"])
 
     def get_unlocked_model_ids(self, user_id: str) -> set[str]:
         self.ensure_user_defaults(user_id)
@@ -3138,6 +3510,12 @@ class AppStore:
 
     def progress_summary_from_stats(self, stats: dict[str, Any], user_id: str | None = None) -> dict[str, Any]:
         stats = self.normalize_stats_row(stats)
+        if user_id:
+            cache_key = str(user_id)
+            fingerprint = self._progress_summary_fingerprint(stats)
+            cached = self._progress_summary_cache.get(cache_key)
+            if cached and cached.get("fingerprint") == fingerprint and monotonic() - float(cached.get("created_at", 0.0)) < PROGRESS_SUMMARY_CACHE_TTL_SECONDS:
+                return deepcopy(cached["value"])
         total_quizzes = stats.get("total_quizzes", 0)
         total_questions = max(1, total_quizzes * 3)
         xp7days, xp7day_labels = self.build_weekly_xp_activity(user_id) if user_id else ([0] * 7, ["T2", "T3", "T4", "T5", "T6", "T7", "CN"])
@@ -3145,7 +3523,7 @@ class AppStore:
         strong_topics = [item["topic"] for item in sorted(topic_progress, key=lambda topic: (-topic["score"], -topic["totalAnswers"], topic["topic"]))[:3]]
         weak_topics = [item["topic"] for item in sorted(topic_progress, key=lambda topic: (topic["score"], -topic["totalAnswers"], topic["topic"]))[:3]]
         ai_roadmap = self.build_ai_roadmap(stats, xp7days, topic_progress, weak_topics)
-        return {
+        summary = {
             "level": stats["level"],
             "xp": resolve_level_progress(stats["xp"])["xp_into_level"],
             "coins": stats["coins"],
@@ -3162,8 +3540,19 @@ class AppStore:
             "weakTopics": weak_topics,
             "aiRoadmap": ai_roadmap,
         }
+        if user_id:
+            self._progress_summary_cache[str(user_id)] = {
+                "created_at": monotonic(),
+                "fingerprint": self._progress_summary_fingerprint(stats),
+                "value": deepcopy(summary),
+            }
+        return summary
 
     def dashboard(self, user_id: str) -> dict[str, Any]:
+        cache_key = str(user_id)
+        cached = self._dashboard_cache.get(cache_key)
+        if cached and monotonic() - float(cached.get("created_at", 0.0)) < DASHBOARD_CACHE_TTL_SECONDS:
+            return deepcopy(cached["value"])
         if self.use_postgres:
             row = postgres_db.fetch_one(
                 """
@@ -3191,11 +3580,16 @@ class AppStore:
                   ub.buddy_id as user_buddy_buddy_id,
                   ub.is_selected as user_buddy_is_selected,
                   ub.level as user_buddy_level,
-                  ub.xp as user_buddy_xp
+                  ub.xp as user_buddy_xp,
+                  state.joy as buddy_state_joy,
+                  state.energy as buddy_state_energy,
+                  state.focus as buddy_state_focus,
+                  state.mood as buddy_state_mood
                 from profiles p
                 left join user_stats s on s.user_id = p.id
                 left join user_companion_settings settings on settings.user_id = p.id
                 left join user_buddies ub on ub.user_id = p.id and ub.buddy_id = settings.active_buddy_id
+                left join user_buddy_states state on state.user_id = p.id and state.buddy_id = settings.active_buddy_id
                 where p.id = %s::uuid
                 """,
                 (user_id,),
@@ -3228,13 +3622,14 @@ class AppStore:
                 "updated_at": row.get("stats_updated_at"),
             }
             progress_summary = self.progress_summary_from_stats(stats, user_id)
+            self.sync_stat_based_missions(user_id)
             mission_rows = [
                 dict(item)
                 for item in postgres_db.fetch_all("select * from user_missions where user_id = %s::uuid", (user_id,))
             ]
             daily_quests = [
                 self.format_mission(mission, next((item for item in mission_rows if item["mission_id"] == mission["id"] and item.get("date_scope") == today_scope()), None))
-                for mission in MISSIONS
+                for mission in self._mission_definitions()
                 if mission["type"] == "daily"
             ]
             settings = {
@@ -3243,8 +3638,7 @@ class AppStore:
                 "room_background_id": row.get("room_background_id"),
                 "buddy_3d_enabled": row.get("buddy_3d_enabled"),
             }
-            buddies = self.list_buddies()
-            buddy = next((item for item in buddies if item["id"] == settings.get("active_buddy_id")), buddies[0])
+            buddy = next((item for item in BUDDIES if item["id"] == settings.get("active_buddy_id")), BUDDIES[0])
             user_buddy = None
             if row.get("user_buddy_buddy_id"):
                 user_buddy = {
@@ -3254,7 +3648,21 @@ class AppStore:
                     "level": row.get("user_buddy_level"),
                     "xp": row.get("user_buddy_xp"),
                 }
-            return {
+            buddy_progress = resolve_level_progress((user_buddy or {}).get("xp", 0))
+            current_buddy = {
+                **buddy,
+                "fallbackImage": buddy.get("fallbackImage") or buddy.get("avatar_url"),
+                "mood": row.get("buddy_state_mood") or buddy.get("mood") or buddy.get("default_mood", "idle"),
+                "level": buddy_progress["level"],
+                "xp": buddy_progress["xp_into_level"],
+                "totalXp": buddy_progress["total_xp"],
+                "nextLevelXp": buddy_progress["next_level_xp"],
+                "energy": row.get("buddy_state_energy") or 76,
+                "focus": row.get("buddy_state_focus") or 68,
+                "motivation": row.get("buddy_state_joy") or 84,
+                "quote": "Bạn đang tiến bộ tốt, làm thêm một quiz nữa nhé!",
+            }
+            value = {
                 "user": {**user, **self.format_stats_for_ui(stats, progress_summary)},
                 "statsCards": [
                     {"label": "Level hiá»‡n táº¡i", "value": f"Lv. {stats['level']}", "tone": "violet", "icon": "Zap"},
@@ -3263,17 +3671,19 @@ class AppStore:
                 ],
                 "dailyQuests": daily_quests,
                 "progressSummary": progress_summary,
-                "currentBuddy": self.enrich_buddy(user_id, buddy, user_buddy),
+                "currentBuddy": current_buddy,
                 "aiSuggestion": {
                     "title": "Gá»£i Ã½ tá»« AI",
                     "text": "Báº¡n Ä‘ang lÃ m tá»‘t Vocabulary. HÃ´m nay nÃªn dÃ nh 20 phÃºt cho Present Perfect vÃ  lÃ m 1 quiz Grammar má»©c trung bÃ¬nh.",
                 },
             }
+            self._dashboard_cache[cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
+            return value
 
         user = public_user(self.get_user(user_id))
         stats = self.get_stats(user_id)
         progress_summary = self.progress_summary_from_stats(stats, user_id)
-        return {
+        value = {
             "user": {**user, **self.format_stats_for_ui(stats, progress_summary)},
             "statsCards": [
                 {"label": "Level hiện tại", "value": f"Lv. {stats['level']}", "tone": "violet", "icon": "Zap"},
@@ -3288,6 +3698,8 @@ class AppStore:
                 "text": "Bạn đang làm tốt Vocabulary. Hôm nay nên dành 20 phút cho Present Perfect và làm 1 quiz Grammar mức trung bình.",
             },
         }
+        self._dashboard_cache[cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
+        return value
 
     def format_stats_for_ui(self, stats: dict[str, Any], progress_summary: dict[str, Any] | None = None) -> dict[str, Any]:
         stats = self.normalize_stats_row(stats)
@@ -3372,7 +3784,7 @@ class AppStore:
             )
         if skip_missions:
             return
-        for mission in MISSIONS:
+        for mission in self._mission_definitions():
             postgres_db.execute(
                 """
                 insert into missions (id, title, description, type, target_type, target_value, reward_xp, reward_coins, is_active)
@@ -3388,6 +3800,31 @@ class AppStore:
                     mission["target_value"],
                     mission["reward_xp"],
                     mission["reward_coins"],
+                ),
+            )
+        for achievement in self._achievement_definitions():
+            postgres_db.execute(
+                """
+                insert into achievements (id, title, description, icon, condition_type, condition_value, reward_xp, reward_coins, created_at)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, now())
+                on conflict (id) do update set
+                  title = excluded.title,
+                  description = excluded.description,
+                  icon = excluded.icon,
+                  condition_type = excluded.condition_type,
+                  condition_value = excluded.condition_value,
+                  reward_xp = excluded.reward_xp,
+                  reward_coins = excluded.reward_coins
+                """,
+                (
+                    achievement["id"],
+                    achievement["title"],
+                    achievement["description"],
+                    achievement["icon"],
+                    achievement["condition_type"],
+                    achievement["condition_value"],
+                    achievement["reward_xp"],
+                    achievement["reward_coins"],
                 ),
             )
 
