@@ -69,8 +69,10 @@ export function MiniQuizPanel({ compact = false, onCompleted }: MiniQuizPanelPro
 
     try {
       const data = await generateQuiz({
+        cefrLevel: "A1",
         count: nextCount,
         difficulty: "beginner",
+        mode: "mini_vocabulary",
         questionTypes: ["meaning", "reverse", "pronunciation"],
       });
 

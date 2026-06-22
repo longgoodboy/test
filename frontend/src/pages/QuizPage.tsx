@@ -1,5 +1,5 @@
 import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -18,6 +18,69 @@ import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopi
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz } from "../services/types";
 
+type ListeningSpeakerGender = "female" | "male";
+
+type ListeningSegment = {
+  gender: ListeningSpeakerGender | null;
+  text: string;
+};
+
+const FEMALE_VOICE_HINTS = ["female", "zira", "aria", "jenny", "susan", "samantha", "victoria", "girl", "woman"];
+const MALE_VOICE_HINTS = ["male", "david", "andrew", "brian", "daniel", "alex", "guy", "man"];
+
+function isEnglishListeningVoice(voice: SpeechSynthesisVoice) {
+  const lang = voice.lang.toLowerCase();
+  return lang.includes("en-us") || lang.startsWith("en");
+}
+
+function resolveListeningVoice(voices: SpeechSynthesisVoice[], gender: ListeningSpeakerGender) {
+  const englishVoices = voices.filter(isEnglishListeningVoice);
+  const hints = gender === "male" ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
+  const hintedVoice = englishVoices.find((voice) => {
+    const name = voice.name.toLowerCase();
+    return hints.some((hint) => name.includes(hint));
+  });
+
+  return hintedVoice ?? englishVoices[0] ?? voices[0] ?? null;
+}
+
+function parseListeningSegments(text: string): ListeningSegment[] {
+  const speakerOrder: string[] = [];
+  const segments: ListeningSegment[] = [];
+  const lines = text
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  for (const line of lines) {
+    const match = line.match(/^([A-Z][A-Za-z .'-]{0,30}):\s*(.+)$/);
+    if (!match) {
+      const previous = segments[segments.length - 1];
+      if (previous) {
+        previous.text = `${previous.text} ${line}`.trim();
+      } else {
+        segments.push({ gender: null, text: line });
+      }
+      continue;
+    }
+
+    const speaker = match[1].trim();
+    const spokenText = match[2].trim();
+    if (!spokenText) continue;
+    if (!speakerOrder.includes(speaker)) {
+      speakerOrder.push(speaker);
+    }
+
+    const speakerIndex = speakerOrder.indexOf(speaker);
+    segments.push({
+      gender: speakerIndex % 2 === 0 ? "female" : "male",
+      text: spokenText,
+    });
+  }
+
+  return segments.length ? segments : [{ gender: null, text }];
+}
+
 
 export function QuizPage() {
   const { t } = useTranslation();
@@ -34,6 +97,8 @@ export function QuizPage() {
   const quizSpeech = useQuizSpeech();
   const [listeningPlaybackStatus, setListeningPlaybackStatus] = useState<"idle" | "speaking" | "paused">("idle");
   const [listeningRate, setListeningRate] = useState(0.9);
+  const [listeningVoices, setListeningVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const listeningPlaybackRequestRef = useRef(0);
   const listeningAudioText = quiz?.passageAudioText || quiz?.passageContent || "";
 
   // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
@@ -53,6 +118,20 @@ export function QuizPage() {
       .then((data) => setTopics(data))
       .catch((err) => console.error("Failed to load topics:", err));
   }, [mode]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    const updateListeningVoices = () => {
+      setListeningVoices(window.speechSynthesis.getVoices());
+    };
+
+    updateListeningVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", updateListeningVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", updateListeningVoices);
+    };
+  }, []);
 
 
   function triggerBuddyAction(_action: string, _message?: string) {
@@ -94,12 +173,14 @@ export function QuizPage() {
 
   useEffect(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      listeningPlaybackRequestRef.current += 1;
       window.speechSynthesis.cancel();
     }
     setListeningPlaybackStatus("idle");
 
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        listeningPlaybackRequestRef.current += 1;
         window.speechSynthesis.cancel();
       }
     };
@@ -170,15 +251,38 @@ export function QuizPage() {
       return;
     }
 
+    listeningPlaybackRequestRef.current += 1;
+    const requestId = listeningPlaybackRequestRef.current;
+    const segments = parseListeningSegments(listeningAudioText);
+    const voices = listeningVoices.length ? listeningVoices : window.speechSynthesis.getVoices();
+
+    function speakSegment(index: number) {
+      if (requestId !== listeningPlaybackRequestRef.current) return;
+      const segment = segments[index];
+      if (!segment) {
+        setListeningPlaybackStatus("idle");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(segment.text);
+      utterance.lang = "en-US";
+      utterance.rate = listeningRate;
+      utterance.volume = 1;
+      utterance.pitch = segment.gender === "male" ? 0.88 : segment.gender === "female" ? 1.12 : 1;
+      if (segment.gender) {
+        const voice = resolveListeningVoice(voices, segment.gender);
+        if (voice) {
+          utterance.voice = voice;
+        }
+      }
+      utterance.onend = () => speakSegment(index + 1);
+      utterance.onerror = () => setListeningPlaybackStatus("idle");
+      window.speechSynthesis.speak(utterance);
+    }
+
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(listeningAudioText);
-    utterance.lang = "en-US";
-    utterance.rate = listeningRate;
-    utterance.pitch = 1;
-    utterance.onend = () => setListeningPlaybackStatus("idle");
-    utterance.onerror = () => setListeningPlaybackStatus("idle");
     setListeningPlaybackStatus("speaking");
-    window.speechSynthesis.speak(utterance);
+    speakSegment(0);
   }
 
   function handlePauseListeningPassage() {
@@ -189,6 +293,7 @@ export function QuizPage() {
 
   function handleStopListeningPassage() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    listeningPlaybackRequestRef.current += 1;
     window.speechSynthesis.cancel();
     setListeningPlaybackStatus("idle");
   }

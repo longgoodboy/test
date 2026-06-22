@@ -126,6 +126,10 @@ type UnlockedBuddyReward = BuddyRewardBurst & {
 const STUDY_REMINDER_UI_HIDDEN_KEY = "study-buddy:buddy-room-study-reminder-hidden";
 const USER_STATS_CACHE_KEY = "study-buddy-user-stats-cache";
 
+function getUserStatsCacheKey(userId: string | number | null | undefined) {
+  return userId ? `${USER_STATS_CACHE_KEY}:${String(userId)}` : USER_STATS_CACHE_KEY;
+}
+
 function readCachedJson<T>(storageKey: string): T | null {
   if (typeof window === "undefined") return null;
 
@@ -352,7 +356,7 @@ export function BuddyRoomPage() {
   const currentLanguage = i18n.language.startsWith("en") ? "en" : "vi";
   const location = useLocation();
   const navigate = useNavigate();
-  const { mode } = useAuth();
+  const { mode, user } = useAuth();
   const { activeBuddy, refreshBuddyData } = useActiveBuddy();
   const {
     activeEquippedModel,
@@ -372,7 +376,8 @@ export function BuddyRoomPage() {
     focus: clampStat(activeBuddy.focus ?? 68),
     motivation: clampStat(activeBuddy.motivation ?? 84),
   });
-  const [userStats, setUserStats] = useState<ApiUser | null>(() => (mode === "authenticated" ? readCachedJson<ApiUser>(USER_STATS_CACHE_KEY) : null));
+  const userStatsCacheKey = getUserStatsCacheKey(user?.id);
+  const [userStats, setUserStats] = useState<ApiUser | null>(() => (mode === "authenticated" ? readCachedJson<ApiUser>(userStatsCacheKey) : null));
   const [companionLine, setCompanionLine] = useState<CompanionLine>(() => getDefaultCompanionLine(currentLanguage));
   const [motivationalQueue, setMotivationalQueue] = useState<string[]>([]);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -441,6 +446,7 @@ export function BuddyRoomPage() {
   const routeState = (location.state as { mode?: string; returnTo?: string } | null) ?? null;
   const isPomodoroBreakMode = Boolean(activeQuizSession?.isOnBreak);
   const isQuizLocked = Boolean(activeQuizSession) && !isPomodoroBreakMode;
+  const isLockedUntilFirstQuiz = mode === "authenticated" && !isPomodoroBreakMode && (userStats?.quizCompleted ?? 0) <= 0;
   const displayUserStats = {
     coins: userStats?.coins ?? 0,
     level: userStats?.level ?? activeBuddy.level,
@@ -530,6 +536,7 @@ export function BuddyRoomPage() {
       setUserStats(null);
       return undefined;
     }
+    setUserStats(readCachedJson<ApiUser>(userStatsCacheKey));
 
     let cancelled = false;
 
@@ -538,7 +545,7 @@ export function BuddyRoomPage() {
         const response = await apiClient.get<ApiUser>("/users/me/stats");
         if (cancelled) return;
         setUserStats(response.data);
-        window.localStorage.setItem(USER_STATS_CACHE_KEY, JSON.stringify(response.data));
+        window.localStorage.setItem(getUserStatsCacheKey(response.data.id), JSON.stringify(response.data));
       } catch {
         if (cancelled) return;
       }
@@ -555,7 +562,7 @@ export function BuddyRoomPage() {
       cancelled = true;
       window.removeEventListener(USER_STATS_UPDATED_EVENT, handleStatsUpdated);
     };
-  }, [mode]);
+  }, [mode, userStatsCacheKey]);
 
   const markCompanionInteraction = () => {
     setLastCompanionInteractionAt(Date.now());
@@ -1220,6 +1227,24 @@ export function BuddyRoomPage() {
   }
 
   const isFullScreenClass = "min-w-0 overflow-hidden rounded-[2rem] border border-border/80 bg-card/72 p-4 text-card-foreground shadow-[0_28px_90px_rgba(15,23,42,0.12)] backdrop-blur md:p-6 relative";
+
+  if (isLockedUntilFirstQuiz) {
+    return (
+      <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">
+        <section className="mx-auto max-w-3xl rounded-[1.5rem] border border-border/70 bg-card/92 p-8 text-center text-card-foreground shadow-soft backdrop-blur">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <Trophy size={24} />
+          </div>
+          <p className="mt-4 text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("layout.lockedTitle")}</p>
+          <h1 className="mt-2 text-3xl font-black text-foreground">{t("layout.lockedHeading", { label: t("nav.buddyRoom") })}</h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm font-semibold leading-6 text-muted-foreground">{t("layout.lockedMessage")}</p>
+          <Link className="primary-button mt-6 justify-center" to="/quiz">
+            {t("layout.lockedCta")}
+          </Link>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">

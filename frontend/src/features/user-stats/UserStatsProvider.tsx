@@ -26,10 +26,10 @@ type UserStatsContextValue = {
 
 const UserStatsContext = createContext<UserStatsContextValue | null>(null);
 
-function readCachedStats() {
+function readCachedStatsForKey(storageKey: string) {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(USER_STATS_CACHE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     return raw ? (JSON.parse(raw) as ApiUser) : null;
   } catch {
     return null;
@@ -107,8 +107,9 @@ function LevelUpModal({
 }
 
 export function UserStatsProvider({ children }: { children: ReactNode }) {
-  const { mode } = useAuth();
-  const [stats, setStats] = useState<ApiUser | null>(() => readCachedStats());
+  const { mode, user } = useAuth();
+  const userStatsCacheKey = user?.id ? `${USER_STATS_CACHE_KEY}:${String(user.id)}` : USER_STATS_CACHE_KEY;
+  const [stats, setStats] = useState<ApiUser | null>(() => readCachedStatsForKey(userStatsCacheKey));
   const [isLoading, setIsLoading] = useState(false);
   const [levelUpState, setLevelUpState] = useState<LevelUpState | null>(null);
   const previousLevelRef = useRef<number | null>(stats?.level ?? null);
@@ -132,7 +133,9 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
         ...stats,
         ...nextStats,
       };
-      window.localStorage.setItem(USER_STATS_CACHE_KEY, JSON.stringify(mergedStats));
+      if (mergedStats.id) {
+        window.localStorage.setItem(`${USER_STATS_CACHE_KEY}:${String(mergedStats.id)}`, JSON.stringify(mergedStats));
+      }
     }
     if (options?.levelUp) {
       setLevelUpState(options.levelUp);
@@ -182,8 +185,9 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
       previousLevelRef.current = null;
       return;
     }
+    setStats(readCachedStatsForKey(userStatsCacheKey));
     void refreshStats({ silent: true, trigger: "init" });
-  }, [mode]);
+  }, [mode, userStatsCacheKey]);
 
   useEffect(() => {
     if (mode !== "authenticated") return undefined;

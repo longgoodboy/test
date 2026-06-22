@@ -2,6 +2,7 @@ import { BadgeCheck, Bot, CheckCircle2, Coins, Image as ImageIcon, Lock, Sparkle
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
@@ -22,6 +23,7 @@ const accentTone = {
 
 export function Buddy3DPage() {
   const { t, i18n } = useTranslation();
+  const { mode } = useAuth();
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const {
     equipModel,
@@ -44,6 +46,7 @@ export function Buddy3DPage() {
   }>(null);
   const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
   const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
+  const isLockedUntilFirstQuiz = mode === "authenticated" && (stats?.quizCompleted ?? 0) <= 0;
 
   async function syncStoreAndStats() {
     await refreshStore();
@@ -100,6 +103,22 @@ export function Buddy3DPage() {
     } finally {
       setBusyKey("");
     }
+  }
+
+  if (isLockedUntilFirstQuiz) {
+    return (
+      <Card className="mx-auto max-w-3xl p-8 text-center" data-onboarding="shop-page">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <Lock size={24} />
+        </div>
+        <p className="mt-4 text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("layout.lockedTitle")}</p>
+        <h1 className="mt-2 text-3xl font-black text-foreground">{t("layout.lockedHeading", { label: t("nav.store") })}</h1>
+        <p className="mx-auto mt-3 max-w-xl text-sm font-semibold leading-6 text-muted-foreground">{t("layout.lockedMessage")}</p>
+        <Link className="primary-button mt-6 justify-center" to="/quiz">
+          {t("layout.lockedCta")}
+        </Link>
+      </Card>
+    );
   }
 
   return (

@@ -226,12 +226,21 @@ export function AppLayout() {
     coins: stats?.coins ?? 0,
     streak: stats?.streak ?? 0,
   };
+  const hasCompletedFirstQuiz = (stats?.quizCompleted ?? 0) > 0;
+  const isFirstQuizUnlockRequired = mode === "authenticated" && !hasCompletedFirstQuiz;
   const isQuizNavigationLocked = Boolean(activeQuizSession) && !activeQuizSession?.isOnBreak;
   const lockedNavMessage = t("layout.lockedMessage");
 
   function renderNavLink(item: (typeof navItems)[number], mobile = false) {
     const Icon = item.icon;
-    const isLockedTarget = mode !== "guest" && isQuizNavigationLocked && (item.to === "/buddy-room" || item.to === "/buddy-3d");
+    const isProtectedRoomTarget = item.to === "/buddy-room";
+    const isProtectedStoreTarget = item.to === "/buddy-3d";
+    const isLockedByActiveQuiz =
+      mode !== "guest" && isQuizNavigationLocked && (isProtectedRoomTarget || isProtectedStoreTarget);
+    const isLockedByFirstQuiz =
+      isFirstQuizUnlockRequired &&
+      (isProtectedStoreTarget || (isProtectedRoomTarget && !activeQuizSession?.isOnBreak));
+    const isLockedTarget = isLockedByActiveQuiz || isLockedByFirstQuiz;
     const openLockedPrompt = (event: ReactMouseEvent<HTMLAnchorElement>) => {
       event.preventDefault();
       event.stopPropagation();

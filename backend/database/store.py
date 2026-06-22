@@ -1706,6 +1706,41 @@ class AppStore:
             "options": [{"id": option_id, "text": meaning, "optionText": meaning, "isCorrect": True}],
         }
 
+    def build_mini_vocabulary_question(self, word: dict[str, Any], all_words: list[dict[str, Any]]) -> dict[str, Any] | None:
+        meaning = str(word.get("meaning") or "").strip()
+        value = str(word.get("word") or "").strip()
+        if not meaning or not value:
+            return None
+
+        distractors: list[str] = []
+        shuffled_words = list(all_words)
+        random.shuffle(shuffled_words)
+        for item in shuffled_words:
+            candidate = str(item.get("meaning") or "").strip()
+            if not candidate or candidate == meaning or candidate in distractors:
+                continue
+            distractors.append(candidate)
+            if len(distractors) >= 3:
+                break
+
+        if len(distractors) < 3:
+            return None
+
+        options = [{"id": str(uuid4()), "text": meaning, "optionText": meaning, "isCorrect": True}]
+        options.extend({"id": str(uuid4()), "text": item, "optionText": item, "isCorrect": False} for item in distractors[:3])
+        random.shuffle(options)
+        return {
+            "id": str(uuid4()),
+            "dictionaryWordId": str(word["id"]),
+            "type": "mini_vocabulary",
+            "skill": "vocabulary",
+            "interactionType": "multiple_choice",
+            "questionText": f'What does "{value}" mean?',
+            "correctAnswerText": meaning,
+            "explanation": str(word.get("example") or "") or f"{value} means {meaning}.",
+            "options": options,
+        }
+
     def generate_quiz(
         self,
         user_id: str,
@@ -1897,6 +1932,46 @@ class AppStore:
                         )
                 else:
                     bank_questions = []
+            elif mode == "mini_vocabulary":
+                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count or 3, 12), topic_id)
+                if len(vocabulary_words) < 4:
+                    vocabulary_words = [
+                        dict(row)
+                        for row in postgres_db.fetch_all(
+                            """
+                            select
+                              dw.id,
+                              dw.word,
+                              coalesce(nullif(dw.type, 'unknown'), dw.type) as type,
+                              dw.meaning,
+                              coalesce(nullif(dw.example, ''), '') as example,
+                              coalesce(nullif(dw.pronunciation, ''), '') as pronunciation,
+                              dw.difficulty_level
+                            from quiz_bank_questions q
+                            join dictionary_words dw on dw.id = q.dictionary_word_id
+                            where q.cefr_level = %s
+                              and q.skill = 'vocabulary'
+                              and dw.is_active = true
+                              and dw.meaning not ilike 'Needs Vietnamese review%%'
+                            order by random()
+                            limit %s
+                            """,
+                            (safe_cefr, max((safe_count or 3) * 8, 24)),
+                        )
+                    ]
+                questions = []
+                used_word_ids: set[str] = set()
+                for word in vocabulary_words:
+                    if str(word["id"]) in used_word_ids:
+                        continue
+                    question = self.build_mini_vocabulary_question(word, vocabulary_words)
+                    if not question:
+                        continue
+                    used_word_ids.add(str(word["id"]))
+                    questions.append(question)
+                    if safe_count is not None and len(questions) >= safe_count:
+                        break
+                bank_questions = []
             else:
                 vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, safe_count, topic_id)
                 questions = [self.build_vocabulary_flashcard_question(word) for word in vocabulary_words]

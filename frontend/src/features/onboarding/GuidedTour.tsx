@@ -129,7 +129,7 @@ export function GuidedTour({
   const isLastStep = stepIndex === steps.length - 1;
   const isMobile = isMobileViewport();
   const activeTarget = isMobile && currentStep?.mobileTarget ? currentStep.mobileTarget : currentStep?.target;
-  const shouldWaitForFirstTimeTarget = runMode === "first-time" && Boolean(activeTarget);
+  const shouldWaitForFirstTimeTarget = runMode === "first-time" && Boolean(activeTarget) && !currentStep?.optional;
   const canMoveForward = !shouldWaitForFirstTimeTarget || Boolean(targetBox);
 
   function moveToStep(nextIndex: number) {
