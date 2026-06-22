@@ -40,7 +40,9 @@ import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { NotificationPermissionCard } from "../features/notifications/NotificationPermissionCard";
 import { StudyReminderSettings } from "../features/notifications/StudyReminderSettings";
 import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
+import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
+import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
 import type { ApiUser, QuizAttempt, BreakQuest, BreakQuestResult } from "../services/types";
 
 import { BreakQuestJourneyPanel } from "../components/buddy/BreakQuestJourneyPanel";
@@ -1293,50 +1295,55 @@ export function BuddyRoomPage() {
                 <Link className="secondary-button" to="/buddies">
                   {t("buddy.room.changeBuddy")}
                 </Link>
-              <Link className="secondary-button" to="/buddy-3d">
-                {t("buddy.room.openStore")}
-                <ArrowRight size={16} />
-              </Link>
-              {isUsingBuddy3D ? (
-                <button className="primary-button" onClick={disableBuddy3D} type="button">
-                  {t("buddy.room.turnOff3d")}
-                </button>
-              ) : hasSavedBuddy3D ? (
-                <button className="primary-button" onClick={enableBuddy3D} type="button">
-                  {t("buddy.room.turnOn3d")}
-                </button>
-              ) : null}
-              {isChasam2D ? (
-                <>
-                  <button className="secondary-button disabled:opacity-55" disabled={isQuizLocked} onClick={() => setIsSkinTrayOpen((current) => !current)} type="button">
-                    <Palette size={16} /> {t("buddy.room.skinButton")}
+                <Link className="secondary-button" to="/buddy-3d">
+                  {t("buddy.room.openStore")}
+                  <ArrowRight size={16} />
+                </Link>
+                {isUsingBuddy3D ? (
+                  <button className="primary-button" onClick={disableBuddy3D} type="button">
+                    {t("buddy.room.turnOff3d")}
                   </button>
-                  <div className="flex flex-wrap gap-2 rounded-full border border-border/70 bg-card/72 px-2 py-2 shadow-sm">
-                    {(Object.keys(chasamRoomThemes) as BuddyRoomBackgroundId[]).map((backgroundId) => {
-                      const option = roomThemeLabels[backgroundId];
-                      const active = preferences.backgroundId === backgroundId;
-                      return (
-                        <button
-                          className={`rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
-                            active
-                              ? "bg-primary text-primary-foreground shadow-sm"
-                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
-                          }`}
-                          key={backgroundId}
-                          onClick={() => setBackgroundId(backgroundId)}
-                          type="button"
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              ) : null}
+                ) : hasSavedBuddy3D ? (
+                  <button className="primary-button" onClick={enableBuddy3D} type="button">
+                    {t("buddy.room.turnOn3d")}
+                  </button>
+                ) : null}
+                {isChasam2D ? (
+                  <>
+                    <button
+                      className="secondary-button disabled:opacity-55"
+                      disabled={isQuizLocked}
+                      onClick={() => setIsSkinTrayOpen((current) => !current)}
+                      type="button"
+                    >
+                      <Palette size={16} /> {t("buddy.room.skinButton")}
+                    </button>
+                    <div className="flex flex-wrap gap-2 rounded-full border border-border/70 bg-card/72 px-2 py-2 shadow-sm">
+                      {(Object.keys(chasamRoomThemes) as BuddyRoomBackgroundId[]).map((backgroundId) => {
+                        const option = roomThemeLabels[backgroundId];
+                        const active = preferences.backgroundId === backgroundId;
+                        return (
+                          <button
+                            className={`rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
+                              active
+                                ? "bg-primary text-primary-foreground shadow-sm"
+                                : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                            }`}
+                            key={backgroundId}
+                            onClick={() => setBackgroundId(backgroundId)}
+                            type="button"
+                          >
+                            {option.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : null}
+              </div>
             </div>
-          </div>
 
-          {selectedModelType === "3d" ? (
+            {selectedModelType === "3d" ? (
             <div className="space-y-4">
               {activeEquippedModel ? (
                 <div className="relative">
