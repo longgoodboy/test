@@ -21,6 +21,8 @@ venv/
 build/
 *.egg-info/
 .pytest_cache/
+.tmp/
+.tmp-dev/
 .tmp-pytest*/
 .mypy_cache/
 .coverage
