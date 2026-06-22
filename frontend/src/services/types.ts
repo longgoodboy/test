@@ -92,7 +92,20 @@ export type DashboardData = {
 };
 
 export type QuizOption = { id: string; text: string; optionText?: string };
-export type QuizQuestion = { id: string; dictionaryWordId?: string; type?: string; question: string; questionText?: string; explanation?: string; options: QuizOption[] };
+export type QuizQuestion = {
+  id: string;
+  dictionaryWordId?: string;
+  type?: string;
+  question: string;
+  questionText?: string;
+  frontText?: string;
+  backText?: string;
+  partOfSpeech?: string;
+  pronunciation?: string;
+  example?: string;
+  explanation?: string;
+  options: QuizOption[];
+};
 export type Quiz = {
   id: string;
   quizId?: string;
@@ -106,7 +119,13 @@ export type Quiz = {
   submissionToken?: string;
   totalQuestions?: number;
   questions?: QuizQuestion[];
+  mode?: string;
+  cefrLevel?: string;
+  passageTitle?: string | null;
+  passageContent?: string | null;
+  passageAudioText?: string | null;
 };
+
 
 export type QuizAttempt = {
   id: string;
