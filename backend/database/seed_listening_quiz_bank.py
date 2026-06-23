@@ -15,10 +15,20 @@ from backend.core.config import settings
 
 
 LEVELS = ("A1", "A2", "B1", "B2")
-PASSAGES_PER_LEVEL_TOPIC = 4
-QUESTIONS_PER_PASSAGE = 6
+PASSAGES_PER_LEVEL_TOPIC = 6
+QUESTIONS_PER_PASSAGE = 7
 SOURCE = "generated-listening-v1"
 DIFFICULTY_SCORE = {"A1": 1, "A2": 2, "B1": 3, "B2": 4}
+SOURCE_REFERENCES = {
+    "listening_level_descriptors": [
+        "https://learnenglish.britishcouncil.org/free-resources/listening",
+    ],
+    "listening_task_formats": [
+        "https://www.cambridgeenglish.org/exams-and-tests/qualifications/key/format/",
+        "https://www.cambridgeenglish.org/exams-and-tests/qualifications/preliminary/format/",
+        "https://www.cambridgeenglish.org/exams-and-tests/qualifications/first/format/",
+    ],
+}
 
 SPEAKER_PAIRS = (
     ("Mia", "Ben"),
@@ -68,6 +78,18 @@ INFERENCE_QUESTIONS = (
     "Which idea is best supported by the audio?",
     "What does the conversation suggest?",
     "What is probably true about the activity?",
+)
+NEXT_ACTION_QUESTIONS = (
+    "What will the listener do next?",
+    "What is the next step after the recording?",
+    "What action is planned at the end?",
+    "What should the students do after listening?",
+)
+ATTITUDE_QUESTIONS = (
+    "How does the main speaker feel about the plan?",
+    "What is the speaker's attitude?",
+    "Which feeling best describes the speaker?",
+    "How does the speaker sound?",
 )
 
 
@@ -131,13 +153,23 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
     place = PLACES[(topic_seed // 3) % len(PLACES)]
     task = TASKS[(topic_seed // 5) % len(TASKS)]
     question_offset = topic_seed % 4
-    terms = pick_words(words, (variant - 1) * 4, 8)
+    scenario_index = (variant - 1) % PASSAGES_PER_LEVEL_TOPIC
+    terms = pick_words(words, (variant - 1) * 5, 10)
     key_word = terms[2]
     detail_word = terms[4]
+    support_word = terms[6]
 
     if level == "A1":
-        title = f"{topic_name}: Short Listening Note {variant}"
-        a1_templates = (
+        title = f"{topic_name}: A1 Listening Snapshot {variant}"
+        formats = (
+            "class reminder",
+            "shop message",
+            "library chat",
+            "phone note",
+            "club notice",
+            "cafe plan",
+        )
+        transcripts = (
             (
                 f"{speaker_a}: Hi, {speaker_b}. The {topic_lower} lesson is in the {place} at {time_phrase}.\n"
                 f"{speaker_b}: Good. Do I need a book?\n"
@@ -160,16 +192,36 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
                 f"We meet in the {place} at {time_phrase}. Say the words {terms[0]}, {terms[1]}, and {key_word}.\n"
                 f"{speaker_b}: Then we finish with {task}."
             ),
+            (
+                f"{speaker_a}: This is a quick phone note. The {topic_lower} group meets in the {place}.\n"
+                f"Please come at {time_phrase}. Bring one notebook and listen for {terms[0]}, {terms[1]}, and {key_word}.\n"
+                f"After that, we make {task} together."
+            ),
+            (
+                f"{speaker_b}: I am at the student cafe. Is the {topic_lower} activity here?\n"
+                f"{speaker_a}: No, it is in the {place}. It starts {time_phrase}.\n"
+                f"{speaker_b}: Thanks. I will write {terms[0]}, {terms[1]}, and {key_word}, then make {task}."
+            ),
         )
-        transcript = a1_templates[question_offset]
-        main_idea = f"a simple lesson about {topic_lower}"
+        transcript = transcripts[scenario_index]
+        main_idea = f"a simple {formats[scenario_index]} about {topic_lower}"
         place_answer = f"in the {place}"
         time_answer = f"at {time_phrase}"
         purpose = f"to learn three words about {topic_lower}"
+        next_action = f"make {task}"
         inference = f"{speaker_b} plans to join the lesson"
+        attitude = "friendly and clear"
     elif level == "A2":
-        title = f"{topic_name}: A Short Study Conversation {variant}"
-        a2_templates = (
+        title = f"{topic_name}: A2 Everyday Listening {variant}"
+        formats = (
+            "practice plan",
+            "voice message",
+            "class announcement",
+            "customer call",
+            "study advice",
+            "schedule change",
+        )
+        transcripts = (
             (
                 f"{speaker_a}: Are you coming to the {topic_lower} practice at the {place}?\n"
                 f"{speaker_b}: Yes, but I may be five minutes late. The practice starts at {time_phrase}, right?\n"
@@ -195,16 +247,37 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
                 f"{speaker_a}: I heard it. The group meets at the {place} {time_phrase}. The note mentions {terms[0]}, {terms[1]}, {key_word}, and {detail_word}.\n"
                 f"{speaker_b}: Good. We only need clear examples for {task}, not a long speech."
             ),
+            (
+                f"{speaker_a}: Welcome to the short {topic_lower} activity. Please meet at the {place} {time_phrase}.\n"
+                f"We will hear an example about {description}. Do not copy every word. Listen for {terms[0]}, {terms[1]}, {key_word}, and {detail_word}.\n"
+                f"At the end, each pair will prepare {task}."
+            ),
+            (
+                f"{speaker_b}: I cannot find the room for the {topic_lower} task.\n"
+                f"{speaker_a}: It changed to the {place}. The new time is {time_phrase}.\n"
+                f"{speaker_b}: What should I listen for?\n"
+                f"{speaker_a}: Listen for the problem, then note {terms[0]}, {key_word}, and {detail_word}. After that, prepare {task}."
+            ),
         )
-        transcript = a2_templates[question_offset]
-        main_idea = f"students preparing for a short {topic_lower} practice"
+        transcript = transcripts[scenario_index]
+        main_idea = f"students using a {formats[scenario_index]} for {topic_lower}"
         place_answer = f"at the {place}"
         time_answer = f"at {time_phrase}"
         purpose = "to prepare clear examples with a partner"
+        next_action = f"prepare {task}"
         inference = f"{speaker_b} may arrive slightly late"
+        attitude = "practical and helpful"
     elif level == "B1":
-        title = f"{topic_name}: Planning a Group Activity {variant}"
-        b1_templates = (
+        title = f"{topic_name}: B1 Listening Task {variant}"
+        formats = (
+            "planning meeting",
+            "phone call",
+            "workshop briefing",
+            "short interview",
+            "project update",
+            "problem-solving chat",
+        )
+        transcripts = (
             (
                 f"{speaker_a}: Before the {topic_lower} session at the {place}, we need to decide how to organise the listening task.\n"
                 f"{speaker_b}: The session begins {time_phrase}, so we have enough time to prepare. I think we should play the recording once for the main idea and once for details.\n"
@@ -229,16 +302,37 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
                 f"{speaker_a}: The interview includes {terms[0]}, {terms[1]}, {key_word}, and {detail_word}. Students should decide what the speaker believes and what is only background information.\n"
                 f"{speaker_b}: Good. The final {task} should show evidence from the recording."
             ),
+            (
+                f"{speaker_a}: I checked the first version of the {topic_lower} audio. It is clear, but the middle section is easy to misunderstand.\n"
+                f"{speaker_b}: Is that the part about {key_word} and {detail_word}?\n"
+                f"{speaker_a}: Yes. At the {place} {time_phrase}, we should ask students to note the speaker's reason, not only the examples {terms[0]} and {terms[1]}.\n"
+                f"{speaker_b}: Then they can prepare {task} and explain which detail helped them decide."
+            ),
+            (
+                f"{speaker_b}: The group had trouble with yesterday's {topic_lower} recording.\n"
+                f"{speaker_a}: Then we will slow the task down at the {place} {time_phrase}. First, students listen for the main point. Next, they compare details about {key_word}, {detail_word}, and {support_word}.\n"
+                f"{speaker_b}: After the second listening, they prepare {task}. That should reduce guessing."
+            ),
         )
-        transcript = b1_templates[question_offset]
-        main_idea = f"two students planning a listening activity about {topic_lower}"
+        transcript = transcripts[scenario_index]
+        main_idea = f"people using a {formats[scenario_index]} to plan {topic_lower} listening"
         place_answer = f"at the {place}"
         time_answer = f"{time_phrase}"
         purpose = "to make students support answers with evidence from the recording"
+        next_action = f"prepare {task}"
         inference = "the speakers value careful listening over guessing"
+        attitude = "careful but positive"
     else:
-        title = f"{topic_name}: Interpreting a Short Talk {variant}"
-        b2_templates = (
+        title = f"{topic_name}: B2 Listening Analysis {variant}"
+        formats = (
+            "podcast discussion",
+            "seminar extract",
+            "review panel",
+            "workplace briefing",
+            "research interview",
+            "public talk",
+        )
+        transcripts = (
             (
                 f"{speaker_a}: Today's seminar on {topic_lower} uses a short recorded talk rather than a written text. The talk begins with a familiar example of {terms[0]} and {terms[1]}, but its main point is more subtle.\n"
                 f"{speaker_b}: Is that why the speaker contrasts {key_word} with {detail_word} in the second part?\n"
@@ -264,13 +358,27 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
                 f"{speaker_b}: So in the {place} {time_phrase}, students should listen for signposting language and implied claims.\n"
                 f"{speaker_a}: Yes, and their final {task} must be based on evidence, not a general impression."
             ),
+            (
+                f"{speaker_a}: The panel on {topic_lower} sounds balanced at first, but one speaker is clearly more cautious than the others.\n"
+                f"{speaker_b}: Because of the example involving {key_word}?\n"
+                f"{speaker_a}: Partly. The stronger clue is the way {detail_word} is linked to {support_word}. At the {place} {time_phrase}, students should notice how the speaker qualifies the claim.\n"
+                f"{speaker_b}: Then their {task} should compare the stated reason with the implied concern."
+            ),
+            (
+                f"{speaker_b}: In this interview about {topic_lower}, the guest avoids a simple conclusion.\n"
+                f"{speaker_a}: Right. The guest mentions {terms[0]} and {terms[1]} as obvious examples, then shifts to a less certain point about {key_word} and {detail_word}.\n"
+                f"{speaker_b}: That shift is important. At the {place} {time_phrase}, listeners should identify the speaker's attitude before preparing {task}.\n"
+                f"{speaker_a}: Exactly. The answer should be based on tone, contrast, and evidence."
+            ),
         )
-        transcript = b2_templates[question_offset]
-        main_idea = f"how listeners can interpret a nuanced talk about {topic_lower}"
+        transcript = transcripts[scenario_index]
+        main_idea = f"how listeners can interpret a {formats[scenario_index]} about {topic_lower}"
         place_answer = f"at the {place}"
         time_answer = f"{time_phrase}"
         purpose = "to identify purpose, implied claims, and supporting details"
+        next_action = f"prepare {task}"
         inference = "the recording requires attention to tone and contrast"
+        attitude = "cautious and analytical"
 
     questions = [
         question(
@@ -314,11 +422,19 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             variant,
         ),
         question(
-            "inference",
-            INFERENCE_QUESTIONS[(question_offset + 1) % 4],
-            inference,
-            ["the activity has been cancelled", "the speakers dislike the lesson", "no one needs to listen carefully"],
-            "This follows from the speakers' plans and comments.",
+            "next_action",
+            NEXT_ACTION_QUESTIONS[(question_offset + 2) % 4],
+            next_action,
+            ["cancel the meeting", "buy a ticket", "ignore the audio"],
+            "The speakers describe the action planned after listening.",
+            variant + 2,
+        ),
+        question(
+            "attitude" if level == "B2" else "inference",
+            ATTITUDE_QUESTIONS[(question_offset + 1) % 4] if level == "B2" else INFERENCE_QUESTIONS[(question_offset + 1) % 4],
+            attitude if level == "B2" else inference,
+            ["angry and confused", "bored and careless", "certain that no evidence is needed"] if level == "B2" else ["the activity has been cancelled", "the speakers dislike the lesson", "no one needs to listen carefully"],
+            "This follows from the speaker's tone and comments." if level == "B2" else "This follows from the speakers' plans and comments.",
             variant + 1,
         ),
     ]
@@ -420,24 +536,12 @@ def clean_listening_data(cur: Any) -> dict[str, int]:
     cur.execute("delete from reading_passages where metadata->>'source' = %s", (SOURCE,))
     deleted_passages = cur.rowcount
 
-    cur.execute(
-        """
-        delete from quiz_bank_options o
-        where not exists (
-          select 1
-          from quiz_bank_questions q
-          where q.id = o.question_id
-        )
-        """
-    )
-    deleted_orphan_options = cur.rowcount
-
     return {
         "detached_session_questions": detached_sessions,
         "deleted_listening_options": deleted_options,
         "deleted_listening_questions": deleted_questions,
         "deleted_listening_passages": deleted_passages,
-        "deleted_orphan_options": deleted_orphan_options,
+        "deleted_orphan_options": 0,
     }
 
 
@@ -466,6 +570,7 @@ def insert_dataset(cur: Any, topics: list[dict[str, str]], vocab: dict[tuple[str
                             {
                                 "source": SOURCE,
                                 "externalId": external_id,
+                                "sourceReferences": SOURCE_REFERENCES,
                                 "topicSlug": topic["slug"],
                                 "variant": variant,
                                 "questionsPerPassage": QUESTIONS_PER_PASSAGE,

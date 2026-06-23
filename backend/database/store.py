@@ -2021,7 +2021,14 @@ class AppStore:
             passage_audio_text = None
             
             safe_cefr = cefr_level if cefr_level in {"A1", "A2", "B1", "B2"} else "A1"
-            safe_count = max(1, min(count, 500)) if count is not None else None
+            default_counts = {
+                "listening": 5,
+                "mini_vocabulary": 3,
+                "reading": 5,
+                "vocabulary": 20,
+            }
+            requested_count = count if count is not None else default_counts.get(mode or "vocabulary", 20)
+            safe_count = max(1, min(requested_count, 500))
             
             if mode == "reading":
                 passage_where = ["cefr_level = %s"]
@@ -2084,30 +2091,24 @@ class AppStore:
                 if passage:
                     passage_title = passage["title"]
                     passage_content = passage["content"]
-                    if safe_count is None:
-                        bank_questions = postgres_db.fetch_all(
-                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'reading' order by difficulty, subtype, id",
-                            (passage["id"],)
-                        )
-                    else:
-                        bank_questions = postgres_db.fetch_all(
-                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'reading' order by difficulty, subtype, id limit %s",
-                            (passage["id"], safe_count)
-                        )
+                    bank_questions = postgres_db.fetch_all(
+                        "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'reading' and status = 'published' order by difficulty, subtype, id limit %s",
+                        (passage["id"], safe_count)
+                    )
                 else:
                     bank_questions = []
                 
                 if not bank_questions:
-                    if safe_count is None:
-                        bank_questions = postgres_db.fetch_all(
-                            "select * from quiz_bank_questions where cefr_level = %s and skill = 'reading' order by random()",
-                            (safe_cefr,)
-                        )
-                    else:
-                        bank_questions = postgres_db.fetch_all(
-                            "select * from quiz_bank_questions where cefr_level = %s and skill = 'reading' order by random() limit %s",
-                            (safe_cefr, safe_count)
-                        )
+                    bank_questions = postgres_db.fetch_all(
+                        "select * from quiz_bank_questions where cefr_level = %s and skill = 'reading' and status = 'published' order by random() limit %s",
+                        (safe_cefr, safe_count)
+                    )
+                
+                if not bank_questions:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Reading quiz bank is empty for this level/topic. Please seed reading quiz data.",
+                    )
             elif mode == "listening":
                 passage_where = ["cefr_level = %s"]
                 passage_params = [safe_cefr]
@@ -2170,18 +2171,18 @@ class AppStore:
                     passage_title = passage["title"]
                     passage_content = passage["content"]
                     passage_audio_text = passage.get("audio_text") or passage["content"]
-                    if safe_count is None:
-                        bank_questions = postgres_db.fetch_all(
-                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'listening' order by difficulty, subtype, id",
-                            (passage["id"],)
-                        )
-                    else:
-                        bank_questions = postgres_db.fetch_all(
-                            "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'listening' order by difficulty, subtype, id limit %s",
-                            (passage["id"], safe_count)
-                        )
+                    bank_questions = postgres_db.fetch_all(
+                        "select * from quiz_bank_questions where passage_id = %s::uuid and skill = 'listening' and status = 'published' order by difficulty, subtype, id limit %s",
+                        (passage["id"], safe_count)
+                    )
                 else:
                     bank_questions = []
+                
+                if not bank_questions:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Listening quiz bank is empty for this level/topic. Please seed listening quiz data.",
+                    )
             elif mode == "mini_vocabulary":
                 vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count or 3, 12), topic_id)
                 if len(vocabulary_words) < 4:
@@ -2219,7 +2220,7 @@ class AppStore:
                         continue
                     used_word_ids.add(str(word["id"]))
                     questions.append(question)
-                    if safe_count is not None and len(questions) >= safe_count:
+                    if len(questions) >= safe_count:
                         break
                 bank_questions = []
             else:
@@ -2227,16 +2228,11 @@ class AppStore:
                 questions = [self.build_vocabulary_flashcard_question(word) for word in vocabulary_words]
                 bank_questions = []
                 
-            if mode != "vocabulary" and not questions and not bank_questions:
-                if safe_count is None:
-                    bank_questions = postgres_db.fetch_all(
-                        "select * from quiz_bank_questions where skill = 'vocabulary' order by random()"
-                    )
-                else:
-                    bank_questions = postgres_db.fetch_all(
-                        "select * from quiz_bank_questions where skill = 'vocabulary' order by random() limit %s",
-                        (safe_count,)
-                    )
+            if mode not in {"listening", "reading", "vocabulary"} and not questions and not bank_questions:
+                bank_questions = postgres_db.fetch_all(
+                    "select * from quiz_bank_questions where skill = 'vocabulary' order by random() limit %s",
+                    (safe_count,)
+                )
             # Batch fetch all options in a single query to eliminate N+1 latency
             options_by_question: dict[str, list[dict[str, Any]]] = {}
             if bank_questions:
@@ -2257,6 +2253,13 @@ class AppStore:
                         "optionText": opt["option_text"],
                         "isCorrect": bool(opt["is_correct"])
                     })
+                if mode in {"listening", "reading"}:
+                    bank_questions = [q for q in bank_questions if len(options_by_question.get(str(q["id"]), [])) >= 2]
+                    if not bank_questions:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f"{mode.capitalize()} quiz bank has no answer options. Please reseed quiz data.",
+                        )
 
             for q in bank_questions:
                 options = options_by_question.get(str(q["id"]), [])

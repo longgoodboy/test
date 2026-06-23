@@ -231,6 +231,7 @@ export function QuizPage() {
     () => topics.find((topic) => topic.id === selectedTopic) ?? null,
     [selectedTopic, topics],
   );
+  const selectedQuizCount = selectedMode === "vocabulary" ? 20 : 5;
 
   const questions = quiz?.questions ?? [];
   const activeQuestion = questions[activeQuestionIndex] ?? null;
@@ -305,6 +306,7 @@ export function QuizPage() {
     try {
       const data = await generateQuiz({
         cefrLevel: selectedCefr,
+        count: selectedQuizCount,
         mode: selectedMode,
         topicId: selectedTopic || undefined,
       });
@@ -335,6 +337,7 @@ export function QuizPage() {
     handleStopListeningPassage();
     const data = await generateQuiz({
       cefrLevel: selectedCefr,
+      count: selectedQuizCount,
       mode: selectedMode,
       topicId: selectedTopic || undefined,
     });
@@ -353,6 +356,37 @@ export function QuizPage() {
     setTimeout(() => {
       triggerBuddyAction("greeting", "Bộ thẻ mới đã sẵn sàng.");
     }, 500);
+  }
+
+  async function reloadListeningQuiz() {
+    setError("");
+    setIsSubmitting(true);
+    handleStopListeningPassage();
+    try {
+      const data = await generateQuiz({
+        cefrLevel: (quiz?.cefrLevel as "A1" | "A2" | "B1" | "B2" | undefined) ?? selectedCefr,
+        count: 5,
+        mode: "listening",
+        topicId: selectedTopic || undefined,
+      });
+      setQuiz(data);
+      setSelectedAnswers({});
+      setActiveQuestionIndex(0);
+      setIsCardFlipped(false);
+      setShowLobby(false);
+      writeActiveQuizPomodoroSession({
+        currentQuestionIndex: 0,
+        isOnBreak: false,
+        quiz: data,
+        returnTo: "/quiz",
+        selectedAnswers: {},
+        updatedAt: new Date().toISOString(),
+      });
+    } catch {
+      setError("Chua tao duoc de Listening. Hay kiem tra du lieu listening quiz bank roi thu lai.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleSelectAnswer(questionId: string, optionId: string) {
@@ -470,6 +504,7 @@ export function QuizPage() {
   function handleStartBreak() {
     if (!quiz) return;
 
+    handleStopListeningPassage();
     writeActiveQuizPomodoroSession({
       breakEndsAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       currentQuestionIndex: activeQuestionIndex,
@@ -737,8 +772,40 @@ export function QuizPage() {
   const isReadingMode = quiz.mode === "reading";
   const isListeningMode = quiz.mode === "listening";
   const isVocabMode = quiz.mode === "vocabulary" || !quiz.mode;
+  const isBrokenListeningQuiz =
+    isListeningMode &&
+    (!listeningAudioText.trim() || questions.length === 0 || questions.some((question) => (question.options?.length ?? 0) < 2));
   const activeSpeechKey = activeQuestion ? `quiz-question-${activeQuestion.id}` : "";
   const isActiveSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !activeQuestionText.trim();
+
+  if (isBrokenListeningQuiz) {
+    return (
+      <Card className="p-6 md:p-8" data-onboarding="quiz-page">
+        <span className="soft-chip">LISTENING QUIZ</span>
+        <h1 className="mt-3 text-2xl font-black text-foreground">De nghe dang thieu du lieu</h1>
+        <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">
+          De Listening hien tai thieu audio hoac thieu dap an trac nghiem. Trang nay se khong render thanh danh sach tu vung nua.
+        </p>
+        {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button className="primary-button disabled:opacity-55" disabled={isSubmitting} onClick={() => void reloadListeningQuiz()} type="button">
+            {isSubmitting ? "Dang tao lai..." : "Tao lai de Listening"}
+          </button>
+          <button
+            className="secondary-button"
+            onClick={() => {
+              setShowLobby(true);
+              setQuiz(null);
+              clearActiveQuizPomodoroSession();
+            }}
+            type="button"
+          >
+            Ve sanh
+          </button>
+        </div>
+      </Card>
+    );
+  }
 
   if (!activeQuestion) {
     return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
@@ -746,7 +813,7 @@ export function QuizPage() {
 
   if (isReadingMode || isListeningMode) {
     return (
-      <div className="grid gap-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
         <Card className="border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
           <div className="border-b border-border/60 px-6 py-5 md:px-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -947,6 +1014,9 @@ export function QuizPage() {
             </div>
           </section>
         </Card>
+        <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
+          <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+        </aside>
       </div>
     );
   }
