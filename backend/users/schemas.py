@@ -7,3 +7,10 @@ class ProfilePatch(BaseModel):
     avatarUrl: str | None = None
     avatar_url: str | None = None
 
+
+class StreakSettingsPatch(BaseModel):
+    goalDays: int | None = None
+    streakGoal: int | None = None
+    autoApplyFreeze: bool | None = None
+    streakFreezeAutoApply: bool | None = None
+

@@ -81,6 +81,7 @@ export function BuddyScene({
   onBuddyInteraction = null,
   onReady,
   onStateChange,
+  topOverlay = null,
   vrmUrl,
 }) {
   const { t } = useTranslation();
@@ -203,7 +204,8 @@ export function BuddyScene({
       style={roomBackgroundStyle}
     >
       <div className="absolute inset-0" style={{ backgroundImage: sceneTheme.overlay }} />
-      <div className={`absolute right-4 top-4 z-20 flex items-center gap-2 rounded-2xl border p-2 backdrop-blur ${sceneTheme.panelClassName}`}>
+      {topOverlay ? <div className="pointer-events-none absolute inset-x-4 top-4 z-20 md:inset-x-5 md:top-5">{topOverlay}</div> : null}
+      <div className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-2xl border p-2 backdrop-blur md:bottom-5 md:right-5 ${sceneTheme.panelClassName}`}>
         <button
           className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--room-control)] text-lg font-black transition hover:bg-[var(--room-control-hover)]"
           onClick={handleZoomIn}

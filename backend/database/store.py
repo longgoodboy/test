@@ -28,7 +28,13 @@ from backend.database.seed_data import (
 )
 
 STREAK_DAILY_COIN_REWARD = 15
+STREAK_FREEZE_MAX = 2
+STREAK_GOAL_OPTIONS = {3, 7, 14, 30}
 logger = logging.getLogger(__name__)
+
+
+def streak_freeze_cost(purchase_count: int) -> int:
+    return min(1000, 200 * (max(0, purchase_count) + 1))
 PROGRESS_SUMMARY_CACHE_TTL_SECONDS = 20
 FAST_RESPONSE_CACHE_TTL_SECONDS = 5
 DASHBOARD_CACHE_TTL_SECONDS = 8
@@ -42,6 +48,12 @@ MISSION_DEFINITIONS: list[dict[str, Any]] = [
     {"id": "weekly-streak-5", "type": "weekly", "target_type": "login_streak", "target_value": 5, "title": "Steady learner", "description": "Reach a five-day learning streak.", "reward_xp": 80, "reward_coins": 18},
     {"id": "achievement-first", "type": "achievement", "target_type": "quiz_completed", "target_value": 1, "title": "First quiz", "description": "Complete your first quiz.", "reward_xp": 30, "reward_coins": 5},
 ]
+
+AI_MISSION_IDS = {
+    "daily_focus": "ai-daily-focus",
+    "daily_momentum": "ai-daily-momentum",
+    "weekly_consistency": "ai-weekly-consistency",
+}
 
 ACHIEVEMENT_DEFINITIONS: list[dict[str, Any]] = [
     {"id": "starter", "title": "Starter Scholar", "description": "Complete your first quiz.", "icon": "Medal", "condition_type": "quiz_completed", "condition_value": 1, "reward_xp": 20, "reward_coins": 5},
@@ -367,8 +379,82 @@ class AppStore:
             int(normalized.get("streak", 0) or 0),
         )
 
-    def _mission_definitions(self) -> list[dict[str, Any]]:
-        return MISSION_DEFINITIONS
+    def _ai_mission_definitions(self, user_id: str) -> list[dict[str, Any]]:
+        stats = self.get_stats(user_id)
+        xp7days, _ = self.build_weekly_xp_activity(user_id)
+        topic_progress = self.build_topic_progress(user_id)
+        weak_topics = [item["topic"] for item in topic_progress if item["score"] < 60][:2]
+        strong_topics = [item["topic"] for item in topic_progress if item["score"] >= 80][:2]
+        roadmap = self.build_ai_roadmap(stats, xp7days, topic_progress, weak_topics)
+        total_weekly_xp = sum(xp7days)
+        total_quizzes = int(stats.get("total_quizzes", 0) or 0)
+        streak = int(stats.get("streak", 0) or 0)
+
+        focus_topic = weak_topics[0] if weak_topics else strong_topics[0] if strong_topics else "general"
+        focus_tone = "weakness" if weak_topics else "strength" if strong_topics else "start"
+        focus_hint = roadmap[0] if roadmap else ""
+        momentum_hint = roadmap[1] if len(roadmap) > 1 else focus_hint
+        consistency_hint = roadmap[2] if len(roadmap) > 2 else momentum_hint
+
+        daily_focus_reward_xp = 24 if weak_topics else 20
+        daily_focus_reward_coins = 6 if weak_topics else 5
+        daily_momentum_target = 2 if total_weekly_xp > 0 or total_quizzes >= 1 else 1
+        daily_momentum_reward_xp = 36 if daily_momentum_target == 2 else 22
+        daily_momentum_reward_coins = 9 if daily_momentum_target == 2 else 6
+        weekly_consistency_target = 5 if streak >= 3 or total_weekly_xp >= 40 else 3
+        weekly_consistency_reward_xp = 88 if weekly_consistency_target >= 5 else 62
+        weekly_consistency_reward_coins = 18 if weekly_consistency_target >= 5 else 12
+
+        return [
+            {
+                "id": AI_MISSION_IDS["daily_focus"],
+                "type": "daily",
+                "target_type": "quiz_completed",
+                "target_value": 1,
+                "title": "AI focus mission",
+                "title_key": "missions.generated.dailyFocus.title",
+                "title_params": {"topic": format_topic_label(focus_topic)},
+                "description": focus_hint or "Follow your AI roadmap with one focused quiz today.",
+                "description_key": f"missions.generated.dailyFocus.description.{focus_tone}",
+                "description_params": {"topic": format_topic_label(focus_topic)},
+                "reward_xp": daily_focus_reward_xp,
+                "reward_coins": daily_focus_reward_coins,
+            },
+            {
+                "id": AI_MISSION_IDS["daily_momentum"],
+                "type": "daily",
+                "target_type": "quiz_completed",
+                "target_value": daily_momentum_target,
+                "title": "AI momentum mission",
+                "title_key": "missions.generated.dailyMomentum.title",
+                "title_params": {"count": daily_momentum_target},
+                "description": momentum_hint or "Keep the chart moving with a short quiz sprint.",
+                "description_key": "missions.generated.dailyMomentum.description",
+                "description_params": {"count": daily_momentum_target},
+                "reward_xp": daily_momentum_reward_xp,
+                "reward_coins": daily_momentum_reward_coins,
+            },
+            {
+                "id": AI_MISSION_IDS["weekly_consistency"],
+                "type": "weekly",
+                "target_type": "quiz_completed",
+                "target_value": weekly_consistency_target,
+                "title": "AI consistency mission",
+                "title_key": "missions.generated.weeklyConsistency.title",
+                "title_params": {"count": weekly_consistency_target},
+                "description": consistency_hint or "Turn your roadmap into a steady weekly rhythm.",
+                "description_key": "missions.generated.weeklyConsistency.description",
+                "description_params": {"count": weekly_consistency_target},
+                "reward_xp": weekly_consistency_reward_xp,
+                "reward_coins": weekly_consistency_reward_coins,
+            },
+        ]
+
+    def _mission_definitions(self, user_id: str | None = None, *, include_dynamic: bool = False) -> list[dict[str, Any]]:
+        definitions = list(MISSION_DEFINITIONS)
+        if include_dynamic and user_id:
+            definitions.extend(self._ai_mission_definitions(user_id))
+        return definitions
 
     def _achievement_definitions(self) -> list[dict[str, Any]]:
         return ACHIEVEMENT_DEFINITIONS
@@ -397,32 +483,7 @@ class AppStore:
             return
         with postgres_db.connect() as connection:
             with connection.cursor() as cursor:
-                for mission in self._mission_definitions():
-                    cursor.execute(
-                        """
-                        insert into missions (id, title, description, type, target_type, target_value, reward_xp, reward_coins, is_active)
-                        values (%s, %s, %s, %s, %s, %s, %s, %s, true)
-                        on conflict (id) do update set
-                          title = excluded.title,
-                          description = excluded.description,
-                          type = excluded.type,
-                          target_type = excluded.target_type,
-                          target_value = excluded.target_value,
-                          reward_xp = excluded.reward_xp,
-                          reward_coins = excluded.reward_coins,
-                          is_active = true
-                        """,
-                        (
-                            mission["id"],
-                            mission["title"],
-                            mission["description"],
-                            mission["type"],
-                            mission["target_type"],
-                            mission["target_value"],
-                            mission["reward_xp"],
-                            mission["reward_coins"],
-                        ),
-                    )
+                self._upsert_mission_definitions_postgres(cursor, self._mission_definitions())
                 for achievement in self._achievement_definitions():
                     cursor.execute(
                         """
@@ -450,6 +511,52 @@ class AppStore:
                     )
             connection.commit()
         self._postgres_progress_catalog_seeded = True
+
+    def _upsert_mission_definitions_postgres(self, cursor: Any, definitions: list[dict[str, Any]]) -> None:
+        for mission in definitions:
+            cursor.execute(
+                """
+                insert into missions (id, title, description, type, target_type, target_value, reward_xp, reward_coins, is_active)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, true)
+                on conflict (id) do update set
+                  title = excluded.title,
+                  description = excluded.description,
+                  type = excluded.type,
+                  target_type = excluded.target_type,
+                  target_value = excluded.target_value,
+                  reward_xp = excluded.reward_xp,
+                  reward_coins = excluded.reward_coins,
+                  is_active = true
+                """,
+                (
+                    mission["id"],
+                    mission["title"],
+                    mission["description"],
+                    mission["type"],
+                    mission["target_type"],
+                    mission["target_value"],
+                    mission["reward_xp"],
+                    mission["reward_coins"],
+                ),
+            )
+
+    def _upsert_mission_definitions_supabase(self, definitions: list[dict[str, Any]]) -> None:
+        rows = [
+            {
+                "id": mission["id"],
+                "title": mission["title"],
+                "description": mission["description"],
+                "type": mission["type"],
+                "target_type": mission["target_type"],
+                "target_value": mission["target_value"],
+                "reward_xp": mission["reward_xp"],
+                "reward_coins": mission["reward_coins"],
+                "is_active": True,
+            }
+            for mission in definitions
+        ]
+        if rows:
+            self._table("missions").upsert(rows).execute()
 
     def register_user(self, email: str, password: str, display_name: str | None = None) -> dict[str, Any]:
         email = email.strip().lower()
@@ -789,6 +896,8 @@ class AppStore:
         self._invalidate_user_caches(user_id)
         if self.use_postgres:
             has_daily_columns = self.postgres_column_exists("user_stats", "streak_count")
+            has_streak_control_columns = self.postgres_column_exists("user_stats", "streak_goal")
+            has_streak_pricing_columns = self.postgres_column_exists("user_stats", "streak_freeze_purchase_count")
             with postgres_db.connect() as connection:
                 with connection.cursor() as cursor:
                     cursor.execute("select * from user_stats where user_id = %s::uuid for update", (user_id,))
@@ -822,28 +931,89 @@ class AppStore:
                         return result
                     result = self._resolve_daily_check_in(current, reference_dt)
                     next_stats = self.normalize_stats_row(result["stats"])
-                    cursor.execute(
-                        """
-                        update user_stats
-                        set coins = %s,
-                            streak = %s,
-                            streak_count = %s,
-                            last_streak_date = %s,
-                            last_login_reward_date = %s,
-                            last_active_at = %s,
-                            updated_at = now()
-                        where user_id = %s::uuid
-                        """,
-                        (
-                            next_stats["coins"],
-                            next_stats["streak"],
-                            next_stats["streak_count"],
-                            next_stats.get("last_streak_date"),
-                            next_stats.get("last_login_reward_date"),
-                            next_stats.get("last_active_at"),
-                            user_id,
-                        ),
-                    )
+                    if has_streak_control_columns and has_streak_pricing_columns:
+                        cursor.execute(
+                            """
+                            update user_stats
+                            set coins = %s,
+                                streak = %s,
+                                streak_count = %s,
+                                streak_goal = %s,
+                                streak_freezes = %s,
+                                streak_freeze_purchase_count = %s,
+                                streak_freeze_auto_apply = %s,
+                                last_streak_date = %s,
+                                last_login_reward_date = %s,
+                                last_active_at = %s,
+                                updated_at = now()
+                            where user_id = %s::uuid
+                            """,
+                            (
+                                next_stats["coins"],
+                                next_stats["streak"],
+                                next_stats["streak_count"],
+                                next_stats["streak_goal"],
+                                next_stats["streak_freezes"],
+                                next_stats["streak_freeze_purchase_count"],
+                                next_stats["streak_freeze_auto_apply"],
+                                next_stats.get("last_streak_date"),
+                                next_stats.get("last_login_reward_date"),
+                                next_stats.get("last_active_at"),
+                                user_id,
+                            ),
+                        )
+                    elif has_streak_control_columns:
+                        cursor.execute(
+                            """
+                            update user_stats
+                            set coins = %s,
+                                streak = %s,
+                                streak_count = %s,
+                                streak_goal = %s,
+                                streak_freezes = %s,
+                                streak_freeze_auto_apply = %s,
+                                last_streak_date = %s,
+                                last_login_reward_date = %s,
+                                last_active_at = %s,
+                                updated_at = now()
+                            where user_id = %s::uuid
+                            """,
+                            (
+                                next_stats["coins"],
+                                next_stats["streak"],
+                                next_stats["streak_count"],
+                                next_stats["streak_goal"],
+                                next_stats["streak_freezes"],
+                                next_stats["streak_freeze_auto_apply"],
+                                next_stats.get("last_streak_date"),
+                                next_stats.get("last_login_reward_date"),
+                                next_stats.get("last_active_at"),
+                                user_id,
+                            ),
+                        )
+                    else:
+                        cursor.execute(
+                            """
+                            update user_stats
+                            set coins = %s,
+                                streak = %s,
+                                streak_count = %s,
+                                last_streak_date = %s,
+                                last_login_reward_date = %s,
+                                last_active_at = %s,
+                                updated_at = now()
+                            where user_id = %s::uuid
+                            """,
+                            (
+                                next_stats["coins"],
+                                next_stats["streak"],
+                                next_stats["streak_count"],
+                                next_stats.get("last_streak_date"),
+                                next_stats.get("last_login_reward_date"),
+                                next_stats.get("last_active_at"),
+                                user_id,
+                            ),
+                        )
                 connection.commit()
             return result
         if self.use_supabase:
@@ -866,16 +1036,26 @@ class AppStore:
         last_streak_date = parse_iso_date(normalized_stats.get("last_streak_date"))
         last_reward_date = parse_iso_date(normalized_stats.get("last_login_reward_date"))
         current_streak = max(0, int(normalized_stats.get("streak_count", normalized_stats.get("streak", 0)) or 0))
+        streak_goal = int(normalized_stats.get("streak_goal", 7) or 7)
+        streak_freezes = max(0, int(normalized_stats.get("streak_freezes", 0) or 0))
+        streak_freeze_purchase_count = max(0, int(normalized_stats.get("streak_freeze_purchase_count", 0) or 0))
+        streak_freeze_auto_apply = bool(normalized_stats.get("streak_freeze_auto_apply", True))
         already_checked_in_today = last_streak_date == today
         awarded = False
         reward = 0
         next_streak = current_streak
+        freeze_used = False
+        next_freezes = streak_freezes
 
         if already_checked_in_today:
             next_streak = current_streak if current_streak > 0 else 1
         else:
             if last_streak_date == today - timedelta(days=1):
                 next_streak = max(1, current_streak) + 1
+            elif last_streak_date == today - timedelta(days=2) and streak_freeze_auto_apply and streak_freezes > 0:
+                next_streak = max(1, current_streak) + 1
+                next_freezes = max(0, streak_freezes - 1)
+                freeze_used = True
             else:
                 next_streak = 1
             if last_reward_date != today:
@@ -888,6 +1068,10 @@ class AppStore:
                 "coins": int(normalized_stats.get("coins", 0) or 0) + reward,
                 "streak": next_streak,
                 "streak_count": next_streak,
+                "streak_goal": streak_goal,
+                "streak_freezes": next_freezes,
+                "streak_freeze_purchase_count": streak_freeze_purchase_count,
+                "streak_freeze_auto_apply": streak_freeze_auto_apply,
                 "last_streak_date": today_iso if not already_checked_in_today else iso_date_string(normalized_stats.get("last_streak_date")) or today_iso,
                 "last_login_reward_date": today_iso if awarded else iso_date_string(normalized_stats.get("last_login_reward_date")),
                 "last_active_at": reference_dt.isoformat(),
@@ -901,6 +1085,11 @@ class AppStore:
                 "checkedInDate": today_iso,
                 "reward": reward,
                 "streakCount": next_streak,
+                "streakFreezeUsed": freeze_used,
+                "remainingFreezes": next_freezes,
+                "streakGoal": streak_goal,
+                "goalReached": next_streak >= streak_goal,
+                "shouldNotify": awarded or freeze_used,
             },
             "stats": next_stats,
         }
@@ -967,6 +1156,10 @@ class AppStore:
             }
             if self.postgres_column_exists("user_stats", "streak_count"):
                 allowed.update({"streak_count", "last_streak_date", "last_login_reward_date"})
+            if self.postgres_column_exists("user_stats", "streak_goal"):
+                allowed.update({"streak_goal", "streak_freezes", "streak_freeze_auto_apply"})
+            if self.postgres_column_exists("user_stats", "streak_freeze_purchase_count"):
+                allowed.add("streak_freeze_purchase_count")
             assignments = [f"{key} = %s" for key in next_row if key in allowed]
             params = [next_row[key] for key in next_row if key in allowed]
             if assignments:
@@ -986,13 +1179,59 @@ class AppStore:
         next_row["xp"] = max(0, int(next_row.get("xp", 0) or 0))
         next_row["coins"] = max(0, int(next_row.get("coins", 0) or 0))
         streak_count = max(0, int(next_row.get("streak_count", next_row.get("streak", 0)) or 0))
+        streak_goal = int(next_row.get("streak_goal", 7) or 7)
+        if streak_goal not in STREAK_GOAL_OPTIONS:
+            streak_goal = 7
         next_row["streak_count"] = streak_count
         next_row["streak"] = streak_count
+        next_row["streak_goal"] = streak_goal
+        next_row["streak_freezes"] = min(STREAK_FREEZE_MAX, max(0, int(next_row.get("streak_freezes", 0) or 0)))
+        next_row["streak_freeze_purchase_count"] = max(0, int(next_row.get("streak_freeze_purchase_count", 0) or 0))
+        next_row["streak_freeze_auto_apply"] = bool(next_row.get("streak_freeze_auto_apply", True))
         next_row["last_streak_date"] = iso_date_string(next_row.get("last_streak_date"))
         next_row["last_login_reward_date"] = iso_date_string(next_row.get("last_login_reward_date"))
         progress = resolve_level_progress(next_row["xp"])
         next_row["level"] = progress["level"]
         return next_row
+
+    def update_streak_settings(self, user_id: str, goal_days: int | None = None, auto_apply: bool | None = None) -> dict[str, Any]:
+        if self.use_postgres and not self.postgres_column_exists("user_stats", "streak_goal"):
+            raise HTTPException(status_code=503, detail="Streak controls are not ready. Run migration 008_streak_controls.sql first.")
+        patch: dict[str, Any] = {}
+        if goal_days is not None:
+            normalized_goal = int(goal_days)
+            if normalized_goal not in STREAK_GOAL_OPTIONS:
+                raise HTTPException(status_code=400, detail="Unsupported streak goal")
+            patch["streak_goal"] = normalized_goal
+        if auto_apply is not None:
+            patch["streak_freeze_auto_apply"] = bool(auto_apply)
+        if not patch:
+            return self.format_stats_for_ui(self.get_stats(user_id))
+        return self.format_stats_for_ui(self.update_stats(user_id, patch))
+
+    def purchase_streak_freeze(self, user_id: str) -> dict[str, Any]:
+        if self.use_postgres and not self.postgres_column_exists("user_stats", "streak_goal"):
+            raise HTTPException(status_code=503, detail="Streak controls are not ready. Run migration 008_streak_controls.sql first.")
+        if self.use_postgres and not self.postgres_column_exists("user_stats", "streak_freeze_purchase_count"):
+            raise HTTPException(status_code=503, detail="Streak pricing is not ready. Run migration 009_streak_freeze_pricing.sql first.")
+        stats = self.get_stats(user_id)
+        current_freezes = max(0, int(stats.get("streak_freezes", 0) or 0))
+        purchase_count = max(0, int(stats.get("streak_freeze_purchase_count", 0) or 0))
+        next_cost = streak_freeze_cost(purchase_count)
+        if current_freezes >= STREAK_FREEZE_MAX:
+            raise HTTPException(status_code=400, detail="Maximum streak freezes reached")
+        current_coins = max(0, int(stats.get("coins", 0) or 0))
+        if current_coins < next_cost:
+            raise HTTPException(status_code=400, detail="Not enough coins")
+        updated = self.update_stats(
+            user_id,
+            {
+                "coins": current_coins - next_cost,
+                "streak_freezes": current_freezes + 1,
+                "streak_freeze_purchase_count": purchase_count + 1,
+            },
+        )
+        return self.format_stats_for_ui(updated)
 
     def sync_streak_for_reference(self, user_id: str, stats: dict[str, Any], reference_at: Any | None = None) -> dict[str, Any]:
         resolved_streak = resolve_streak_at_reference(stats.get("streak", 0), stats.get("last_active_at"), reference_at or utc_now())
@@ -1081,7 +1320,7 @@ class AppStore:
         cursor.execute("select mission_id, date_scope from user_missions where user_id = %s::uuid", (user_id,))
         existing_keys = {(row["mission_id"], row.get("date_scope")) for row in cursor.fetchall()}
         rows_to_insert = []
-        for mission in self._mission_definitions():
+        for mission in self._mission_definitions(user_id, include_dynamic=True):
             date_scope = mission_scope_for_type(mission["type"])
             if (mission["id"], date_scope) not in existing_keys:
                 rows_to_insert.append((str(uuid4()), user_id, mission["id"], date_scope))
@@ -1494,7 +1733,7 @@ class AppStore:
             return deepcopy(cached["value"])
         self.ensure_mission_rows(user_id)
         self.sync_stat_based_missions(user_id)
-        definitions = [mission for mission in self._mission_definitions() if not mission_type or mission["type"] == mission_type]
+        definitions = [mission for mission in self._mission_definitions(user_id, include_dynamic=True) if not mission_type or mission["type"] == mission_type]
         user_rows = self._mission_rows(user_id)
         value = [
             self.format_mission(
@@ -1514,12 +1753,17 @@ class AppStore:
         return self._user_missions[user_id]
 
     def ensure_mission_rows(self, user_id: str) -> None:
+        definitions = self._mission_definitions(user_id, include_dynamic=True)
         if self.use_postgres:
             self._seed_progress_catalog_postgres()
+            with postgres_db.connect() as connection:
+                with connection.cursor() as cursor:
+                    self._upsert_mission_definitions_postgres(cursor, definitions)
+                connection.commit()
             existing = postgres_db.fetch_all("select mission_id, date_scope from user_missions where user_id = %s::uuid", (user_id,))
             existing_keys = {(row["mission_id"], row.get("date_scope")) for row in existing}
             rows_to_insert = []
-            for mission in self._mission_definitions():
+            for mission in definitions:
                 date_scope = mission_scope_for_type(mission["type"])
                 if (mission["id"], date_scope) in existing_keys:
                     continue
@@ -1538,10 +1782,11 @@ class AppStore:
             return
 
         if self.use_supabase:
+            self._upsert_mission_definitions_supabase(definitions)
             existing = self._table("user_missions").select("*").eq("user_id", user_id).execute().data
             existing_keys = {(row["mission_id"], row.get("date_scope")) for row in existing}
             rows = []
-            for mission in self._mission_definitions():
+            for mission in definitions:
                 date_scope = mission_scope_for_type(mission["type"])
                 if (mission["id"], date_scope) not in existing_keys:
                     rows.append({"id": str(uuid4()), "user_id": user_id, "mission_id": mission["id"], "progress": 0, "is_completed": False, "is_claimed": False, "date_scope": date_scope, "created_at": utc_now(), "updated_at": utc_now()})
@@ -1551,7 +1796,7 @@ class AppStore:
 
         rows = self._user_missions.setdefault(user_id, [])
         existing_keys = {(row["mission_id"], row.get("date_scope")) for row in rows}
-        for mission in self._mission_definitions():
+        for mission in definitions:
             date_scope = mission_scope_for_type(mission["type"])
             if (mission["id"], date_scope) not in existing_keys:
                 rows.append({"id": str(uuid4()), "user_id": user_id, "mission_id": mission["id"], "progress": 0, "is_completed": False, "is_claimed": False, "date_scope": date_scope, "created_at": utc_now(), "updated_at": utc_now()})
@@ -1561,7 +1806,7 @@ class AppStore:
         rows = self._mission_rows(user_id)
         changed_rows: list[dict[str, Any]] = []
 
-        for mission in self._mission_definitions():
+        for mission in self._mission_definitions(user_id, include_dynamic=True):
             if mission["target_type"] not in {"login_streak"}:
                 continue
             row = next((item for item in rows if item["mission_id"] == mission["id"] and self._row_matches_scope(item, mission["type"])), None)
@@ -1606,9 +1851,11 @@ class AppStore:
             "id": mission["id"],
             "type": mission["type"],
             "title": mission["title"],
-            "titleKey": f"missionsCatalog.{mission['id']}.title",
+            "titleKey": mission.get("title_key") or f"missionsCatalog.{mission['id']}.title",
+            "titleParams": mission.get("title_params"),
             "description": mission["description"],
-            "descriptionKey": f"missionsCatalog.{mission['id']}.description",
+            "descriptionKey": mission.get("description_key") or f"missionsCatalog.{mission['id']}.description",
+            "descriptionParams": mission.get("description_params"),
             "progress": progress,
             "target": mission["target_value"],
             "targetValue": mission["target_value"],
@@ -1621,7 +1868,7 @@ class AppStore:
         }
 
     def complete_mission(self, user_id: str, mission_id: str) -> dict[str, Any]:
-        mission = self.get_mission_definition(mission_id)
+        mission = self.get_mission_definition(mission_id, user_id=user_id)
         rows = self._mission_rows(user_id)
         row = next((item for item in rows if item["mission_id"] == mission_id and self._row_matches_scope(item, mission["type"])), None)
         if not row:
@@ -1641,7 +1888,7 @@ class AppStore:
         return self.format_mission(mission, row)
 
     def claim_mission(self, user_id: str, mission_id: str) -> dict[str, Any]:
-        mission = self.get_mission_definition(mission_id)
+        mission = self.get_mission_definition(mission_id, user_id=user_id)
         self.sync_stat_based_missions(user_id)
         if self.use_postgres:
             with postgres_db.connect() as connection:
@@ -1703,8 +1950,8 @@ class AppStore:
             self._table("user_missions").update(row).eq("id", row["id"]).execute()
         return self.format_mission(mission, row)
 
-    def get_mission_definition(self, mission_id: str) -> dict[str, Any]:
-        mission = next((mission for mission in self._mission_definitions() if mission["id"] == mission_id), None)
+    def get_mission_definition(self, mission_id: str, user_id: str | None = None) -> dict[str, Any]:
+        mission = next((mission for mission in self._mission_definitions(user_id, include_dynamic=bool(user_id)) if mission["id"] == mission_id), None)
         if not mission:
             raise HTTPException(status_code=404, detail="Mission not found")
         return mission
@@ -2485,19 +2732,21 @@ class AppStore:
     def apply_quiz_rewards_safely(self, user_id: str, attempt_id: str, earned_xp: int, earned_coins: int, correct_count: int) -> dict[str, Any]:
         try:
             previous_stats = self.get_stats(user_id)
+            daily_result = self.apply_daily_check_in(user_id)
+            base_stats = self.normalize_stats_row(daily_result["stats"])
             updated_stats = self.update_stats(
                 user_id,
                 {
-                    "xp": previous_stats["xp"] + earned_xp,
-                    "coins": previous_stats["coins"] + earned_coins,
-                    "total_quizzes": previous_stats.get("total_quizzes", 0) + 1,
-                    "total_correct_answers": previous_stats.get("total_correct_answers", 0) + correct_count,
+                    "xp": base_stats["xp"] + earned_xp,
+                    "coins": base_stats["coins"] + earned_coins,
+                    "total_quizzes": base_stats.get("total_quizzes", 0) + 1,
+                    "total_correct_answers": base_stats.get("total_correct_answers", 0) + correct_count,
                     "last_active_at": utc_now(),
                 },
             )
             self.increment_missions(user_id, "quiz_completed", 1)
             self.unlock_achievements(user_id)
-            return self.build_attempt_response(attempt_id, previous_stats, updated_stats)
+            return self.build_attempt_response(attempt_id, previous_stats, updated_stats, daily_check_in=daily_result["dailyCheckIn"])
         except Exception as exc:
             logger.warning(
                 "quiz_reward_update_failed",
@@ -3025,17 +3274,25 @@ class AppStore:
             "xp": current_ui_stats.get("xp", 0),
         }
 
-    def build_attempt_response(self, attempt_id: str, previous_stats: dict[str, Any], current_stats: dict[str, Any]) -> dict[str, Any]:
+    def build_attempt_response(
+        self,
+        attempt_id: str,
+        previous_stats: dict[str, Any],
+        current_stats: dict[str, Any],
+        daily_check_in: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         attempt = self.format_attempt(attempt_id)
         attempt["userStats"] = self.format_stats_for_ui(current_stats)
         attempt["levelUp"] = self.build_level_up_payload(previous_stats, current_stats)
+        if daily_check_in is not None:
+            attempt["dailyCheckIn"] = daily_check_in
         return attempt
 
     def increment_missions(self, user_id: str, target_type: str, amount: int) -> None:
         self.ensure_mission_rows(user_id)
         rows = self._mission_rows(user_id)
         changed_rows: list[dict[str, Any]] = []
-        for mission in self._mission_definitions():
+        for mission in self._mission_definitions(user_id, include_dynamic=True):
             if mission["target_type"] != target_type:
                 continue
             row = next((item for item in rows if item["mission_id"] == mission["id"] and self._row_matches_scope(item, mission["type"])), None)
@@ -3704,7 +3961,7 @@ class AppStore:
             ]
             daily_quests = [
                 self.format_mission(mission, next((item for item in mission_rows if item["mission_id"] == mission["id"] and item.get("date_scope") == today_scope()), None))
-                for mission in self._mission_definitions()
+                for mission in self._mission_definitions(user_id, include_dynamic=True)
                 if mission["type"] == "daily"
             ]
             settings = {
@@ -3740,16 +3997,16 @@ class AppStore:
             value = {
                 "user": {**user, **self.format_stats_for_ui(stats, progress_summary)},
                 "statsCards": [
-                    {"label": "Level hiá»‡n táº¡i", "value": f"Lv. {stats['level']}", "tone": "violet", "icon": "Zap"},
-                    {"label": "Tá»•ng XP", "value": f"{stats['xp']:,}", "tone": "blue", "icon": "Sparkles"},
-                    {"label": "Streak", "value": f"{stats['streak']} ngÃ y", "tone": "orange", "icon": "Flame"},
+                    {"label": "Level hiện tại", "value": f"Lv. {stats['level']}", "tone": "violet", "icon": "Zap"},
+                    {"label": "Tổng XP", "value": f"{stats['xp']:,}", "tone": "blue", "icon": "Sparkles"},
+                    {"label": "Streak", "value": f"{stats['streak']} ngày", "tone": "orange", "icon": "Flame"},
                 ],
                 "dailyQuests": daily_quests,
                 "progressSummary": progress_summary,
                 "currentBuddy": current_buddy,
                 "aiSuggestion": {
-                    "title": "Gá»£i Ã½ tá»« AI",
-                    "text": "Báº¡n Ä‘ang lÃ m tá»‘t Vocabulary. HÃ´m nay nÃªn dÃ nh 20 phÃºt cho Present Perfect vÃ  lÃ m 1 quiz Grammar má»©c trung bÃ¬nh.",
+                    "title": "Gợi ý từ AI",
+                    "text": "Bạn đang làm tốt Vocabulary. Hôm nay nên dành 20 phút cho Present Perfect và làm 1 quiz Grammar mức trung bình.",
                 },
             }
             self._dashboard_cache[cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
@@ -3786,6 +4043,12 @@ class AppStore:
             "nextLevelXp": level_progress["next_level_xp"],
             "totalXp": stats["xp"],
             "streak": stats["streak"],
+            "streakGoal": stats.get("streak_goal", 7),
+            "streakFreezes": stats.get("streak_freezes", 0),
+            "streakFreezePurchaseCount": stats.get("streak_freeze_purchase_count", 0),
+            "streakFreezeNextCost": streak_freeze_cost(int(stats.get("streak_freeze_purchase_count", 0) or 0)),
+            "streakFreezeAutoApply": bool(stats.get("streak_freeze_auto_apply", True)),
+            "streakGoalReached": int(stats["streak"]) >= int(stats.get("streak_goal", 7) or 7),
             "coins": stats["coins"],
             "quizCompleted": stats.get("total_quizzes", 0),
             "accuracy": progress_summary["accuracy"],

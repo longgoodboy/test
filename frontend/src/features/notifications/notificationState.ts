@@ -6,11 +6,16 @@ export type PersistedInAppNotification = {
   body: string;
   createdAt: string;
   id: string;
+  metadata?: {
+    cost?: number;
+    itemKind?: string;
+    itemName?: string;
+  };
   reward: number;
   streakCount: number;
   targetUrl: string;
   title: string;
-  type: "daily_streak_reward";
+  type: "daily_streak_reward" | "shop_unlock" | "streak_freeze_used";
   userId: string;
 };
 

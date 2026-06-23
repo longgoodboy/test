@@ -2,6 +2,7 @@ import { AlertCircle, ClipboardList, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
+import { CompactSectionHeader } from "../components/CompactSectionHeader";
 import { QuestCard } from "../components/QuestCard";
 import { localizeMissionText } from "../i18n/contentLocalization";
 import { claimMission, getCachedMissions, getMissions } from "../services/missionsApi";
@@ -71,29 +72,26 @@ export function MissionsPage() {
 
   function localizeMissionTitle(mission: Mission) {
     if (mission.titleKey) {
-      return t(mission.titleKey, { defaultValue: localizeMissionText(mission.title, i18n.language) });
+      return t(mission.titleKey, { ...(mission.titleParams ?? {}), defaultValue: localizeMissionText(mission.title, i18n.language) });
     }
     return localizeMissionText(mission.title, i18n.language);
   }
 
   function localizeMissionDescription(mission: Mission) {
     if (mission.descriptionKey) {
-      return t(mission.descriptionKey, { defaultValue: localizeMissionText(mission.description, i18n.language) });
+      return t(mission.descriptionKey, { ...(mission.descriptionParams ?? {}), defaultValue: localizeMissionText(mission.description, i18n.language) });
     }
     return localizeMissionText(mission.description, i18n.language);
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-black text-foreground">{t("missions.title")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("missions.description")}</p>
-      </div>
+      <CompactSectionHeader description={t("missions.description")} eyebrow={t("missions.title")} title={tabs.find((tab) => tab.id === activeTab)?.label ?? t("missions.title")} />
 
-      <div className="inline-flex rounded-2xl border border-border bg-card p-1 shadow-sm">
+      <div className="grid w-full grid-cols-1 rounded-2xl border border-border bg-card p-1 shadow-sm min-[360px]:inline-flex min-[360px]:w-auto min-[360px]:grid-cols-none">
         {tabs.map((tab) => (
           <button
-            className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${
+            className={`rounded-xl px-4 py-2.5 text-sm font-bold transition min-[360px]:px-5 ${
               activeTab === tab.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
             key={tab.id}

@@ -19,7 +19,9 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompactSectionHeader } from "../components/CompactSectionHeader";
 import { Card } from "../components/Card";
+import { TextClamp } from "../components/TextClamp";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { useBuddyRoomPreferences } from "../components/buddy/useBuddyRoomPreferences";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
@@ -123,14 +125,22 @@ export function RewardsPage() {
     return t(key, { defaultValue: reward.description ?? t("rewards.defaultDescription") });
   }
 
+  function getModelDescription(description: string) {
+    const normalized = description.trim().toLowerCase();
+    if (normalized.startsWith("model vrm ")) {
+      return "";
+    }
+    return description;
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-black text-foreground">{t("rewards.title")}</h1>
-          <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
+          <TextClamp className="mt-2 text-sm font-semibold leading-6 text-muted-foreground" lines={1} title={t("rewards.description")}>
             {t("rewards.description")}
-          </p>
+          </TextClamp>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card px-5 py-3 font-black text-brand-700 shadow-sm dark:text-violet-200">
           {t("rewards.coins", { value: (stats?.coins ?? 0).toLocaleString(locale) })}
@@ -144,13 +154,7 @@ export function RewardsPage() {
       ) : null}
 
       <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <BadgeCheck className="text-brand-700 dark:text-violet-200" size={22} />
-          <div>
-            <h2 className="text-2xl font-black text-foreground">{t("rewards.badgeTitle")}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">{t("rewards.badgeDescription")}</p>
-          </div>
-        </div>
+        <CompactSectionHeader action={<BadgeCheck className="text-brand-700 dark:text-violet-200" size={22} />} description={t("rewards.badgeDescription")} title={t("rewards.badgeTitle")} />
 
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {rewards.map((reward, index) => {
@@ -192,9 +196,9 @@ export function RewardsPage() {
 
                 <h2 className="mt-5 text-xl font-black text-foreground">{title}</h2>
                 <p className="mt-1 text-sm font-semibold text-muted-foreground">{typeLabel}</p>
-                <p className="mt-3 min-h-[72px] text-sm font-semibold leading-6 text-muted-foreground">
+                <TextClamp className="mt-3 min-h-[48px] text-sm font-semibold leading-6 text-muted-foreground" lines={2} title={description}>
                   {description}
-                </p>
+                </TextClamp>
 
                 {typeof reward.target === "number" && reward.target > 0 ? (
                   <p className="mt-3 text-xs font-bold text-muted-foreground">
@@ -252,18 +256,13 @@ export function RewardsPage() {
       </section>
 
       <section className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Sparkles className="text-brand-700 dark:text-violet-200" size={22} />
-          <div>
-            <h2 className="text-2xl font-black text-foreground">{t("store.models")}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">{t("rewards.badgeDescription")}</p>
-          </div>
-        </div>
+        <CompactSectionHeader action={<Sparkles className="text-brand-700 dark:text-violet-200" size={22} />} description={t("rewards.badgeDescription")} title={t("store.models")} />
 
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {localizedModels.map((model, index) => {
             const visual = achievementPalette[index % achievementPalette.length] ?? achievementPalette[0];
             const Icon = visual.Icon;
+            const description = getModelDescription(model.description ?? "");
 
             return (
               <Card className={`${visual.cardClass} p-5 ${model.unlocked ? "" : "opacity-95"}`} key={`model-${model.id}`}>
@@ -283,8 +282,12 @@ export function RewardsPage() {
                 </div>
 
                 <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
-                <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("rewards.types.item")}</p>
-                <p className="mt-3 min-h-[72px] text-sm font-semibold leading-6 text-muted-foreground">{model.description}</p>
+                <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("store.models")}</p>
+                {description ? (
+                  <TextClamp className="mt-3 min-h-[48px] text-sm font-semibold leading-6 text-muted-foreground" lines={2} title={description}>
+                    {description}
+                  </TextClamp>
+                ) : null}
               </Card>
             );
           })}
@@ -292,13 +295,7 @@ export function RewardsPage() {
       </section>
 
       <section className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Star className="text-brand-700 dark:text-violet-200" size={22} />
-          <div>
-            <h2 className="text-2xl font-black text-foreground">{t("store.backgrounds")}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">{t("rewards.defaultDescription")}</p>
-          </div>
-        </div>
+        <CompactSectionHeader action={<Star className="text-brand-700 dark:text-violet-200" size={22} />} description={t("rewards.defaultDescription")} title={t("store.backgrounds")} />
 
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {localizedBackgrounds.map((background) => (
@@ -327,7 +324,9 @@ export function RewardsPage() {
                 </span>
               </div>
 
-              <p className="mt-3 min-h-[72px] text-sm font-semibold leading-6 text-muted-foreground">{background.description}</p>
+              <TextClamp className="mt-3 min-h-[48px] text-sm font-semibold leading-6 text-muted-foreground" lines={2} title={background.description}>
+                {background.description}
+              </TextClamp>
             </Card>
           ))}
         </section>
