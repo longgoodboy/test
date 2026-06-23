@@ -7,11 +7,12 @@ import { UserStatsProvider } from "../features/user-stats/UserStatsProvider";
 import { AppLayout } from "../layouts/AppLayout";
 import { AuthPage } from "../pages/AuthPage";
 import { VerifyEmailPage } from "../pages/VerifyEmailPage";
+import { DashboardPage } from "../pages/DashboardPage";
+import { PlacementTestPage } from "../pages/PlacementTestPage";
 
 const BuddySelectionPage = lazy(() => import("../pages/BuddySelectionPage").then((module) => ({ default: module.BuddySelectionPage })));
 const Buddy3DPage = lazy(() => import("../pages/Buddy3DPage").then((module) => ({ default: module.Buddy3DPage })));
 const BuddyRoomPage = lazy(() => import("../pages/BuddyRoomPage").then((module) => ({ default: module.BuddyRoomPage })));
-const DashboardPage = lazy(() => import("../pages/DashboardPage").then((module) => ({ default: module.DashboardPage })));
 const MissionsPage = lazy(() => import("../pages/MissionsPage").then((module) => ({ default: module.MissionsPage })));
 const ProfilePage = lazy(() => import("../pages/ProfilePage").then((module) => ({ default: module.ProfilePage })));
 const ProgressPage = lazy(() => import("../pages/ProgressPage").then((module) => ({ default: module.ProgressPage })));
@@ -67,6 +68,7 @@ export function App() {
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/placement-test" element={<PlacementTestPage />} />
         <Route path="/" element={<ProtectedApp />}>
           <Route index element={<Navigate replace to="dashboard" />} />
           <Route path="dashboard" element={<DashboardPage />} />

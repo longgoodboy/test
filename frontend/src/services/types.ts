@@ -266,3 +266,60 @@ export type BreakQuestResult = {
   correctCount: number;
   totalQuestions: number;
 };
+
+/* ── Proficiency Tracking ─────────────────────────────── */
+
+export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "";
+
+export type ProficiencySkill = {
+  skill: string;
+  eloRating: number;
+  cefrLevel: CefrLevel;
+  totalAnswers: number;
+  correctAnswers: number;
+  accuracy: number;
+};
+
+export type UserProficiency = {
+  skills: ProficiencySkill[];
+  overallCefr: CefrLevel;
+  placementCompleted: boolean;
+};
+
+export type PlacementQuestionOption = {
+  id: string;
+  text: string;
+};
+
+export type PlacementQuestion = {
+  id: string;
+  questionText: string;
+  options: PlacementQuestionOption[];
+  cefrLevel: CefrLevel;
+  skill: string;
+};
+
+export type PlacementStartResponse = {
+  testId: string;
+  question: PlacementQuestion;
+  totalQuestions: number;
+};
+
+export type PlacementAnswerResult = {
+  isCorrect: boolean;
+  correctOptionId: string;
+  currentElo: number;
+  questionsRemaining: number;
+  nextQuestion: PlacementQuestion | null;
+  result: {
+    cefrLevel: CefrLevel;
+    eloRating: number;
+    totalQuestions: number;
+    correctAnswers: number;
+  } | null;
+};
+
+export type PlacementStatus = {
+  placementCompleted: boolean;
+  cefrLevel: CefrLevel | null;
+};
