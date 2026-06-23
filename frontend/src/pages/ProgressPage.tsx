@@ -16,6 +16,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
 import { localizeRoadmapText } from "../i18n/contentLocalization";
+import { ProficiencyCard } from "../features/user-stats/ProficiencyCard";
 import { getProgressSummary } from "../services/progressApi";
 import type { ProgressSummary } from "../services/types";
 
@@ -311,6 +312,10 @@ export function ProgressPage() {
             </div>
           </Card>
         </div>
+      </section>
+
+      <section>
+        <ProficiencyCard />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-onboarding="progress-statistics">

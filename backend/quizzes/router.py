@@ -34,6 +34,15 @@ def generate_quiz(
     user_id: str = Depends(get_current_user_id),
 ):
     question_types = [item.strip() for item in questionTypes.split(",") if item.strip()]
+    if not cefrLevel:
+        try:
+            from backend.proficiency.service import get_user_proficiency
+            prof = get_user_proficiency(user_id)
+            if prof and prof.get("overallCefr"):
+                cefrLevel = prof["overallCefr"]
+        except Exception:
+            pass
+
     return ok(service.generate_quiz(user_id, count, difficulty, question_types, cefrLevel, mode, topicId))
 
 
