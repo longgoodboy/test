@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
@@ -2759,6 +2759,45 @@ class AppStore:
                 self._attempt_answers[attempt_id] = details
 
             self._generated_quiz_sessions.pop(str(quiz_id), None)
+            
+            # Simple proficiency update (stub for MVP: update stats based on correct_count)
+            try:
+                from backend.proficiency.service import calculate_elo_update, elo_to_cefr
+                # Update vocabulary/grammar/reading equally for now as a fallback
+                with postgres_db.connect() as connection:
+                    with connection.cursor() as cursor:
+                        for skill in ["vocabulary", "grammar", "reading"]:
+                            cursor.execute("SELECT elo_rating, total_answers, correct_answers FROM user_proficiency WHERE user_id = %s::uuid AND skill = %s", (user_id, skill))
+                            row = cursor.fetchone()
+                            if row:
+                                elo, t_ans, c_ans = row["elo_rating"], row["total_answers"], row["correct_answers"]
+                            else:
+                                elo, t_ans, c_ans = 500.0, 0, 0
+                            
+                            new_elo = elo
+                            for detail in details:
+                                new_elo = calculate_elo_update(new_elo, 500.0, detail["isCorrect"], t_ans)
+                                t_ans += 1
+                                if detail["isCorrect"]: c_ans += 1
+                                
+                            new_cefr = elo_to_cefr(new_elo)
+                            cursor.execute(
+                                """
+                                INSERT INTO user_proficiency (user_id, skill, elo_rating, cefr_level, total_answers, correct_answers)
+                                VALUES (%s::uuid, %s, %s, %s, %s, %s)
+                                ON CONFLICT (user_id, skill) DO UPDATE SET
+                                elo_rating = EXCLUDED.elo_rating,
+                                cefr_level = EXCLUDED.cefr_level,
+                                total_answers = EXCLUDED.total_answers,
+                                correct_answers = EXCLUDED.correct_answers,
+                                last_updated_at = now()
+                                """,
+                                (user_id, skill, new_elo, new_cefr, t_ans, c_ans)
+                            )
+                        connection.commit()
+            except Exception as e:
+                logger.error(f"Failed to update proficiency: {e}")
+
             return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count)
 
         with postgres_db.connect() as connection:
@@ -2867,6 +2906,42 @@ class AppStore:
                         params,
                     )
             connection.commit()
+            
+            try:
+                from backend.proficiency.service import calculate_elo_update, elo_to_cefr
+                with postgres_db.connect() as connection:
+                    with connection.cursor() as cursor:
+                        for skill in ["vocabulary", "grammar", "reading"]:
+                            cursor.execute("SELECT elo_rating, total_answers, correct_answers FROM user_proficiency WHERE user_id = %s::uuid AND skill = %s", (user_id, skill))
+                            row = cursor.fetchone()
+                            if row:
+                                elo, t_ans, c_ans = row["elo_rating"], row["total_answers"], row["correct_answers"]
+                            else:
+                                elo, t_ans, c_ans = 500.0, 0, 0
+                            
+                            new_elo = elo
+                            for detail in details:
+                                new_elo = calculate_elo_update(new_elo, 500.0, detail["isCorrect"], t_ans)
+                                t_ans += 1
+                                if detail["isCorrect"]: c_ans += 1
+                                
+                            new_cefr = elo_to_cefr(new_elo)
+                            cursor.execute(
+                                """
+                                INSERT INTO user_proficiency (user_id, skill, elo_rating, cefr_level, total_answers, correct_answers)
+                                VALUES (%s::uuid, %s, %s, %s, %s, %s)
+                                ON CONFLICT (user_id, skill) DO UPDATE SET
+                                elo_rating = EXCLUDED.elo_rating,
+                                cefr_level = EXCLUDED.cefr_level,
+                                total_answers = EXCLUDED.total_answers,
+                                correct_answers = EXCLUDED.correct_answers,
+                                last_updated_at = now()
+                                """,
+                                (user_id, skill, new_elo, new_cefr, t_ans, c_ans)
+                            )
+                        connection.commit()
+            except Exception as e:
+                logger.error(f"Failed to update proficiency: {e}")
 
         return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count)
 
