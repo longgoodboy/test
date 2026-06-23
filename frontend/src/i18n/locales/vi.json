@@ -389,8 +389,6 @@
     "shopMessage": "Cửa hàng là nơi dùng xu để mở khóa hoặc trang bị model, background và phần thưởng cho Buddy.",
     "buddyRoomTitle": "Vào Buddy Room",
     "buddyRoomMessage": "Buddy Room là nơi tương tác với companion, nghỉ ngắn và nhận phản hồi. Đây là không gian thưởng sau khi học.",
-    "miniQuizTitle": "Thử mini quiz",
-    "miniQuizMessage": "Mini quiz trong Buddy Room là thử thách nhanh. Khi hoàn thành, Buddy có thể tăng năng lượng, tập trung, niềm vui và nhận thưởng theo logic hiện có.",
     "progressTitle": "Xem tiến độ ở Thống kê",
     "progressMessage": "Cuối vòng học, vào Thống kê để xem XP, streak, độ chính xác và gợi ý học tiếp theo.",
     "profileTitle": "Xem lại hướng dẫn khi cần",
@@ -685,32 +683,9 @@
       "start": "Bắt đầu break với Buddy",
       "storeHint": "Trong giờ break, Buddy Room và Cửa hàng được mở tạm cho phiên quiz này."
     },
-    "miniQuiz": {
-      "label": "Mini quiz",
-      "title": "Pomodoro mini quiz",
-      "questionCountTitle": "{{count}} câu ngắn cho Buddy",
-      "description": "Làm một mini quiz ngắn để lấy thêm XP, xu và tăng chỉ số Buddy ngay trong room.",
-      "start": "Bắt đầu mini quiz",
-      "selectPrompt": "Chọn số câu bạn muốn làm trước khi Buddy lấy đề ngẫu nhiên.",
-      "questionCountButton": "{{count}} câu",
-      "loading": "Đang tải mini quiz...",
-      "submit": "Nộp mini quiz",
-      "submitting": "Buddy đang chấm...",
-      "completedTitle": "Hoàn thành mini quiz",
-      "completedSummary": "Bạn đúng {{correct}}/{{total}} câu, nhận {{xp}} XP và {{coins}} xu.",
-      "correct": "Đúng",
-      "incorrectPrefix": "Sai, đáp án đúng là:",
-      "retry": "Làm lại mini quiz",
-      "guestPrompt": "Bạn cần đăng nhập hoặc nâng cấp Guest Pass để tạo quiz, lưu XP, xu và reward cho Buddy.",
-      "errors": {
-        "loadFailed": "Buddy chưa tải được mini quiz. Bạn thử lại sau một chút nhé.",
-        "expired": "Mini quiz đã hết hạn, Buddy đang tạo đề mới cho bạn.",
-        "submitFailed": "Buddy chưa lưu được kết quả mini quiz. Bạn thử nộp lại một chút nhé."
-      }
-    },
     "breakMode": {
       "badge": "Break với Buddy",
-      "description": "Bạn đang ở Pomodoro Break Mode. Nghỉ ngắn một chút, làm mini quiz trong khung Buddy rewards rồi quay lại bài chính.",
+      "description": "Bạn đang ở Pomodoro Break Mode. Nghỉ ngắn một chút, chơi nhanh với Buddy rồi quay lại bài chính.",
       "complete": "Hết giờ break",
       "inProgress": "Đang nghỉ giữa quiz",
       "pause": "Tạm dừng break",
@@ -737,8 +712,7 @@
       "showReminders": "Hiện lịch học",
       "hideReminders": "Ẩn lịch học",
       "reminderLabel": "Lịch học",
-      "reminderGuestHint": "Đăng nhập để bật nhắc lịch học trên trình duyệt này.",
-      "miniQuizHint": "Khi đang trong timer break, bạn có thể làm một mini quiz nhỏ để lấy reward tương tác với Buddy và chuẩn bị tinh thần cho quiz tiếp theo."
+      "reminderGuestHint": "Đăng nhập để bật nhắc lịch học trên trình duyệt này."
     },
     "scene": {
       "reset": "Reset",

@@ -75,14 +75,6 @@ const authenticatedOnboardingSteps: OnboardingStep[] = [
     titleKey: "onboarding.buddyRoomTitle",
   },
   {
-    id: "mini-quiz",
-    messageKey: "onboarding.miniQuizMessage",
-    optional: true,
-    route: "/buddy-room",
-    target: '[data-onboarding="buddy-mini-quiz-action"]',
-    titleKey: "onboarding.miniQuizTitle",
-  },
-  {
     beforeStep: "openMobileMenu",
     id: "progress",
     messageKey: "onboarding.progressMessage",

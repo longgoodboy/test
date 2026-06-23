@@ -441,8 +441,6 @@
     "shopMessage": "The store is where you use coins to unlock or equip models, backgrounds, and rewards for Buddy.",
     "buddyRoomTitle": "Enter Buddy Room",
     "buddyRoomMessage": "Buddy Room is where you interact with your companion, take short breaks, and receive feedback. It is your reward space after studying.",
-    "miniQuizTitle": "Try a mini quiz",
-    "miniQuizMessage": "The mini quiz in Buddy Room is a quick challenge. Completing it can increase Buddy energy, focus, joy, and rewards based on the current logic.",
     "progressTitle": "See progress in Stats",
     "progressMessage": "At the end of the loop, open Stats to review XP, streak, accuracy, and suggested next learning steps.",
     "profileTitle": "Replay the guide anytime",
@@ -767,32 +765,9 @@
       "start": "Start a break with Buddy",
       "storeHint": "During break time, Buddy Room and the Store are temporarily unlocked for this quiz session."
     },
-    "miniQuiz": {
-      "label": "Mini quiz",
-      "title": "Pomodoro mini quiz",
-      "questionCountTitle": "{{count}} short questions for Buddy",
-      "description": "Take a short mini quiz to earn more XP, coins, and boost Buddy stats right inside the room.",
-      "start": "Start mini quiz",
-      "selectPrompt": "Choose how many questions you want before Buddy generates a random set.",
-      "questionCountButton": "{{count}} questions",
-      "loading": "Loading mini quiz...",
-      "submit": "Submit mini quiz",
-      "submitting": "Buddy is grading...",
-      "completedTitle": "Mini quiz complete",
-      "completedSummary": "You got {{correct}}/{{total}} correct and earned {{xp}} XP plus {{coins}} coins.",
-      "correct": "Correct",
-      "incorrectPrefix": "Incorrect, the right answer is:",
-      "retry": "Retry mini quiz",
-      "guestPrompt": "You need to sign in or upgrade Guest Pass to create quizzes and save XP, coins, and Buddy rewards.",
-      "errors": {
-        "loadFailed": "Buddy could not load the mini quiz. Please try again shortly.",
-        "expired": "The mini quiz expired, so Buddy is creating a new one for you.",
-        "submitFailed": "Buddy could not save the mini quiz result. Please try submitting again."
-      }
-    },
     "breakMode": {
       "badge": "Break with Buddy",
-      "description": "You are in Pomodoro Break Mode. Take a short rest, do a mini quiz in the Buddy rewards area, then return to your main task.",
+      "description": "You are in Pomodoro Break Mode. Take a short rest, spend a quick moment with Buddy, then return to your main task.",
       "complete": "Break finished",
       "inProgress": "Taking a quiz break",
       "pause": "Pause break",
@@ -819,8 +794,7 @@
       "showReminders": "Show reminders",
       "hideReminders": "Hide reminders",
       "reminderLabel": "Study reminders",
-      "reminderGuestHint": "Sign in to enable study reminders on this browser.",
-      "miniQuizHint": "While you are on a break timer, you can do a small mini quiz to earn Buddy interaction rewards and get ready for the next quiz."
+      "reminderGuestHint": "Sign in to enable study reminders on this browser."
     },
     "scene": {
       "reset": "Reset",
