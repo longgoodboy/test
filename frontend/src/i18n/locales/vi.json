@@ -682,7 +682,8 @@
       "question": "câu {{index}}",
       "breakOnlyTitle": "Trong lúc làm quiz, Buddy chỉ mở cho bạn khi vào break.",
       "breakOnlyDescription": "Hết giờ nghỉ, app sẽ đưa bạn quay lại đúng quiz đang làm dở.",
-      "start": "Bắt đầu break với Buddy"
+      "start": "Bắt đầu break với Buddy",
+      "storeHint": "Trong giờ break, Buddy Room và Cửa hàng được mở tạm cho phiên quiz này."
     },
     "miniQuiz": {
       "label": "Mini quiz",

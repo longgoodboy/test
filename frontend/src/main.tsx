@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import { App } from "./app/App";
 import { AuthProvider } from "./auth/AuthContext";
 import { InAppNotification } from "./features/notifications/InAppNotification";
@@ -22,6 +23,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <AuthProvider>
         <App />
+        <Analytics />
         <InAppNotification />
       </AuthProvider>
     </BrowserRouter>

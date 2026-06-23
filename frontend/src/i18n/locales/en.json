@@ -764,7 +764,8 @@
       "question": "question {{index}}",
       "breakOnlyTitle": "While you are taking a quiz, Buddy only opens during breaks.",
       "breakOnlyDescription": "When the break ends, the app will return you to the exact quiz you were doing.",
-      "start": "Start a break with Buddy"
+      "start": "Start a break with Buddy",
+      "storeHint": "During break time, Buddy Room and the Store are temporarily unlocked for this quiz session."
     },
     "miniQuiz": {
       "label": "Mini quiz",

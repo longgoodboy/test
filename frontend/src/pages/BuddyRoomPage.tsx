@@ -26,7 +26,11 @@ import { BuddyNewsfeedPanel } from "../components/buddy/BuddyNewsfeedPanel";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
 import { MiniQuizPanel } from "../components/buddy/MiniQuizPanel";
 import { clearPendingBuddyReward, readPendingBuddyReward } from "../components/buddy/buddyRewardBridge";
-import { patchActiveQuizPomodoroSession, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
+import {
+  QUIZ_POMODORO_SESSION_UPDATED_EVENT,
+  patchActiveQuizPomodoroSession,
+  readActiveQuizPomodoroSession,
+} from "../components/buddy/quizPomodoroBridge";
 import { BuddyRoom } from "../components/buddy/BuddyRoom";
 import { analyzeBuddyText } from "../components/buddy/actions/buddyActionResolver";
 import { Live2DBuddyCanvas } from "../components/buddy/Live2DBuddyCanvas";
@@ -671,7 +675,7 @@ export function BuddyRoomPage() {
     } catch {
       // Let the break flow continue even if the lightweight return reward fails.
     }
-    const nextSession = patchActiveQuizPomodoroSession({ isOnBreak: false });
+    const nextSession = patchActiveQuizPomodoroSession({ breakEndsAt: undefined, isOnBreak: false });
     setActiveQuizSession(nextSession);
     navigate(routeState?.returnTo ?? nextSession?.returnTo ?? "/quiz", {
       state: { restoreQuizSession: true },
@@ -941,7 +945,16 @@ export function BuddyRoomPage() {
   }, []);
 
   useEffect(() => {
-    setActiveQuizSession(readActiveQuizPomodoroSession());
+    const syncQuizSession = () => setActiveQuizSession(readActiveQuizPomodoroSession());
+
+    syncQuizSession();
+    window.addEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
+    window.addEventListener("storage", syncQuizSession);
+
+    return () => {
+      window.removeEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
+      window.removeEventListener("storage", syncQuizSession);
+    };
   }, [location.key]);
 
   useEffect(() => {

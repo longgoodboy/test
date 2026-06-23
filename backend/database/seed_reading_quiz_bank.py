@@ -11,8 +11,6 @@ from uuid import uuid4
 import psycopg
 from psycopg.rows import dict_row
 
-from backend.core.config import settings
-
 
 LEVELS = ("A1", "A2", "B1", "B2")
 PASSAGES_PER_LEVEL_TOPIC = 4
@@ -24,6 +22,158 @@ PEOPLE = ("Mina", "Leo", "Sara", "Tom")
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday")
 PLACES = ("classroom", "club room", "library", "community center")
 RESULTS = ("a short note", "a simple chart", "a class poster", "a shared checklist")
+
+SOURCE_REFERENCES = {
+    "graded_reading_formats": [
+        "https://learnenglish.britishcouncil.org/free-resources/reading/a1",
+        "https://learnenglish.britishcouncil.org/free-resources/reading/a2",
+        "https://learnenglish.britishcouncil.org/free-resources/reading/b1",
+        "https://learnenglish.britishcouncil.org/free-resources/reading/b2",
+    ],
+    "general_background": [
+        "https://simple.wikipedia.org/wiki/Family",
+        "https://simple.wikipedia.org/wiki/Food",
+        "https://simple.wikipedia.org/wiki/Weather",
+        "https://simple.wikipedia.org/wiki/Science",
+    ],
+}
+
+TOPIC_PROFILES: dict[str, dict[str, str]] = {
+    "family": {
+        "setting": "a family photo wall",
+        "notice": "a birthday plan for Grandma",
+        "real_task": "update a simple family tree",
+        "problem": "two cousins use different surnames on a school form",
+        "public_issue": "how families share care across generations",
+    },
+    "school": {
+        "setting": "a summer school noticeboard",
+        "notice": "a new study timetable",
+        "real_task": "check the library rules before class",
+        "problem": "students choose between group work and quiet study",
+        "public_issue": "how schools balance exams with practical skills",
+    },
+    "food-and-drinks": {
+        "setting": "a small cafe menu",
+        "notice": "a lunch special on the counter",
+        "real_task": "compare two meals before ordering",
+        "problem": "a cafe changes its menu to reduce food waste",
+        "public_issue": "how restaurants offer healthy food without raising prices",
+    },
+    "animals": {
+        "setting": "a zoo information board",
+        "notice": "a pet care reminder",
+        "real_task": "record what an animal eats and when it sleeps",
+        "problem": "a park asks visitors not to feed wild animals",
+        "public_issue": "how communities protect habitats while welcoming visitors",
+    },
+    "daily-routines": {
+        "setting": "a phone reminder screen",
+        "notice": "a morning checklist",
+        "real_task": "move one task to the evening",
+        "problem": "a busy student tests a calmer daily schedule",
+        "public_issue": "how routines affect focus, rest, and long-term habits",
+    },
+    "clothes": {
+        "setting": "a shop changing-room sign",
+        "notice": "a school clothes sale",
+        "real_task": "check the size label before paying",
+        "problem": "a club chooses clothing for an outdoor event",
+        "public_issue": "how shoppers compare price, comfort, and sustainable materials",
+    },
+    "weather": {
+        "setting": "a weekly weather board",
+        "notice": "a rain warning at the park gate",
+        "real_task": "choose what to carry before leaving home",
+        "problem": "an outdoor class changes plans after a forecast update",
+        "public_issue": "why local forecasts matter for schools, farms, and transport",
+    },
+    "transportation": {
+        "setting": "a station departure screen",
+        "notice": "a bus stop message",
+        "real_task": "check the platform before buying a ticket",
+        "problem": "commuters compare a bus route with a bike lane",
+        "public_issue": "how cities reduce congestion while keeping journeys affordable",
+    },
+    "house-and-furniture": {
+        "setting": "a room rental advert",
+        "notice": "a furniture delivery note",
+        "real_task": "measure a table before moving it",
+        "problem": "a family rearranges a small apartment for study space",
+        "public_issue": "how housing design affects comfort, energy use, and privacy",
+    },
+    "hobbies": {
+        "setting": "a weekend club poster",
+        "notice": "a short message about practice time",
+        "real_task": "choose what to bring to a club meeting",
+        "problem": "a beginner decides whether to practise alone or join a group",
+        "public_issue": "why hobbies can support confidence, creativity, and social connection",
+    },
+    "travel": {
+        "setting": "a hostel information card",
+        "notice": "a walking tour message",
+        "real_task": "check a map before visiting a museum",
+        "problem": "tourists compare a famous site with a quieter local route",
+        "public_issue": "how travel can help local businesses without overcrowding places",
+    },
+    "health": {
+        "setting": "a clinic appointment card",
+        "notice": "a water and rest reminder",
+        "real_task": "write down symptoms before seeing a doctor",
+        "problem": "a sports club changes training after several students feel tired",
+        "public_issue": "how small daily choices can support public health",
+    },
+    "technology": {
+        "setting": "a phone setup screen",
+        "notice": "a password safety message",
+        "real_task": "update an app before joining a video call",
+        "problem": "a class discusses whether a new app should collect less data",
+        "public_issue": "how digital tools can be useful while protecting privacy",
+    },
+    "environment": {
+        "setting": "a park clean-up poster",
+        "notice": "a recycling note near the bins",
+        "real_task": "sort plastic and paper after lunch",
+        "problem": "a school garden saves water during a dry week",
+        "public_issue": "how local action connects with wider environmental change",
+    },
+    "education": {
+        "setting": "an online course page",
+        "notice": "a study group invitation",
+        "real_task": "choose one skill to practise first",
+        "problem": "learners compare quick answers with deeper feedback",
+        "public_issue": "how education systems measure progress without narrowing learning",
+    },
+    "jobs-and-careers": {
+        "setting": "a job advert board",
+        "notice": "an interview reminder",
+        "real_task": "check the meeting time before sending a CV",
+        "problem": "a new worker learns how to ask for feedback",
+        "public_issue": "how careers change when people need both technical and social skills",
+    },
+    "culture": {
+        "setting": "a festival programme",
+        "notice": "a museum opening message",
+        "real_task": "choose one event to visit with a friend",
+        "problem": "a class compares a local custom with a visitor's first impression",
+        "public_issue": "how communities preserve traditions while welcoming new ideas",
+    },
+    "science": {
+        "setting": "a small experiment card",
+        "notice": "a lab safety reminder",
+        "real_task": "measure the result and write it in a table",
+        "problem": "students compare an observation with their first prediction",
+        "public_issue": "how evidence helps people judge scientific claims",
+    },
+}
+
+DEFAULT_TOPIC_PROFILE = {
+    "setting": "a class information board",
+    "notice": "a short class message",
+    "real_task": "check one useful example",
+    "problem": "students compare two everyday choices",
+    "public_issue": "how people use clear evidence to make better decisions",
+}
 
 
 def content_hash(*parts: str) -> str:
@@ -81,6 +231,8 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
     topic_name = topic["name"]
     topic_lower = topic_name.lower()
     description = topic["description"].rstrip(".")
+    topic_slug = topic.get("slug", "")
+    profile = TOPIC_PROFILES.get(topic_slug, DEFAULT_TOPIC_PROFILE)
     person = PEOPLE[variant - 1]
     day = DAYS[variant - 1]
     place = PLACES[variant - 1]
@@ -88,135 +240,435 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
     terms = pick_words(words, (variant - 1) * 3, 8)
     focus_word = terms[3]
     contrast_word = terms[4]
+    time_phrase = ("9:00", "12:30", "3:30", "6:00")[variant - 1]
+    setting = profile["setting"]
+    notice = profile["notice"]
+    real_task = profile["real_task"]
+    problem = profile["problem"]
+    public_issue = profile["public_issue"]
+
+    facts: dict[str, Any]
 
     if level == "A1":
-        title = f"{topic_name}: A Simple Study Note {variant}"
-        content = (
-            f"{person} studies {topic_lower} on {day}. The lesson is in the {place}. "
-            f"The class uses easy words: {terms[0]}, {terms[1]}, and {terms[2]}. "
-            f"{person} looks, listens, and writes one sentence. The teacher asks the class to make {result}. "
-            f"At the end, {person} can say two new words about {topic_lower}."
-        )
-        main_idea = f"a simple lesson about {topic_lower}"
-        key_detail = f"The lesson is in the {place}."
-        reason = f"to learn easy words about {topic_lower}"
-        inference = f"{person} is learning basic vocabulary."
+        a1_variants = [
+            {
+                "title": f"{topic_name}: A Text Message {variant}",
+                "content": (
+                    f"Text message from {person}: Please meet me at {setting} on {day}. "
+                    f"Bring three word cards: {terms[0]}, {terms[1]}, and {terms[2]}. "
+                    f"We will {real_task}. The task starts at {time_phrase}. "
+                    f"After the task, we can make {result}."
+                ),
+                "main_idea": f"a short message about a {topic_lower} task",
+                "detail_question": f"Where should the reader meet {person}?",
+                "detail_answer": f"at {setting}",
+                "action_question": "What should the reader bring?",
+                "action_answer": f"three word cards: {terms[0]}, {terms[1]}, and {terms[2]}",
+                "purpose_question": "Why do they meet?",
+                "purpose_answer": f"to {real_task}",
+                "reference_phrase": "The task",
+                "reference_answer": f"the {topic_lower} activity in the message",
+                "supported_statement": f"The task starts at {time_phrase}.",
+            },
+            {
+                "title": f"{topic_name}: A Notice {variant}",
+                "content": (
+                    f"Notice: {notice} is on {day} in the {place}. "
+                    f"Students write one sentence with {terms[0]} or {terms[1]}. "
+                    f"{person} puts {terms[2]} on the board. The notice says the class will make {result}. "
+                    f"Please come at {time_phrase}."
+                ),
+                "main_idea": f"a notice about a {topic_lower} class activity",
+                "detail_question": "Where is the activity?",
+                "detail_answer": f"in the {place}",
+                "action_question": f"What does {person} put on the board?",
+                "action_answer": terms[2],
+                "purpose_question": "What will the class make?",
+                "purpose_answer": result,
+                "reference_phrase": "The notice",
+                "reference_answer": "the short written information for students",
+                "supported_statement": f"Students write one sentence with {terms[0]} or {terms[1]}.",
+            },
+            {
+                "title": f"{topic_name}: A Simple Timetable {variant}",
+                "content": (
+                    f"{topic_name} mini timetable: On {day}, the first activity is reading in the {place}. "
+                    f"The second activity is saying the words {terms[0]}, {terms[1]}, and {terms[2]}. "
+                    f"At {time_phrase}, {person} checks {setting}. "
+                    f"The last activity is making {result}."
+                ),
+                "main_idea": f"a simple timetable for {topic_lower} practice",
+                "detail_question": "What is the first activity?",
+                "detail_answer": f"reading in the {place}",
+                "action_question": f"What does {person} check?",
+                "action_answer": setting,
+                "purpose_question": "What is the last activity?",
+                "purpose_answer": f"making {result}",
+                "reference_phrase": "The second activity",
+                "reference_answer": f"saying the words {terms[0]}, {terms[1]}, and {terms[2]}",
+                "supported_statement": f"At {time_phrase}, {person} checks {setting}.",
+            },
+            {
+                "title": f"{topic_name}: A Diary Note {variant}",
+                "content": (
+                    f"{person}'s diary: Today is {day}. I am in the {place}. "
+                    f"I read a small card about {topic_lower}. The card has three words: {terms[0]}, {terms[1]}, and {terms[2]}. "
+                    f"I draw one picture and then {real_task}. "
+                    f"At the end, I show {result} to my teacher."
+                ),
+                "main_idea": f"a diary note about learning {topic_lower}",
+                "detail_question": "Where is the writer?",
+                "detail_answer": f"in the {place}",
+                "action_question": "What does the writer read?",
+                "action_answer": f"a small card about {topic_lower}",
+                "purpose_question": "What does the writer show to the teacher?",
+                "purpose_answer": result,
+                "reference_phrase": "The card",
+                "reference_answer": f"the small card about {topic_lower}",
+                "supported_statement": f"The card has three words: {terms[0]}, {terms[1]}, and {terms[2]}.",
+            },
+        ]
+        facts = a1_variants[variant - 1]
+        content = facts["content"]
+        title = facts["title"]
+        key_detail = facts["supported_statement"]
+        inference = f"{person} is practising simple words about {topic_lower}."
     elif level == "A2":
-        title = f"{topic_name}: A Small Class Project {variant}"
-        content = (
-            f"On {day}, {person} joins a small project about {topic_lower} in the {place}. "
-            f"The group reads a short text about {description.lower()}. They underline useful words such as "
-            f"{terms[0]}, {terms[1]}, {terms[2]}, and {focus_word}.\n\n"
-            f"After reading, each student chooses one example from daily life. {person} explains the example to a partner, "
-            f"then the group makes {result}. The project is not difficult, but it helps students remember the words because "
-            f"they use them in clear sentences."
-        )
-        main_idea = f"students use a small project to practise {topic_lower}"
-        key_detail = f"They underline useful words from a short text."
-        reason = "because they use the words in clear sentences"
-        inference = "the project connects vocabulary with real examples"
+        a2_variants = [
+            {
+                "title": f"{topic_name}: An Email Plan {variant}",
+                "content": (
+                    f"Subject: {topic_name} practice\n\n"
+                    f"Hi team,\nOn {day}, we will meet in the {place} to work on {description.lower()}. "
+                    f"First, read the short email about {notice}. Then choose one useful example with {terms[0]} or {terms[1]}. "
+                    f"{person} will {real_task} and explain the example to a partner. "
+                    f"We will finish by making {result}, so please arrive at {time_phrase}.\n\nThanks!"
+                ),
+                "main_idea": f"an email planning a {topic_lower} practice activity",
+                "detail_question": "Where will the team meet?",
+                "detail_answer": f"in the {place}",
+                "action_question": f"What will {person} do?",
+                "action_answer": real_task,
+                "purpose_question": "Why should students arrive on time?",
+                "purpose_answer": f"because they will finish by making {result}",
+                "reference_phrase": "the example",
+                "reference_answer": f"one useful example with {terms[0]} or {terms[1]}",
+                "supported_statement": f"The team will read a short email about {notice}.",
+            },
+            {
+                "title": f"{topic_name}: A Short Review {variant}",
+                "content": (
+                    f"{person} writes a short review after visiting {setting}. "
+                    f"The review says the information was clear because it used everyday words like {terms[0]}, {terms[1]}, and {focus_word}. "
+                    f"One part was useful: it showed how to {real_task}. "
+                    f"The only problem was time; the group had just ten minutes before {time_phrase}. "
+                    f"{person} gives the activity four stars and recommends it to beginners."
+                ),
+                "main_idea": f"a review of a useful {topic_lower} activity",
+                "detail_question": "How many stars does the activity get?",
+                "detail_answer": "four stars",
+                "action_question": "What useful action did the activity show?",
+                "action_answer": f"how to {real_task}",
+                "purpose_question": "Why was the information clear?",
+                "purpose_answer": f"because it used everyday words like {terms[0]}, {terms[1]}, and {focus_word}",
+                "reference_phrase": "it",
+                "reference_answer": "the information in the review",
+                "supported_statement": f"The group had just ten minutes before {time_phrase}.",
+            },
+            {
+                "title": f"{topic_name}: Simple Instructions {variant}",
+                "content": (
+                    f"Instructions for {notice}: Start in the {place}. "
+                    f"Step one: read the example about {topic_lower}. Step two: circle {terms[0]} and {terms[1]}. "
+                    f"Step three: ask a partner why {focus_word} is important. "
+                    f"{person} should write the answer on {result}. "
+                    f"If anyone is unsure, they can look at {setting} for help."
+                ),
+                "main_idea": f"instructions for a {topic_lower} task",
+                "detail_question": "Where should students start?",
+                "detail_answer": f"in the {place}",
+                "action_question": "What should students circle?",
+                "action_answer": f"{terms[0]} and {terms[1]}",
+                "purpose_question": f"Where can students look if they are unsure?",
+                "purpose_answer": f"at {setting}",
+                "reference_phrase": "the answer",
+                "reference_answer": f"why {focus_word} is important",
+                "supported_statement": f"{person} should write the answer on {result}.",
+            },
+            {
+                "title": f"{topic_name}: A Community Post {variant}",
+                "content": (
+                    f"Community post: Our {topic_lower} corner is open on {day}. "
+                    f"This week, visitors can read a short story about {problem}. "
+                    f"The story includes {terms[0]}, {terms[1]}, {focus_word}, and {contrast_word}. "
+                    f"{person} will help new visitors connect the words to daily life. "
+                    f"At the end, everyone adds one idea to {result}."
+                ),
+                "main_idea": f"a community post about reading and discussing {topic_lower}",
+                "detail_question": "When is the corner open?",
+                "detail_answer": f"on {day}",
+                "action_question": f"What will {person} help visitors do?",
+                "action_answer": "connect the words to daily life",
+                "purpose_question": "What does everyone add at the end?",
+                "purpose_answer": f"one idea to {result}",
+                "reference_phrase": "The story",
+                "reference_answer": f"the short story about {problem}",
+                "supported_statement": f"The story includes {terms[0]}, {terms[1]}, {focus_word}, and {contrast_word}.",
+            },
+        ]
+        facts = a2_variants[variant - 1]
+        content = facts["content"]
+        title = facts["title"]
+        key_detail = facts["supported_statement"]
+        inference = "the activity helps learners connect vocabulary with real situations"
     elif level == "B1":
-        title = f"{topic_name}: Comparing Everyday Choices {variant}"
-        content = (
-            f"The {place} group meets on {day} to discuss {topic_lower}. Their teacher gives them two short cases from "
-            f"everyday life and asks them to compare the choices people make. The first case includes {terms[0]}, "
-            f"{terms[1]}, and {terms[2]}; the second case focuses on {focus_word}, {contrast_word}, and {terms[5]}.\n\n"
-            f"{person} notices that the two cases look similar at first, but the reasons behind them are different. "
-            f"One person acts quickly because the situation is familiar, while another asks for advice before deciding. "
-            f"The group records evidence from the text instead of guessing.\n\n"
-            f"By the end of the lesson, the students prepare {result}. They agree that good reading is not only finding "
-            f"single words. It also means following the writer's purpose, comparing details, and checking which idea is "
-            f"actually supported by the passage."
-        )
-        main_idea = f"students compare cases and use evidence while reading about {topic_lower}"
-        key_detail = "The group records evidence from the text instead of guessing."
-        reason = "to avoid guessing and support their answers with evidence"
-        inference = "the teacher wants students to justify their answers"
+        b1_variants = [
+            {
+                "title": f"{topic_name}: A Local News Report {variant}",
+                "content": (
+                    f"A local learning centre tested a new activity about {topic_lower} on {day}. "
+                    f"The activity used a real situation: {problem}. Students first read a short report, then marked evidence for "
+                    f"{terms[0]}, {terms[1]}, and {focus_word}.\n\n"
+                    f"{person} noticed that the report did not give a simple yes-or-no answer. One paragraph explained a benefit, "
+                    f"but another paragraph described a limit. The group discussed both sides before preparing {result}.\n\n"
+                    f"The teacher said the goal was not to memorise every sentence. Students had to decide which claim was supported "
+                    f"by the report and which claim was only a guess."
+                ),
+                "main_idea": f"students analyse a report about {topic_lower}",
+                "detail_question": "What real situation does the activity use?",
+                "detail_answer": problem,
+                "action_question": "What did students mark in the report?",
+                "action_answer": f"evidence for {terms[0]}, {terms[1]}, and {focus_word}",
+                "purpose_question": "What goal did the teacher have?",
+                "purpose_answer": "to help students separate supported claims from guesses",
+                "reference_phrase": "both sides",
+                "reference_answer": "the benefit and the limit described in the report",
+                "supported_statement": f"The group discussed both sides before preparing {result}.",
+            },
+            {
+                "title": f"{topic_name}: An Interview Summary {variant}",
+                "content": (
+                    f"{person} interviews two people about {topic_lower} for a class blog. "
+                    f"The first speaker talks about {setting} and says {terms[0]} is easy to understand. "
+                    f"The second speaker focuses on {problem} and uses the words {terms[1]}, {focus_word}, and {contrast_word}.\n\n"
+                    f"The answers are different, but they share one idea: context matters. "
+                    f"{person} writes that readers should compare examples before choosing the best response. "
+                    f"The final blog post includes {result} with notes from both speakers."
+                ),
+                "main_idea": f"an interview summary about different views on {topic_lower}",
+                "detail_question": "What does the first speaker talk about?",
+                "detail_answer": setting,
+                "action_question": "What should readers compare?",
+                "action_answer": "examples before choosing the best response",
+                "purpose_question": "Why are the two answers useful together?",
+                "purpose_answer": "because they show that context matters",
+                "reference_phrase": "they",
+                "reference_answer": "the two interview answers",
+                "supported_statement": f"The final blog post includes {result} with notes from both speakers.",
+            },
+            {
+                "title": f"{topic_name}: A Problem-Solution Text {variant}",
+                "content": (
+                    f"The text begins with a problem: {problem}. It gives three details linked to {terms[0]}, {terms[1]}, and {focus_word}. "
+                    f"Then it describes a practical solution that can be tested in the {place}.\n\n"
+                    f"{person} thinks the solution is realistic because it starts small. However, the text warns that one solution may not work "
+                    f"for every group. Students must check the evidence before copying the idea.\n\n"
+                    f"At the end, the class prepares {result} that lists the problem, the solution, and one remaining question."
+                ),
+                "main_idea": f"a text that presents a problem and possible solution about {topic_lower}",
+                "detail_question": "Where can the practical solution be tested?",
+                "detail_answer": f"in the {place}",
+                "action_question": "What must students check before copying the idea?",
+                "action_answer": "the evidence",
+                "purpose_question": "Why does the text include one remaining question?",
+                "purpose_answer": "to show that the solution may need more checking",
+                "reference_phrase": "the idea",
+                "reference_answer": "the practical solution described in the text",
+                "supported_statement": f"The class prepares {result} that lists the problem, the solution, and one remaining question.",
+            },
+            {
+                "title": f"{topic_name}: A Short Feature Article {variant}",
+                "content": (
+                    f"The feature article describes how {public_issue}. It opens with {person}'s visit to {setting}, where people use "
+                    f"{terms[0]} and {terms[1]} in ordinary conversation.\n\n"
+                    f"The middle section explains why {focus_word} can change the way people understand the issue. "
+                    f"A final example about {contrast_word} shows that small choices can have wider effects. "
+                    f"The article ends by asking readers to use evidence, not first impressions, when they discuss {topic_lower}."
+                ),
+                "main_idea": f"a feature article about evidence and everyday choices in {topic_lower}",
+                "detail_question": "Where does the article open?",
+                "detail_answer": f"with {person}'s visit to {setting}",
+                "action_question": "What should readers use when they discuss the topic?",
+                "action_answer": "evidence, not first impressions",
+                "purpose_question": f"Why is {contrast_word} mentioned?",
+                "purpose_answer": "to show that small choices can have wider effects",
+                "reference_phrase": "The middle section",
+                "reference_answer": f"the part explaining why {focus_word} can change understanding",
+                "supported_statement": f"People use {terms[0]} and {terms[1]} in ordinary conversation.",
+            },
+        ]
+        facts = b1_variants[variant - 1]
+        content = facts["content"]
+        title = facts["title"]
+        key_detail = facts["supported_statement"]
+        inference = "good readers compare details before accepting a claim"
     else:
-        title = f"{topic_name}: Evidence, Context, and Wider Implications {variant}"
-        content = (
-            f"In a seminar on {topic_lower}, students examine a short article that presents {description.lower()} as more "
-            f"than a list of isolated facts. The article opens with a familiar example involving {terms[0]} and {terms[1]}, "
-            f"then gradually introduces a more complex tension between {terms[2]}, {focus_word}, and {contrast_word}. "
-            f"Rather than telling readers what to think, the writer arranges the details so that a pattern becomes visible.\n\n"
-            f"During the discussion on {day}, {person} argues that the article's strongest point is its use of contrast. "
-            f"A practical benefit is presented first, but the following paragraph questions whether that benefit is equally "
-            f"available to everyone. This shift makes the reader reconsider an assumption that seemed reasonable at the start.\n\n"
-            f"The group then studies the wording of the final paragraph. The writer does not reject the main idea; instead, "
-            f"the writer narrows it. A solution may work in one setting, yet it needs adjustment when the audience, resources, "
-            f"or long-term effects change. Students mark phrases that signal caution, cause, and consequence.\n\n"
-            f"For their final task, the class prepares {result}. They must identify the writer's purpose, distinguish stated "
-            f"facts from implied claims, and choose answers that match the evidence. The exercise feels demanding, but it "
-            f"shows why advanced reading depends on inference, structure, and careful attention to context."
-        )
-        main_idea = f"advanced readers examine evidence and implications in a text about {topic_lower}"
-        key_detail = "Students mark phrases that signal caution, cause, and consequence."
-        reason = "to distinguish stated facts from implied claims"
-        inference = "the writer supports a careful, conditional view rather than a simple yes-or-no answer"
+        b2_variants = [
+            {
+                "title": f"{topic_name}: A Balanced Analysis {variant}",
+                "content": (
+                    f"A recent classroom article treats {topic_lower} as more than {description.lower()}. "
+                    f"It begins with {setting}, a familiar example that makes {terms[0]} and {terms[1]} easy to picture. "
+                    f"The second section introduces {problem}, which complicates the first impression.\n\n"
+                    f"During the seminar, {person} argues that the writer's method is careful rather than dramatic. "
+                    f"The article links {focus_word} with short-term benefits, but it connects {contrast_word} with longer-term questions. "
+                    f"This structure encourages readers to weigh evidence before accepting a simple conclusion.\n\n"
+                    f"The final paragraph does not reject the main idea. Instead, it narrows the claim: a useful solution still depends on audience, resources, and context."
+                ),
+                "main_idea": f"a balanced analysis of evidence and context in {topic_lower}",
+                "detail_question": "What familiar example opens the article?",
+                "detail_answer": setting,
+                "action_question": "What does the structure encourage readers to do?",
+                "action_answer": "weigh evidence before accepting a simple conclusion",
+                "purpose_question": "How does the final paragraph change the claim?",
+                "purpose_answer": "it narrows the claim instead of rejecting it",
+                "reference_phrase": "This structure",
+                "reference_answer": f"linking {focus_word} with benefits and {contrast_word} with longer-term questions",
+                "supported_statement": f"The article connects {contrast_word} with longer-term questions.",
+            },
+            {
+                "title": f"{topic_name}: An Opinion Column {variant}",
+                "content": (
+                    f"The opinion column asks whether {public_issue}. The writer begins with a personal scene at {setting}, "
+                    f"then broadens the discussion to include {terms[0]}, {terms[1]}, and {focus_word}.\n\n"
+                    f"{person} notes that the column is persuasive because it admits uncertainty. "
+                    f"It does not pretend that one rule can fit every case. Instead, the writer compares immediate convenience with wider responsibility, "
+                    f"especially when {contrast_word} affects people who are not present in the first example.\n\n"
+                    f"The column ends with a cautious recommendation: readers should test small changes, collect feedback, and revise their decision if the evidence changes."
+                ),
+                "main_idea": f"an opinion column about responsibility and evidence in {topic_lower}",
+                "detail_question": "What question does the column ask?",
+                "detail_answer": f"whether {public_issue}",
+                "action_question": "Why does the column seem persuasive to the reader?",
+                "action_answer": "because it admits uncertainty",
+                "purpose_question": "What does the column recommend?",
+                "purpose_answer": "testing small changes, collecting feedback, and revising decisions",
+                "reference_phrase": "It",
+                "reference_answer": "the opinion column",
+                "supported_statement": f"The writer compares immediate convenience with wider responsibility.",
+            },
+            {
+                "title": f"{topic_name}: A Policy Brief {variant}",
+                "content": (
+                    f"This policy brief examines {problem}. It summarises three pieces of evidence: one about {terms[0]}, one about {terms[1]}, "
+                    f"and one about {focus_word}. The brief is written for readers who need a quick but reliable overview.\n\n"
+                    f"The strongest section compares cost with impact. {person} highlights a sentence explaining that {contrast_word} may look minor at first, "
+                    f"yet it can change the result when many people are involved. The brief therefore avoids simple promises.\n\n"
+                    f"Its conclusion recommends a pilot project in the {place}. The project should be measured before it is expanded."
+                ),
+                "main_idea": f"a policy brief that uses evidence to discuss {topic_lower}",
+                "detail_question": "Who is the brief written for?",
+                "detail_answer": "readers who need a quick but reliable overview",
+                "action_question": "What does the strongest section compare?",
+                "action_answer": "cost with impact",
+                "purpose_question": "Why should the pilot project be measured?",
+                "purpose_answer": "before it is expanded",
+                "reference_phrase": "The project",
+                "reference_answer": f"the pilot project in the {place}",
+                "supported_statement": f"The brief avoids simple promises.",
+            },
+            {
+                "title": f"{topic_name}: A Research Digest {variant}",
+                "content": (
+                    f"The research digest reviews several short texts about {topic_lower}. One text describes {setting}; another examines {problem}. "
+                    f"Together, they show why {terms[0]}, {focus_word}, and {contrast_word} should be read in context rather than as isolated words.\n\n"
+                    f"{person} notices a pattern across the texts. Writers who define their terms clearly make stronger arguments, while writers who rely on emotion alone leave gaps. "
+                    f"The digest does not tell readers which answer to choose immediately. It teaches them to ask what evidence is missing.\n\n"
+                    f"The final note says that advanced reading is a process of comparing sources, checking assumptions, and adjusting conclusions."
+                ),
+                "main_idea": f"a research digest about comparing sources in {topic_lower}",
+                "detail_question": "What pattern does the reader notice?",
+                "detail_answer": "writers who define their terms clearly make stronger arguments",
+                "action_question": "What does the digest teach readers to ask?",
+                "action_answer": "what evidence is missing",
+                "purpose_question": "Why are the key words read in context?",
+                "purpose_answer": "because they should not be treated as isolated words",
+                "reference_phrase": "Together",
+                "reference_answer": "the several short texts reviewed in the digest",
+                "supported_statement": f"Advanced reading is a process of comparing sources, checking assumptions, and adjusting conclusions.",
+            },
+        ]
+        facts = b2_variants[variant - 1]
+        content = facts["content"]
+        title = facts["title"]
+        key_detail = facts["supported_statement"]
+        inference = "the writer values careful, evidence-based interpretation"
 
+    main_idea = facts["main_idea"]
+    reference_phrase = facts["reference_phrase"]
     questions = [
         question(
             "main_idea",
             "What is the passage mainly about?",
             main_idea,
             [
-                f"a personal story with no link to {topic_lower}",
-                "a list of unrelated grammar rules",
-                "a debate about changing schools",
+                f"an unrelated story with no link to {topic_lower}",
+                "a list of grammar rules only",
+                "a travel advert for another city",
             ],
-            "The whole passage focuses on the reading task and the topic, not on one small detail.",
+            "The passage focuses on the stated situation and topic.",
             variant,
         ),
         question(
             "detail",
-            f"Where does the lesson or discussion take place?",
-            f"in the {place}",
-            ["at a train station", "in a shop", "at home"],
-            f"The passage says the activity happens in the {place}.",
+            facts["detail_question"],
+            facts["detail_answer"],
+            ["at a train station", "in a shop only", "on a sports field"],
+            "This detail is stated directly in the passage.",
             variant + 1,
         ),
         question(
-            "detail",
-            f"Which word is mentioned in the passage?",
+            "vocabulary_scan",
+            "Which word is mentioned in the passage?",
             focus_word,
             [f"{focus_word}ing", "unrelated", "yesterday"],
             f"The word '{focus_word}' appears directly in the passage.",
             variant + 2,
         ),
         question(
-            "purpose",
-            "Why do the students record or prepare their final work?",
-            reason,
-            ["to avoid reading the passage", "to copy answers from another class", "to finish without checking details"],
-            "The passage links the final task with using evidence and remembering or interpreting the text.",
+            "detail_action",
+            facts["action_question"],
+            facts["action_answer"],
+            ["copy answers without reading", "leave before the task starts", "ignore the text completely"],
+            "The passage states this action or task.",
             variant + 3,
+        ),
+        question(
+            "purpose",
+            facts["purpose_question"],
+            facts["purpose_answer"],
+            ["to avoid using evidence", "to make the topic unrelated", "to finish without checking details"],
+            "The purpose follows from the task described in the passage.",
+            variant,
         ),
         question(
             "inference",
             "What can be inferred from the passage?",
             inference,
             [
-                "the students already know every answer before reading",
-                "the teacher wants only fast answers",
-                "the topic is not connected to language learning",
+                "the text asks readers to guess without evidence",
+                "the topic is not connected to real life",
+                "the activity has no clear reason",
             ],
             "This answer follows from the actions and aims described in the passage.",
-            variant,
-        ),
-        question(
-            "vocabulary_in_context",
-            f"In the passage, the word '{contrast_word}' is used as...",
-            f"a topic word connected with {topic_lower}",
-            ["a person's name", "a number", "a place outside the text"],
-            "The word is grouped with other vocabulary from the same topic.",
             variant + 1,
         ),
         question(
             "reference",
-            "What does 'the group' refer to in the passage?",
-            "the students working together",
-            ["the words in a dictionary", "the final answers only", "people outside the lesson"],
-            "The passage uses 'the group' for the students who read and discuss together.",
+            f"What does '{reference_phrase}' refer to in the passage?",
+            facts["reference_answer"],
+            ["a word from another passage", "people outside the text", "an answer not mentioned in the passage"],
+            f"The phrase '{reference_phrase}' points back to information in the same passage.",
             variant + 2,
         ),
         question(
@@ -224,9 +676,9 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "Which statement is best supported by the passage?",
             key_detail,
             [
-                "The class ignores the text.",
-                "The activity has no final task.",
-                "The passage says all answers are guesses.",
+                "The passage says every answer is a guess.",
+                "The activity has no connection to the topic.",
+                "The reader is told to ignore details.",
             ],
             "This statement is explicitly supported by the passage.",
             variant + 3,
@@ -238,6 +690,7 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
         "content": content,
         "word_count": word_count(content),
         "questions": questions,
+        "source_references": SOURCE_REFERENCES,
     }
 
 
@@ -308,12 +761,12 @@ def clean_reading_data(cur: Any) -> dict[str, int]:
         delete from quiz_bank_options o
         using quiz_bank_questions q
         where o.question_id = q.id
-          and q.skill = 'reading'
+          and (q.skill = 'reading' or q.passage_id is not null)
         """
     )
     deleted_options = cur.rowcount
 
-    cur.execute("delete from quiz_bank_questions where skill = 'reading'")
+    cur.execute("delete from quiz_bank_questions where skill = 'reading' or passage_id is not null")
     deleted_questions = cur.rowcount
 
     cur.execute("delete from reading_passages")
@@ -368,6 +821,7 @@ def insert_dataset(cur: Any, topics: list[dict[str, str]], vocab: dict[tuple[str
                                 "topicSlug": topic["slug"],
                                 "variant": variant,
                                 "questionsPerPassage": QUESTIONS_PER_PASSAGE,
+                                "sourceReferences": passage.get("source_references", {}),
                             },
                             ensure_ascii=False,
                         ),
@@ -475,6 +929,8 @@ def verify_counts(cur: Any) -> list[dict[str, Any]]:
 
 
 def main() -> None:
+    from backend.core.config import settings
+
     parser = argparse.ArgumentParser(description="Seed generated CEFR reading passages and quiz questions.")
     parser.add_argument("--dry-run", action="store_true", help="Generate counts but do not write to the database.")
     args = parser.parse_args()
