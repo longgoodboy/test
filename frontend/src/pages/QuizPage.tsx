@@ -15,8 +15,9 @@ import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
+import { getProficiencyMe } from "../services/proficiencyApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
-import type { Quiz } from "../services/types";
+import type { Quiz, UserProficiency } from "../services/types";
 
 type ListeningSpeakerGender = "female" | "male";
 
@@ -103,7 +104,8 @@ export function QuizPage() {
 
   // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
   const [showLobby, setShowLobby] = useState(true);
-  const [selectedCefr, setSelectedCefr] = useState<"A1" | "A2" | "B1" | "B2">("A1");
+  const [selectedCefr, setSelectedCefr] = useState<"A1" | "A2" | "B1" | "B2" | "">("");
+  const [userProficiency, setUserProficiency] = useState<UserProficiency | null>(null);
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
@@ -117,6 +119,10 @@ export function QuizPage() {
     getQuizTopics()
       .then((data) => setTopics(data))
       .catch((err) => console.error("Failed to load topics:", err));
+      
+    getProficiencyMe()
+      .then((prof) => setUserProficiency(prof))
+      .catch((err) => console.error("Failed to load proficiency:", err));
   }, [mode]);
 
   useEffect(() => {
@@ -529,7 +535,21 @@ export function QuizPage() {
               <label className="text-sm font-black uppercase tracking-wider text-muted-foreground block mb-3">
                 1. Chọn Trình độ (CEFR Level)
               </label>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+                <button
+                  onClick={() => setSelectedCefr("")}
+                  type="button"
+                  className={`rounded-2xl border px-4 py-4 text-center font-black transition ${
+                    selectedCefr === ""
+                      ? "border-primary bg-primary text-primary-foreground shadow-md"
+                      : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted"
+                  }`}
+                >
+                  <p className="text-lg text-primary">Tự động</p>
+                  <p className="text-[10px] opacity-70 font-semibold mt-0.5">
+                    {userProficiency?.overallCefr ? `Gợi ý: ${userProficiency.overallCefr}` : "Dựa theo Elo"}
+                  </p>
+                </button>
                 {(["A1", "A2", "B1", "B2"] as const).map((level) => {
                   const isSelected = selectedCefr === level;
                   return (

@@ -77,6 +77,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     openFromHome("replay");
   }, [openFromHome]);
 
+  const [showPlacementPrompt, setShowPlacementPrompt] = useState(false);
+
   const closeOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
@@ -89,7 +91,10 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     clearOpenTimer();
     setPendingOpenMode(null);
     setIsTourOpen(false);
-  }, [clearAutoOpenTimer, clearOpenTimer]);
+    if (mode === "authenticated") {
+      setShowPlacementPrompt(true);
+    }
+  }, [clearAutoOpenTimer, clearOpenTimer, mode]);
 
   const resetOnboarding = useCallback(() => {
     clearAutoOpenTimer();
@@ -178,6 +183,36 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         runId={runId}
         runMode={runMode}
       />
+      {showPlacementPrompt && (
+        <div className="fixed inset-0 z-[100003] flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-300">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl animate-in zoom-in-95 duration-300">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <span className="text-2xl">🎓</span>
+            </div>
+            <h2 className="mb-2 text-xl font-bold text-slate-900">Kiểm tra đầu vào</h2>
+            <p className="mb-6 text-sm text-slate-600">
+              Hãy làm một bài kiểm tra ngắn để hệ thống đánh giá trình độ và đưa ra lộ trình học tập phù hợp nhất với bạn nhé!
+            </p>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setShowPlacementPrompt(false);
+                  navigate("/placement-test");
+                }}
+                className="primary-button w-full justify-center"
+              >
+                Bắt đầu kiểm tra
+              </button>
+              <button
+                onClick={() => setShowPlacementPrompt(false)}
+                className="secondary-button w-full justify-center"
+              >
+                Để sau
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </OnboardingContext.Provider>
   );
 }
