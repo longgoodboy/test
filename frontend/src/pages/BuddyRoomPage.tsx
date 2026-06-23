@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   BookOpenCheck,
   Flame,
+  GripHorizontal,
   Laugh,
   Palette,
   RotateCw,
@@ -109,6 +110,7 @@ type DemoBuddyStats = {
 };
 
 type BuddyRewardAction = "spin" | "jump" | "happyDance" | "laugh" | "stars";
+type BuddyVoicePlacementKey = "scene-mobile" | "scene-desktop" | "fullscreen";
 type CompanionLineTone = "gentle" | "focus" | "celebrate" | "care";
 
 type CompanionLine = {
@@ -131,6 +133,11 @@ type UnlockedBuddyReward = BuddyRewardBurst & {
 
 const STUDY_REMINDER_UI_HIDDEN_KEY = "study-buddy:buddy-room-study-reminder-hidden";
 const USER_STATS_CACHE_KEY = "study-buddy-user-stats-cache";
+const BUDDY_VOICE_DRAG_LIMITS: Record<BuddyVoicePlacementKey, { bottom: number; left: number; right: number; top: number }> = {
+  "scene-desktop": { left: -220, right: 220, top: -30, bottom: 260 },
+  "scene-mobile": { left: -140, right: 140, top: -18, bottom: 180 },
+  fullscreen: { left: -240, right: 240, top: -24, bottom: 220 },
+};
 
 function getUserStatsCacheKey(userId: string | number | null | undefined) {
   return userId ? `${USER_STATS_CACHE_KEY}:${String(userId)}` : USER_STATS_CACHE_KEY;
@@ -149,6 +156,10 @@ function readCachedJson<T>(storageKey: string): T | null {
 
 function clampStat(value: number) {
   return Math.max(0, Math.min(100, value));
+}
+
+function clampVoiceOffset(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value));
 }
 
 function resolveDemoStateKey(stats: DemoBuddyStats) {
@@ -405,6 +416,11 @@ export function BuddyRoomPage() {
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem(STUDY_REMINDER_UI_HIDDEN_KEY) === "true";
   });
+  const [buddyVoiceOffsets, setBuddyVoiceOffsets] = useState<Record<BuddyVoicePlacementKey, { x: number; y: number }>>({
+    "scene-desktop": { x: 0, y: 0 },
+    "scene-mobile": { x: 0, y: 0 },
+    fullscreen: { x: 0, y: 0 },
+  });
   const rewardSequenceRef = useRef(0);
   const motivationalQueueRef = useRef<string[]>([]);
   const lastShownMotivationalLineRef = useRef<string | null>(null);
@@ -474,12 +490,31 @@ export function BuddyRoomPage() {
   const buddyVoiceSide: "left" | "right" =
     buddyVoiceAnchorX >= 0.56 ? "left" : buddyVoiceAnchorX <= 0.44 ? "right" : selectedModelType === "3d" ? "right" : "left";
 
+  const handleBuddyVoiceDragEnd = (placement: BuddyVoicePlacementKey, offset: { x: number; y: number }) => {
+    const bounds = BUDDY_VOICE_DRAG_LIMITS[placement];
+    setBuddyVoiceOffsets((current) => {
+      const previous = current[placement];
+      return {
+        ...current,
+        [placement]: {
+          x: clampVoiceOffset(previous.x + offset.x, bounds.left, bounds.right),
+          y: clampVoiceOffset(previous.y + offset.y, bounds.top, bounds.bottom),
+        },
+      };
+    });
+  };
+
   const renderBuddyVoiceCard = (className = "") => (
     <div
       className={`relative rounded-[1.25rem] border border-white/65 bg-white/88 px-4 py-3 text-slate-900 shadow-[0_16px_36px_rgba(15,23,42,0.12)] backdrop-blur-md dark:border-white/12 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.92),rgba(10,18,34,0.96))] dark:text-slate-50 dark:shadow-[0_20px_44px_rgba(2,6,23,0.34)] ${className}`}
     >
-      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-300">
-        <Sparkles size={12} /> buddy voice
+      <div className="flex items-center justify-between gap-3 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-300">
+        <span className="inline-flex items-center gap-2">
+          <Sparkles size={12} /> buddy voice
+        </span>
+        <span className="inline-flex items-center rounded-full bg-slate-900/8 px-2 py-1 text-slate-500 dark:bg-white/10 dark:text-slate-300">
+          <GripHorizontal size={12} />
+        </span>
       </div>
       <p className="mt-2 text-sm font-semibold leading-5 text-slate-800 dark:text-slate-50 md:text-[14px]">{buddyVoiceText}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -492,6 +527,24 @@ export function BuddyRoomPage() {
       </div>
     </div>
   );
+
+  const renderDraggableBuddyVoiceCard = (placement: BuddyVoicePlacementKey, className = "") => {
+    const offset = buddyVoiceOffsets[placement];
+
+    return (
+      <motion.div
+        className="pointer-events-auto cursor-grab active:cursor-grabbing"
+        drag
+        dragElastic={0.08}
+        dragMomentum={false}
+        onDragEnd={(_, info) => handleBuddyVoiceDragEnd(placement, info.offset)}
+        style={{ x: offset.x, y: offset.y, touchAction: "none" }}
+        whileTap={{ scale: 0.985 }}
+      >
+        {renderBuddyVoiceCard(className)}
+      </motion.div>
+    );
+  };
 
   const renderBuddyVoiceBubble = (
     side: "left" | "right" = "left",
@@ -509,7 +562,7 @@ export function BuddyRoomPage() {
             side === "right" ? "justify-end" : "justify-start"
           } ${options?.mobileClassName ?? ""}`}
         >
-          {renderBuddyVoiceCard("w-[min(74vw,220px)] px-3 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.18)]")}
+          {renderDraggableBuddyVoiceCard("scene-mobile", "w-[min(74vw,220px)] px-3 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.18)]")}
         </div>
       ) : null}
     </>
@@ -517,7 +570,7 @@ export function BuddyRoomPage() {
 
   const renderBuddyVoiceInset = (side: "left" | "right" = "left", className = "") => (
     <div className={`pointer-events-none hidden md:flex ${side === "right" ? "justify-end" : "justify-start"} ${className}`}>
-      {renderBuddyVoiceCard("w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
+      {renderDraggableBuddyVoiceCard("scene-desktop", "w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
     </div>
   );
 
@@ -1025,7 +1078,7 @@ export function BuddyRoomPage() {
 
         <div className={`absolute inset-y-0 left-0 flex min-h-0 flex-col gap-3 p-3 sm:p-4 md:p-6 transition-all duration-300 ease-out ${isFullScreenNewsHidden ? "w-full" : "w-full md:w-[68%]"}`}>
           <div className={`pointer-events-none flex ${buddyVoiceSide === "right" ? "justify-end" : "justify-start"}`}>
-            {renderBuddyVoiceCard("w-[min(78vw,240px)] sm:w-[min(56vw,280px)] md:w-[min(30vw,320px)]")}
+            {renderDraggableBuddyVoiceCard("fullscreen", "w-[min(78vw,240px)] sm:w-[min(56vw,280px)] md:w-[min(30vw,320px)]")}
           </div>
           <div className="min-h-0 flex-1 overflow-hidden rounded-[1.75rem]">
             <Suspense fallback={buddyRoomFallback}>
@@ -1113,7 +1166,7 @@ export function BuddyRoomPage() {
         <div className="absolute inset-x-0 bottom-0 h-[15vh] bg-gradient-to-t from-white/18 via-white/6 to-transparent" />
 
         <div className={`pointer-events-none absolute inset-x-3 top-3 z-20 flex sm:inset-x-4 sm:top-4 lg:inset-x-8 lg:top-6 ${buddyVoiceSide === "right" ? "justify-end" : "justify-start"}`}>
-          {renderBuddyVoiceCard("w-[min(76vw,220px)] sm:w-[min(52vw,280px)] lg:w-[320px]")}
+          {renderDraggableBuddyVoiceCard("fullscreen", "w-[min(76vw,220px)] sm:w-[min(52vw,280px)] lg:w-[320px]")}
         </div>
 
         <div className={`buddy-character ${isFullScreenNewsHidden ? "buddy-character--break" : "buddy-character--post-break"}`}>
