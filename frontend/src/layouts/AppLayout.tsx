@@ -25,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
 import { BuddyAvatar } from "../components/BuddyAvatar";
 import { LanguageToggle } from "../components/LanguageToggle";
+import { MobileQuickSettingsMenu } from "../components/MobileQuickSettingsMenu";
 import { StreakPopover } from "../components/StreakPopover";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
@@ -289,9 +290,9 @@ export function AppLayout() {
         to={item.to}
       >
         <Icon className="shrink-0" size={20} strokeWidth={2.25} />
-        <span className="truncate">{item.label}</span>
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {isLockedTarget ? (
-          <span className="ml-auto text-[10px] font-black uppercase tracking-[0.12em]">{t("layout.lockedBadge")}</span>
+          <span className="ml-auto shrink-0 text-[10px] font-black uppercase tracking-[0.12em] max-xl:hidden">{t("layout.lockedBadge")}</span>
         ) : null}
       </NavLink>
     );
@@ -351,7 +352,7 @@ export function AppLayout() {
         onClick={() => setIsMobileMenuOpen(false)}
         type="button"
       />
-      <div className="absolute inset-y-0 left-0 z-[100000] flex w-[88%] max-w-[340px] flex-col border-r border-border/80 bg-white px-4 py-5 text-card-foreground shadow-[18px_0_40px_rgba(15,23,42,0.2)] backdrop-blur-2xl dark:bg-background dark:shadow-[18px_0_40px_rgba(15,23,42,0.18)]">
+      <div className="absolute inset-y-0 left-0 z-[100000] flex w-[92%] max-w-[340px] flex-col border-r border-border/80 bg-white px-3 py-4 text-card-foreground shadow-[18px_0_40px_rgba(15,23,42,0.2)] backdrop-blur-2xl sm:px-4 sm:py-5 dark:bg-background dark:shadow-[18px_0_40px_rgba(15,23,42,0.18)]">
         <div className="flex items-center justify-between gap-3">
           <div className="text-sm font-black text-foreground">{t("common.appName")}</div>
           <button
@@ -380,7 +381,7 @@ export function AppLayout() {
               <p className="text-sm font-semibold text-muted-foreground">{isGuest ? t("layout.profileRoleGuest") : currentRole}</p>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3" data-onboarding="mobile-progress">
+          <div className="mt-4 grid gap-3 min-[360px]:grid-cols-2" data-onboarding="mobile-progress">
             <div className="rounded-2xl border border-border/75 bg-white px-3 py-3 text-center shadow-sm dark:bg-background" data-onboarding="mobile-coins">
               <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("layout.coinLabel")}</p>
               <p className="mt-1 text-lg font-black text-foreground">{learningStats.coins.toLocaleString(locale)}</p>
@@ -394,9 +395,10 @@ export function AppLayout() {
 
         <nav className="mt-5 flex-1 space-y-2 overflow-y-auto">{navItems.map((item) => renderNavLink(item, true))}</nav>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-border/70 bg-white/72 p-3 shadow-sm dark:bg-transparent dark:p-0 dark:shadow-none">
-          <ThemeToggle className="col-span-2 justify-center" />
-          <LanguageToggle className="col-span-2 justify-center" compact />
+        <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-border/70 bg-white/72 p-3 shadow-sm min-[360px]:grid-cols-2 dark:bg-transparent dark:p-0 dark:shadow-none">
+          <div className="col-span-2">
+            <MobileQuickSettingsMenu fullWidth hideAboveSm={false} inlinePanel />
+          </div>
           <button className="secondary-button col-span-2 justify-center" onClick={handleReplayGuide} type="button">
             {t("layout.replayGuide")}
           </button>
@@ -450,19 +452,19 @@ export function AppLayout() {
       {typeof document !== "undefined" ? createPortal(mobileMenu, document.body) : null}
 
       <div className="min-w-0 lg:pl-[276px]">
-        <header className="relative z-40 border-b border-border/70 bg-background/88 px-3 py-2 shadow-[0_14px_36px_rgba(15,23,42,0.05)] backdrop-blur-xl lg:sticky lg:top-0 lg:px-7 lg:py-3 lg:backdrop-blur-2xl dark:shadow-[0_18px_44px_rgba(2,6,23,0.28)]">
-          <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-3 lg:h-auto lg:min-h-[4rem] lg:flex-wrap lg:gap-y-3 2xl:flex-nowrap 2xl:gap-4">
-            <div className="flex items-center gap-3 lg:hidden">
+        <header className="relative z-40 border-b border-border/70 bg-background/88 px-3 py-2 shadow-[0_14px_36px_rgba(15,23,42,0.05)] backdrop-blur-xl sm:px-4 lg:sticky lg:top-0 lg:px-7 lg:py-3 lg:backdrop-blur-2xl dark:shadow-[0_18px_44px_rgba(2,6,23,0.28)]">
+          <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-2 lg:h-auto lg:min-h-[4rem] lg:flex-wrap lg:gap-y-3 2xl:flex-nowrap 2xl:gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">
               <button
                 aria-label={t("layout.mobileMenu")}
                 data-onboarding="mobile-menu"
-                className="grid h-11 w-11 place-items-center rounded-xl border border-border/80 bg-card/92 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border/80 bg-card/92 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70 sm:h-11 sm:w-11"
                 onClick={() => setIsMobileMenuOpen(true)}
                 type="button"
               >
                 <Menu size={21} />
               </button>
-              <div className="text-sm font-black text-foreground">{t("common.appName")}</div>
+              <div className="truncate pr-1 text-sm font-black text-foreground">{t("common.appName")}</div>
             </div>
 
             <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
@@ -489,13 +491,18 @@ export function AppLayout() {
                   onClick={() => setIsStreakPopoverOpen((current) => !current)}
                   value={t("common.day", { count: learningStats.streak })}
                 />
-                {isStreakPopoverOpen ? <StreakPopover streak={learningStats.streak} /> : null}
+                {isStreakPopoverOpen ? <StreakPopover stats={stats} /> : null}
               </div>
             </div>
 
-            <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
-              <LanguageToggle compact />
-              <ThemeToggle compact />
+            <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 min-[360px]:gap-2 sm:gap-3">
+              <div className="hidden sm:block">
+                <LanguageToggle compact />
+              </div>
+              <div className="hidden sm:block">
+                <ThemeToggle compact />
+              </div>
+              <MobileQuickSettingsMenu />
               <HeaderNotificationsPopover />
               <button
                 className="hidden h-11 w-11 place-items-center rounded-xl border border-border/80 bg-card/92 text-sky-600 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70"
@@ -621,7 +628,7 @@ export function AppLayout() {
           </div>
         ) : null}
 
-        <main className="mx-auto min-h-[calc(100vh-5.75rem)] max-w-[1500px] min-w-0 overflow-x-clip px-4 py-6 sm:px-6 lg:px-7 lg:pt-8">
+        <main className="mx-auto min-h-[calc(100vh-5.75rem)] max-w-[1500px] min-w-0 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-7 lg:pt-8">
           <Outlet />
         </main>
       </div>

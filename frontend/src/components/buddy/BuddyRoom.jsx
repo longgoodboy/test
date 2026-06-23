@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { BuddyQuickActions } from "./BuddyQuickActions";
 import { Buddy3DStage } from "./Buddy3DStage";
 import { BuddyStatusPanel } from "./BuddyStatusPanel";
-import { BUDDY_ACTION_BY_ID, BUDDY_ACTIONS_REGISTRY, SAFE_IDLE_ACTIONS } from "./actions/buddyActionsRegistry";
+import { BUDDY_ACTION_BY_ID, SAFE_IDLE_ACTIONS } from "./actions/buddyActionsRegistry";
+import { getTouchFallbackCandidates, resolveTouchReaction } from "./actions/buddyTouchReactions";
 import { useBuddyReaction } from "./actions/useBuddyReaction";
 import { getBuddyQuickActionSlots, saveBuddyQuickActionSlots, syncUnlockedBuddyActions } from "./actions/buddyUnlockService";
 import { resolveCanonicalVRMUrl } from "./config/buddyModels";
@@ -31,6 +32,7 @@ export function BuddyRoom({
   equippedModel,
   externalAction = null,
   showStatusPanel = true,
+  topOverlay = null,
   userProgress = EMPTY_PROGRESS,
   vrmUrl = "/vrm-models/vita.vrm",
 }) {
@@ -50,6 +52,8 @@ export function BuddyRoom({
   const lastUserInteractionAtRef = useRef(Date.now());
   const selectionResetRef = useRef(null);
   const touchCooldownRef = useRef(0);
+  const touchHistoryRef = useRef([]);
+  const privateTouchHistoryRef = useRef([]);
   const expressionTimeoutRef = useRef(null);
   const textActionTimeoutRef = useRef(null);
   const [actionNonce, setActionNonce] = useState(0);
@@ -57,6 +61,7 @@ export function BuddyRoom({
   const [mood, setMood] = useState(buddy.mood ?? "idle");
   const [currentAction, setCurrentAction] = useState(DEFAULT_ROOM_ACTION);
   const [isModelReady, setIsModelReady] = useState(false);
+  const [isActionLocked, setIsActionLocked] = useState(false);
   const [currentExpression, setCurrentExpression] = useState("neutral");
   const [quickActionSlots, setQuickActionSlots] = useState(() => getBuddyQuickActionSlots());
   const [unlockToastActionId, setUnlockToastActionId] = useState(null);
@@ -139,6 +144,31 @@ export function BuddyRoom({
     if (expression !== "neutral") expressionTimeoutRef.current = window.setTimeout(() => setCurrentExpression("neutral"), durationMs);
   };
 
+  const setActionLock = (locked) => {
+    actionLockRef.current = locked;
+    setIsActionLocked(locked);
+  };
+
+  const getActionPriority = (source = "user") => {
+    if (source === "user" || source === "touch" || source === "external") return 3;
+    if (source === "text") return 2;
+    return 1;
+  };
+
+  const queuePendingAction = (nextAction) => {
+    if (!nextAction?.action) return;
+    const queued = pendingActionRef.current;
+    if (!queued) {
+      pendingActionRef.current = nextAction;
+      return;
+    }
+    const nextPriority = getActionPriority(nextAction.source);
+    const queuedPriority = getActionPriority(queued.source);
+    if (nextPriority >= queuedPriority) {
+      pendingActionRef.current = nextAction;
+    }
+  };
+
   useEffect(() => () => {
     if (expressionTimeoutRef.current) window.clearTimeout(expressionTimeoutRef.current);
     if (textActionTimeoutRef.current) window.clearTimeout(textActionTimeoutRef.current);
@@ -164,7 +194,7 @@ export function BuddyRoom({
     }
 
     selectionResetRef.current = nextSelection;
-    actionLockRef.current = false;
+    setActionLock(false);
     didAutoActionRef.current = false;
     entrancePendingRef.current = false;
     pendingActionRef.current = null;
@@ -176,6 +206,9 @@ export function BuddyRoom({
     setEntranceSequenceId(0);
     setMood(buddy.mood ?? "idle");
     setCurrentAction(DEFAULT_ROOM_ACTION);
+    touchCooldownRef.current = 0;
+    touchHistoryRef.current = [];
+    privateTouchHistoryRef.current = [];
   }, [activeModelId, activeVrmUrl, buddy.id, buddy.mood, isBuddy3DActive]);
 
   useEffect(() => {
@@ -186,7 +219,7 @@ export function BuddyRoom({
     didAutoActionRef.current = true;
 
     if (!AUTO_START_ENTRANCE || !hasEntranceAction) {
-      actionLockRef.current = false;
+      setActionLock(false);
       entrancePendingRef.current = false;
       setMood(DEFAULT_ROOM_MOOD);
       setCurrentAction(DEFAULT_ROOM_ACTION);
@@ -194,7 +227,7 @@ export function BuddyRoom({
     }
 
     entrancePendingRef.current = true;
-    actionLockRef.current = true;
+    setActionLock(true);
     setActionNonce((value) => value + 1);
     setEntranceSequenceId((value) => value + 1);
     setMood("levelUp");
@@ -214,7 +247,7 @@ export function BuddyRoom({
     if (resolved.actionId === "idle") return;
 
     if (actionLockRef.current || !isModelReady) {
-      pendingActionRef.current = { action: resolved.animationClip, expression: resolved.expression, mood: nextMood };
+      queuePendingAction({ action: resolved.animationClip, expression: resolved.expression, mood: nextMood, source: "external" });
       return;
     }
 
@@ -234,7 +267,7 @@ export function BuddyRoom({
     markUserInteraction();
     setBuddyExpression(resolved.expression, 1800);
     if (actionLockRef.current) {
-      pendingActionRef.current = { action: resolved.animationClip, expression: resolved.expression, mood: "happy" };
+      queuePendingAction({ action: resolved.animationClip, expression: resolved.expression, mood: "happy", source: "text" });
       return;
     }
     runAction(resolved.animationClip, resolved.expression === "thinking" ? "thinking" : "happy", { source: "text" });
@@ -255,9 +288,7 @@ export function BuddyRoom({
       return;
     }
 
-    if (shouldLock) {
-      actionLockRef.current = true;
-    }
+    setActionLock(shouldLock);
 
     activeActionSourceRef.current = source;
     setActionNonce((value) => value + 1);
@@ -280,7 +311,7 @@ export function BuddyRoom({
     markUserInteraction();
 
     if (actionLockRef.current || !isModelReady) {
-      pendingActionRef.current = { action: resolved.animationClip, expression: resolved.expression, mood: nextMood };
+      queuePendingAction({ action: resolved.animationClip, expression: resolved.expression, mood: nextMood, source: "user" });
       return;
     }
 
@@ -291,36 +322,73 @@ export function BuddyRoom({
 
   const handleBuddyInteraction = (zone) => {
     const now = Date.now();
-    if (now - touchCooldownRef.current < 1000) return;
-    touchCooldownRef.current = now;
-    markUserInteraction();
-    const touchCandidates = BUDDY_ACTIONS_REGISTRY.filter((definition) => (
-      definition.scope === "global"
-      && definition.isTouchSelectable
-      && (!availableAnimationClips.length || availableAnimationClips.includes(definition.animationClip))
-    ));
-    const randomDefinition = touchCandidates[Math.floor(Math.random() * touchCandidates.length)];
-    const resolved = triggerBuddyReaction("TOUCH", {
-      ignoreUnlock: true,
-      requestedActionId: randomDefinition?.id,
-      zone,
+    const recentTouches = touchHistoryRef.current.filter((timestamp) => now - timestamp <= 30000);
+    const recentPrivateTouches = privateTouchHistoryRef.current.filter((timestamp) => now - timestamp <= 30000);
+    touchHistoryRef.current = recentTouches;
+    privateTouchHistoryRef.current = recentPrivateTouches;
+
+    if (now - touchCooldownRef.current < 0) return;
+
+    const touchReaction = resolveTouchReaction(zone, {
+      now,
+      previousTouchTimestamps: recentTouches,
+      privateTouchTimestamps: recentPrivateTouches,
     });
-    setBuddyExpression(resolved.expression ?? "surprised", 1200);
-    if (resolved.actionId === "idle") return;
-    if (actionLockRef.current || !isModelReady) return;
-    runAction(resolved.animationClip, resolved.expression === "happy" ? "happy" : DEFAULT_ROOM_MOOD, { source: "touch" });
+
+    touchCooldownRef.current = now + touchReaction.cooldownMs;
+    touchHistoryRef.current = [...recentTouches, now];
+    if (zone === "private" || zone === "restricted" || zone === "sensitive") {
+      privateTouchHistoryRef.current = [...recentPrivateTouches, now];
+    }
+
+    markUserInteraction();
+
+    const candidateIds = [...touchReaction.actionCandidates, ...getTouchFallbackCandidates(touchReaction.fallbackGroup)];
+    const resolved = candidateIds.reduce((selected, actionId) => {
+      if (selected && selected.actionId !== "idle") return selected;
+      return triggerBuddyReaction("TOUCH", {
+        ignoreUnlock: true,
+        requestedActionId: actionId,
+        zone,
+      });
+    }, null);
+
+    setBuddyExpression(touchReaction.expression, Math.max(1200, touchReaction.cooldownMs));
+
+    if (!resolved || resolved.actionId === "idle") return;
+
+    const nextMood =
+      touchReaction.expression === "happy"
+        ? "happy"
+        : touchReaction.expression === "angry"
+          ? "focus"
+          : touchReaction.expression === "surprised"
+            ? "thinking"
+            : DEFAULT_ROOM_MOOD;
+
+    if (actionLockRef.current || !isModelReady) {
+      queuePendingAction({
+        action: resolved.animationClip,
+        expression: touchReaction.expression,
+        mood: nextMood,
+        source: "touch",
+      });
+      return;
+    }
+
+    runAction(resolved.animationClip, nextMood, { source: "touch" });
   };
 
   const handleActionFinished = () => {
     if (entrancePendingRef.current && currentAction === ENTRANCE_ACTION) {
       entrancePendingRef.current = false;
-      actionLockRef.current = false;
+      setActionLock(false);
       const pendingAction = pendingActionRef.current;
       pendingActionRef.current = null;
 
       if (pendingAction) {
         setBuddyExpression(pendingAction.expression);
-        runAction(pendingAction.action, pendingAction.mood, { source: "user" });
+        runAction(pendingAction.action, pendingAction.mood, { source: pendingAction.source ?? "user" });
         return;
       }
 
@@ -328,13 +396,13 @@ export function BuddyRoom({
       return;
     }
 
-    actionLockRef.current = false;
+    setActionLock(false);
     const pendingAction = pendingActionRef.current;
     pendingActionRef.current = null;
 
     if (pendingAction) {
       setBuddyExpression(pendingAction.expression);
-      runAction(pendingAction.action, pendingAction.mood, { source: "user" });
+      runAction(pendingAction.action, pendingAction.mood, { source: pendingAction.source ?? "user" });
       return;
     }
 
@@ -415,6 +483,7 @@ export function BuddyRoom({
                 onBuddyInteraction={handleBuddyInteraction}
                 onReady={() => setIsModelReady(true)}
                 vrmUrl={activeVrmUrl}
+                topOverlay={topOverlay}
               />
             </Suspense>
           ) : (
@@ -438,7 +507,7 @@ export function BuddyRoom({
 
           {isBuddy3DActive ? (
             <BuddyQuickActions
-              actionLocked={actionLockRef.current}
+              actionLocked={isActionLocked}
               availableAnimationClips={availableAnimationClips}
               currentAction={currentAction}
               currentModelId={activeModelId}

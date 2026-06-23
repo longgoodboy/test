@@ -437,6 +437,8 @@ function VRMAvatar({
     };
   }, [vrm]);
 
+  const DRAG_THRESHOLD_PX = 10;
+
   const handlePointerDown = (event) => {
     pointerGestureRef.current = { dragging: false, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
   };
@@ -444,7 +446,7 @@ function VRMAvatar({
   const handlePointerMove = (event) => {
     const gesture = pointerGestureRef.current;
     if (gesture.pointerId !== event.pointerId) return;
-    if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 10) gesture.dragging = true;
+    if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > DRAG_THRESHOLD_PX) gesture.dragging = true;
   };
 
   const handlePointerUp = (event) => {
@@ -464,6 +466,7 @@ function VRMAvatar({
       { id: "left_hand", position: [-height * 0.27, height * 0.56, 0], size: [height * 0.16, height * 0.28, height * 0.2] },
       { id: "right_hand", position: [height * 0.27, height * 0.56, 0], size: [height * 0.16, height * 0.28, height * 0.2] },
       { id: "body", position: [0, height * 0.47, 0], size: [height * 0.38, height * 0.5, height * 0.24] },
+      { id: "private", position: [0, height * 0.26, height * 0.06], size: [height * 0.18, height * 0.16, height * 0.16] },
       { id: "feet", position: [0, height * 0.1, 0], size: [height * 0.34, height * 0.2, height * 0.24] },
     ];
 
@@ -1141,7 +1144,19 @@ export function BuddyVRM({
     supported.forEach((name) => {
       try { manager.setValue(name, 0); } catch { /* Unsupported expressions are optional. */ }
     });
-    const expressionMap = { happy: "happy", sad: "sad", surprised: "surprised", angry: "angry", shy: "happy", sleepy: "relaxed" };
+    const expressionMap = {
+      angry: "angry",
+      annoyed: "angry",
+      calm: "relaxed",
+      embarrassed: "surprised",
+      happy: "happy",
+      relaxed: "relaxed",
+      sad: "sad",
+      shy: "happy",
+      sleepy: "relaxed",
+      surprised: "surprised",
+      uncomfortable: "sad",
+    };
     const resolved = expressionMap[currentExpression];
     if (resolved) {
       try { manager.setValue(resolved, currentExpression === "shy" ? 0.55 : 1); } catch { /* Keep animation running without expressions. */ }

@@ -1,4 +1,4 @@
-import { Bell, Flame, Gift, Sparkles } from "lucide-react";
+import { Bell, Flame, Gift, Shield, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -13,12 +13,17 @@ type HeaderNotificationEvent = {
   body: string;
   createdAt?: string;
   id: string;
+  metadata?: {
+    cost?: number;
+    itemKind?: string;
+    itemName?: string;
+  };
   reminderId?: string;
   reward?: number;
   streakCount?: number;
   targetUrl: string;
   title: string;
-  type?: "daily_streak_reward" | "daily_study_reminder";
+  type?: "daily_streak_reward" | "daily_study_reminder" | "shop_unlock" | "streak_freeze_used";
   userId?: string;
 };
 
@@ -56,6 +61,14 @@ function NotificationIcon({ type }: { type: string }) {
     );
   }
 
+  if (type === "streak_freeze_used") {
+    return (
+      <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-sm">
+        <Shield size={18} />
+      </div>
+    );
+  }
+
   return (
     <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 text-white shadow-sm">
       <Sparkles size={18} />
@@ -67,11 +80,19 @@ function buildLocalReminderNotification(detail: HeaderNotificationEvent): Recent
   const createdAt = detail.createdAt || new Date().toISOString();
 
   return {
-    eventType: detail.type === "daily_streak_reward" ? "DAILY_STREAK_REWARD" : "DAILY_STUDY_REMINDER",
+    eventType:
+      detail.type === "daily_streak_reward"
+        ? "DAILY_STREAK_REWARD"
+        : detail.type === "shop_unlock"
+          ? "SHOP_UNLOCK"
+          : detail.type === "streak_freeze_used"
+            ? "STREAK_FREEZE_USED"
+            : "DAILY_STUDY_REMINDER",
     id: `local-notification:${detail.id}`,
     payload: {
       body: detail.body,
       createdAt,
+      metadata: detail.metadata,
       reminderId: detail.reminderId,
       targetUrl: detail.targetUrl || "/buddy-room?mode=focus&source=study_reminder",
       title: detail.title,
@@ -126,14 +147,30 @@ export function HeaderNotificationsPopover() {
   const [readIds, setReadIds] = useState<Set<string>>(() => readReadNotificationIds());
 
   function localizeNotification(detail: HeaderNotificationEvent): HeaderNotificationEvent {
-    if (detail.type !== "daily_streak_reward" || typeof detail.streakCount !== "number") return detail;
-    return {
-      ...detail,
-      body: detail.awarded
-        ? t("notifications.streak.rewardBody", { coins: detail.reward ?? 0, count: detail.streakCount })
-        : t("notifications.streak.maintainedBody", { count: detail.streakCount }),
-      title: t("notifications.streak.title"),
-    };
+    if (detail.type === "daily_streak_reward" && typeof detail.streakCount === "number") {
+      return {
+        ...detail,
+        body: detail.awarded
+          ? t("notifications.streak.rewardBody", { coins: detail.reward ?? 0, count: detail.streakCount })
+          : t("notifications.streak.maintainedBody", { count: detail.streakCount }),
+        title: t("notifications.streak.title"),
+      };
+    }
+    if (detail.type === "streak_freeze_used" && typeof detail.streakCount === "number") {
+      return {
+        ...detail,
+        body: t("notifications.streak.freezeProtectedBody", { count: detail.streakCount }),
+        title: t("notifications.streak.freezeProtectedTitle"),
+      };
+    }
+    if (detail.type === "shop_unlock" && detail.metadata?.itemKind === "streak_freeze") {
+      return {
+        ...detail,
+        body: t("notifications.streak.freezePurchasedBody", { cost: detail.metadata.cost ?? 0 }),
+        title: t("notifications.streak.freezePurchasedTitle"),
+      };
+    }
+    return detail;
   }
 
   async function refreshNotifications() {
@@ -144,14 +181,12 @@ export function HeaderNotificationsPopover() {
 
     try {
       const nextNotifications = await listRecentNotifications();
-      const hiddenIds = readReadNotificationIds();
+      setReadIds(readReadNotificationIds());
       setNotifications((current) => {
         const localNotifications = current.filter((item) => item.id.startsWith("local-notification:"));
         const persistedNotifications = readPersistedInAppNotifications(user?.id)
           .map((item) => buildLocalReminderNotification(localizeNotification(item)));
-        return dedupeNotifications([...persistedNotifications, ...localNotifications, ...nextNotifications]).filter(
-          (item) => !hiddenIds.has(item.id),
-        );
+        return dedupeNotifications([...persistedNotifications, ...localNotifications, ...nextNotifications]);
       });
     } catch {
       // Header bell should stay quiet if notifications cannot be loaded.
@@ -239,7 +274,6 @@ export function HeaderNotificationsPopover() {
       markNotificationRead(notification.id);
     });
     setReadIds(readReadNotificationIds());
-    setNotifications((current) => current.filter((notification) => !visibleNotifications.some((item) => item.id === notification.id)));
   }
 
   if (mode !== "authenticated") return null;
@@ -301,7 +335,6 @@ export function HeaderNotificationsPopover() {
                     onClick={() => {
                       markNotificationRead(notification.id);
                       setReadIds(readReadNotificationIds());
-                      setNotifications((current) => current.filter((item) => item.id !== notification.id));
                       setIsOpen(false);
                       navigate(notification.payload.targetUrl || "/dashboard");
                     }}

@@ -16,13 +16,15 @@
     "day_one": "{{count}} ngày",
     "day_other": "{{count}} ngày",
     "coins": "Xu",
-    "streak": "Streak",
+    "streak": "Chuỗi học",
     "xp": "XP",
     "level": "Level {{value}}",
     "currentLevel": "Cấp hiện tại",
     "totalXp": "Tổng XP",
     "language": "Ngôn ngữ",
-    "tagline": "Học vui hơn, tiến bộ rõ hơn"
+    "tagline": "Học vui hơn, tiến bộ rõ hơn",
+    "settings": "Cài đặt",
+    "theme": "Chủ đề"
   },
   "language": {
     "vi": "VI",
@@ -67,7 +69,7 @@
     "closeNotice": "Đóng thông báo",
     "profileRoleGuest": "Guest Pass",
     "coinLabel": "Xu",
-    "streakLabel": "Streak",
+    "streakLabel": "Chuỗi học",
     "guestHeaderTitle": "Guest Pass đang bật",
     "accountTitle": "Tài khoản học tập",
     "guestHeaderDescription": "Nâng cấp để lưu tiến độ và đồng bộ hồ sơ.",
@@ -161,8 +163,8 @@
   },
   "progress": {
     "title": "Thống kê học tập",
-    "heroTitle": "Tiến độ thật của bạn, gọn gàng, dễ đọc và đủ rõ để biết bước tiếp theo nên làm gì.",
-    "heroDescription": "Biểu đồ, chỉ số và gợi ý bên dưới đều được dựng từ dữ liệu học tập hiện có của tài khoản. Nếu bạn học càng nhiều, AI mentor sẽ phân tích càng sát hơn.",
+    "heroTitle": "Tiến độ học tập của bạn",
+    "heroDescription": "Theo dõi XP, streak, độ chính xác và gợi ý học tiếp theo.",
     "weeklyXpTotal": "Tổng XP tuần",
     "currentStreak": "Streak hiện tại",
     "completedQuiz": "Quiz đã hoàn thành",
@@ -185,7 +187,7 @@
     "weeklyChart": {
       "title": "Biểu đồ XP 7 ngày",
       "subtitle": "Tiến độ tuần này",
-      "description": "Theo dõi lượng XP thật bạn tích lũy được mỗi ngày từ các hoạt động học gần đây.",
+      "description": "XP của 7 ngày gần nhất.",
       "summary": "{{value}} XP / 7 ngày",
       "emptyTitle": "Biểu đồ tuần này chưa có XP",
       "emptyDescription": "Hãy hoàn thành một quiz hoặc phiên học mới để hệ thống bắt đầu vẽ tiến độ 7 ngày từ dữ liệu thật của bạn."
@@ -202,7 +204,13 @@
     "roadmap": {
       "label": "Lộ trình AI",
       "title": "Gợi ý bước tiếp theo",
-      "empty": "Lộ trình AI sẽ xuất hiện khi hệ thống có đủ dữ liệu học tập thực tế để đưa ra đề xuất đáng tin cậy hơn."
+      "empty": "Lộ trình AI sẽ xuất hiện khi hệ thống có đủ dữ liệu học tập thực tế để đưa ra đề xuất đáng tin cậy hơn.",
+      "defaultWeakTopic": "Ôn lại chủ đề yếu nhất: {{topic}}.",
+      "defaultReview": "Ôn lại chủ đề bạn đang yếu nhất.",
+      "defaultQuiz": "Làm một quiz ngắn để cải thiện độ chính xác.",
+      "defaultStreak": "Giữ streak hoặc hoàn thành nhiệm vụ học tiếp theo.",
+      "defaultStrength": "Tận dụng điểm mạnh ở {{topic}} để giữ nhịp học.",
+      "defaultMission": "Hoàn thành nhiệm vụ học tiếp theo để giữ tiến độ."
     },
     "stats": {
       "studyTime": "Tổng thời gian học",
@@ -340,7 +348,7 @@
     "unlockBackgroundFailed": "Chưa thể mở khóa background này.",
     "goBuddyRoom": "Vào Buddy Room",
     "changeBuddy": "Đổi Buddy",
-    "models": "Model Buddy 3D",
+    "models": "Buddy 3D",
     "backgrounds": "Background Buddy Room",
     "using": "Đang dùng",
     "selected": "Đã chọn",
@@ -450,6 +458,22 @@
     "sessionStatus": "Trạng thái phiên",
     "guestStatus": "Bạn đang dùng Guest Pass để xem nhanh giao diện trước khi tạo tài khoản.",
     "memberStatus": "Tài khoản này đang hoạt động đầy đủ với dữ liệu học tập đã được lưu.",
+    "streak": {
+      "title": "Điều khiển chuỗi học",
+      "description": "Tự chọn mục tiêu và quyết định cách khiên bảo vệ giữ chuỗi học của bạn.",
+      "updated": "Đã cập nhật cài đặt chuỗi học.",
+      "freezePurchased": "Bạn đã mua thêm 1 khiên bảo vệ.",
+      "goalDays": "{{count}} ngày",
+      "freezeInventory": "Kho khiên bảo vệ",
+      "freezeInventoryHint": "Bạn có thể giữ tối đa 2 khiên cùng lúc.",
+      "buyFreeze": "Mua 1 khiên ({{cost}} xu)",
+      "autoProtect": "Tự bảo vệ",
+      "autoProtectHint": "Nếu lỡ nghỉ đúng 1 ngày, khiên sẽ giữ chuỗi giúp bạn.",
+      "enabled": "Đang bật",
+      "disabled": "Đang tắt",
+      "turnOn": "Bật",
+      "turnOff": "Tắt"
+    },
     "messages": {
       "upgradeOtpSent": "Mã OTP đã được gửi tới email của bạn. Nhập mã để hoàn tất nâng cấp.",
       "upgradeSuccess": "Nâng cấp tài khoản thành công.",
@@ -551,6 +575,24 @@
       "daily": "Hằng ngày",
       "weekly": "Hằng tuần",
       "achievement": "Thành tựu"
+    },
+    "generated": {
+      "dailyFocus": {
+        "title": "AI gợi ý: ôn {{topic}}",
+        "description": {
+          "weakness": "Làm 1 quiz ngắn để cải thiện chủ đề {{topic}}.",
+          "strength": "Làm 1 quiz để giữ phong độ tốt ở chủ đề {{topic}}.",
+          "start": "Làm 1 quiz đầu tiên hôm nay để AI có thêm dữ liệu gợi ý."
+        }
+      },
+      "dailyMomentum": {
+        "title": "AI gợi ý: giữ đà hôm nay",
+        "description": "Hoàn thành {{count}} quiz để biểu đồ XP tuần tiếp tục tăng."
+      },
+      "weeklyConsistency": {
+        "title": "AI gợi ý: nhịp học tuần này",
+        "description": "Hoàn thành {{count}} quiz trong tuần để giữ nhịp tiến bộ đều."
+      }
     }
   },
   "missionsCatalog": {
@@ -584,11 +626,21 @@
     }
   },
   "streak": {
-    "title": "{{count}} ngày streak",
-    "description": "Học mỗi ngày ngay hôm nay để bắt đầu hoặc nối dài chuỗi streak của bạn.",
-    "clubTitle": "Hội Streak",
-    "clubDescription": "Đạt 7 ngày streak để gia nhập Hội Streak và nhận những phần thưởng độc quyền.",
-    "viewMore": "Xem thêm"
+    "title": "Chuỗi {{count}} ngày",
+    "description": "Học trong hôm nay để bắt đầu hoặc nối dài chuỗi học của bạn.",
+    "goalLabel": "Mục tiêu",
+    "goalValue": "{{count}} ngày",
+    "goalHint": "Chọn nhịp chuỗi học mà bạn thật sự muốn giữ.",
+    "freezeLabel": "Khiên bảo vệ",
+    "freezeCount": "Còn {{count}} khiên",
+    "freezeHint": "Mỗi khiên bảo vệ 1 ngày lỡ nghỉ.",
+    "autoApplyOn": "Đang tự bảo vệ chuỗi học",
+    "autoApplyOff": "Đang tắt tự bảo vệ",
+    "buyFreeze": "Mua 1 khiên ({{cost}} xu)",
+    "clubTitle": "Câu lạc bộ chuỗi học",
+    "clubDescription": "Đạt 7 ngày chuỗi học để gia nhập Câu lạc bộ chuỗi học và nhận những phần thưởng độc quyền.",
+    "viewMore": "Xem thêm",
+    "manage": "Quản lý chuỗi học"
   },
   "notifications": {
     "title": "Thông báo",
@@ -599,7 +651,11 @@
     "streak": {
       "title": "Thưởng streak hằng ngày",
       "rewardBody": "Bạn đã giữ streak {{count}} ngày và nhận +{{coins}} xu!",
-      "maintainedBody": "Bạn đã duy trì streak {{count}} ngày hôm nay."
+      "maintainedBody": "Bạn đã duy trì streak {{count}} ngày hôm nay.",
+      "freezeProtectedTitle": "Khiên bảo vệ đã giữ chuỗi học",
+      "freezeProtectedBody": "Chuỗi học của bạn đã được khiên bảo vệ giữ an toàn ở mốc {{count}} ngày.",
+      "freezePurchasedTitle": "Mua khiên bảo vệ thành công",
+      "freezePurchasedBody": "Bạn đã mua 1 khiên bảo vệ với giá {{cost}} xu."
     },
     "permission": {
       "label": "Nhắc lịch học",
@@ -623,7 +679,13 @@
       "cost": "Chi phí",
       "costValue": "{{cost}} xu",
       "useNow": "Dùng ngay",
-      "later": "Để sau"
+      "later": "Để sau",
+      "kind": {
+        "background": "Background",
+        "buddy": "Buddy",
+        "model": "Model",
+        "streak_freeze": "Khiên bảo vệ"
+      }
     }
   },
   "buddy": {
@@ -709,6 +771,11 @@
       "turnOff3d": "Tắt Buddy 3D",
       "turnOn3d": "Bật lại Buddy 3D",
       "skinButton": "Skin buddy",
+      "appearanceTitle": "Tùy chỉnh room",
+      "appearanceDescription": "Chỉ mở khi bạn muốn đổi skin hoặc background.",
+      "statsTitle": "Chỉ số Buddy",
+      "skinCloset": "Tủ skin",
+      "chooseSkin": "Chọn skin buddy",
       "showReminders": "Hiện lịch học",
       "hideReminders": "Ẩn lịch học",
       "reminderLabel": "Lịch học",

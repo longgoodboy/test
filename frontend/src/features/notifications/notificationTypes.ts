@@ -41,7 +41,7 @@ export type NotificationPayload = {
   reminderId?: string;
   targetUrl: string;
   title: string;
-  type: "daily_streak_reward" | "daily_study_reminder" | "shop_unlock";
+  type: "daily_streak_reward" | "daily_study_reminder" | "shop_unlock" | "streak_freeze_used";
 };
 
 export type TestNotificationResult = {

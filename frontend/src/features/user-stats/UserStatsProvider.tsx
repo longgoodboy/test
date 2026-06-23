@@ -16,7 +16,10 @@ type LevelUpState = {
   xp: number;
 };
 
-type UserStatsSnapshot = Pick<ApiUser, "accuracy" | "coins" | "level" | "nextLevelXp" | "quizCompleted" | "streak" | "studyTime" | "totalXp" | "xp">;
+type UserStatsSnapshot = Pick<
+  ApiUser,
+  "accuracy" | "coins" | "level" | "nextLevelXp" | "quizCompleted" | "streak" | "streakFreezeAutoApply" | "streakFreezeNextCost" | "streakFreezePurchaseCount" | "streakFreezes" | "streakGoal" | "streakGoalReached" | "studyTime" | "totalXp" | "xp"
+>;
 
 type UserStatsContextValue = {
   applyStatsSnapshot: (nextStats: UserStatsSnapshot | null, options?: { levelUp?: LevelUpState | null }) => void;
