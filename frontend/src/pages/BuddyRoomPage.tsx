@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BadgeCheck,
   BookOpenCheck,
-  Brain,
   Flame,
   Laugh,
   Palette,
@@ -24,7 +23,6 @@ import { useAuth } from "../auth/AuthContext";
 import { BuddyBreakModePanel } from "../components/buddy/BuddyBreakModePanel";
 import { BuddyNewsfeedPanel } from "../components/buddy/BuddyNewsfeedPanel";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
-import { MiniQuizPanel } from "../components/buddy/MiniQuizPanel";
 import { clearPendingBuddyReward, readPendingBuddyReward } from "../components/buddy/buddyRewardBridge";
 import {
   QUIZ_POMODORO_SESSION_UPDATED_EVENT,
@@ -47,7 +45,7 @@ import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
 import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
 import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
-import type { ApiUser, QuizAttempt, BreakQuest, BreakQuestResult } from "../services/types";
+import type { ApiUser, BreakQuest, BreakQuestResult } from "../services/types";
 
 import { BreakQuestJourneyPanel } from "../components/buddy/BreakQuestJourneyPanel";
 import { fetchMotivationalLines, type ApiNewsfeedItem } from "../services/newsfeedApi";
@@ -682,42 +680,6 @@ export function BuddyRoomPage() {
     });
   };
 
-  const handleBreakMiniQuizComplete = async (attempt: QuizAttempt, elapsedSeconds: number) => {
-    const accuracy = attempt.totalQuestions > 0 ? attempt.correctAnswers / attempt.totalQuestions : 0;
-    const rewardAction: BuddyRewardAction = accuracy >= 1 ? "happyDance" : accuracy >= 0.67 ? "jump" : "stars";
-    const timeBonus = elapsedSeconds <= 90 && accuracy >= 0.67 ? "Bạn làm mini quiz rất gọn gàng trong lúc break." : "Break này vừa đủ để lấy lại nhịp học.";
-
-    markCompanionInteraction();
-    try {
-      const rewardResult = await applyBuddyReward({
-        activityType: "mini_quiz",
-        correctAnswers: attempt.correctAnswers,
-        difficulty: attempt.totalQuestions >= 3 ? "intermediate" : "beginner",
-        durationSeconds: elapsedSeconds,
-        totalQuestions: attempt.totalQuestions,
-      });
-      await refreshBuddyData();
-      setDemoStats({
-        energy: clampStat(rewardResult.buddyStats.energy),
-        focus: clampStat(rewardResult.buddyStats.focus),
-        motivation: clampStat(rewardResult.buddyStats.joy),
-      });
-      setCompanionLine({
-        cta: "Quay lại quiz khi sẵn sàng",
-        source: "Mini quiz complete",
-        text: `${timeBonus} ${rewardResult.reward.message}`,
-        tone: "celebrate",
-      });
-    } catch {
-      setCompanionLine({
-        cta: "Quay lại quiz khi sẵn sàng",
-        source: "Mini quiz complete",
-        text: `${timeBonus} Buddy đã vui lên, nhưng reward backend chưa kịp lưu.`,
-        tone: "celebrate",
-      });
-    }
-    playBuddyReward(rewardAction, "Mini quiz");
-  };
   useEffect(() => {
     lastShownMotivationalLineRef.current = null;
     motivationalLinesRequestInFlightRef.current = false;
@@ -962,7 +924,7 @@ export function BuddyRoomPage() {
       setCompanionLine({
         cta: "Nghỉ rồi quay lại quiz",
         source: "Pomodoro break",
-        text: "Timer break đang chạy rồi. Bạn có thể chơi với mình một chút hoặc làm mini quiz nhỏ.",
+        text: "Timer break đang chạy rồi. Bạn có thể chơi với mình một chút rồi quay lại quiz đúng chỗ đang làm dở.",
         tone: "gentle",
       });
       return;
@@ -1592,27 +1554,7 @@ export function BuddyRoomPage() {
               onBreakComplete={returnToQuiz}
               onReturnNow={returnToQuiz}
             />
-          ) : (
-            <section className="rounded-[1.5rem] border border-border/70 bg-card/90 p-4 shadow-soft" data-onboarding="buddy-mini-quiz">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("buddy.miniQuiz.title")}</p>
-                  <h2 className="mt-1 text-lg font-black text-foreground">{t("buddy.miniQuiz.label")}</h2>
-                </div>
-                <div className="grid h-10 w-10 place-items-center rounded-2xl bg-amber-100 text-amber-700">
-                  <Brain size={18} />
-                </div>
-              </div>
-
-              <p className="mt-3 text-sm font-semibold leading-6 text-muted-foreground">
-                {t("buddy.room.miniQuizHint")}
-              </p>
-
-              <div className="mt-4">
-                <MiniQuizPanel compact onCompleted={(attempt) => void handleBreakMiniQuizComplete(attempt, 0)} />
-              </div>
-            </section>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
