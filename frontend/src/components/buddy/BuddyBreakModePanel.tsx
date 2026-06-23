@@ -28,9 +28,9 @@ export function BuddyBreakModePanel({
   }, [session]);
 
   return (
-    <section className="rounded-[1.6rem] border border-border/80 bg-card/86 p-5 text-card-foreground shadow-soft backdrop-blur">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <section className="rounded-[1.6rem] border border-border/80 bg-card/86 p-4 text-card-foreground shadow-soft backdrop-blur sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-amber-700 dark:border-amber-300/18 dark:bg-amber-400/12 dark:text-amber-200">
             <Coffee size={13} /> {t("buddy.breakMode.badge")}
           </p>
@@ -38,7 +38,7 @@ export function BuddyBreakModePanel({
           <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">{t("buddy.breakMode.description")}</p>
         </div>
         <div
-          className={`rounded-2xl border px-3 py-2 text-xs font-black uppercase tracking-[0.12em] ${
+          className={`w-fit rounded-2xl border px-3 py-2 text-xs font-black uppercase tracking-[0.12em] ${
             session.mode === "complete"
               ? "border-emerald-400/25 bg-emerald-500/12 text-emerald-700 dark:border-emerald-300/18 dark:bg-emerald-400/12 dark:text-emerald-200"
               : "border-amber-400/25 bg-amber-500/10 text-amber-700 dark:border-amber-300/18 dark:bg-amber-400/12 dark:text-amber-200"
@@ -48,25 +48,25 @@ export function BuddyBreakModePanel({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
         {session.mode === "break" ? (
-          <button className="secondary-button" onClick={session.pauseBreak} type="button">
+          <button className="secondary-button justify-center" onClick={session.pauseBreak} type="button">
             <Pause size={16} />
             {t("buddy.breakMode.pause")}
           </button>
         ) : session.mode === "paused" ? (
-          <button className="primary-button" onClick={session.resumeBreak} type="button">
+          <button className="primary-button justify-center" onClick={session.resumeBreak} type="button">
             <Play size={16} />
             {t("buddy.breakMode.resume")}
           </button>
         ) : null}
 
-        <button className="secondary-button" onClick={session.reset} type="button">
+        <button className="secondary-button justify-center" onClick={session.reset} type="button">
           <RotateCcw size={16} />
           {t("buddy.breakMode.reset")}
         </button>
 
-        <button className="primary-button" onClick={onReturnNow} type="button">
+        <button className="primary-button justify-center" onClick={onReturnNow} type="button">
           {t("buddy.breakMode.returnToQuiz")}
         </button>
       </div>

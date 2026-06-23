@@ -28,7 +28,7 @@ import { LanguageToggle } from "../components/LanguageToggle";
 import { StreakPopover } from "../components/StreakPopover";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
-import { readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
+import { QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { HeaderNotificationsPopover } from "../features/notifications/HeaderNotificationsPopover";
 import {
@@ -165,14 +165,26 @@ export function AppLayout() {
     };
 
     syncQuizSession();
+    window.addEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
     window.addEventListener("storage", syncQuizSession);
     window.addEventListener("focus", syncQuizSession);
 
     return () => {
+      window.removeEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
       window.removeEventListener("storage", syncQuizSession);
       window.removeEventListener("focus", syncQuizSession);
     };
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!activeQuizSession?.isOnBreak) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setActiveQuizSession(readActiveQuizPomodoroSession());
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeQuizSession?.isOnBreak]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;

@@ -471,6 +471,7 @@ export function QuizPage() {
     if (!quiz) return;
 
     writeActiveQuizPomodoroSession({
+      breakEndsAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       currentQuestionIndex: activeQuestionIndex,
       isOnBreak: true,
       quiz,
@@ -951,9 +952,9 @@ export function QuizPage() {
   }
 
   return (
-    <div className={`grid gap-5 ${isReadingMode ? "xl:grid-cols-[minmax(0,1fr)_430px]" : "xl:grid-cols-[minmax(0,1fr)_310px]"}`}>
-      <Card className="min-h-[calc(100vh-9rem)] overflow-hidden border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
-        <div className="flex h-full min-h-[620px] flex-col">
+    <div className={`grid gap-5 ${isReadingMode ? "xl:grid-cols-[minmax(0,1fr)_430px]" : "xl:grid-cols-[minmax(0,1fr)_330px]"}`}>
+      <Card className="overflow-hidden border border-border/70 bg-card/95 p-0 xl:min-h-[calc(100vh-9rem)]" data-onboarding="quiz-page">
+        <div className="flex h-full min-h-[560px] flex-col md:min-h-[620px]">
           <div className="border-b border-border/60 px-6 py-5 md:px-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -986,10 +987,10 @@ export function QuizPage() {
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col justify-center px-5 py-6 md:px-8">
+          <div className="flex flex-1 flex-col justify-center px-4 py-5 sm:px-5 md:px-8">
           <div className="mx-auto w-full max-w-4xl [perspective:1400px]">
             <div
-              className="relative min-h-[420px] transition-transform duration-500 [transform-style:preserve-3d]"
+              className="relative min-h-[360px] transition-transform duration-500 [transform-style:preserve-3d] sm:min-h-[420px]"
               style={{ transform: isCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
             >
               <section
@@ -1023,7 +1024,7 @@ export function QuizPage() {
                     <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
                       Thẻ {activeQuestionIndex + 1}
                     </p>
-                    <h2 className={`mt-5 max-w-4xl font-black leading-tight text-foreground ${isReadingMode ? "text-2xl md:text-3xl" : "text-5xl md:text-6xl"}`}>
+                    <h2 className={`mt-5 max-w-4xl break-words font-black leading-tight text-foreground ${isReadingMode ? "text-xl sm:text-2xl md:text-3xl" : "text-4xl sm:text-5xl md:text-6xl"}`}>
                       {activeFrontText}
                     </h2>
                     <p className="mt-6 max-w-2xl text-sm font-bold leading-6 text-muted-foreground">
@@ -1079,7 +1080,7 @@ export function QuizPage() {
                       {activeQuestion.partOfSpeech ? (
                         <p className="rounded-full bg-muted px-3 py-1 text-sm font-black text-muted-foreground">{activeQuestion.partOfSpeech}</p>
                       ) : null}
-                      <h2 className="mt-5 max-w-3xl text-5xl font-black leading-tight text-foreground md:text-6xl">
+                      <h2 className="mt-5 max-w-3xl break-words text-4xl font-black leading-tight text-foreground sm:text-5xl md:text-6xl">
                         {activeBackText}
                       </h2>
                       {activeQuestion.example ? (
@@ -1134,22 +1135,22 @@ export function QuizPage() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-center gap-5">
+          <div className="mt-6 flex items-center justify-center gap-3 sm:gap-5">
             <button
               aria-label="Câu trước"
-              className="grid h-14 w-24 place-items-center rounded-full bg-muted/70 text-muted-foreground shadow-sm transition hover:-translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0"
+              className="grid h-12 w-16 place-items-center rounded-full bg-muted/70 text-muted-foreground shadow-sm transition hover:-translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0 sm:h-14 sm:w-24"
               disabled={activeQuestionIndex === 0}
               onClick={() => goToQuestion(activeQuestionIndex - 1)}
               type="button"
             >
               <ChevronLeft size={28} strokeWidth={2.2} />
             </button>
-            <div className="min-w-[88px] rounded-full bg-background px-3 py-3 text-center text-2xl font-black tabular-nums text-slate-500 shadow-sm ring-1 ring-border/70">
+            <div className="min-w-[76px] rounded-full bg-background px-3 py-3 text-center text-lg font-black tabular-nums text-slate-500 shadow-sm ring-1 ring-border/70 sm:min-w-[88px] sm:text-2xl">
               {activeQuestionIndex + 1} / {questions.length}
             </div>
             <button
               aria-label="Câu tiếp theo"
-              className="grid h-14 w-24 place-items-center rounded-full bg-muted/70 text-slate-600 shadow-sm transition hover:translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0"
+              className="grid h-12 w-16 place-items-center rounded-full bg-muted/70 text-slate-600 shadow-sm transition hover:translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0 sm:h-14 sm:w-24"
               disabled={activeQuestionIndex >= questions.length - 1}
               onClick={() => goToQuestion(activeQuestionIndex + 1)}
               type="button"
@@ -1160,7 +1161,7 @@ export function QuizPage() {
 
           {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
 
-          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-border/60 pt-5">
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border/60 pt-5 sm:flex-row sm:flex-wrap sm:justify-end">
             <button
               onClick={() => {
                 setShowLobby(true);
@@ -1188,6 +1189,7 @@ export function QuizPage() {
       </Card>
 
       <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
+        <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
         {isReadingMode && quiz.passageContent ? (
           <Card className="max-h-[calc(100vh-8rem)] overflow-hidden p-0">
             <div className="border-b border-border/60 p-5">

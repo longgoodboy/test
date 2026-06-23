@@ -1,9 +1,10 @@
 import { BadgeCheck, Bot, CheckCircle2, Coins, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
+import { QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
 import { USER_NOTIFICATIONS_UPDATED_EVENT } from "../features/notifications/notificationEvents";
@@ -36,6 +37,7 @@ export function Buddy3DPage() {
     storeCompanionModels,
   } = useCompanionModelStore();
   const { stats } = useUserStats();
+  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
   const [busyKey, setBusyKey] = useState("");
   const [shopMessage, setShopMessage] = useState("");
   const [celebration, setCelebration] = useState<null | {
@@ -46,7 +48,25 @@ export function Buddy3DPage() {
   }>(null);
   const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
   const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
-  const isLockedUntilFirstQuiz = mode === "authenticated" && (stats?.quizCompleted ?? 0) <= 0;
+  const isPomodoroBreakMode = Boolean(activeQuizSession?.isOnBreak);
+  const isLockedByActiveQuiz = mode !== "guest" && Boolean(activeQuizSession) && !isPomodoroBreakMode;
+  const isLockedUntilFirstQuiz = mode === "authenticated" && !isPomodoroBreakMode && (stats?.quizCompleted ?? 0) <= 0;
+  const isStoreLocked = isLockedByActiveQuiz || isLockedUntilFirstQuiz;
+
+  useEffect(() => {
+    const syncQuizSession = () => setActiveQuizSession(readActiveQuizPomodoroSession());
+
+    syncQuizSession();
+    window.addEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
+    window.addEventListener("storage", syncQuizSession);
+    window.addEventListener("focus", syncQuizSession);
+
+    return () => {
+      window.removeEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
+      window.removeEventListener("storage", syncQuizSession);
+      window.removeEventListener("focus", syncQuizSession);
+    };
+  }, []);
 
   async function syncStoreAndStats() {
     await refreshStore();
@@ -105,7 +125,7 @@ export function Buddy3DPage() {
     }
   }
 
-  if (isLockedUntilFirstQuiz) {
+  if (isStoreLocked) {
     return (
       <Card className="mx-auto max-w-3xl p-8 text-center" data-onboarding="shop-page">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">

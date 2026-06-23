@@ -2558,6 +2558,4249 @@
       "last_turn_id": "019eefc2-0f72-7cb0-b53f-45ee0fa48883",
       "session_id": "019eed99-3ce1-7111-b348-d05164a0a2b7",
       "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\01\\rollout-2026-06-01T20-10-40-019e834e-ccdc-78e2-9873-56e12f79b2cf.jsonl": {
+      "offset": 65149,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e834e-ccdc-78e2-9873-56e12f79b2cf",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\02\\rollout-2026-06-02T11-24-05-019e8693-0f9a-7700-80ab-ec596ec6969e.jsonl": {
+      "offset": 157797,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e8693-0f9a-7700-80ab-ec596ec6969e",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\02\\rollout-2026-06-02T13-37-50-019e870d-702b-7f60-8ed3-a4af7e030142.jsonl": {
+      "offset": 284875,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e870d-702b-7f60-8ed3-a4af7e030142",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\02\\rollout-2026-06-02T14-31-39-019e873e-ca08-7873-a3a8-d47ec8e7a648.jsonl": {
+      "offset": 175839,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e873e-ca08-7873-a3a8-d47ec8e7a648",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\02\\rollout-2026-06-02T14-40-31-019e8746-e6d9-7ca2-918d-50d4a2d717d8.jsonl": {
+      "offset": 971703,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e8746-e6d9-7ca2-918d-50d4a2d717d8",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T11-20-34-019e90dc-7dcc-7f41-9427-edfba955a814.jsonl": {
+      "offset": 125739,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e90dc-7dcc-7f41-9427-edfba955a814",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T14-43-59-019e9196-b87b-72c1-a38a-4ecfbb679058.jsonl": {
+      "offset": 213898,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9196-b87b-72c1-a38a-4ecfbb679058",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T17-44-21-019e923b-da48-7303-bbf9-ae2e41ca4986.jsonl": {
+      "offset": 127521,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e923b-da48-7303-bbf9-ae2e41ca4986",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\04\\rollout-2026-06-04T21-51-40-019e931e-488f-7830-aada-e3bff5508a99.jsonl": {
+      "offset": 402115,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e931e-488f-7830-aada-e3bff5508a99",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T07-01-29-019e9515-a613-7682-8f7b-8fb06c1732dc.jsonl": {
+      "offset": 338125,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9515-a613-7682-8f7b-8fb06c1732dc",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T07-12-22-019e951f-9c6b-7533-ad89-42282846b175.jsonl": {
+      "offset": 542210,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e951f-9c6b-7533-ad89-42282846b175",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T09-11-42-019e958c-d4bd-7871-869e-8e5fbb7fa18e.jsonl": {
+      "offset": 611622,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e958c-d4bd-7871-869e-8e5fbb7fa18e",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T12-45-56-019e9650-fea0-7452-820d-8032b63d595d.jsonl": {
+      "offset": 711501,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9650-fea0-7452-820d-8032b63d595d",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\05\\rollout-2026-06-05T14-28-04-019e96ae-8189-7931-8af2-a4343fd4fec2.jsonl": {
+      "offset": 2620344,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e96ae-8189-7931-8af2-a4343fd4fec2",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T09-04-45-019e9aac-dce7-7851-815f-4de831f0b151.jsonl": {
+      "offset": 44434964,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9aac-dce7-7851-815f-4de831f0b151",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T10-03-29-019e9ae2-a42e-7dd0-80e6-0b211f3b478d.jsonl": {
+      "offset": 435023,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9ae2-a42e-7dd0-80e6-0b211f3b478d",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T14-48-13-019e9be7-519a-7c40-8afd-73653b3686b9.jsonl": {
+      "offset": 121756,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9be7-519a-7c40-8afd-73653b3686b9",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T15-01-41-019e9bf3-a679-7da2-b3f2-ee69e0f55499.jsonl": {
+      "offset": 565925,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9bf3-a679-7da2-b3f2-ee69e0f55499",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T18-03-48-019e9c9a-5f93-75f2-a8da-c34cc13760e3.jsonl": {
+      "offset": 797935,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9c9a-5f93-75f2-a8da-c34cc13760e3",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T18-08-51-019e9c9f-0086-7ce1-b1f2-dd16f6e541bd.jsonl": {
+      "offset": 467639,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9c9f-0086-7ce1-b1f2-dd16f6e541bd",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\06\\rollout-2026-06-06T20-45-34-019e9d2e-7b2a-7481-bc7c-b76ad1e1d6e6.jsonl": {
+      "offset": 46833,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019e9d2e-7b2a-7481-bc7c-b76ad1e1d6e6",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T14-28-36-019ea0fb-b7dd-7f93-abc0-4c2bb696daec.jsonl": {
+      "offset": 773705,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea0fb-b7dd-7f93-abc0-4c2bb696daec",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T14-31-20-019ea0fe-3619-7121-b903-622c472cfcb3.jsonl": {
+      "offset": 389820,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea0fe-3619-7121-b903-622c472cfcb3",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T20-25-44-019ea242-af8a-7541-8897-4ce4c847887e.jsonl": {
+      "offset": 213233,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea242-af8a-7541-8897-4ce4c847887e",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T20-33-23-019ea249-b053-75a0-9a4f-92e663a29258.jsonl": {
+      "offset": 45163,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea249-b053-75a0-9a4f-92e663a29258",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T20-51-30-019ea25a-4b63-7273-af6a-88d4034463b4.jsonl": {
+      "offset": 497636,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea25a-4b63-7273-af6a-88d4034463b4",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\07\\rollout-2026-06-07T20-52-41-019ea25b-5ad8-74a0-b513-5c931a407328.jsonl": {
+      "offset": 309569,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea25b-5ad8-74a0-b513-5c931a407328",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T10-26-28-019ea544-5f88-70b2-a295-b72b704fec26.jsonl": {
+      "offset": 432552,
+      "turns": {
+        "019ea547-e855-7452-af3c-bc8d9404fd32": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea557-b41a-7930-b4dc-c0e01df84bc6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea55b-6834-7270-8208-e443ac275d76": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea55f-31ec-74e2-b25a-9b184a926790": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea55f-ff28-7f00-a2c9-7c672c19a01b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea562-3cbf-7473-a61f-022374fa0275": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ea562-3cbf-7473-a61f-022374fa0275",
+      "session_id": "019ea544-5f88-70b2-a295-b72b704fec26",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T10-52-52-019ea55c-9069-7121-91a0-a7460d0a5bab.jsonl": {
+      "offset": 179710,
+      "turns": {
+        "019ea55c-a453-7d21-a7b7-1b78981388dc": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea55d-893a-77a0-aef6-e2e902b86fab": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea55e-1e69-70c1-b5a7-a27b4e2d56f6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea55f-6baf-7cf0-8564-79d64f854a10": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea560-8c7c-7440-bd97-5e130c5c1b31": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ea560-8c7c-7440-bd97-5e130c5c1b31",
+      "session_id": "019ea55c-9069-7121-91a0-a7460d0a5bab",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T11-00-12-019ea563-503f-7cd3-9a10-189cd557caab.jsonl": {
+      "offset": 1204133,
+      "turns": {
+        "019ea563-5b32-7cf2-9b69-e69f48ebbdb9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea566-8e92-7f91-9bc1-adee11031803": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea567-6f55-7440-8d90-af534be1b802": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea56a-2d12-74b2-930c-f491fd506f85": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea56d-f0ef-7bb1-9498-cce7ee72f1a0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea57b-887f-7f82-9687-a4401de3a276": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea58e-0e95-7181-8bea-38290571d77d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea5f7-47d9-7302-8e16-b15d85ae6e67": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea602-fcfb-79d2-8dc8-3659574248b8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea604-fcbe-7401-97e5-9fc4fc628e0e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea606-ac01-7733-972e-5ce582405a3a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ea607-86a6-7310-b00c-0371bb57c77b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ea607-86a6-7310-b00c-0371bb57c77b",
+      "session_id": "019ea563-503f-7cd3-9a10-189cd557caab",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T11-41-19-019ea588-eba5-7513-879d-d1cbeb0798c0.jsonl": {
+      "offset": 363518,
+      "turns": {
+        "019ea588-ff79-7603-8047-827ddb5bc400": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea589-44f4-76f1-b16f-a443a6466aa7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea589-ef90-7db1-a5e0-3624e000a593": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea5f8-0652-7602-8c1f-2c193d1efbd3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea5fa-79ae-79c1-a148-ae34fe73b052": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea603-7c47-7751-9ee2-3d7eed8b6b23": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea608-4e6c-7d30-a427-a8cc2131b8bd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea609-1ce0-7b80-be87-bedd72ade7f1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ea609-48e9-7fa1-b908-e1b83bc9bf09": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ea609-48e9-7fa1-b908-e1b83bc9bf09",
+      "session_id": "019ea588-eba5-7513-879d-d1cbeb0798c0",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T14-22-25-019ea61c-5a83-7740-8863-5808fb8b3334.jsonl": {
+      "offset": 2028397,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea61c-5a83-7740-8863-5808fb8b3334",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T15-07-04-019ea645-4c02-7623-9b83-11ede1bfc341.jsonl": {
+      "offset": 229392,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea645-4c02-7623-9b83-11ede1bfc341",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T15-20-14-019ea651-5256-71e2-9804-45601c8e0671.jsonl": {
+      "offset": 189960,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea651-5256-71e2-9804-45601c8e0671",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\08\\rollout-2026-06-08T15-42-35-019ea665-cda6-7841-ae6c-b5092f505fe0.jsonl": {
+      "offset": 1176825,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ea665-cda6-7841-ae6c-b5092f505fe0",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T11-11-05-019eaa93-88ad-7ca2-888e-4ca9b8fdccbb.jsonl": {
+      "offset": 330843,
+      "turns": {
+        "019eaa93-af4c-73d3-bc79-8a68fae69886": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eaa9a-a808-7192-ac90-e84ce1f89d28": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eaaaa-3482-7b41-83c1-7e816dcd3239": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eaac4-6502-7e90-9ff0-304c8fe69b84": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eaac4-6502-7e90-9ff0-304c8fe69b84",
+      "session_id": "019eaa93-88ad-7ca2-888e-4ca9b8fdccbb",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T11-12-06-019eaa94-88fa-71d2-b2d3-f97be8c58140.jsonl": {
+      "offset": 232516,
+      "turns": {
+        "019eaa94-9ced-7f02-b6e3-b84f5de0c31a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa94-fc2b-7ba0-b83c-c67699e943e0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa95-9401-7670-999f-be5d86777101": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa95-cc27-7101-96cf-19438747b6c5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa96-380f-7623-9128-4a4c4c73001d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa96-694c-7e63-b6da-8f7fa0a1b090": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa96-d02c-75a0-b77c-2a97a5799036": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa97-0555-7722-a38b-c62addaa4f35": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa97-42f2-7962-aebb-16b2f722f62d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa97-8630-7361-aa5e-f5819ce783c5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa9b-b3e5-7e43-a6ba-1bd2a70f31b4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa9c-25cc-72f3-b039-0db1af00e9b4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa9c-65d2-75e0-ad76-6f80579bb097": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa9c-9028-70e3-9945-2e7cb3ca4d77": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eaa9c-e0f5-7023-8515-da8bf628f0d9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eaa9c-e0f5-7023-8515-da8bf628f0d9",
+      "session_id": "019eaa94-88fa-71d2-b2d3-f97be8c58140",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T14-21-03-019eab41-7a41-7453-80ff-897a3258d188.jsonl": {
+      "offset": 1845326,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eab41-7a41-7453-80ff-897a3258d188",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T14-26-15-019eab46-47b6-7a42-8f7a-e14df269f363.jsonl": {
+      "offset": 109184,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eab46-47b6-7a42-8f7a-e14df269f363",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T15-03-56-019eab68-c71e-76b0-bc11-09662cb8c1b7.jsonl": {
+      "offset": 1187847,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eab68-c71e-76b0-bc11-09662cb8c1b7",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\09\\rollout-2026-06-09T20-54-31-019eaca9-baa7-7f53-8381-7b8ae23f9a19.jsonl": {
+      "offset": 365425,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eaca9-baa7-7f53-8381-7b8ae23f9a19",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\10\\rollout-2026-06-10T07-12-30-019eaedf-8892-73c3-a91f-2f44b462670d.jsonl": {
+      "offset": 289543,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eaedf-8892-73c3-a91f-2f44b462670d",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\10\\rollout-2026-06-10T11-49-17-019eafdc-f049-77b3-aa86-1d3a8dc834c6.jsonl": {
+      "offset": 163321,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eafdc-f049-77b3-aa86-1d3a8dc834c6",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\10\\rollout-2026-06-10T11-56-35-019eafe3-9e4e-7fd2-ae8e-030c5d827f96.jsonl": {
+      "offset": 73814,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eafe3-9e4e-7fd2-ae8e-030c5d827f96",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\10\\rollout-2026-06-10T16-27-02-019eb0db-39ec-7b40-9106-840eac729128.jsonl": {
+      "offset": 753868,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb0db-39ec-7b40-9106-840eac729128",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\10\\rollout-2026-06-10T16-28-46-019eb0dc-cd87-7df1-8815-70a140d112cc.jsonl": {
+      "offset": 156861,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb0dc-cd87-7df1-8815-70a140d112cc",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T10-47-37-019eb4ca-ea43-7322-aefd-00f45f591c87.jsonl": {
+      "offset": 115802,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb4ca-ea43-7322-aefd-00f45f591c87",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T10-48-40-019eb4cb-dde0-7881-8987-0c068f6cc14b.jsonl": {
+      "offset": 48901,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb4cb-dde0-7881-8987-0c068f6cc14b",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T14-16-13-019eb589-d219-75a2-8ee9-94af0e0fc703.jsonl": {
+      "offset": 1621964,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb589-d219-75a2-8ee9-94af0e0fc703",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T14-52-35-019eb5ab-1bc1-7213-91c3-ddea6a0abe05.jsonl": {
+      "offset": 860158,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb5ab-1bc1-7213-91c3-ddea6a0abe05",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T16-31-00-019eb605-3579-7b61-a5fa-be8b7a8b8526.jsonl": {
+      "offset": 122300,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eb605-3579-7b61-a5fa-be8b7a8b8526",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T22-24-54-019eb749-3816-7141-b5de-7980713d05f2.jsonl": {
+      "offset": 523526,
+      "turns": {
+        "019eb749-4c37-7583-a814-a3a6db358e1d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eb751-911d-74f3-a6a3-979682038637": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eb758-0d0a-73b1-a1a1-5e5479d609df": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eb775-5576-76e0-b92d-e9cc253f19c4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eb775-5576-76e0-b92d-e9cc253f19c4",
+      "session_id": "019eb749-3816-7141-b5de-7980713d05f2",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\11\\rollout-2026-06-11T22-25-51-019eb74a-14cd-75b3-8556-e7c18b899725.jsonl": {
+      "offset": 420607,
+      "turns": {
+        "019eb74a-28a8-7162-a3de-6aaa1f980727": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74a-67fd-7c61-88f2-f183f6f33860": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74a-a0ef-73a1-9bba-d8560db50d5a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74b-7597-73b0-b24c-671a373ba94d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74b-ca6a-7081-ab3a-2038b45cc2af": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74c-1d3b-7c10-bd87-380cbad66ae8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74c-ba53-70c3-a80c-443a87366153": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb74d-1cee-73f3-a6e5-d1fc9086531a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb758-d26f-7580-a1a7-511dfb03583c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb75b-0b01-7eb0-a654-830add87f582": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb75b-52b7-7b43-b5c5-0942d4c31561": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb75b-aced-79f1-8353-28098aabcf5f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb75b-d8d5-7223-94be-530667460e4e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb75c-1dd4-7490-b8cd-e54695d68a04": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb75c-7301-7e93-a966-9412a8acf5d6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb776-c698-7dd3-88fa-daabc5c13164": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb777-22c7-7e70-93c3-8d8c3f3f7a84": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb777-4cae-76b1-a51a-2f724a0b5224": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb777-81fc-7991-9e32-580147c31dc9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eb777-b3b8-7f20-abb0-af579c976d3b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eb777-b3b8-7f20-abb0-af579c976d3b",
+      "session_id": "019eb74a-14cd-75b3-8556-e7c18b899725",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T11-50-20-019eba2a-b16f-7103-b4a7-2d9559f4d09f.jsonl": {
+      "offset": 83568,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eba2a-b16f-7103-b4a7-2d9559f4d09f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T12-25-49-019eba4b-0f58-7623-bd66-50379d6efe54.jsonl": {
+      "offset": 1922627,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eba4b-0f58-7623-bd66-50379d6efe54",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T15-01-34-019ebad9-b331-7332-86a2-92b88a0988f6.jsonl": {
+      "offset": 468246,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ebad9-b331-7332-86a2-92b88a0988f6",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T17-19-12-019ebb57-a018-7262-97c3-1d6d7e5b5272.jsonl": {
+      "offset": 267271,
+      "turns": {
+        "019ebb57-c769-7aa3-9719-537c0b033a72": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebb61-a5c3-7e00-a2f8-a42680d138da": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ebb61-a5c3-7e00-a2f8-a42680d138da",
+      "session_id": "019ebb57-a018-7262-97c3-1d6d7e5b5272",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T17-32-08-019ebb63-8b33-77c3-8b0a-ed16e6785853.jsonl": {
+      "offset": 94837,
+      "turns": {
+        "019ebb63-9ef4-77d0-972b-f76a3fade2df": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebb64-6325-7d82-941c-e2f68efc7478": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebb64-91b7-75e2-b0a0-97ac7b7134fd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ebb64-91b7-75e2-b0a0-97ac7b7134fd",
+      "session_id": "019ebb63-8b33-77c3-8b0a-ed16e6785853",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T19-46-17-019ebbde-5bec-7b81-9f82-6d030cbd0ffb.jsonl": {
+      "offset": 5542936,
+      "turns": {
+        "019ebbdf-a957-78f3-abe0-b24620cf421b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebbe2-241e-7953-973f-d70a67aa394d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebbe5-982f-7cf0-a166-5db1d12a77f0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebbe7-d19b-7ea3-acd0-ad385ed129ba": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebbf7-10c4-7c13-b3fd-7b7d34c0efe8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc14-790f-7662-ab64-b054900e6f17": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc16-813a-7952-bc87-5067155348e8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc17-d5b6-7183-8231-c117168beb7a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc1e-5154-7bd2-a455-40856f901878": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc1f-43a2-7c11-b378-821261662ad1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc20-0bbb-7310-bb9a-0d6a4321ea2d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc20-d912-7f41-903c-0273c8846dc7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc29-4acd-7d63-9391-5bbdebc68cc0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc2f-cd37-7331-a1aa-655086cdd19b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc32-4354-7a01-acd8-5f67d209f6f0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc34-1f52-7f92-b3cf-bfb873676cb2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc35-7da3-7433-9b2b-a8b3e9c96db9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc36-56d2-7b60-aa60-ed9aaec3b2e6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc38-f0c5-7c03-9a58-af12b46d4f69": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc3d-c93a-72d3-ab06-21881a136255": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc3f-fe6f-7281-8755-6a6f7fb8e2c9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc41-cba9-7521-b4dc-99c66ffe3e9d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc46-34a6-7bf1-b3cd-3b88bb75bee2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc49-6c08-7801-8c9a-40980259c2ce": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc4b-2263-7771-82f7-fb1519d90fe2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc4f-54b6-7ba1-a6e9-cc1e1f00b36b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc61-876f-7b33-8da0-276b62fc3815": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc71-4243-7ac3-9038-d1d92ce5001d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc73-ee47-7143-834e-05ef706b049d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc82-54dc-7622-8b5c-ffe5da2f6af2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc87-22aa-7832-93be-d433151d3b6b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebc91-35a4-78c3-bf52-8a417520cdf1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebca0-df9a-7242-8392-76db853731f3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebca3-b98a-7512-a61d-091634dee94d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebca3-e215-7372-ae1c-0b06004b8c9f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebca6-985f-73c3-a18e-dc2aa0d32777": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebcbb-f6f4-7433-bbaa-03e0ff04d8af": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebcc0-5404-7df0-a584-38fc5d36a0a1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebcc7-a5f9-7c81-9deb-bf98e0b36a30": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebcc9-b366-7590-8a20-da52ad9eb00c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ebcc9-b366-7590-8a20-da52ad9eb00c",
+      "session_id": "019ebbde-5bec-7b81-9f82-6d030cbd0ffb",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T19-47-59-019ebbdf-ec0b-71f1-be55-931b9b20ae10.jsonl": {
+      "offset": 674889,
+      "turns": {
+        "019ebbdf-ffbd-72b3-9651-dfd7e77769da": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe0-6883-72c3-bf0d-81388300952a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe0-cf43-72e3-b029-ada4bf51fd83": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe1-72fc-7a33-bbf1-663d5da33314": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe2-5af6-76f1-af22-7ce9d8024e49": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe2-b345-73c2-926d-068277f13667": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe2-db6f-79e3-815d-71a0de92aa7f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebbe4-8b5e-7540-8865-c019deef317d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc19-da00-7801-ac75-daeb77340f8d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc1c-bb3a-7a82-b968-971f28cd9b5e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc42-82c8-7be1-b0d7-a57ebe6be32c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc42-b654-78e2-9b88-72bda0077eab": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc43-5600-72f1-a256-31b9b039f228": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc43-a223-76c3-aae0-529a6dffc18d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc43-f21b-7051-99a9-41d3ba36468e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc47-3e18-77e2-a134-e56054f30c23": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc48-8842-7600-b49d-8b1e93f46f29": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc4b-ba17-7702-a528-5b2ae621ebfc": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc4c-157d-7593-b241-1edce9e84b3b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc54-7caa-7290-871d-ab6ad4b6f063": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc54-b1c1-75d3-86e2-b741acd2311a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc57-742c-7732-b8ec-f27bf7175499": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc5a-0e35-7b01-9778-63ac23d8ac1c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc5a-7544-7c30-90e8-e305a7d22622": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ebc5a-7544-7c30-90e8-e305a7d22622",
+      "session_id": "019ebbdf-ec0b-71f1-be55-931b9b20ae10",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\12\\rollout-2026-06-12T22-09-52-019ebc61-cf2e-7780-bae5-94827090bb19.jsonl": {
+      "offset": 841785,
+      "turns": {
+        "019ebc61-e2e2-7ee3-95e7-49c7bd5ea172": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc64-0e93-72b2-81e5-1abb8696dcc0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc64-391a-75e3-bf46-9506b05056b9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc64-6ad1-7b63-932e-5fe7d84316ad": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc64-a931-7460-ae7f-7831c0767a0b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc65-1cb1-7430-a39f-d0a1fc3b82b5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc67-4953-7bc0-a04a-699409d4d6a4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc67-7292-77b2-b99e-a7940059b9a6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc67-a5eb-7953-82d3-f939400251be": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc67-f98a-7433-9970-f8c82dfe6a6e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc72-274f-7a52-ab68-c2ee8c28f992": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc75-9e9e-78f0-a6a6-8da327e3218f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc79-ba75-7a03-a570-5c0f6f96e91a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc7e-99c3-7b63-8bc0-1d6ef760e1f6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc80-3ec5-7360-95df-ae7b5971d16f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebc91-d12b-7e02-a889-ae0bc656f7a0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebca7-e06b-7c52-99cc-dbb22833c27f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebca8-2e64-71b2-b0a4-56a685108a5c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebcca-93ad-7800-9b47-b6860bfe2061": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebcca-ea32-7bc3-b58c-02877f5b7654": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebccb-38b3-7522-a9cb-362ab6a3fcfe": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebccb-ddd4-7552-9b2a-170ef5cd285b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebccd-18bd-7303-80f4-c43a33c288f9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebccd-40fc-79d0-9a10-a552e6a68bc8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ebccd-97ad-78a3-9e2b-df46d46e3607": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ebccd-97ad-78a3-9e2b-df46d46e3607",
+      "session_id": "019ebc61-cf2e-7780-bae5-94827090bb19",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\13\\rollout-2026-06-13T11-20-38-019ebf35-c88b-7f23-8d83-568b82769c4d.jsonl": {
+      "offset": 6471294,
+      "turns": {
+        "019ebf35-f8c5-7e83-bd24-8beb1702dd8b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf3f-3ac1-77e1-9f40-db40fcbd6a78": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf42-c35a-7af2-9966-2d6ef8b411b4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf45-8aa6-7f81-86e9-1f84e77af526": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf47-be60-77e2-9b94-7a593ed295db": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf4e-6058-78e2-8898-84d2683f63a6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf52-6bdb-7421-a222-093059327845": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf59-ae5a-7f00-af8f-f43123b30760": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ebf5e-8510-71e1-9b9f-81e6607eb36d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ebf5e-8510-71e1-9b9f-81e6607eb36d",
+      "session_id": "019ebf35-c88b-7f23-8d83-568b82769c4d",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\13\\rollout-2026-06-13T21-05-04-019ec14c-d803-7800-ba5b-08e06b9623f1.jsonl": {
+      "offset": 148108,
+      "turns": {
+        "019ec151-2963-73f0-b46d-328b79b45e57": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ec151-2963-73f0-b46d-328b79b45e57",
+      "session_id": "019ec14c-d803-7800-ba5b-08e06b9623f1",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\13\\rollout-2026-06-13T21-10-45-019ec152-0d6f-7a81-a373-06bed73fbd3f.jsonl": {
+      "offset": 63248,
+      "turns": {
+        "019ec152-2123-7401-a2da-6cdc1a9df1b1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec153-86c0-7141-80c0-a1a135f65a68": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ec153-86c0-7141-80c0-a1a135f65a68",
+      "session_id": "019ec152-0d6f-7a81-a373-06bed73fbd3f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\13\\rollout-2026-06-13T21-23-36-019ec15d-d103-7081-b538-5c28ee6f596c.jsonl": {
+      "offset": 1237981,
+      "turns": {
+        "019ec15e-0c74-70c3-a056-038e44b41121": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec166-e8e3-74d1-9ebe-cfa3d61dd449": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec170-4424-7d33-93dc-b08e1d49569d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec170-bad5-7e41-af09-314370fce9f2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec171-daf3-7d90-b5f2-f62c697d4e15": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec173-4fce-7513-9e67-b8572619c726": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ec173-4fce-7513-9e67-b8572619c726",
+      "session_id": "019ec15d-d103-7081-b538-5c28ee6f596c",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\13\\rollout-2026-06-13T21-48-26-019ec174-8c98-76d2-aea0-00aaaf053c18.jsonl": {
+      "offset": 158657,
+      "turns": {
+        "019ec174-a051-7260-92f8-0df120099222": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec174-f75c-7d92-808e-803931e12681": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec175-19be-7f32-a192-c48686a2739a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec175-4b1e-7070-b106-2c6992b2ce1a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec176-7741-7e31-8686-866d872c8c0b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec176-c77e-7933-b0e1-e6b07724e73c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ec176-c77e-7933-b0e1-e6b07724e73c",
+      "session_id": "019ec174-8c98-76d2-aea0-00aaaf053c18",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\14\\rollout-2026-06-14T20-14-38-019ec645-0a56-7c93-979f-a982e1597a07.jsonl": {
+      "offset": 1329193,
+      "turns": {
+        "019ec645-1f20-7fd1-8dff-2f322d10e433": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec647-9b4a-78e0-b7e4-cc7d76b2456e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec647-d45f-76d2-944c-248d44a4a7ed": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec64a-834c-73c2-80c5-322c7e0cdfc7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec64c-d48f-7db0-8d30-07c8177a2fe3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec64f-327c-78e0-b97c-51413d34cf5b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec92c-619d-7131-a9c7-73077fe56f4e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec93b-0f39-7551-b6e3-84feab170e9d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec943-ad00-7ac2-bcc5-7d7e5c01267d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec946-909d-7b32-821d-ada653bdb48f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec94a-a263-7402-9732-8454b6ea97bb": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec94c-1138-7db3-bccc-bca3a6527acd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec94d-be5c-7641-a54d-5b53a946daca": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec94f-81d5-7c13-82c5-a6be277ff137": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec951-f78c-7540-bd63-0f8e1823eabb": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec958-bac8-7641-a3be-410005b18d13": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec95a-8ef8-7363-ba62-28f1696a185f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ec95a-8ef8-7363-ba62-28f1696a185f",
+      "session_id": "019ec645-0a56-7c93-979f-a982e1597a07",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\14\\rollout-2026-06-14T20-15-12-019ec645-8e71-7163-977b-8c60a01c01ac.jsonl": {
+      "offset": 158894,
+      "turns": {
+        "019ec645-a231-7bb1-9d5b-73e2a3a5886f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec646-4016-7452-a85b-33ad7e07f6ec": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec64a-c119-7a20-b13f-aec047e887c0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec64a-dbd9-7772-bccf-0e1f43971dc7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec64b-bcbf-7993-9968-8de84f79d32a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec64c-0c18-7810-b8ab-2f622fadf339": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec64c-4add-7bf2-b3f1-398de676644f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ec64c-4add-7bf2-b3f1-398de676644f",
+      "session_id": "019ec645-8e71-7163-977b-8c60a01c01ac",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T10-12-25-019ec944-0aef-7a52-878d-6236cbcfd065.jsonl": {
+      "offset": 284625,
+      "turns": {
+        "019ec944-1eb1-7222-8a81-1331cae0e00f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec944-551b-7080-a93c-0483f93bf74e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec944-93f9-7b80-b065-a361a950aa13": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec944-c22d-7e51-acd8-8d4be903d6a6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec944-e338-70d2-8a39-058a739de513": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec94c-4213-7300-980d-9d47bbabc317": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec95a-f69d-7420-91bc-5b76ecc92e9a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec95b-18e1-7fa0-b8fc-4fa07770c940": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec95b-547a-74f1-8e99-105e74291cd6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec95b-9fd0-7e63-be9a-98673358ad2b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec95b-e118-7b20-bf36-eadc602b0607": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ec95b-e118-7b20-bf36-eadc602b0607",
+      "session_id": "019ec944-0aef-7a52-878d-6236cbcfd065",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T10-55-44-019ec96b-b38a-7210-bb19-4afda9ce4202.jsonl": {
+      "offset": 1299323,
+      "turns": {
+        "019ec96c-1576-76a3-8f18-a27371f7c949": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ec976-ed0c-77a2-a56a-8eb9a308930f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec983-d946-7931-81bb-a9e1d219f06a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ec992-882d-7dc3-a73b-354e55394f23": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ec992-882d-7dc3-a73b-354e55394f23",
+      "session_id": "019ec96b-b38a-7210-bb19-4afda9ce4202",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T11-16-56-019ec97f-1eac-7a91-9d40-b49fa39e2c52.jsonl": {
+      "offset": 271418,
+      "turns": {
+        "019ec97f-3278-77f1-9f20-71f8edc82568": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec97f-885e-74f2-8152-ee10f4de1ace": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec984-22b0-77c2-b467-a992e172df52": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec984-90d2-7ce0-849c-0e508f972741": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec985-7c82-73c0-9c57-11b8e66250d9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec987-93c2-7911-afc9-b9b862bd07d7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec987-b97b-7e31-9d59-d87dfc9453bb": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec988-178e-76d0-9e67-d2e423ddea8d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec988-39ab-73c2-8b24-0c1909e9a340": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec992-e60b-7d61-9159-ca6ba63f8e4e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ec993-5920-7ac1-a419-fe777793c8fd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ec993-5920-7ac1-a419-fe777793c8fd",
+      "session_id": "019ec97f-1eac-7a91-9d40-b49fa39e2c52",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T14-13-38-019eca20-e17f-77e3-ae1a-22e6713ae99c.jsonl": {
+      "offset": 230028,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eca20-e17f-77e3-ae1a-22e6713ae99c",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T14-52-27-019eca44-6b0b-7a40-95e0-112af250c5e2.jsonl": {
+      "offset": 1509608,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eca44-6b0b-7a40-95e0-112af250c5e2",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T15-06-02-019eca50-ee5a-7a63-a12a-a6c599ab2cb1.jsonl": {
+      "offset": 1067737,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eca50-ee5a-7a63-a12a-a6c599ab2cb1",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T19-58-46-019ecb5c-dd61-7bf1-8011-079ac1cf18d5.jsonl": {
+      "offset": 10063141,
+      "turns": {
+        "019ecb5e-45c3-7b63-b661-14712cf22667": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecb78-b100-7fa3-870e-bbc55c47b8d2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecb90-acd7-7250-9103-05ab56fa8254": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbb0-09a9-7e02-93f5-d2870e2b9d9a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbb3-61d1-7b30-8431-fac4e54a2552": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbb4-68b5-7662-93f8-297e19069310": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbb7-09b7-7c33-ad53-ec850257c1d8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbb7-9c01-78a0-be91-0ebba5e2ab28": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbb8-dcdc-7691-a5db-b411e03dfca9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbbb-f22c-7450-9d14-ef76f0b1b4b0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbc0-85aa-70e1-ad38-b0885e1df868": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbc5-6a6b-7ca1-8e31-4119a1ebacca": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbd1-c53b-7890-a702-2b512f285a3c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbd6-2a24-7ae0-9ab9-520d7b0ecf1e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbd8-1dc6-7650-b6ea-6ef1f0bb7a49": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbda-1154-7fd1-a4ee-fd8309ae79e8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbdf-63d5-7871-8c11-822ff67e6323": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbe7-6707-7d10-aac8-a4ad9347e7d7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecbf1-6e27-7a82-b6b2-d9d3be56c9ba": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecc04-3021-7523-8625-f5719176f345": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecc0a-c54b-7813-b634-6bb1a74a21c6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecc0d-675e-7232-a21d-89aa8e000cf2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecdea-9281-7403-9853-cac8a84701ef": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecdee-cc61-7002-80b0-034dd2989822": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecdf7-4c4a-79c3-b6e4-a5c5588e8961": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecdfc-bc45-7fe1-9b7b-f091cd2255b0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece29-a038-7470-b7ba-628521548136": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece2f-6aa1-72e2-be0d-2805d077d98a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece36-bff2-7333-9619-9f5a971d01e8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece3b-7c28-7183-8c82-f2fe3edd5450": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece42-ee42-7001-837e-7e3d8d3eff3d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece43-9e66-7c13-893c-917e2f8f0e34": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece48-0186-7121-b58e-757933b48430": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece4a-c774-76f3-90ee-353f71757032": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece53-9630-7843-9cc5-f2c34ed3917f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece64-9cc5-76d2-9970-e4d75eb34e1e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece7a-8d8f-7e22-9cbb-91688e01d362": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ece84-44a3-7a00-af1a-73682cb9a4da": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecf41-4a23-7162-82ce-9c2ba27db5ad": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecf63-d385-7ee1-abd2-b96219551d1b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecf6b-a906-70f3-8616-cefa626fe3a8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecfa5-42b6-7fe2-a70a-7e5618950347": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecfc9-a798-7083-8ae0-ad027013a0e0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ecfcb-dd61-7780-85ac-c913d47686d2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        }
+      },
+      "last_turn_id": "019ecfcb-dd61-7780-85ac-c913d47686d2",
+      "session_id": "019ecb5c-dd61-7bf1-8011-079ac1cf18d5",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T20-01-12-019ecb5f-175c-7e10-9ec6-225158fc8c8c.jsonl": {
+      "offset": 559684,
+      "turns": {
+        "019ecb5f-2b27-7a61-b8fd-7ceec7f3e8f0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecb5f-c251-7c52-bee4-c9af7d2f53e4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecb60-319d-7170-ae06-19160f3733d1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecb61-b35c-7990-bce8-16a3a0f1037a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecb84-0cc6-7051-8a88-6b0896587b20": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecba5-9c76-7bf2-804a-26a406dc80f8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecba8-692b-7a41-a8d8-8f2c3705827a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbab-e2cd-79a3-806a-e521b0474278": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbae-0c88-75b0-bbd0-acc791b28e68": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbb1-488e-7e13-ad44-fc857370d5b5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ecbb1-488e-7e13-ad44-fc857370d5b5",
+      "session_id": "019ecb5f-175c-7e10-9ec6-225158fc8c8c",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\15\\rollout-2026-06-15T21-57-22-019ecbc9-725a-7621-9eea-491f6f195a64.jsonl": {
+      "offset": 556816,
+      "turns": {
+        "019ecbc9-8634-7410-bf27-f3c8d698652e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbcc-5816-7391-b204-8e072db16237": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbd3-aa80-7ae1-8fc1-d90f992ef7f4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbdc-0736-7eb0-ac51-fd14d5ca03b6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbe2-5b76-7f41-b6b2-a0eadfae786b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbe9-06a4-7740-b168-ea70f791e28a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbf8-0ee7-7070-88fd-c4c364c9ce7e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecbf9-710a-75d3-a682-2a64b836ffa4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecc07-c673-7b81-8a70-99817873d08f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ecc07-c673-7b81-8a70-99817873d08f",
+      "session_id": "019ecbc9-725a-7621-9eea-491f6f195a64",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T07-58-16-019ecdef-9690-7751-8338-61b66c10c293.jsonl": {
+      "offset": 311961,
+      "turns": {
+        "019ecdef-aa6d-72c2-b0f4-d77d5b5a36e5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf0-1482-7641-a386-1697acae60f1": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf0-4515-7463-aefa-40a0dd95a57b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf0-9ed8-7c23-9152-f9ffec34c995": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf0-ddb9-77e2-8498-35b128e24ee7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf1-1439-7540-9ef9-0c5ece76e3ba": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf1-4ccd-7ef3-98d6-4daa5f5e1b51": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf1-92dd-7062-b564-851d835a4e89": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdf1-db9a-7d20-9df3-8356aad4d630": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecdfa-79eb-7753-aa53-64d2ce8185b0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ecdfa-79eb-7753-aa53-64d2ce8185b0",
+      "session_id": "019ecdef-9690-7751-8338-61b66c10c293",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T09-03-36-019ece2b-6611-7d50-beb8-0719c56e9633.jsonl": {
+      "offset": 1198378,
+      "turns": {
+        "019ece2b-7a0a-7180-b7cd-ff3582f34a2d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece31-2903-7ad1-bc1f-8c8082231ece": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece37-f638-7923-901b-1809c18f7332": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece43-da56-76f2-ab8c-97819782a0bd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece44-435c-72d3-b13f-de8bc69b2233": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece44-9155-7103-8402-ef70c3e4543e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece45-74c7-7621-be9f-2fe234a29383": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece45-9b34-7891-b68e-a2e52bda6724": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece46-2fec-7832-ad1e-2ffdf5120b74": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece46-59d0-7c83-8658-8ff844b402f8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece46-dcb8-7d50-96fa-9d632cc74506": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4b-60da-7881-a913-1cc3219440f0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4b-96f7-75a0-be65-2f5c23a677de": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4c-3e7b-7710-a901-945d3c475e66": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4c-7b76-7472-ba37-78215f379ef2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4c-a01a-71a0-a238-b72b5584e4ba": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4c-fc27-74f3-b457-f0866ea77480": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4d-3cd5-7351-ae6e-2a0c55d42493": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4d-9e36-79a1-bfee-cc7e10fc32b3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4d-c86f-7601-92f4-ccccd29ed9ff": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4d-e57f-7ca2-9fbd-673e83ed6a42": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece4e-1051-7f23-8da2-bf1e64c43704": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece53-de13-7333-81e4-a49e43991dd6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece54-a6c7-7bc0-bae7-1ed5dc414182": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece54-e23f-7883-ae46-bbd79a41feb3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece55-1cc6-7612-a875-4944b2f33907": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece55-4864-7122-93f3-9523eaaef203": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece55-7d77-74e2-a719-1dbcf2a30f40": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece55-abae-7572-b10c-d16e50a42009": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece64-dff0-7cf2-960e-0e98db382033": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece65-2b5c-71a0-9eb8-fbdc31e63caf": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece66-0660-7ef0-b74f-3534997fb04a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece66-284c-7ab0-8fd0-056b89fc73d4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece66-45ab-7ab3-ab91-f8f73865ce57": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece66-81b5-74d3-8596-f913f5468783": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece66-a865-7b42-99d0-927af5d328f8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ece8b-0974-7ac1-90bc-fa6a5ba9f250": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf41-c09c-72e2-86b1-038b687c97a6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf42-95f9-7e22-b043-b90d74bee23e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf42-d803-73d2-a9bf-f834f7137425": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf43-1bb3-7252-b3b7-5d9c2898553b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6c-33df-7ee3-898d-d0415d8e6b97": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6c-bd21-7f21-a00b-621bd0e982b6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6c-fbbd-74e0-8e93-6f33bc8c944d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6e-222e-7173-81ec-32230a0d2c43": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6e-838a-7980-90e2-4cc31eb3978b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6e-df41-7b82-ade0-ba68a8796d69": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecf6f-11e6-7ee1-8765-7e9234bb9bb3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecfa6-2201-7e03-a28b-a42c307398cf": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecfa6-e81f-7ed0-a799-a69a26014f89": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecfa7-2ce7-7041-aeca-85e9c0ee4c8b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecfa7-b810-7423-a276-7e0ed3d5ee13": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecfa8-d736-75f3-b9bc-71ff36debdf0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ecfa9-c6ce-7632-bb41-c2b859b100bc": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ecfa9-c6ce-7632-bb41-c2b859b100bc",
+      "session_id": "019ece2b-6611-7d50-beb8-0719c56e9633",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T14-32-45-019ecf58-bdef-7791-8469-c912677ad15a.jsonl": {
+      "offset": 314474,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ecf58-bdef-7791-8469-c912677ad15a",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T17-33-27-019ecffe-2cf9-70c0-bea1-1d61fc5305ce.jsonl": {
+      "offset": 118269,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ecffe-2cf9-70c0-bea1-1d61fc5305ce",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T17-34-47-019ecfff-674f-7482-8c2f-049c5c510c9f.jsonl": {
+      "offset": 48955,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ecfff-674f-7482-8c2f-049c5c510c9f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T21-03-19-019ed0be-4bbf-7a32-93dc-7a330b9df84f.jsonl": {
+      "offset": 5654213,
+      "turns": {
+        "019ed0c0-95af-72b0-ae7e-c4d1de790157": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed0d3-738f-7fe2-916f-26f96945a5dd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed0e3-de1b-76e3-8b76-5c9eec34da7b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed0ec-7d95-74a0-92d2-a1ab42202e41": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed0f2-dc1f-7c21-b56b-7d5e05ef800d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed104-1462-7001-97f5-4345a5fd75b5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed105-2e4d-72c0-984d-224b53e9b661": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed106-3245-7c10-a1e2-471bc055cb74": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ed106-3245-7c10-a1e2-471bc055cb74",
+      "session_id": "019ed0be-4bbf-7a32-93dc-7a330b9df84f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\16\\rollout-2026-06-16T21-06-10-019ed0c0-f08a-7091-9df7-cee049d462c7.jsonl": {
+      "offset": 425312,
+      "turns": {
+        "019ed0c1-045a-7502-a6cf-c5644e72eceb": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0c1-6886-78e2-a758-82c8a37e316a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0c1-9940-7641-bcde-f30c4336743f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0c3-2392-7661-b007-35163b5dcfb6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0d6-ab7b-7630-8664-25b9e45c5f0f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0e6-2c33-7901-8951-e8c369767dfa": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0ee-649b-7830-8e05-b0d178701760": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0f3-66e7-7553-9ffa-b4fdf85df6e9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0f3-9860-7d93-aee4-c341e82386a4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0f3-c0b6-7030-a386-a0090bc4d927": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0f4-0a21-7550-a7ec-1ca01c2e7edd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed0f4-5d68-7c02-acd7-aea74cbd7412": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ed0f4-5d68-7c02-acd7-aea74cbd7412",
+      "session_id": "019ed0c0-f08a-7091-9df7-cee049d462c7",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\17\\rollout-2026-06-17T09-40-07-019ed373-31c6-7f10-9a4c-c41a43de7646.jsonl": {
+      "offset": 563891,
+      "turns": {
+        "019ed373-ed29-7183-9495-268e6e338a5a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed37a-d61f-7aa3-a290-d3277e882a50": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed380-d0d2-74b2-ae28-4f012b6e2ffa": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed382-206e-7050-a29e-e2116f44c9d5": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ed382-206e-7050-a29e-e2116f44c9d5",
+      "session_id": "019ed373-31c6-7f10-9a4c-c41a43de7646",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\17\\rollout-2026-06-17T09-57-22-019ed382-fe35-7783-850c-4753da1b144a.jsonl": {
+      "offset": 164614,
+      "turns": {
+        "019ed383-1204-7c33-971c-c7560de70c87": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed383-dd8b-7731-8fa9-2b65e213a3eb": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ed383-dd8b-7731-8fa9-2b65e213a3eb",
+      "session_id": "019ed382-fe35-7783-850c-4753da1b144a",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\17\\rollout-2026-06-17T10-06-36-019ed38b-72b2-7363-922b-291feef017a4.jsonl": {
+      "offset": 307705,
+      "turns": {
+        "019ed38b-a144-7292-a189-2077d94685d4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed38c-b840-7a33-91d7-28793155928b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed390-bfb9-7202-9328-e79055c281b7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed39a-0c86-7242-a7f9-6e1e1ab7eda8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ed39a-0c86-7242-a7f9-6e1e1ab7eda8",
+      "session_id": "019ed38b-72b2-7363-922b-291feef017a4",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\17\\rollout-2026-06-17T10-36-40-019ed3a6-f91b-7bd2-a0ed-53bddfe057d5.jsonl": {
+      "offset": 17932734,
+      "turns": {
+        "019ed3a7-1268-7f81-b7a2-68304b923faa": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed3ad-a4e7-7eb1-bd32-14ea39d70e40": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed3ce-c5dd-7403-9485-7411f1e5570e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed3d2-7f57-7871-be84-d1b49330f3bd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed3db-0b30-7dd0-af9f-5cd7e9c19ebe": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed3ec-0c33-7520-99ad-e6177f935982": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed3ed-4f27-73c3-81e2-cabbfa003ec2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed642-0e32-7300-a221-cedf485f2e1c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed648-c9e9-7032-9f96-1fd0b46e2eba": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed654-8745-7c41-b522-9fae9dddc4c0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed655-9c8f-7952-b9b1-cfd440b916ea": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed65b-2094-7180-ae86-9829393bb01a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed65f-5c50-7c22-82b3-ebf65abf6781": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed664-3e6c-75f1-843b-d9205ec4ddbe": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed667-20f1-7432-9c4a-20317c4c23ff": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed66d-3b2b-7901-b72a-57e11ee32520": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed66f-108a-7573-80f6-c26cc555a49a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed672-a0d6-7d61-b6e9-61a3e38bd96b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ed674-f665-7c90-ba1f-f47f8eadbbaa": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ed679-ae06-7ee2-acdb-1c31f2451151": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ed67c-f09f-7493-8b2c-50af36e3aeec": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ed680-ca4f-79e2-9256-920fdd36ea6e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ed68b-244c-7481-8907-71f74ee197c9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed68f-1396-7c10-8bea-74f2a7a53ee7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ed68f-1396-7c10-8bea-74f2a7a53ee7",
+      "session_id": "019ed3a6-f91b-7bd2-a0ed-53bddfe057d5",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\17\\rollout-2026-06-17T10-44-19-019ed3ad-fa5d-7fc1-ab8d-784ffb455a46.jsonl": {
+      "offset": 287148,
+      "turns": {
+        "019ed3ae-0e20-7710-b9fc-a66ce602be8f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3ae-5794-7a61-96f9-617128c10c9f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3af-1032-76e1-8a81-0706853c2367": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3af-4492-7af1-a0a0-c1d90ca261ab": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3d2-cda0-7180-a70b-61092f2210d4": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3d6-a361-7a82-9bc4-61d0559b03a9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3d6-f50b-7982-bf20-3b2ae2d8b3e0": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3d7-bfb6-7c13-8097-d4a898821801": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed3d7-fbd7-7a72-9fe2-66f6cf14b989": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ed3d7-fbd7-7a72-9fe2-66f6cf14b989",
+      "session_id": "019ed3ad-fa5d-7fc1-ab8d-784ffb455a46",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\17\\rollout-2026-06-17T22-45-39-019ed642-5e2e-7183-a9d7-879444c79d33.jsonl": {
+      "offset": 163341,
+      "turns": {
+        "019ed642-7206-7ea0-aaf8-edffb4d2636e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed642-adf5-7c13-90e3-72e45a7a2c79": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed655-f9c9-79f3-b2f1-a8319dfa6d14": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed656-3283-7662-98de-6dc290da336d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed656-a08a-71b1-9a87-1bc17ba0bb02": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ed656-a08a-71b1-9a87-1bc17ba0bb02",
+      "session_id": "019ed642-5e2e-7183-a9d7-879444c79d33",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\18\\rollout-2026-06-18T08-49-31-019ed86b-39ca-7b51-a58f-ef57daa9d8b7.jsonl": {
+      "offset": 7698866,
+      "turns": {
+        "019ed86c-97fb-7561-bcd1-026e060fe48f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed887-074c-7b62-926a-d3ce5ded815f": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8a3-a11c-70b3-b067-e4bfb52528dd": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8ad-bdc7-7db3-a8f9-e74e1b2efee6": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8d3-e25b-7853-869c-d7bae1aba1c8": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8d9-dd06-7bd2-9b31-dc3fa1aea10a": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8dd-bda4-7e12-9d34-f847a1983a1c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8e5-dd46-7353-b935-623de4ed32b3": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8e6-49e7-7302-b9cc-8817fe36817d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8f2-bbdb-7130-9c2e-f1c2f733e94e": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8f9-4637-79c2-804c-3df479e7f2e2": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ed8fb-999a-77d1-a076-52262d5d1b74": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ed8fb-999a-77d1-a076-52262d5d1b74",
+      "session_id": "019ed86b-39ca-7b51-a58f-ef57daa9d8b7",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\18\\rollout-2026-06-18T08-56-29-019ed871-994f-7403-998b-82d4d9a45f24.jsonl": {
+      "offset": 727285,
+      "turns": {
+        "019ed871-ad42-77e3-9f8f-9db1725190ab": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed88e-92e1-7b40-8131-3ddfe140df13": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8a5-c7f3-7293-9a89-82a53e489238": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8a6-6a1c-77e1-887d-3baeb5ed5c1d": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8a6-e3b5-7ec0-887c-b0a1a0b29014": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8b2-e222-7f62-acfd-6ee32dc4ca40": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8b4-7b9f-7ab0-af87-727bd16082eb": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8d6-2304-73a3-9d1b-516163c5c7c9": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8db-03aa-74b2-86d0-ada3bd815280": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8e1-9bba-7652-aaab-d17959dc34e7": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8ea-0f6f-7e42-aea0-695f4bd17d8c": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ed8fc-2cc6-7251-ba75-16e94b16ff98": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ed8fc-2cc6-7251-ba75-16e94b16ff98",
+      "session_id": "019ed871-994f-7403-998b-82d4d9a45f24",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\18\\rollout-2026-06-18T11-53-52-019ed914-02a3-7623-bd7a-e1c04736a947.jsonl": {
+      "offset": 904417,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019ed914-02a3-7623-bd7a-e1c04736a947",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T09-25-15-019eddb2-4d6e-7fd1-bd12-fef019091a9f.jsonl": {
+      "offset": 5929340,
+      "turns": {
+        "019eddb3-0a48-72a2-a3ca-ef7dd044bb09": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eddba-4ebc-7ca1-9a70-66544e3101db": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eddfa-9687-7112-bba3-b07a167f1b97": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eddfa-9687-7112-bba3-b07a167f1b97",
+      "session_id": "019eddb2-4d6e-7fd1-bd12-fef019091a9f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T09-26-27-019eddb3-6514-7c01-aae6-69d5c42e6792.jsonl": {
+      "offset": 63339,
+      "turns": {
+        "019eddb3-7a47-7e51-b8f1-3630bc13d65b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eddb3-da00-77c0-aff4-cdbda72b1d5b": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eddb4-5755-7df2-b253-7e433bdfca31": {
+          "cwd": "e:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eddb4-5755-7df2-b253-7e433bdfca31",
+      "session_id": "019eddb3-6514-7c01-aae6-69d5c42e6792",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T17-54-17-019edf84-54d5-7ae2-abff-47246cfc17ae.jsonl": {
+      "offset": 284067,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019edf84-54d5-7ae2-abff-47246cfc17ae",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T19-15-40-019edfce-e3e9-7933-aa39-914aaf66636f.jsonl": {
+      "offset": 1248058,
+      "turns": {
+        "019edfcf-6a32-7cc0-8520-1ceed7ff77f8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee02a-59aa-7910-bff3-83791d638205": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee030-a9f1-7962-af5e-5e1c556b2a7e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee037-300c-7673-b17a-09c2ced80391": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee03e-f7d5-7bf2-9a69-3b108dd9da9a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee043-6d2b-7aa3-a10c-6f74e7f067d9": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee046-01cf-7b72-a5b1-84ade2dea7f6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee04d-180b-78e1-8490-10ad1eb83f06": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee050-5235-7500-96e9-80890235af0e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee054-bff8-7381-8d34-297fc094714d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee05f-26f2-7e43-94a7-5be2b9fe327f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee05f-26f2-7e43-94a7-5be2b9fe327f",
+      "session_id": "019edfce-e3e9-7933-aa39-914aaf66636f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T19-16-42-019edfcf-c99e-7e03-85d0-70123b391a6b.jsonl": {
+      "offset": 707094,
+      "turns": {
+        "019edfcf-dd94-7030-a9a0-b2479cc64c1b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019edfd0-3665-75a2-8ea2-f874e71b3a92": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee02b-d3c1-7ef2-ac7b-cebe867662b5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee032-9f11-7e70-b620-08e7f262a9bd": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee038-25b6-70b3-b6df-a0d1f02c6c29": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee041-5bf4-72b3-8cff-06e083c10bee": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee046-f3cc-73d3-a22f-678b685f3098": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee048-7496-7920-991d-2422d826ea94": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee04e-14db-75d3-9202-0228fbabe104": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee051-bb4e-7c43-89da-f14e66eacb0c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee058-17de-7ae2-b958-485552ef241c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee059-3a61-7e62-9af3-ca74a72213b5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee05a-4360-7a10-b258-ca644793e8f9": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee05f-a2a9-7982-b890-e4be96a33808": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee061-1522-72d3-a4db-eea36d2dc572": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee061-e650-7192-9df6-c548707ed8da": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee062-8a8c-7730-a9ef-c6a5b36e73d5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ee062-8a8c-7730-a9ef-c6a5b36e73d5",
+      "session_id": "019edfcf-c99e-7e03-85d0-70123b391a6b",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T22-01-41-019ee066-d62c-79e0-8b94-0109f8df66c7.jsonl": {
+      "offset": 8734634,
+      "turns": {
+        "019ee066-eab0-7aa0-baba-041ec50dd841": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee06c-3fea-7d30-b441-c075a7aefed7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee073-d3d2-7423-af24-8544104619a4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee077-e000-7932-a6d4-4191b0599a09": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee07b-9fec-72a2-a1fd-1d01f502923d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee07e-ddc4-75c2-8d36-33483a12b449": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee080-1c86-77a2-82ec-1893438114a8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee08b-d552-7d61-9624-88f083ad079e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee08e-79a4-7423-89c4-4d91a81b0a5e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee091-dd21-76b1-9084-3c92fce6e76e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee095-012e-7d83-a2f5-961f8a3bc223": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee09b-9c48-7d20-b28e-8493998cebcf": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0a3-9978-7991-aa2d-56a5b673aa91": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0a6-51b1-7292-8926-c065aa7351c3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0a7-3aa4-7af0-a30c-c145b86c7afc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0a8-8f78-73a3-9ad0-3ec2964d5f92": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0b2-e6a9-7201-9791-6a20ed0ab8ca": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0b7-8add-7f90-a8ea-4f96ba7f93a4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0b9-d77b-7300-9786-9ea6d1ebd733": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0c9-2d09-7750-b151-f78600c220c1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        }
+      },
+      "last_turn_id": "019ee0c9-2d09-7750-b151-f78600c220c1",
+      "session_id": "019ee066-d62c-79e0-8b94-0109f8df66c7",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T23-11-28-019ee0a6-baa6-7be1-a619-daa96a980458.jsonl": {
+      "offset": 87881,
+      "turns": {
+        "019ee0a6-ce9e-7c01-b948-ba3267f6d367": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ee0a6-ce9e-7c01-b948-ba3267f6d367",
+      "session_id": "019ee0a6-baa6-7be1-a619-daa96a980458",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\19\\rollout-2026-06-19T23-58-03-019ee0d1-5eb2-7703-99c5-dc0d242589c1.jsonl": {
+      "offset": 3227166,
+      "turns": {
+        "019ee0d1-add9-79f1-8e4c-e81925998d19": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0db-bff6-7343-9442-9ef1385df356": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0dd-8cdd-7db3-bbc3-38f30c731889": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0e2-4148-7d82-9cbe-61af87d773b4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0e7-03d2-7901-b015-8c12ac49b7ae": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0e8-2114-7671-82e7-dcd013f531da": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0e8-655e-7e30-8cde-49e69da4a44b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0ea-e54f-7781-a663-36914e232329": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0ef-65bd-7d31-a55e-8211f3914a56": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0f0-3fa3-72f1-8c30-b20e2aed3ba8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0f0-6322-7d93-be0b-b9f086ac5812": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0f1-4f0f-7143-bec0-dd017efd639e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        }
+      },
+      "last_turn_id": "019ee0f1-4f0f-7143-bec0-dd017efd639e",
+      "session_id": "019ee0d1-5eb2-7703-99c5-dc0d242589c1",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T00-45-02-019ee0fc-64df-7c01-87e3-d961420164fd.jsonl": {
+      "offset": 579893,
+      "turns": {
+        "019ee0fc-a041-7f61-b0bb-c5692922989a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee0fe-6e40-7d62-961d-f887645a8d8a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee101-160f-7550-9f31-67c8eb61e1a8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee102-775d-72d0-8335-b19f45fe0549": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee103-9305-7c61-9354-70811ce86f9b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        },
+        "019ee108-a7c2-7a22-b95d-64d1377b2929": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.4-mini"
+        }
+      },
+      "last_turn_id": "019ee108-a7c2-7a22-b95d-64d1377b2929",
+      "session_id": "019ee0fc-64df-7c01-87e3-d961420164fd",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T07-49-15-019ee280-c555-7dd0-a050-6b5cd127107d.jsonl": {
+      "offset": 1224768,
+      "turns": {
+        "019ee281-cc78-74c1-8893-8bebe92161c6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee290-f3be-73c1-9f46-c152e508cd85": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee291-d8a4-7830-8b69-aab202e1e343": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee291-fd7e-7133-a95a-5524f664fc53": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee29a-6e40-73b2-9128-958a08443b21": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee29c-32fc-7280-a6ab-4b585499c8c5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee2c0-4d84-7490-b485-c6ccea4b272d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee2c9-5629-7682-b61a-2fee8aa1b9e7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee2c9-5629-7682-b61a-2fee8aa1b9e7",
+      "session_id": "019ee280-c555-7dd0-a050-6b5cd127107d",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T08-45-04-019ee2b3-deec-7751-a64a-acc871dd722f.jsonl": {
+      "offset": 213544,
+      "turns": {
+        "019ee2b4-4bfb-7493-bf22-3879715098ad": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee2b4-4bfb-7493-bf22-3879715098ad",
+      "session_id": "019ee2b3-deec-7751-a64a-acc871dd722f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T09-14-11-019ee2ce-8681-7773-b6d8-b68716c94a75.jsonl": {
+      "offset": 102492,
+      "turns": {
+        "019ee2cf-9fcc-79b1-9b84-0deeedbe6c21": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee310-744f-7882-a4e9-582ed0caad00": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee310-744f-7882-a4e9-582ed0caad00",
+      "session_id": "019ee2ce-8681-7773-b6d8-b68716c94a75",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T15-22-36-019ee41f-d1f9-7a71-9f1d-4aa6f0472475.jsonl": {
+      "offset": 832702,
+      "turns": {
+        "019ee41f-e635-7680-8444-2e2e6efb8a8f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee426-56de-72c3-9bbe-e618d1ae5c89": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee438-688a-77b2-b659-c6a5710c110f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee438-688a-77b2-b659-c6a5710c110f",
+      "session_id": "019ee41f-d1f9-7a71-9f1d-4aa6f0472475",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T16-04-13-019ee445-edff-7020-8838-3c7cd0adcbd6.jsonl": {
+      "offset": 755874,
+      "turns": {
+        "019ee446-51d3-7620-ab8f-79540a3b35c7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee450-0a9c-7862-9ce2-aa954e8601c6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee453-bd19-7a72-9140-3d04f888feba": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee456-4358-7163-971f-dbd3da694126": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee469-9aaa-7592-858b-edfc3f7534ba": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee469-9aaa-7592-858b-edfc3f7534ba",
+      "session_id": "019ee445-edff-7020-8838-3c7cd0adcbd6",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T20-33-33-019ee53c-82c1-77f3-862e-96c76759a815.jsonl": {
+      "offset": 2298378,
+      "turns": {
+        "019ee53d-f8bd-7112-9953-ce320f3845ea": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee578-d86b-7333-97c4-2c7cc1c2422d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee58c-ba46-7173-8c35-5fb7618dabaa": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee5a4-9e29-7831-b3ab-aa7b9d8a0e66": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee5a8-81ec-7dd2-8ea5-db11ad6df072": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee5b1-05e3-7132-b597-83a5141295e9": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee5b7-1f98-77d3-9af5-133ba85104f4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ee5b7-1f98-77d3-9af5-133ba85104f4",
+      "session_id": "019ee53c-82c1-77f3-862e-96c76759a815",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\20\\rollout-2026-06-20T22-23-20-019ee5a1-003c-7ea3-9ed8-227441fa1772.jsonl": {
+      "offset": 196640,
+      "turns": {
+        "019ee5a1-17d4-7ab3-b3a2-576fedfd77b3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee5b4-188f-7742-acdb-7dd2f5875b6b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee5b4-89b3-7963-b33d-6cd4bd531901": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ee5b4-89b3-7963-b33d-6cd4bd531901",
+      "session_id": "019ee5a1-003c-7ea3-9ed8-227441fa1772",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\21\\rollout-2026-06-21T10-57-37-019ee853-95c8-7a53-8ce5-498d6e949641.jsonl": {
+      "offset": 9182425,
+      "turns": {
+        "019ee853-aabd-7ac0-a983-df556e2cef8d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee85b-0038-7eb1-b08d-346f3edeaad4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee864-89bf-74f0-9cf1-e34f8482a2a3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee86e-ad65-7ee0-840f-86eb668dd903": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee87f-625d-7f90-9786-098f7f7c5f6f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee8cd-07c6-7e32-aa1d-8ddc37130505": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee8e0-6d41-7911-8d4e-fc17dd0c5f85": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9c4-8364-7ed1-a43e-d26c6f2982bc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9ca-a456-7fc1-aa8f-02cbd390110a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9cc-daca-7441-b8d0-40499bc6a934": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9ce-b741-7b22-82e4-5039a0910bae": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9d2-5574-7002-ae39-0eb8c2ae1e92": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9d7-d8b7-7df0-a9e5-4f44a02e0bd3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ee9ee-bcb1-7ce0-b2e1-9cdb745baaef": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea01-3c7c-77a1-a271-ae6ea67bdc61": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea02-6b01-7fd2-b2b2-3b27b61beaf0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea08-f99e-7d13-91ab-e8c3b96a48e5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea57-a68d-7f00-af83-a2f7d4e6ded2": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea5b-57af-7670-8345-dccef76fe6a7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea60-7acd-79f2-b314-a0c564c6ffbd": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea6c-d6c0-7d43-97a8-182a5c816e3d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea6f-f82c-7c11-ab09-0c6f6bb6ad6f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea72-34aa-77c0-b47e-c2be271da7f1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea8a-9513-7ed2-b5bf-4aeb7519f7c1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea97-7cb3-7740-9f91-6c1a2f22d7db": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eea9e-9601-7632-90a4-8f555062cb1c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eea9e-9601-7632-90a4-8f555062cb1c",
+      "session_id": "019ee853-95c8-7a53-8ce5-498d6e949641",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\21\\rollout-2026-06-21T11-00-28-019ee856-314b-75e1-b2b8-670f997c0dcc.jsonl": {
+      "offset": 3097997,
+      "turns": {
+        "019ee856-456e-78e2-a89c-cb810e7ddc9f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee857-30ea-7701-a689-7dfe7f609ae6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee857-772b-7981-a84c-55fbbdd9c9a8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee858-1b80-7b03-a8d7-7fa33c052ed1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee85b-33d9-7ed0-9edb-f94101fee708": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee85c-15a5-74f3-b81a-bf0912ff4375": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee85d-d173-7902-8f44-ae629dacb992": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee85f-af04-7d00-8c65-5e76e680f1af": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee85f-f28b-7c43-aae2-b74a549aa7b2": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee860-3d06-7fe2-82c5-a392433a87f8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee869-be4c-7623-81dd-451f7a9314ae": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee86b-01f9-76a3-bea4-30dbfb1a116d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee86b-48f2-7661-a85b-8b46469254d6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee86b-8955-7dd0-9ba1-6e98c7b77973": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee86b-b3d2-7fb0-9c80-e2b5f52d665f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee86f-c287-72f0-91fc-531ab5fcb3bd": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee870-03bd-7502-a742-03e8b58c7adb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee871-43c7-7810-9d3c-04d0040fd65c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee872-4a02-7882-828f-6b37c153dfac": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee877-9d8c-7b72-9ee7-23dcb65d3980": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee878-7c69-7a91-b24d-8a97b35a827e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee885-605f-7382-8713-d1b5461a98f4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee887-b9d5-7bd2-89ba-2dced1a6120d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee889-5d11-71b3-9fdb-6999a75d057e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8cf-b770-7ab2-b26e-d4811737dde8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8d0-64db-78b2-b5d9-b719cf564f32": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8d0-ec99-70a0-8525-ff2e500331eb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8d1-114f-79c1-ae47-5725ad660819": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8d1-93b5-70a1-a1b2-9fe76b6aa365": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8d1-d64b-7ff3-b062-27dd6867ce36": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8d6-9aad-7872-b763-33878ff97d53": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8e5-f9a3-7511-afa9-223645204ec0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8e6-411e-7f22-a894-57fb55da6277": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8e6-cb47-7000-b973-3c409669870a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8e7-1b58-7a63-b5d5-4f022f95a9ed": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8ea-5e1d-7af2-a42a-d976b4a9e17f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8eb-00b9-75e0-8dc5-76dc9ff3349b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee8eb-99fc-7183-86a2-069edef5f687": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee9c5-78c7-7943-9c8d-9c03b3a8bcd2": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee9c6-9c87-7e50-872a-148ef8f82519": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee9cc-0467-7161-a220-ac04b4e9d06b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee9e0-b5ef-7941-97d1-f7190e083824": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ee9e1-04f2-7482-93ab-43949a016a03": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea06-0328-7411-bd14-b9935879f0c0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea09-ff67-7df0-895a-56f5e53b40d0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea0b-43b4-74b0-8c9e-4ad0267cc9a0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea0b-be26-7b22-9e96-f20d89b46f47": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea0b-fcda-74e2-a9a7-4d185c9f86b7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea57-dddb-7520-80f2-b35de80c6a0e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea73-c057-7bd3-bbd5-ef34bbc7464e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea78-3cef-7141-8fd8-ec669d4cdf7d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea79-a075-7dc2-baa5-29f1ea32b634": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7a-6306-7ed2-a292-7c34d1435938": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7b-42ae-7680-b80c-1579f2411d39": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7c-314b-7862-a66c-dc9677513cd2": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7c-d388-7520-b5aa-38db131abe21": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7d-9804-7eb3-a066-f0ad5e3a4507": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7e-066e-7be2-8766-5c98563b98bc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7e-70c5-7831-8d8f-9f301ae1e68a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7f-2ac1-7292-8c30-51f8316a571d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea7f-e7a6-74c3-b239-671cefa0b522": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea80-5c7c-7f53-b9f2-1ba68e8ffc6b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea80-f46e-75e3-85f9-42b914d342f6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea81-81e8-7fd2-abe1-99dd36520a2b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea82-3ca6-7e81-a9cf-c3b1f5f8acae": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea82-b896-7cf3-926d-aa96267908d1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea83-d2a4-7b73-b580-442346653c1e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea84-1151-7ac1-9ccf-ec8d9bb0b1a5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea8c-5f98-7f80-9fcd-40f12b587604": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea8c-a028-72e3-ba91-ca291ece2820": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eea8e-bc02-7420-9b0d-6b73513d823b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeaa0-0567-7f60-b71c-d611d76bc118": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeaa0-525e-75e0-ba54-5fe14c751400": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eeaa0-525e-75e0-ba54-5fe14c751400",
+      "session_id": "019ee856-314b-75e1-b2b8-670f997c0dcc",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T08-59-52-019eed0e-256b-7040-a8ec-9cd99fda9000.jsonl": {
+      "offset": 1366905,
+      "turns": {
+        "019eed0e-9b2a-7033-8151-225396602afc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed16-2027-7e50-be02-5ba6cc6cf5a4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed1a-88c3-7c40-a954-6ec242317631": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eed1a-88c3-7c40-a954-6ec242317631",
+      "session_id": "019eed0e-256b-7040-a8ec-9cd99fda9000",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T09-09-12-019eed16-ade1-7813-a788-13d6c0d597da.jsonl": {
+      "offset": 543562,
+      "turns": {
+        "019eed16-c1ef-72a1-bebb-09d649a2e07c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed17-8614-7283-b086-1211cb92aef8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed1b-29ba-7342-8eee-4a4ba9da8abb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed1c-59d2-7432-82bd-2c5725737740": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed1c-fd3c-7453-8d6c-52df0cd200b2": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed1d-f31e-77b0-bdf6-7862aa93a7c7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed1e-6b3b-7f12-aea4-5da84fcc6ef4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed1e-f043-7a13-9d8b-16a4ff038bc3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed22-2ea2-7033-988b-8e317861b89b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed22-a319-7981-8074-394bec427ab1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed23-8634-7562-9f07-64d7a35854be": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed23-cccf-7391-b4e6-26b64230ab44": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed24-4726-7d40-839d-cc94ba13ca30": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed24-a52c-79d0-b0f3-51385c0c3aba": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eed24-a52c-79d0-b0f3-51385c0c3aba",
+      "session_id": "019eed16-ade1-7813-a788-13d6c0d597da",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T09-36-23-019eed2f-9369-70e1-b5f7-dafb3a0b34eb.jsonl": {
+      "offset": 357025,
+      "turns": {
+        "019eed30-25c2-79b0-a2a0-858edb735014": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eed30-25c2-79b0-a2a0-858edb735014",
+      "session_id": "019eed2f-9369-70e1-b5f7-dafb3a0b34eb",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T09-42-05-019eed34-bf5b-7c42-9b53-90062d3e4b5f.jsonl": {
+      "offset": 406104,
+      "turns": {
+        "019eed34-e152-73e3-b4c0-b6872e8e9ee8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed37-66fc-7810-88a2-0d27c3b46477": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed46-8db4-7512-852e-2a0f1220277f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed4a-45b2-7830-adef-a91e5744283a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eed4d-2bfd-7ec1-a8c8-fb7ce07c3fee": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eed4d-2bfd-7ec1-a8c8-fb7ce07c3fee",
+      "session_id": "019eed34-bf5b-7c42-9b53-90062d3e4b5f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T09-42-25-019eed35-0dc9-73d2-ad9f-8cc714555f90.jsonl": {
+      "offset": 198534,
+      "turns": {
+        "019eed35-2e89-7330-afbd-8b7e25b81ebb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed35-66ce-7832-ab4a-04e75acdaf8b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed35-97d0-7033-adb2-54d55fa72182": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed4a-7b84-7e01-8d19-d79c02c177b9": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed4e-741a-7d70-9578-bb3033aee634": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eed4e-bf02-7b01-a8b3-baad57aa07f4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eed4e-bf02-7b01-a8b3-baad57aa07f4",
+      "session_id": "019eed35-0dc9-73d2-ad9f-8cc714555f90",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T11-41-30-019eeda2-1d5f-7201-81a7-37745db30d80.jsonl": {
+      "offset": 6518631,
+      "turns": {
+        "019eeda2-8845-7561-9019-47058b6641c3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eedb3-e83c-71a0-8025-d4984999326c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eedcf-5dd0-7b61-baed-aa2ddf2e3cff": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eedd9-8026-7253-9e63-3a001fe09488": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee0b-8826-77d0-b339-2ff2bdb808b2": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee14-7de5-7d42-8d3b-e7de3e5d0c4d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee22-ba56-7db2-919f-387178bfebdf": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee31-888c-7482-a766-5beaae32a5ea": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee37-b51b-76f2-9f2e-759c72eacf83": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee56-6c6f-70e3-b58c-c0ab2b7ff944": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee66-6f3a-7f51-831e-95566eb938de": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee69-af2a-7781-89e5-44abc6b5c61f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee6e-25de-7a43-9458-99243f46e397": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee9a-140b-7f12-a471-0986dd3a40fe": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eee9e-eea1-72d3-9c9a-5d4065873e53": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeea4-e7dd-7271-8a3d-9cb729b7028b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeea5-a879-7903-bcb8-8c72e4911503": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeeaa-aa40-7c33-82aa-1fe1cadd65f3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeeb8-be0d-7e12-b316-a04b368a6539": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eeeb8-be0d-7e12-b316-a04b368a6539",
+      "session_id": "019eeda2-1d5f-7201-81a7-37745db30d80",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T12-06-13-019eedb8-bf02-7121-8997-fc58e4a98986.jsonl": {
+      "offset": 119988,
+      "turns": {
+        "019eedb8-d35b-7812-88f9-ee8c2ba3240b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eedb9-3902-7780-807b-324dd30317d3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eedb9-3902-7780-807b-324dd30317d3",
+      "session_id": "019eedb8-bf02-7121-8997-fc58e4a98986",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T13-47-03-019eee15-1146-72f0-a5ad-bc2eeed925e0.jsonl": {
+      "offset": 1410202,
+      "turns": {
+        "019eee15-2555-7271-b6c9-faf958f78fcd": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee15-843f-7ee3-a031-493786af7949": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee16-014c-7c40-9a70-f0cd36d96031": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee16-66b1-7431-8548-4e4c551ba20d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee17-4183-72a0-aa9b-b095bbc83d63": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee23-0d45-7931-9c2f-5e4f7d3f2ed5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee23-6a5b-78f3-b7c7-907a177095bc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee23-f3fe-7c20-bc67-621ae009cc71": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee28-0510-7e22-8803-c18ea4b2aa3a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee28-8559-7333-bceb-2f7ce332dac3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee2a-bf41-7e61-9626-a1d0ff5f93ed": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee2b-24ed-7ab0-b01f-4a8d830f8ae7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee2c-25db-7ba1-be0a-085875651ebf": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee2c-af3e-70f3-9fee-d27a9fff5a1e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee2e-48e7-70b0-b671-2967677a1a7b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee2e-b169-77b0-b856-a93088ffd509": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee32-123e-7d10-9f46-aa14824fd435": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee32-53d1-70b0-b85c-d5641d8e8dec": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee32-a655-7550-bb72-5d587478fe1a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee38-47ed-7fa3-8055-89ef489f4e7e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee38-ca8a-77b1-b04b-47917f07d5b6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee39-9269-7341-8336-db3f519c02ce": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee39-e610-7b62-b96c-59114aff05a8": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3a-74f8-7560-99d8-e05ef97accdb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3b-017e-7732-83f2-d98175c6602f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3b-8c8f-7e82-8eca-12292c3ac053": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3d-2a62-7103-9f50-ba9f548c1a79": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3d-b334-7bb3-af81-90eac524b29a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3e-0037-7b31-9b1c-44c59bcc3bdc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3e-a88f-76c3-94cc-f21dfd39ac36": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee3f-460e-7563-a0c9-7a7f2a5040d3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee57-2c48-71f1-acde-5f6ad0aa3bdb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee57-a07f-76a2-8959-eb8699fae639": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee5b-5032-7830-8525-467ac3e1ac18": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee5c-0c9e-7b70-8548-ab3e8e32fec6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee5c-e7c2-7a33-a29f-ba251c37c5da": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee5d-7932-7783-a36f-86c20b4bc709": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee5e-194f-70a2-a7ec-5640d7b9ac71": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee5f-ff1b-71a3-a049-a950f18e9b07": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee60-7db9-7462-97b0-ba6b22f280bb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee63-72b5-73e3-bdbd-f34e872cc76a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee67-d2e2-7391-b27f-fa51a7b0f225": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee6b-8dc4-7503-b4bb-7d4afbde26b5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee6c-419d-7be3-8e8f-f45b6a30fa3f": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee6c-d3b6-7810-9af5-32142df72697": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee6d-296f-7900-81c5-9ffe6f964c2c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee6e-7852-7572-819a-567e7a9636de": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee72-e58d-7b70-b1b0-51fa1e328425": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee76-00b2-7f32-b90a-3f5535d8644e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee76-4eeb-7712-a94a-ce5c83948cf9": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee78-3995-7c53-a390-b36bdf2f3081": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee7d-620c-78e3-884f-9f0ae1a62be4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eee7d-e3f4-7d12-9ef6-c2e0ae358fa4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eee7d-e3f4-7d12-9ef6-c2e0ae358fa4",
+      "session_id": "019eee15-1146-72f0-a5ad-bc2eeed925e0",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T16-54-27-019eeec0-a35d-7061-af88-24ce57bb3b8c.jsonl": {
+      "offset": 6078516,
+      "turns": {
+        "019eeec0-d447-7683-b02d-bd9f698039c5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeecb-7755-7543-82d9-5774e78b42de": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeef4-ed7d-7950-829c-19050a85179d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeef7-e4d6-7110-9a9b-bddecea99b63": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eeefc-cb02-7782-9f66-21a09c12e85a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef00-ce6b-7832-a199-6fb6e01d3caa": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef04-1e51-7100-a15c-0d1c7e5d418e": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef09-4bf8-7f90-aec4-48027bf21302": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef09-f56c-7e43-85f0-2db71f236edb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef12-6836-7ee0-b47c-fcebd9537552": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef15-4b12-7fb0-a11f-40278d3d9a3c": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef17-2a38-7490-8946-9b26f36509bc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eef1f-a53d-7a13-abc0-4d1eda8cb0ed": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eef1f-a53d-7a13-abc0-4d1eda8cb0ed",
+      "session_id": "019eeec0-a35d-7061-af88-24ce57bb3b8c",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T17-07-38-019eeecc-b547-76c0-9bff-a62c434591e0.jsonl": {
+      "offset": 751527,
+      "turns": {
+        "019eeecc-c92d-7572-aa1d-bc2f9fc62242": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeecd-178e-7643-8e27-73c1c96a27dd": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeed2-72c7-7cf2-bf2f-68fcfa330f05": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeed2-c3eb-73c2-91d9-0727d23b687b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeedd-86e4-79e2-bb9b-5de453e73df0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeedd-ad28-7913-9db5-acf3db30ef80": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeede-998b-75b2-8fe9-56d849792245": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeede-c4a4-7df0-b6f1-3cfe89dbe5e3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeedf-2580-7fe2-bfae-8e54d127d8fa": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eeedf-93c1-7bc0-b5b9-9cd5dfabb652": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef0f-4f31-7b62-801a-66d88c606d35": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef0f-a1d7-70e0-9515-ea6625ed8d76": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef0f-e289-7cd0-90c7-a688d48adecf": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef10-3956-7370-a3d2-f2c21f4df4a3": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef17-a314-7d93-be7c-06af08625f9a": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef17-de1b-7400-b768-c3693282a9e4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef18-1b0f-7483-845b-04043147b8e6": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef20-08bf-7ea3-abc6-d3296e663a3b": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef20-5731-7a80-8ac0-65e7d42274f1": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef20-a14b-7cd2-9143-877fa813e8dc": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef22-9695-7e30-803a-31ecb4bbddd7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef22-c2a0-75d2-b91d-5e2e72009884": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eef23-270d-7102-8248-74877cb15249": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eef23-270d-7102-8248-74877cb15249",
+      "session_id": "019eeecc-b547-76c0-9bff-a62c434591e0",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T18-57-22-019eef31-2f6d-75b3-b254-62f7338054f4.jsonl": {
+      "offset": 60236,
+      "turns": {},
+      "last_turn_id": "",
+      "session_id": "019eef31-2f6d-75b3-b254-62f7338054f4",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T21-55-28-019eefd4-3a65-73a2-9486-11035c4b552f.jsonl": {
+      "offset": 272475,
+      "turns": {
+        "019eefd4-daab-7b41-be6c-e5bdd68a82a7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019eefdf-522c-7672-8576-7c08e9b2d954": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019eefdf-522c-7672-8576-7c08e9b2d954",
+      "session_id": "019eefd4-3a65-73a2-9486-11035c4b552f",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\22\\rollout-2026-06-22T22-07-48-019eefdf-8268-7082-9e67-429a611901f0.jsonl": {
+      "offset": 92678,
+      "turns": {
+        "019eefdf-963d-7c41-9422-28b634bfbbdb": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eefdf-ed55-7d52-bc01-b8fbc49eb700": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eefe0-1c7b-7e23-8a72-2347c8980137": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019eefe0-696a-7e11-932f-89f319b7fb92": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019eefe0-696a-7e11-932f-89f319b7fb92",
+      "session_id": "019eefdf-8268-7082-9e67-429a611901f0",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\23\\rollout-2026-06-23T09-04-02-019ef238-50de-7840-81f2-7d6bc0a9250b.jsonl": {
+      "offset": 523827,
+      "turns": {
+        "019ef238-d2d3-7473-98c0-21a6507d7746": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ef241-27d0-7fd3-9c94-3671b4b4b5c7": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ef244-7b7a-75c3-b85c-2764ecbb5ccd": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ef244-7b7a-75c3-b85c-2764ecbb5ccd",
+      "session_id": "019ef238-50de-7840-81f2-7d6bc0a9250b",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\23\\rollout-2026-06-23T09-10-20-019ef23e-137b-70c0-a56a-de6ad11d0d89.jsonl": {
+      "offset": 242896,
+      "turns": {
+        "019ef23e-2763-7432-a8f9-551b940ed17d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef23e-69dd-76b0-a5a0-a5b10115f2a0": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef23e-9c5a-74a1-a291-802607bb8da5": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef242-a3da-7582-9121-5d360c01f6fa": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef243-1030-7972-bd25-04a511b3da3d": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef244-cb53-73c2-b579-ff1b23411e91": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef244-f567-72e3-ab31-a6f8e162e1a4": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        },
+        "019ef245-4920-7f33-9ed7-8f574aa8c082": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "codex-auto-review"
+        }
+      },
+      "last_turn_id": "019ef245-4920-7f33-9ed7-8f574aa8c082",
+      "session_id": "019ef23e-137b-70c0-a56a-de6ad11d0d89",
+      "session_model": ""
+    },
+    "C:\\Users\\PC\\.codex\\sessions\\2026\\06\\23\\rollout-2026-06-23T09-22-04-019ef248-e37e-7860-9286-e6f6aeac8ac0.jsonl": {
+      "offset": 290888,
+      "turns": {
+        "019ef248-e8fd-75d2-bb7c-41d95b6a1a17": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        },
+        "019ef24a-a403-7871-9f2e-c6a8521ddf02": {
+          "cwd": "E:\\python\\build phase\\1\\C2-App-010",
+          "model": "gpt-5.5"
+        }
+      },
+      "last_turn_id": "019ef24a-a403-7871-9f2e-c6a8521ddf02",
+      "session_id": "019ef248-e37e-7860-9286-e6f6aeac8ac0",
+      "session_model": ""
     }
   }
 }
