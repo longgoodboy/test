@@ -379,8 +379,26 @@ class AppStore:
             int(normalized.get("streak", 0) or 0),
         )
 
+    def _stats_snapshot_for_ai_missions(self, user_id: str) -> dict[str, Any]:
+        if self.use_postgres:
+            row = postgres_db.fetch_one("select * from user_stats where user_id = %s::uuid", (user_id,))
+            if row:
+                return self.normalize_stats_row(dict(row))
+            return self.normalize_stats_row({"user_id": user_id, **deepcopy(NEW_USER_STATS)})
+
+        if self.use_supabase:
+            rows = self._table("user_stats").select("*").eq("user_id", user_id).execute().data
+            if rows:
+                return self.normalize_stats_row(rows[0])
+            return self.normalize_stats_row({"user_id": user_id, **deepcopy(NEW_USER_STATS)})
+
+        current = self._stats.get(user_id)
+        if current:
+            return self.normalize_stats_row(current)
+        return self.normalize_stats_row({"user_id": user_id, **deepcopy(NEW_USER_STATS)})
+
     def _ai_mission_definitions(self, user_id: str) -> list[dict[str, Any]]:
-        stats = self.get_stats(user_id)
+        stats = self._stats_snapshot_for_ai_missions(user_id)
         xp7days, _ = self.build_weekly_xp_activity(user_id)
         topic_progress = self.build_topic_progress(user_id)
         weak_topics = [item["topic"] for item in topic_progress if item["score"] < 60][:2]
