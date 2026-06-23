@@ -361,7 +361,7 @@ export function BuddyRoomPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { mode, user } = useAuth();
-  const { activeBuddy, refreshBuddyData } = useActiveBuddy();
+  const { activeBuddy } = useActiveBuddy();
   const {
     activeEquippedModel,
     disableBuddy3D,
@@ -661,22 +661,15 @@ export function BuddyRoomPage() {
     });
   };
 
-  const returnToQuiz = async () => {
-    try {
-      const rewardResult = await applyBuddyReward({ activityType: "break_return" });
-      await refreshBuddyData();
-      setDemoStats({
-        energy: clampStat(rewardResult.buddyStats.energy),
-        focus: clampStat(rewardResult.buddyStats.focus),
-        motivation: clampStat(rewardResult.buddyStats.joy),
-      });
-    } catch {
-      // Let the break flow continue even if the lightweight return reward fails.
-    }
+  const returnToQuiz = () => {
     const nextSession = patchActiveQuizPomodoroSession({ breakEndsAt: undefined, isOnBreak: false });
     setActiveQuizSession(nextSession);
     navigate(routeState?.returnTo ?? nextSession?.returnTo ?? "/quiz", {
       state: { restoreQuizSession: true },
+    });
+
+    void applyBuddyReward({ activityType: "break_return" }).catch(() => {
+      // Let the break flow continue even if the lightweight return reward fails.
     });
   };
 
