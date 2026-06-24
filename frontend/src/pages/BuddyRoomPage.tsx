@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
   BadgeCheck,
   BookOpenCheck,
   Flame,
@@ -377,10 +376,6 @@ export function BuddyRoomPage() {
   const { activeBuddy } = useActiveBuddy();
   const {
     activeEquippedModel,
-    disableBuddy3D,
-    enableBuddy3D,
-    equippedModel,
-    isBuddy3DEnabled,
     selectedBackground,
   } = useCompanionModelStore();
   const { preferences, setBackgroundId, setChasamSkinId } = useBuddyRoomPreferences();
@@ -455,7 +450,6 @@ export function BuddyRoomPage() {
 
   const isUsingBuddy3D = Boolean(activeEquippedModel);
   const selectedModelType: "2d" | "3d" = isUsingBuddy3D ? "3d" : "2d";
-  const hasSavedBuddy3D = Boolean(equippedModel);
   const isChasam2D = activeBuddy.id === owner2PrimaryBuddy2DContract.buddyId && selectedModelType === "2d";
   const roomBackgroundImage = selectedBackground?.imageUrl ?? "";
   const chasamRoomTheme = chasamRoomThemes[preferences.backgroundId] ?? chasamRoomThemes.cozy;
@@ -571,6 +565,27 @@ export function BuddyRoomPage() {
   const renderBuddyVoiceInset = (side: "left" | "right" = "left", className = "") => (
     <div className={`pointer-events-none hidden md:flex ${side === "right" ? "justify-end" : "justify-start"} ${className}`}>
       {renderDraggableBuddyVoiceCard("scene-desktop", "w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
+    </div>
+  );
+
+  const renderSceneExpandButton = () => (
+    <button
+      aria-label={t("buddy.room.expand")}
+      className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--room-control)] text-[var(--room-panel-foreground)] transition hover:bg-[var(--room-control-hover)]"
+      onClick={() => setIsFullScreen(true)}
+      title={t("buddy.room.expand")}
+      type="button"
+    >
+      <Expand size={16} />
+    </button>
+  );
+
+  const renderBuddySceneTopOverlay = (side: "left" | "right" = "left") => (
+    <div className="pointer-events-none relative hidden min-h-[40px] md:block">
+      <div className={`flex ${side === "right" ? "justify-end pr-14" : "justify-start pr-14"}`}>
+        {renderDraggableBuddyVoiceCard("scene-desktop", "w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
+      </div>
+      {renderSceneExpandButton()}
     </div>
   );
 
@@ -1284,30 +1299,6 @@ export function BuddyRoomPage() {
               )}
 
               <div className="flex flex-wrap gap-3">
-                <button
-                  className="inline-flex items-center gap-2 rounded-xl bg-card p-2 text-muted-foreground shadow-sm transition hover:bg-muted hover:text-foreground md:px-3"
-                  onClick={() => setIsFullScreen(true)}
-                  type="button"
-                >
-                  <Expand size={16} />
-                  <span className="hidden text-sm font-black md:inline">{t("buddy.room.expand")}</span>
-                </button>
-                <Link className="secondary-button" to="/buddies">
-                  {t("buddy.room.changeBuddy")}
-                </Link>
-                <Link className="secondary-button" to="/buddy-3d">
-                  {t("buddy.room.openStore")}
-                  <ArrowRight size={16} />
-                </Link>
-                {isUsingBuddy3D ? (
-                  <button className="primary-button" onClick={disableBuddy3D} type="button">
-                    {t("buddy.room.turnOff3d")}
-                  </button>
-                ) : hasSavedBuddy3D ? (
-                  <button className="primary-button" onClick={enableBuddy3D} type="button">
-                    {t("buddy.room.turnOn3d")}
-                  </button>
-                ) : null}
                 {isChasam2D ? (
                   <>
                     <button
@@ -1334,8 +1325,9 @@ export function BuddyRoomPage() {
                       buddy={activeBuddy}
                       equippedModel={activeEquippedModel}
                       externalAction={buddy3DReactionCue as any}
+                      sceneControls={renderSceneExpandButton()}
                       showStatusPanel={false}
-                      topOverlay={renderBuddyVoiceInset(buddyVoiceSide) as any}
+                      topOverlay={renderBuddySceneTopOverlay(buddyVoiceSide) as any}
                       userProgress={{
                         coins: userStats?.coins,
                         level: userStats?.level ?? activeBuddy.level,
@@ -1444,6 +1436,16 @@ export function BuddyRoomPage() {
                       })}
                     </div>
                   ) : null}
+
+                  <button
+                    aria-label={t("buddy.room.expand")}
+                    className="absolute left-5 top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-slate-950/55 text-white shadow-[0_12px_32px_rgba(15,23,42,0.18)] backdrop-blur transition hover:bg-slate-900/70"
+                    onClick={() => setIsFullScreen(true)}
+                    title={t("buddy.room.expand")}
+                    type="button"
+                  >
+                    <Expand size={16} />
+                  </button>
                 </div>
 
                 {isSkinTrayOpen ? (
@@ -1509,6 +1511,15 @@ export function BuddyRoomPage() {
                     />
                   </div>
                 </div>
+                <button
+                  aria-label={t("buddy.room.expand")}
+                  className="absolute left-5 top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-slate-950/55 text-white shadow-lg backdrop-blur transition hover:bg-slate-900/70"
+                  onClick={() => setIsFullScreen(true)}
+                  title={t("buddy.room.expand")}
+                  type="button"
+                >
+                  <Expand size={16} />
+                </button>
               </div>
             </div>
           )}

@@ -1,13 +1,18 @@
+import { BadgeCheck, Bot, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { GuestAuthPromptModal } from "../components/GuestAuthPromptModal";
+import { Card } from "../components/Card";
+import { CompactSectionHeader } from "../components/CompactSectionHeader";
+import { TextClamp } from "../components/TextClamp";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
 import { BuddySelectionGrid } from "../components/buddy/BuddySelectionGrid";
 import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
+import { getLocalizedBackgroundContent, getLocalizedBuddyContent } from "../i18n/contentLocalization";
 
 export function BuddySelectionPage() {
   const { t, i18n } = useTranslation();
@@ -15,10 +20,15 @@ export function BuddySelectionPage() {
   const { mode } = useAuth();
   const { stats: userStats } = useUserStats();
   const { activeBuddy, activeBuddyId, allBuddies, selectBuddy } = useActiveBuddy();
-  const { disableBuddy3D } = useCompanionModelStore();
+  const { disableBuddy3D, equipModel, equippedModelId, isBuddy3DEnabled, roomBackgrounds, selectBackground, selectedBackgroundId, storeCompanionModels } =
+    useCompanionModelStore();
   const navigate = useNavigate();
   const [guestPrompt, setGuestPrompt] = useState("");
   const isGuest = mode === "guest";
+  const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
+  const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
+  const ownedModels = localizedModels.filter((model) => model.unlocked);
+  const ownedBackgrounds = localizedBackgrounds.filter((background) => background.unlocked);
 
   const heroShellClassName = `bg-gradient-to-br ${activeBuddy.gradient} shadow-[0_26px_80px_rgba(15,23,42,0.10)] dark:bg-none`;
   const heroPanelClassName =
@@ -59,9 +69,7 @@ export function BuddySelectionPage() {
 
   return (
     <div className="space-y-6 pt-6 lg:pt-10">
-      {guestPrompt ? (
-        <GuestAuthPromptModal feature={guestPrompt} onClose={() => setGuestPrompt("")} />
-      ) : null}
+      {guestPrompt ? <GuestAuthPromptModal feature={guestPrompt} onClose={() => setGuestPrompt("")} /> : null}
 
       <div className={`hero-surface relative overflow-hidden rounded-[2rem] p-4 md:p-6 ${heroShellClassName}`}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.75),transparent_58%)] dark:hidden" />
@@ -74,16 +82,11 @@ export function BuddySelectionPage() {
               {t("buddySelection.heroChip")}
             </p>
             <h1 className="mt-3 text-3xl font-black text-foreground dark:text-slate-50 md:text-4xl">{t("buddySelection.title")}</h1>
-            <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground dark:text-slate-300 md:text-lg">
-              {t("buddySelection.description")}
-            </p>
+            <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground dark:text-slate-300 md:text-lg">{t("buddySelection.description")}</p>
 
             <div className="mt-5 flex flex-wrap gap-2">
               {activeBuddy.tags.slice(0, 4).map((tag) => (
-                <span
-                  className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.12em] ${chipClassName}`}
-                  key={tag}
-                >
+                <span className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.12em] ${chipClassName}`} key={tag}>
                   {tag}
                 </span>
               ))}
@@ -106,9 +109,7 @@ export function BuddySelectionPage() {
               </div>
               <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
                 <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.coins")}</p>
-                <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">
-                  {displayUserStats.coins.toLocaleString(locale)}
-                </p>
+                <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">{displayUserStats.coins.toLocaleString(locale)}</p>
               </div>
             </div>
 
@@ -149,6 +150,139 @@ export function BuddySelectionPage() {
       </div>
 
       <BuddySelectionGrid buddies={allBuddies as any} onSelect={handleSelectBuddy} selectedBuddyId={activeBuddyId} />
+
+      <section className="space-y-4">
+        <CompactSectionHeader action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />} description={t("buddySelection.collectionDescription")} title={t("buddySelection.ownedModelsTitle")} />
+
+        {ownedModels.length ? (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {ownedModels.map((model) => {
+              const isEquipped = equippedModelId === model.id;
+              const isActive = isEquipped && isBuddy3DEnabled;
+
+              return (
+                <Card className="p-5" key={model.id}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-violet-200">
+                      <Sparkles size={24} />
+                    </div>
+                    <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      {isActive ? t("store.using") : isEquipped ? t("store.selected") : t("store.unlocked")}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
+
+                  <button
+                    className={`${isActive ? "secondary-button" : "primary-button"} mt-6 w-full`}
+                    onClick={() => {
+                      if (isGuest) {
+                        showGuestPrompt(t("buddySelection.guestFeature.open3d"));
+                        return;
+                      }
+                      equipModel(model.id);
+                    }}
+                    type="button"
+                  >
+                    {isActive ? (
+                      <>
+                        <BadgeCheck size={18} />
+                        {t("store.usingInRoom")}
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={18} />
+                        {t("store.chooseModel")}
+                      </>
+                    )}
+                  </button>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <TextClamp className="text-sm font-semibold text-muted-foreground" lines={2} title={t("buddySelection.emptyOwnedModels")}>
+                {t("buddySelection.emptyOwnedModels")}
+              </TextClamp>
+              <button className="secondary-button" onClick={() => navigate("/buddy-3d")} type="button">
+                <Lock size={18} />
+                {t("buddySelection.open3d")}
+              </button>
+            </div>
+          </Card>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <CompactSectionHeader
+          action={<ImageIcon className="text-brand-700 dark:text-violet-200" size={22} />}
+          description={t("buddySelection.backgroundCollectionDescription")}
+          title={t("buddySelection.ownedBackgroundsTitle")}
+        />
+
+        {ownedBackgrounds.length ? (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {ownedBackgrounds.map((background) => {
+              const isSelected = selectedBackgroundId === background.id;
+
+              return (
+                <Card className="p-4" key={background.id}>
+                  <div className="overflow-hidden rounded-[1.25rem] border border-border bg-muted">
+                    <img alt={background.name} className="h-40 w-full object-cover" src={background.imageUrl} />
+                  </div>
+
+                  <div className="mt-4 flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-black text-foreground">{background.name}</h3>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      {isSelected ? t("store.using") : t("store.unlocked")}
+                    </span>
+                  </div>
+
+                  <button
+                    className={`${isSelected ? "secondary-button" : "primary-button"} mt-5 w-full`}
+                    onClick={() => {
+                      if (isGuest) {
+                        showGuestPrompt(t("buddySelection.guestFeature.open3d"));
+                        return;
+                      }
+                      selectBackground(background.id);
+                    }}
+                    type="button"
+                  >
+                    {isSelected ? (
+                      <>
+                        <BadgeCheck size={18} />
+                        {t("store.backgroundUsing")}
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon size={18} />
+                        {t("store.chooseBackground")}
+                      </>
+                    )}
+                  </button>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <TextClamp className="text-sm font-semibold text-muted-foreground" lines={2} title={t("buddySelection.emptyOwnedBackgrounds")}>
+                {t("buddySelection.emptyOwnedBackgrounds")}
+              </TextClamp>
+              <button className="secondary-button" onClick={() => navigate("/buddy-3d")} type="button">
+                <Lock size={18} />
+                {t("buddySelection.open3d")}
+              </button>
+            </div>
+          </Card>
+        )}
+      </section>
     </div>
   );
 }

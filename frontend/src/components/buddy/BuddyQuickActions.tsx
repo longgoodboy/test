@@ -36,7 +36,10 @@ export function BuddyQuickActions(props: Props) {
               className={`flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-center text-[10px] font-black transition sm:text-xs ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-muted"}`}
               disabled={props.actionLocked && !active}
               key={definition.id}
-              onClick={() => props.onActionSelect(definition.id)}
+              onClick={() => {
+                if (props.actionLocked) return;
+                props.onActionSelect(definition.id);
+              }}
               type="button"
             >
               <Icon size={17} />
@@ -44,7 +47,7 @@ export function BuddyQuickActions(props: Props) {
             </button>
           );
         })}
-        <button aria-label={t("buddy.actions.openSettings")} className="grid min-h-[62px] place-items-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted" onClick={() => setSettingsOpen(true)} title={t("buddy.actions.openSettings")} type="button"><Settings2 size={20} /></button>
+        <button aria-label={t("buddy.actions.openSettings")} className="grid min-h-[62px] place-items-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60" disabled={props.actionLocked} onClick={() => setSettingsOpen(true)} title={t("buddy.actions.openSettings")} type="button"><Settings2 size={20} /></button>
       </div>
 
       {settingsOpen ? (
@@ -61,4 +64,3 @@ export function BuddyQuickActions(props: Props) {
     </div>
   );
 }
-

@@ -1,23 +1,37 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { Quaternion, Vector3 } from "three";
+import { Quaternion, Vector3, type Group, type Object3D } from "three";
+import type { RasenganHandPropConfig } from "./types/buddyTypes";
 import { installHandPropDebug, logHandPropTransform, warnMissingHumanoidBone } from "./utils/debugTransform";
 
 const DEFAULT_PROP_URL = "/models/props/rasenshuriken.glb";
-const DEFAULT_OFFSET = [0, 0, 0];
-const DEFAULT_ROTATION = [0, 0, 0];
-const DEFAULT_SCALE = [1, 1, 1];
+const DEFAULT_OFFSET: [number, number, number] = [0, 0, 0];
+const DEFAULT_ROTATION: [number, number, number] = [0, 0, 0];
+const DEFAULT_SCALE: [number, number, number] = [1, 1, 1];
 const midpointWorld = new Vector3();
 const leftHandWorld = new Vector3();
 const rightHandWorld = new Vector3();
 const betweenHands = new Vector3();
 const localTarget = new Vector3();
 const sceneQuaternion = new Quaternion();
-const handWorldQuaternion = new Quaternion();
 const launchDirection = new Vector3();
 
-function applyStaticTransform(target, propConfig) {
+type GltfSceneAsset = {
+  scene: Group;
+};
+
+type HandBone = Object3D | null;
+
+type RasenganPropProps = {
+  currentAction?: string;
+  leftHandBone: HandBone;
+  propConfig?: RasenganHandPropConfig | null;
+  rightHandBone: HandBone;
+  sceneRoot: Object3D | null;
+};
+
+function applyStaticTransform(target: Object3D, propConfig?: RasenganHandPropConfig | null) {
   const [rx, ry, rz] = propConfig?.rotation ?? DEFAULT_ROTATION;
   const [sx, sy, sz] = propConfig?.scale ?? DEFAULT_SCALE;
 
@@ -25,11 +39,14 @@ function applyStaticTransform(target, propConfig) {
   target.scale.set(sx, sy, sz);
 }
 
-function applyMidpointTransform(target, sceneRoot, leftHandBone, rightHandBone, propConfig, elapsed) {
-  if (!sceneRoot || !leftHandBone || !rightHandBone) {
-    return;
-  }
-
+function applyMidpointTransform(
+  target: Object3D,
+  sceneRoot: Object3D,
+  leftHandBone: Object3D,
+  rightHandBone: Object3D,
+  propConfig: RasenganHandPropConfig | null | undefined,
+  elapsed: number,
+) {
   leftHandBone.getWorldPosition(leftHandWorld);
   rightHandBone.getWorldPosition(rightHandWorld);
 
@@ -61,7 +78,7 @@ function applyMidpointTransform(target, sceneRoot, leftHandBone, rightHandBone, 
   target.rotation.z += rz;
 }
 
-function getNormalizedVector(vector, fallback = [0, 0, -1]) {
+function getNormalizedVector(vector?: [number, number, number], fallback: [number, number, number] = [0, 0, -1]) {
   const [x = 0, y = 0, z = -1] = vector ?? fallback;
   launchDirection.set(x, y, z);
 
@@ -73,11 +90,7 @@ function getNormalizedVector(vector, fallback = [0, 0, -1]) {
   return launchDirection.normalize();
 }
 
-function captureLaunchDirection(sceneRoot, handBone, propConfig) {
-  if (!sceneRoot) {
-    return getNormalizedVector(propConfig?.launchDirection);
-  }
-
+function captureLaunchDirection(sceneRoot: Object3D, propConfig?: RasenganHandPropConfig | null) {
   sceneRoot.getWorldQuaternion(sceneQuaternion);
 
   return getNormalizedVector(propConfig?.launchDirection ?? [0, 0, -1])
@@ -85,9 +98,9 @@ function captureLaunchDirection(sceneRoot, handBone, propConfig) {
     .normalize();
 }
 
-export function RasenganProp({ currentAction, leftHandBone, propConfig, rightHandBone, sceneRoot }) {
-  const { scene } = useGLTF(propConfig?.url ?? DEFAULT_PROP_URL);
-  const cleanupDebugRef = useRef(() => {});
+export function RasenganProp({ currentAction, leftHandBone, propConfig, rightHandBone, sceneRoot }: RasenganPropProps) {
+  const { scene } = useGLTF(propConfig?.url ?? DEFAULT_PROP_URL) as GltfSceneAsset;
+  const cleanupDebugRef = useRef<() => void>(() => {});
   const elapsedRef = useRef(0);
   const warnedMissingBoneRef = useRef(false);
   const previousActionRef = useRef(currentAction);
@@ -99,7 +112,7 @@ export function RasenganProp({ currentAction, leftHandBone, propConfig, rightHan
     origin: new Vector3(),
   });
   const propScene = useMemo(() => scene.clone(true), [scene]);
-  const isVisible = Boolean(propConfig?.visibleActions?.includes(currentAction));
+  const isVisible = Boolean(propConfig?.visibleActions?.includes(currentAction ?? ""));
 
   useEffect(() => {
     if (!sceneRoot) {
@@ -147,14 +160,14 @@ export function RasenganProp({ currentAction, leftHandBone, propConfig, rightHan
       elapsedRef.current = 0;
       launchState.charging = false;
       launchState.launched = true;
-      launchState.direction.copy(captureLaunchDirection(sceneRoot, rightHandBone, propConfig));
+      launchState.direction.copy(sceneRoot ? captureLaunchDirection(sceneRoot, propConfig) : getNormalizedVector(propConfig?.launchDirection));
       propScene.visible = true;
     } else if (!launchState.active) {
       propScene.visible = false;
     }
 
     previousActionRef.current = currentAction;
-  }, [currentAction, isVisible, propConfig, propScene]);
+  }, [currentAction, propConfig, propScene, sceneRoot]);
 
   useFrame((_, delta) => {
     if (!sceneRoot || !leftHandBone || !rightHandBone) {
@@ -183,7 +196,7 @@ export function RasenganProp({ currentAction, leftHandBone, propConfig, rightHan
         launchState.charging = false;
         launchState.launched = true;
         launchState.origin.copy(propScene.position);
-        launchState.direction.copy(captureLaunchDirection(sceneRoot, rightHandBone, propConfig));
+        launchState.direction.copy(captureLaunchDirection(sceneRoot, propConfig));
       } else {
         applyMidpointTransform(propScene, sceneRoot, leftHandBone, rightHandBone, propConfig, elapsedRef.current);
         launchState.origin.copy(propScene.position);

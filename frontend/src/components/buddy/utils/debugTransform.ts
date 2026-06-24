@@ -1,14 +1,30 @@
-import { Vector3 } from "three";
+import { Vector3, type Object3D } from "three";
+import type { BuddyModelRenderConfig } from "../types/buddyTypes";
+
+declare global {
+  interface Window {
+    __BUDDY_HAND_PROP_DEBUG__?: Record<
+      string,
+      {
+        object: Object3D;
+        print: () => void;
+        setPosition: (x: number, y: number, z: number) => void;
+        setRotation: (x: number, y: number, z: number) => void;
+        setScale: (x: number, y: number, z?: number) => void;
+      }
+    >;
+  }
+}
 
 const ENABLE_BUDDY_DEBUG = false;
 
-function debugBuddy(...args) {
+function debugBuddy(...args: unknown[]) {
   if (ENABLE_BUDDY_DEBUG) {
     console.debug(...args);
   }
 }
 
-export function logModelFit(fit, modelConfig) {
+export function logModelFit(fit: { height: number; minY: number }, modelConfig?: BuddyModelRenderConfig) {
   debugBuddy("[BuddyVRM] model fit", {
     height: Number(fit.height.toFixed(4)),
     minY: Number(fit.minY.toFixed(4)),
@@ -16,7 +32,7 @@ export function logModelFit(fit, modelConfig) {
   });
 }
 
-export function logActionWorldScale(vrm, action) {
+export function logActionWorldScale(vrm: { scene: Object3D }, action: string) {
   const worldScale = new Vector3();
   vrm.scene.getWorldScale(worldScale);
   debugBuddy("[BuddyVRM] action change", {
@@ -25,11 +41,11 @@ export function logActionWorldScale(vrm, action) {
   });
 }
 
-export function warnMissingHumanoidBone(boneName, context = "BuddyVRM") {
+export function warnMissingHumanoidBone(boneName: string, context = "BuddyVRM") {
   console.warn(`[${context}] Missing humanoid bone: ${boneName}`);
 }
 
-export function logHandPropTransform(label, object) {
+export function logHandPropTransform(label: string, object?: Object3D | null) {
   if (!object) return;
 
   debugBuddy("[BuddyVRM] hand prop transform", {
@@ -40,7 +56,7 @@ export function logHandPropTransform(label, object) {
   });
 }
 
-export function installHandPropDebug(label, object) {
+export function installHandPropDebug(label?: string, object?: Object3D | null) {
   if (typeof window === "undefined" || !object || !label) {
     return () => {};
   }

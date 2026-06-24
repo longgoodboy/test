@@ -1,10 +1,13 @@
+import type { BuddyModelRenderConfig } from "../types/buddyTypes";
+
 export const DEFAULT_VRM_URL = "/vrm-models/vita.vrm";
 export const NARUTO_VRM_URL = "/vrm-models/naruto.vrm";
 export const TARGET_HEIGHT = 2;
 export const FORCED_CAMERA_ZOOM = 255;
 export const MIN_CAMERA_ZOOM = FORCED_CAMERA_ZOOM;
 export const MAX_CAMERA_ZOOM = 420;
-export const MODEL_URLS_BY_ID = {
+
+export const MODEL_URLS_BY_ID: Record<string, string> = {
   "buddy-1-vrm": "/vrm-models/6493143135142452442.vrm",
   "carlotta-vrm": "/vrm-models/Carlotta.vrm",
   "changli-vrm": "/vrm-models/Changli.vrm",
@@ -16,7 +19,8 @@ export const MODEL_URLS_BY_ID = {
   "vrm-8590256991748008892": "/vrm-models/8590256991748008892.vrm",
   "yinlin-vrm": "/vrm-models/Yinlin.vrm",
 };
-export const VRM_URL_ALIASES = {
+
+export const VRM_URL_ALIASES: Record<string, string> = {
   "/models/6493143135142452442.vrm": MODEL_URLS_BY_ID["buddy-1-vrm"],
   "/models/8329890252317737768.vrm": MODEL_URLS_BY_ID["vrm-8329890252317737768"],
   "/models/8590256991748008892.vrm": MODEL_URLS_BY_ID["vrm-8590256991748008892"],
@@ -29,7 +33,7 @@ export const VRM_URL_ALIASES = {
   "/models/vivi.vrm": MODEL_URLS_BY_ID["vivi-vrm"],
 };
 
-export function resolveCanonicalVRMUrl(vrmUrl, modelId) {
+export function resolveCanonicalVRMUrl(vrmUrl?: string, modelId?: string) {
   if (modelId && MODEL_URLS_BY_ID[modelId]) {
     return MODEL_URLS_BY_ID[modelId];
   }
@@ -41,7 +45,7 @@ export function resolveCanonicalVRMUrl(vrmUrl, modelId) {
   return vrmUrl || DEFAULT_VRM_URL;
 }
 
-export const MODEL_CONFIGS = {
+export const MODEL_CONFIGS: Record<string, BuddyModelRenderConfig> = {
   "/vrm-models/Changli.vrm": {
     ambientIntensity: 1.02,
     keyLightIntensity: 1.82,
@@ -111,4 +115,3 @@ export const MODEL_CONFIGS = {
   "/vrm-models/vita.vrm": { ambientIntensity: 1.1, keyLightIntensity: 2, preferProceduralOnly: false, rimLightIntensity: 0.95, rotationY: Math.PI, scaleMultiplier: 1, suspendSpringBonesOnLoadMs: 300, targetHeight: TARGET_HEIGHT, yOffset: 0 },
   "/vrm-models/vivi.vrm": { ambientIntensity: 1.05, keyLightIntensity: 1.95, preferProceduralOnly: false, rimLightIntensity: 0.9, rotationY: Math.PI, scaleMultiplier: 1, suspendSpringBonesOnLoadMs: 300, targetHeight: TARGET_HEIGHT, yOffset: 0 },
 };
-

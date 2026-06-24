@@ -230,6 +230,17 @@
       "strongStreak": "Bạn đang giữ nhịp học khá tốt với streak {{streak}} ngày. {{topic}} hiện là điểm mạnh nên có thể dùng làm đà để mở rộng sang phần khó hơn.",
       "focusWeakness": "AI mentor đang thấy {{topic}} là phần cần ưu tiên nhất lúc này. Ôn lại ngắn gọn rồi làm thêm một quiz sẽ hiệu quả hơn học dàn trải.",
       "stableProgress": "Tiến độ học của bạn đang ổn định. Hãy tiếp tục duy trì nhịp học đều để hệ thống cập nhật thêm gợi ý cá nhân hóa."
+    },
+    "proficiency": {
+      "title": "Trình độ của bạn",
+      "subtitle": "Ước lượng CEFR và Elo",
+      "elo": "Elo: {{value}}",
+      "helper": "Hệ thống tự điều chỉnh độ khó bài tập theo mức Elo của bạn.",
+      "skills": {
+        "vocabulary": "Từ vựng",
+        "grammar": "Ngữ pháp",
+        "reading": "Đọc hiểu"
+      }
     }
   },
   "rewards": {
@@ -359,7 +370,10 @@
     "unlockModel": "Mở khóa {{price}} xu",
     "backgroundUsing": "Background đang dùng",
     "chooseBackground": "Chọn background này",
-    "unlockBackground": "Mở khóa {{price}} xu"
+    "unlockBackground": "Mở khóa {{price}} xu",
+    "viewCollection": "Vào bộ sưu tập",
+    "emptyModels": "Tất cả model Buddy 3D đã nằm trong bộ sưu tập.",
+    "emptyBackgrounds": "Tất cả background đã nằm trong bộ sưu tập."
   },
   "buddySelection": {
     "heroChip": "AI Study Buddy",
@@ -380,7 +394,13 @@
     "filters": {
       "all": "Tất cả"
     },
-    "optionsCount": "{{count}} lựa chọn"
+    "optionsCount": "{{count}} lựa chọn",
+    "collectionDescription": "Chọn model đã sở hữu cho Buddy Room.",
+    "ownedModelsTitle": "Buddy 3D đã mở",
+    "emptyOwnedModels": "Chưa có model Buddy 3D nào trong bộ sưu tập.",
+    "backgroundCollectionDescription": "Chọn background đã mở cho Buddy Room.",
+    "ownedBackgroundsTitle": "Background đã mở",
+    "emptyOwnedBackgrounds": "Chưa có background nào trong bộ sưu tập."
   },
   "onboarding": {
     "welcomeTitle": "Chào mừng đến Buddy Study",

@@ -1,10 +1,25 @@
-import { AnimationClip, Quaternion, QuaternionKeyframeTrack, VectorKeyframeTrack } from "three";
+import { AnimationClip, Quaternion, QuaternionKeyframeTrack, VectorKeyframeTrack, type Object3D } from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { MIXAMO_RIG_MAP } from "../config/buddyAnimations";
 
+type VrmBoneNode = Object3D & { name: string };
+type VrmLike = {
+  humanoid?: {
+    getNormalizedBoneNode: (boneName: string) => VrmBoneNode | null;
+    normalizedRestPose?: {
+      hips?: {
+        position?: [number, number, number];
+      };
+    };
+  };
+  meta?: {
+    metaVersion?: string;
+  };
+};
+
 const MIXAMO_LOADER = new FBXLoader();
 
-export function loadMixamoAnimationClip(url, vrm) {
+export function loadMixamoAnimationClip(url: string, vrm: VrmLike): Promise<AnimationClip> {
   return new Promise((resolve, reject) => {
     MIXAMO_LOADER.load(
       url,
@@ -16,7 +31,7 @@ export function loadMixamoAnimationClip(url, vrm) {
           return;
         }
 
-        const tracks = [];
+        const tracks: (QuaternionKeyframeTrack | VectorKeyframeTrack)[] = [];
         const restRotationInverse = new Quaternion();
         const parentRestWorldRotation = new Quaternion();
         const workingQuaternion = new Quaternion();
@@ -28,7 +43,7 @@ export function loadMixamoAnimationClip(url, vrm) {
         clip.tracks.forEach((track) => {
           const [mixamoRigName, propertyName] = track.name.split(".");
           const vrmBoneName = MIXAMO_RIG_MAP[mixamoRigName];
-          const vrmNodeName = vrm.humanoid?.getNormalizedBoneNode(vrmBoneName)?.name;
+          const vrmNodeName = vrmBoneName ? vrm.humanoid?.getNormalizedBoneNode(vrmBoneName)?.name : undefined;
           const mixamoRigNode = asset.getObjectByName(mixamoRigName);
 
           if (!vrmNodeName || !mixamoRigNode) {
@@ -71,7 +86,7 @@ export function loadMixamoAnimationClip(url, vrm) {
         resolve(new AnimationClip("mixamoRetargeted", clip.duration, tracks));
       },
       undefined,
-      reject,
+      (error) => reject(error instanceof Error ? error : new Error(String(error))),
     );
   });
 }

@@ -6,8 +6,11 @@ import { BuddyStatusPanel } from "./BuddyStatusPanel";
 import { BUDDY_ACTION_BY_ID, SAFE_IDLE_ACTIONS } from "./actions/buddyActionsRegistry";
 import { getTouchFallbackCandidates, resolveTouchReaction } from "./actions/buddyTouchReactions";
 import { useBuddyReaction } from "./actions/useBuddyReaction";
-import { getBuddyQuickActionSlots, saveBuddyQuickActionSlots, syncUnlockedBuddyActions } from "./actions/buddyUnlockService";
+import { getBuddyQuickActionSlots, saveBuddyQuickActionSlots, syncUnlockedBuddyActions, type BuddyUnlockProgress } from "./actions/buddyUnlockService";
+import type { BuddyActionIntent, BuddyInteractionZone, BuddyReactionEvent, ResolvedBuddyAction } from "./actions/buddyActionResolver";
 import { resolveCanonicalVRMUrl } from "./config/buddyModels";
+import type { BuddyExpression } from "./types/buddyTypes";
+import type { BuddyAccent, BuddyMood, BuddyVariant } from "./BuddyModel";
 
 const BuddyScene = lazy(() => import("./BuddyScene").then((module) => ({ default: module.BuddyScene })));
 
@@ -19,9 +22,67 @@ const AUTO_START_ENTRANCE = true;
 const NON_LOCKING_ACTIONS = new Set(["idle", "relax", "thinking", "lookAround", "sleepy", "pose"]);
 const AUTO_ACTION_DELAY_MIN = 15000;
 const AUTO_ACTION_DELAY_MAX = 30000;
-const EMPTY_PROGRESS = {};
+const EMPTY_PROGRESS: BuddyUnlockProgress = {};
 
-function getRandomDelay(min, max) {
+type BuddyRoomBuddy = {
+  accent: BuddyAccent;
+  energy: number;
+  emoji?: string;
+  fallbackImage?: string;
+  focus: number;
+  gradient?: string;
+  id: BuddyVariant | string;
+  level: number;
+  motivation: number;
+  mood?: BuddyMood;
+  name: string;
+  nextLevelXp: number;
+  skills: string[];
+  type: string;
+  xp: number;
+};
+
+type EquippedModel = {
+  actions?: string[];
+  id?: string;
+  name?: string;
+  vrmUrl?: string;
+};
+
+type BuddyTextCue = {
+  actionIntent?: BuddyActionIntent;
+  nonce: number;
+  text?: string;
+};
+
+type ExternalAction = {
+  action?: string;
+  event?: BuddyReactionEvent;
+  mood?: BuddyMood;
+  nonce: number;
+};
+
+type PendingAction = {
+  action: string;
+  expression?: string;
+  mood: BuddyMood;
+  source?: string;
+};
+
+type BuddyRoomProps = {
+  backgroundImage?: string;
+  buddy: BuddyRoomBuddy;
+  buddyTextCue?: BuddyTextCue | null;
+  equippedModel?: EquippedModel | null;
+  externalAction?: ExternalAction | null;
+  sceneControls?: React.ReactNode;
+  showStatusPanel?: boolean;
+  topOverlay?: React.ReactNode;
+  userProgress?: BuddyUnlockProgress;
+  vrmUrl?: string;
+};
+
+function getRandomDelay(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min));
 }
 
@@ -31,41 +92,42 @@ export function BuddyRoom({
   buddyTextCue = null,
   equippedModel,
   externalAction = null,
+  sceneControls = null,
   showStatusPanel = true,
   topOverlay = null,
   userProgress = EMPTY_PROGRESS,
   vrmUrl = "/vrm-models/vita.vrm",
-}) {
+}: BuddyRoomProps) {
   const { t } = useTranslation();
   const isBuddy3DActive = Boolean(equippedModel);
   const activeModelId = equippedModel?.id ?? buddy.id;
   const activeVrmUrl = resolveCanonicalVRMUrl(equippedModel?.vrmUrl ?? vrmUrl, equippedModel?.id);
   const displayName = equippedModel?.name ?? buddy.name;
   const hasEntranceAction = !equippedModel?.actions?.length || equippedModel.actions.includes(ENTRANCE_ACTION);
-  const previousSelectionRef = useRef(null);
+  const previousSelectionRef = useRef<string | null>(null);
   const actionLockRef = useRef(false);
   const didAutoActionRef = useRef(false);
   const entrancePendingRef = useRef(false);
-  const pendingActionRef = useRef(null);
-  const autoActionTimeoutRef = useRef(null);
+  const pendingActionRef = useRef<PendingAction | null>(null);
+  const autoActionTimeoutRef = useRef<number | null>(null);
   const activeActionSourceRef = useRef("user");
   const lastUserInteractionAtRef = useRef(Date.now());
-  const selectionResetRef = useRef(null);
+  const selectionResetRef = useRef<string | null>(null);
   const touchCooldownRef = useRef(0);
-  const touchHistoryRef = useRef([]);
-  const privateTouchHistoryRef = useRef([]);
-  const expressionTimeoutRef = useRef(null);
-  const textActionTimeoutRef = useRef(null);
+  const touchHistoryRef = useRef<number[]>([]);
+  const privateTouchHistoryRef = useRef<number[]>([]);
+  const expressionTimeoutRef = useRef<number | null>(null);
+  const textActionTimeoutRef = useRef<number | null>(null);
   const [actionNonce, setActionNonce] = useState(0);
   const [entranceSequenceId, setEntranceSequenceId] = useState(0);
   const [mood, setMood] = useState(buddy.mood ?? "idle");
   const [currentAction, setCurrentAction] = useState(DEFAULT_ROOM_ACTION);
   const [isModelReady, setIsModelReady] = useState(false);
   const [isActionLocked, setIsActionLocked] = useState(false);
-  const [currentExpression, setCurrentExpression] = useState("neutral");
+  const [currentExpression, setCurrentExpression] = useState<BuddyExpression>("neutral");
   const [quickActionSlots, setQuickActionSlots] = useState(() => getBuddyQuickActionSlots());
-  const [unlockToastActionId, setUnlockToastActionId] = useState(null);
-  const unlockProgress = useMemo(() => ({
+  const [unlockToastActionId, setUnlockToastActionId] = useState<string | null>(null);
+  const unlockProgress = useMemo<BuddyUnlockProgress>(() => ({
     ...userProgress,
     ownedModelIds: [...new Set([...(userProgress.ownedModelIds ?? []), activeModelId])],
   }), [activeModelId, userProgress]);
@@ -138,13 +200,13 @@ export function BuddyRoom({
     }
   }, [activeModelId, availableAnimationClips, quickActionSlots, unlockedActions]);
 
-  const setBuddyExpression = (expression = "neutral", durationMs = 1200) => {
+  const setBuddyExpression = (expression: BuddyExpression | string = "neutral", durationMs = 1200) => {
     if (expressionTimeoutRef.current) window.clearTimeout(expressionTimeoutRef.current);
-    setCurrentExpression(expression);
+    setCurrentExpression(expression as BuddyExpression);
     if (expression !== "neutral") expressionTimeoutRef.current = window.setTimeout(() => setCurrentExpression("neutral"), durationMs);
   };
 
-  const setActionLock = (locked) => {
+  const setActionLock = (locked: boolean) => {
     actionLockRef.current = locked;
     setIsActionLocked(locked);
   };
@@ -155,7 +217,7 @@ export function BuddyRoom({
     return 1;
   };
 
-  const queuePendingAction = (nextAction) => {
+  const queuePendingAction = (nextAction: PendingAction | null) => {
     if (!nextAction?.action) return;
     const queued = pendingActionRef.current;
     if (!queued) {
@@ -277,7 +339,7 @@ export function BuddyRoom({
     }, 3200);
   }, [buddyTextCue, isBuddy3DActive, isModelReady, triggerBuddyReaction]);
 
-  const runAction = (nextAction, nextMood, options = {}) => {
+  const runAction = (nextAction: string, nextMood: BuddyMood, options: { shouldLock?: boolean; source?: string } = {}) => {
     const { shouldLock = !NON_LOCKING_ACTIONS.has(nextAction), source = "user" } = options;
 
     if (!isBuddy3DActive) {
@@ -300,8 +362,11 @@ export function BuddyRoom({
   };
 
 
-  const handleAction = (actionId) => {
+  const handleAction = (actionId: string) => {
     if (!isBuddy3DActive) {
+      return;
+    }
+    if (actionLockRef.current || !isModelReady) {
       return;
     }
     const resolved = triggerBuddyReaction("MANUAL", { requestedActionId: actionId });
@@ -310,17 +375,12 @@ export function BuddyRoom({
 
     markUserInteraction();
 
-    if (actionLockRef.current || !isModelReady) {
-      queuePendingAction({ action: resolved.animationClip, expression: resolved.expression, mood: nextMood, source: "user" });
-      return;
-    }
-
     pendingActionRef.current = null;
     setBuddyExpression(resolved.expression);
     runAction(resolved.animationClip, nextMood);
   };
 
-  const handleBuddyInteraction = (zone) => {
+  const handleBuddyInteraction = (zone: BuddyInteractionZone) => {
     const now = Date.now();
     const recentTouches = touchHistoryRef.current.filter((timestamp) => now - timestamp <= 30000);
     const recentPrivateTouches = privateTouchHistoryRef.current.filter((timestamp) => now - timestamp <= 30000);
@@ -344,7 +404,7 @@ export function BuddyRoom({
     markUserInteraction();
 
     const candidateIds = [...touchReaction.actionCandidates, ...getTouchFallbackCandidates(touchReaction.fallbackGroup)];
-    const resolved = candidateIds.reduce((selected, actionId) => {
+    const resolved = candidateIds.reduce<ResolvedBuddyAction | null>((selected, actionId) => {
       if (selected && selected.actionId !== "idle") return selected;
       return triggerBuddyReaction("TOUCH", {
         ignoreUnlock: true,
@@ -482,6 +542,7 @@ export function BuddyRoom({
                 onActionFinished={handleActionFinished}
                 onBuddyInteraction={handleBuddyInteraction}
                 onReady={() => setIsModelReady(true)}
+                sceneControls={sceneControls}
                 vrmUrl={activeVrmUrl}
                 topOverlay={topOverlay}
               />
@@ -500,7 +561,7 @@ export function BuddyRoom({
                 mood={buddy.mood}
                 selected
                 stageVariant="room"
-                variant={buddy.id}
+                variant={buddy.id as BuddyVariant}
               />
             </div>
           )}
