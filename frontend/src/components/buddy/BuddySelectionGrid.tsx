@@ -23,7 +23,7 @@ export function BuddySelectionGrid({ buddies, onSelect, selectedBuddyId }: Buddy
 
   const visibleBuddies = useMemo(() => {
     if (activeFilter === "all") return buddies;
-    return buddies.filter((buddy) => buddy.tags.includes(activeFilter));
+    return buddies.filter((buddy) => Array.isArray(buddy.tags) && buddy.tags.includes(activeFilter));
   }, [activeFilter, buddies]);
 
   return (

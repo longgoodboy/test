@@ -25,25 +25,26 @@ function readCachedJson<T>(storageKey: string): T | null {
 }
 
 function mergeBuddyVisuals<T extends ApiBuddy>(buddy: T): T {
-  const visualFallback = buddies.find((candidate) => candidate.id === buddy.id) ?? (buddy.id === currentBuddy.id ? currentBuddy : null);
-
-  if (!visualFallback) {
-    return buddy;
-  }
+  const visualFallback = buddies.find((candidate) => candidate.id === buddy.id) ?? currentBuddy;
 
   return {
     ...visualFallback,
     ...buddy,
+    description: buddy.description ?? visualFallback.description,
     accent: buddy.accent ?? visualFallback.accent,
     emoji: buddy.emoji ?? visualFallback.emoji,
     fallbackImage: buddy.fallbackImage ?? visualFallback.fallbackImage,
     gradient: buddy.gradient ?? visualFallback.gradient,
+    level: buddy.level ?? visualFallback.level,
     mood: buddy.mood ?? visualFallback.mood,
+    name: buddy.name ?? visualFallback.name,
+    nextLevelXp: buddy.nextLevelXp ?? visualFallback.nextLevelXp,
     personality: buddy.personality ?? visualFallback.personality,
     role: buddy.role ?? visualFallback.role,
     skills: Array.isArray(buddy.skills) && buddy.skills.length ? buddy.skills : visualFallback.skills,
     tags: Array.isArray(buddy.tags) && buddy.tags.length ? buddy.tags : visualFallback.tags,
     type: buddy.type ?? visualFallback.type,
+    xp: buddy.xp ?? visualFallback.xp,
   };
 }
 
