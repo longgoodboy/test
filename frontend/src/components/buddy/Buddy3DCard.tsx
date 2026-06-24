@@ -5,7 +5,7 @@ import { Buddy3DStage } from "./Buddy3DStage";
 import type { BuddyAccent, BuddyMood, BuddyVariant } from "./BuddyModel";
 
 export type Buddy3DCardData = {
-  accent: BuddyAccent;
+  accent: BuddyAccent | string;
   description: string;
   emoji?: string;
   fallbackImage?: string;
@@ -18,7 +18,7 @@ export type Buddy3DCardData = {
   personality?: string;
   role?: string;
   skills?: string[];
-  tags: string[];
+  tags?: string[];
   type: string;
   xp?: number;
 };
@@ -98,12 +98,20 @@ const moodLabel: Record<BuddyMood, string> = {
   thinking: "Suy nghĩ",
 };
 
-function shortLine(text: string) {
-  return text.split(".")[0];
+function resolveAccent(accent: Buddy3DCardData["accent"]): BuddyAccent {
+  return accent && accent in accentButton ? (accent as BuddyAccent) : "rose";
+}
+
+function shortLine(text?: string) {
+  return (text ?? "").split(".")[0];
 }
 
 export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const accent = resolveAccent(buddy.accent);
+  const tags = Array.isArray(buddy.tags) ? buddy.tags : [];
+  const gradient = buddy.gradient || "from-pink-50 via-rose-50 to-orange-50";
+  const mood = buddy.mood ?? "idle";
   const level = buddy.level ?? 0;
   const xp = buddy.xp ?? 0;
   const nextLevelXp = buddy.nextLevelXp ?? 120;
@@ -112,14 +120,14 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
     () => [
       { icon: Star, label: `Lv ${level}` },
       { icon: Target, label: `${progressPercent}% sync` },
-      { icon: Sparkles, label: moodLabel[buddy.mood] },
+      { icon: Sparkles, label: moodLabel[mood] ?? moodLabel.idle },
     ],
-    [buddy.mood, level, progressPercent],
+    [level, mood, progressPercent],
   );
 
   return (
     <motion.article
-      className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-[2rem] border bg-gradient-to-br ${buddy.gradient} p-3 shadow-soft transition dark:!border-white/10 dark:!bg-none dark:!bg-slate-950 ${
+      className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-[2rem] border bg-gradient-to-br ${gradient} p-3 shadow-soft transition dark:!border-white/10 dark:!bg-none dark:!bg-slate-950 ${
         selected
           ? "border-primary/24 ring-1 ring-primary/14 shadow-[0_18px_45px_rgba(99,102,241,0.12)] dark:border-white/14 dark:ring-white/6"
           : "border-border/65 hover:border-border/85 hover:shadow-xl dark:border-white/10 dark:hover:border-white/14"
@@ -138,15 +146,15 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
         </div>
       ) : null}
 
-      <div className={`relative z-10 overflow-hidden rounded-[1.7rem] border pt-1 ${accentFrame[buddy.accent]}`}>
+      <div className={`relative z-10 overflow-hidden rounded-[1.7rem] border pt-1 ${accentFrame[accent]}`}>
         <Buddy3DStage
-          accent={buddy.accent}
+          accent={accent}
           className="relative z-10"
           fallbackEmoji={buddy.emoji}
           fallbackImage={buddy.fallbackImage}
-          gradient={buddy.gradient}
+          gradient={gradient}
           isHovered={isHovered}
-          mood={selected ? "happy" : isHovered ? buddy.mood : "idle"}
+          mood={selected ? "happy" : isHovered ? mood : "idle"}
           selected={selected}
           stageVariant="card"
           variant={buddy.id}
@@ -154,15 +162,15 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
       </div>
 
       <div
-        className={`relative z-10 mt-3 flex flex-1 flex-col rounded-[1.4rem] border p-4 text-card-foreground shadow-sm backdrop-blur ${accentPanel[buddy.accent]}`}
+        className={`relative z-10 mt-3 flex flex-1 flex-col rounded-[1.4rem] border p-4 text-card-foreground shadow-sm backdrop-blur ${accentPanel[accent]}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap gap-1.5">
-              {buddy.tags.slice(0, 3).map((tag) => (
+              {tags.slice(0, 3).map((tag, index) => (
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ring-1 ${accentPill[buddy.accent]}`}
-                  key={tag}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ring-1 ${accentPill[accent]}`}
+                  key={`${buddy.id}-${tag}-${index}`}
                 >
                   {tag}
                 </span>
@@ -173,7 +181,7 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
               {buddy.type}
             </p>
           </div>
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-sm ${accentIconShell[buddy.accent]}`}>
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-sm ${accentIconShell[accent]}`}>
             <Sparkles size={17} />
           </div>
         </div>
@@ -184,7 +192,7 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           {compareStats.map(({ icon: Icon, label }) => (
-            <div className={`rounded-2xl px-3 py-2 text-center ${accentStatCard[buddy.accent]}`} key={label}>
+            <div className={`rounded-2xl px-3 py-2 text-center ${accentStatCard[accent]}`} key={label}>
               <Icon className="mx-auto text-slate-500 dark:text-slate-300" size={14} />
               <p className="mt-1 text-[11px] font-black uppercase tracking-[0.08em] text-slate-500 dark:text-slate-300">
                 {label}
@@ -193,7 +201,7 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
           ))}
         </div>
 
-        <div className={`mt-4 rounded-2xl p-3 ${accentStatCard[buddy.accent]}`}>
+        <div className={`mt-4 rounded-2xl p-3 ${accentStatCard[accent]}`}>
           <div className="flex items-center justify-between text-xs font-black text-slate-500 dark:text-slate-300">
             <span>Độ tương thích</span>
             <span>
@@ -202,14 +210,14 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/8">
             <div
-              className={`h-full rounded-full bg-gradient-to-r ${accentButton[buddy.accent].split(" hover:")[0]}`}
+              className={`h-full rounded-full bg-gradient-to-r ${accentButton[accent].split(" hover:")[0]}`}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
         <button
-          className={`mt-auto rounded-2xl bg-gradient-to-r px-5 py-3 text-sm font-black text-white shadow-soft transition ${accentButton[buddy.accent]}`}
+          className={`mt-auto rounded-2xl bg-gradient-to-r px-5 py-3 text-sm font-black text-white shadow-soft transition ${accentButton[accent]}`}
           onClick={() => onSelect(buddy.id)}
           type="button"
         >

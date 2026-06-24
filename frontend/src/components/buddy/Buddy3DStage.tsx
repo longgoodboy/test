@@ -4,13 +4,13 @@ import type { BuddyAccent, BuddyMood, BuddyVariant } from "./BuddyModel";
 type BuddyStageVariant = "card" | "room";
 
 type Buddy3DStageProps = {
-  accent?: BuddyAccent;
+  accent?: BuddyAccent | string;
   className?: string;
   fallbackEmoji?: string;
   fallbackImage?: string;
   gradient?: string;
   isHovered?: boolean;
-  mood?: BuddyMood;
+  mood?: BuddyMood | string;
   selected?: boolean;
   stageVariant?: BuddyStageVariant;
   size?: BuddyStageVariant;
@@ -34,6 +34,14 @@ const moodLabel: Record<BuddyMood, string> = {
   levelUp: "Level up",
   thinking: "Thinking",
 };
+
+function resolveAccent(accent: Buddy3DStageProps["accent"]): BuddyAccent {
+  return accent && accent in accentTheme ? (accent as BuddyAccent) : "cyan";
+}
+
+function resolveMood(mood: Buddy3DStageProps["mood"]): BuddyMood {
+  return mood && mood in moodLabel ? (mood as BuddyMood) : "idle";
+}
 
 function renderSparkles(color: string, amount: number) {
   return Array.from({ length: amount }).map((_, index) => {
@@ -71,13 +79,15 @@ export function Buddy3DStage({
   size = "card",
   variant = "lumi",
 }: Buddy3DStageProps) {
+  const safeAccent = resolveAccent(accent);
+  const safeMood = resolveMood(mood);
   const resolvedStageVariant = stageVariant ?? size;
   const isRoom = resolvedStageVariant === "room";
   const stageGradient = isRoom
     ? "from-rose-50 via-white to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800"
     : `${gradient} dark:from-slate-950 dark:via-slate-900 dark:to-slate-800`;
-  const theme = accentTheme[accent];
-  const sparkleCount = mood === "levelUp" ? 18 : mood === "happy" ? 12 : mood === "thinking" ? 7 : mood === "focus" ? 8 : 5;
+  const theme = accentTheme[safeAccent];
+  const sparkleCount = safeMood === "levelUp" ? 18 : safeMood === "happy" ? 12 : safeMood === "thinking" ? 7 : safeMood === "focus" ? 8 : 5;
   const imageSize = isRoom ? "h-[360px] w-[280px] md:h-[410px] md:w-[310px]" : "h-[160px] w-[160px]";
   const wrapperHeight = isRoom ? "h-[540px]" : "h-[194px]";
   const portraitShell = isRoom ? "rounded-[2.4rem] p-5" : "rounded-[2rem] p-3";
@@ -101,18 +111,18 @@ export function Buddy3DStage({
       ) : null}
 
       <div className="absolute left-4 top-3 z-10 rounded-full border border-border/70 bg-card/90 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-muted-foreground shadow-sm">
-        {moodLabel[mood]}
+        {moodLabel[safeMood]}
       </div>
 
       <div className="relative z-10 flex h-full items-end justify-center px-4 pb-5 pt-14 md:px-6">
         <motion.div
           animate={{
-            rotate: mood === "thinking" ? -4 : mood === "levelUp" ? [0, -2, 2, 0] : 0,
-            scale: mood === "levelUp" ? [1, 1.03, 1] : mood === "happy" ? [1, 1.015, 1] : 1,
-            y: mood === "happy" ? [uplift, uplift - 6, uplift] : mood === "levelUp" ? [uplift, uplift - 12, uplift] : uplift,
+            rotate: safeMood === "thinking" ? -4 : safeMood === "levelUp" ? [0, -2, 2, 0] : 0,
+            scale: safeMood === "levelUp" ? [1, 1.03, 1] : safeMood === "happy" ? [1, 1.015, 1] : 1,
+            y: safeMood === "happy" ? [uplift, uplift - 6, uplift] : safeMood === "levelUp" ? [uplift, uplift - 12, uplift] : uplift,
           }}
           className={`relative bg-gradient-to-b ${theme.frame} ${portraitShell}`}
-          transition={{ duration: mood === "levelUp" ? 1.4 : 3.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.8 }}
+          transition={{ duration: safeMood === "levelUp" ? 1.4 : 3.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.8 }}
         >
           {showStageEffects ? <div className={`absolute inset-3 rounded-[inherit] ${theme.panel} blur-2xl`} /> : null}
           <div className="relative overflow-hidden rounded-[inherit] border border-border/80 bg-card/85 shadow-inner dark:bg-slate-950/78">

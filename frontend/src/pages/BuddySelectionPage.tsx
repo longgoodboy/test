@@ -85,8 +85,8 @@ export function BuddySelectionPage() {
             <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground dark:text-slate-300 md:text-lg">{t("buddySelection.description")}</p>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              {activeBuddy.tags.slice(0, 4).map((tag) => (
-                <span className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.12em] ${chipClassName}`} key={tag}>
+              {(Array.isArray(activeBuddy.tags) ? activeBuddy.tags : []).slice(0, 4).map((tag, index) => (
+                <span className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.12em] ${chipClassName}`} key={`${activeBuddy.id}-${tag}-${index}`}>
                   {tag}
                 </span>
               ))}
