@@ -141,7 +141,8 @@ export function RewardsPage() {
             const visual = achievementPalette[index % achievementPalette.length] ?? achievementPalette[0];
             const Icon = (reward.icon ? iconByName[reward.icon] : null) ?? visual.Icon;
             const isEquipped = isRewardEquipped(reward.id);
-            const canEquip = reward.id === "chasam-maneki" && reward.unlocked;
+            const isSkinReward = reward.id.startsWith("chasam-");
+            const canEquip = isSkinReward && reward.unlocked;
             const title = localizeTitle(reward);
             const description = localizeDescription(reward);
             const typeLabel = t(`rewards.types.${reward.type}`, { defaultValue: t("rewards.badgeTypeFallback") });
@@ -192,7 +193,10 @@ export function RewardsPage() {
                       void handleClaim(reward);
                       return;
                     }
-                    if (canEquip) setChasamSkinId(isEquipped ? "default" : "maneki");
+                    if (canEquip) {
+                      const skinId = reward.id.replace("chasam-", "") as import("../components/buddy/useBuddyRoomPreferences").ChasamSkinId;
+                      setChasamSkinId(isEquipped ? "default" : skinId);
+                    }
                   }}
                   type="button"
                 >

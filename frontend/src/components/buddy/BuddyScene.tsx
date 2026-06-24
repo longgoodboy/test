@@ -73,6 +73,7 @@ type BuddySceneProps = {
   onStateChange?: ((sceneState: BuddySceneState) => void) | null;
   sceneControls?: React.ReactNode;
   topOverlay?: React.ReactNode;
+  cameraOffsetLeft?: boolean;
   vrmUrl: string;
 };
 
@@ -147,6 +148,7 @@ export function BuddyScene({
   sceneControls = null,
   topOverlay = null,
   vrmUrl,
+  cameraOffsetLeft = false,
 }: BuddySceneProps) {
   const { t } = useTranslation();
   const [sceneState, setSceneState] = useState<BuddySceneState>({
@@ -319,7 +321,8 @@ export function BuddyScene({
         </div>
       ) : null}
 
-      <Canvas
+      <div className={`absolute inset-y-0 left-0 transition-all duration-300 ease-out ${cameraOffsetLeft ? "w-full md:w-[68%]" : "w-full"}`}>
+        <Canvas
         frameloop={shouldContinuouslyRender ? "always" : "demand"}
         dpr={[1, 1.5]}
         gl={{ antialias: false, powerPreference: "high-performance" }}
@@ -409,7 +412,8 @@ export function BuddyScene({
           zoomToCursor
           zoomSpeed={0.9}
         />
-      </Canvas>
+        </Canvas>
+      </div>
     </div>
   );
 }

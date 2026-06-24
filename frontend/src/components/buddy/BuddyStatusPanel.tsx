@@ -27,7 +27,9 @@ const accentPanel: Record<BuddyAccent, string> = {
   emerald: "from-emerald-100 to-teal-100 text-emerald-700 dark:from-emerald-400/18 dark:to-teal-400/14 dark:text-emerald-200",
   indigo: "from-indigo-100 to-blue-100 text-indigo-700 dark:from-indigo-400/18 dark:to-blue-400/14 dark:text-indigo-200",
   rose: "from-rose-100 to-pink-100 text-rose-700 dark:from-rose-400/18 dark:to-pink-400/14 dark:text-rose-200",
+  stone: "from-stone-200 to-stone-100 text-stone-700 dark:from-stone-400/18 dark:to-stone-400/14 dark:text-stone-200",
   violet: "from-violet-100 to-fuchsia-100 text-violet-700 dark:from-violet-400/18 dark:to-fuchsia-400/14 dark:text-violet-200",
+  yellow: "from-yellow-100 to-amber-100 text-yellow-700 dark:from-yellow-400/18 dark:to-amber-400/14 dark:text-yellow-200",
 };
 
 export function BuddyStatusPanel({ buddy, displayName, mood }: BuddyStatusPanelProps) {

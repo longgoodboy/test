@@ -24,10 +24,13 @@ const accentTheme: Record<BuddyAccent, { frame: string; glow: string; panel: str
   indigo: { frame: "from-indigo-200 via-indigo-100 to-blue-100 dark:from-indigo-400/35 dark:via-slate-800 dark:to-blue-400/25", glow: "rgba(37,99,235,0.2)", panel: "bg-indigo-100/70 dark:bg-indigo-300/10", sparkle: "#2563eb" },
   rose: { frame: "from-rose-200 via-rose-100 to-pink-100 dark:from-rose-400/35 dark:via-slate-800 dark:to-pink-400/25", glow: "rgba(219,39,119,0.2)", panel: "bg-rose-100/70 dark:bg-rose-300/10", sparkle: "#db2777" },
   violet: { frame: "from-violet-200 via-violet-100 to-fuchsia-100 dark:from-violet-400/35 dark:via-slate-800 dark:to-fuchsia-400/25", glow: "rgba(168,85,247,0.2)", panel: "bg-violet-100/70 dark:bg-violet-300/10", sparkle: "#a855f7" },
+  yellow: { frame: "from-yellow-200 via-yellow-100 to-orange-50 dark:from-yellow-400/35 dark:via-slate-800 dark:to-orange-300/25", glow: "rgba(234,179,8,0.22)", panel: "bg-yellow-100/70 dark:bg-yellow-300/10", sparkle: "#eab308" },
+  stone: { frame: "from-stone-300 via-stone-200 to-stone-100 dark:from-stone-500/35 dark:via-slate-800 dark:to-stone-400/25", glow: "rgba(120,113,108,0.22)", panel: "bg-stone-200/70 dark:bg-stone-300/10", sparkle: "#78716c" },
 };
 
 const moodLabel: Record<BuddyMood, string> = {
   calm: "Calm mode",
+  excited: "Excited",
   focus: "Focus mode",
   happy: "Happy vibe",
   idle: "Ready",
@@ -77,7 +80,7 @@ export function Buddy3DStage({
   selected = false,
   stageVariant,
   size = "card",
-  variant = "lumi",
+  variant = "chasam",
 }: Buddy3DStageProps) {
   const safeAccent = resolveAccent(accent);
   const safeMood = resolveMood(mood);

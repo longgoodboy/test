@@ -14,34 +14,7 @@ type BuddyNewsfeedPanelProps = {
 const NEWSFEED_COLLAPSED_KEY = "study-buddy-newsfeed-collapsed";
 const NEWSFEED_HIDDEN_KEY = "study-buddy-newsfeed-hidden";
 
-const actionLabel = {
-  open_summary: "Đọc tóm tắt",
-  save_vocab: "Lưu từ vựng",
-  start_quiz: "Làm quiz nhanh",
-} as const;
-
-const visualMap = {
-  focus: {
-    badge: "Focus pick",
-    gradient: "from-orange-400/65 via-amber-200/80 to-rose-300/65",
-    icon: "FOCUS",
-  },
-  grammar: {
-    badge: "Grammar boost",
-    gradient: "from-amber-300/70 via-orange-200/80 to-rose-200/70",
-    icon: "GRAMMAR",
-  },
-  reading: {
-    badge: "Reading spark",
-    gradient: "from-sky-300/70 via-indigo-200/80 to-cyan-200/70",
-    icon: "READ",
-  },
-  vocabulary: {
-    badge: "Vocab drop",
-    gradient: "from-emerald-300/70 via-teal-200/80 to-cyan-200/70",
-    icon: "VOCAB",
-  },
-} as const;
+import { useTranslation } from "react-i18next";
 
 function readStoredBoolean(key: string, fallback = false) {
   if (typeof window === "undefined") return fallback;
@@ -51,19 +24,6 @@ function readStoredBoolean(key: string, fallback = false) {
 function pickNextIndex(total: number, current: number, direction: 1 | -1) {
   if (total <= 1) return 0;
   return (current + direction + total) % total;
-}
-
-function resolveVisual(topicTag?: string) {
-  const key = (topicTag ?? "").toLowerCase();
-  if (key.includes("focus")) return visualMap.focus;
-  if (key.includes("grammar")) return visualMap.grammar;
-  if (key.includes("reading")) return visualMap.reading;
-  if (key.includes("vocab")) return visualMap.vocabulary;
-  return {
-    badge: "Fresh pick",
-    gradient: "from-fuchsia-300/65 via-rose-200/80 to-orange-200/70",
-    icon: "FRESH",
-  };
 }
 
 const slideVariants = {
@@ -82,6 +42,7 @@ const slideVariants = {
 } as const;
 
 export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQuestAction }: BuddyNewsfeedPanelProps) {
+  const { t } = useTranslation();
   const visibleItems = useMemo(() => feedItems.slice(0, Math.max(1, maxItems || 1)), [feedItems, maxItems]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -90,8 +51,43 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
   const wheelLockRef = useRef(false);
 
   const activeItem = visibleItems[activeIndex] ?? null;
+
+  const resolveVisual = (topicTag?: string) => {
+    const key = (topicTag ?? "").toLowerCase();
+    if (key.includes("focus")) return { badge: t("newsfeed.visual_focus"), gradient: "from-orange-400/65 via-amber-200/80 to-rose-300/65", icon: "FOCUS" };
+    if (key.includes("grammar")) return { badge: t("newsfeed.visual_grammar"), gradient: "from-amber-300/70 via-orange-200/80 to-rose-200/70", icon: "GRAMMAR" };
+    if (key.includes("reading")) return { badge: t("newsfeed.visual_reading"), gradient: "from-sky-300/70 via-indigo-200/80 to-cyan-200/70", icon: "READ" };
+    if (key.includes("vocab")) return { badge: t("newsfeed.visual_vocab"), gradient: "from-emerald-300/70 via-teal-200/80 to-cyan-200/70", icon: "VOCAB" };
+    return {
+      badge: t("newsfeed.visual_fresh"),
+      gradient: "from-fuchsia-300/65 via-rose-200/80 to-orange-200/70",
+      icon: "FRESH",
+    };
+  };
+
+  const getActionLabel = (action: string) => {
+    const map: Record<string, string> = {
+      open_summary: t("newsfeed.action_open_summary"),
+      save_vocab: t("newsfeed.action_save_vocab"),
+      start_quiz: t("newsfeed.action_start_quiz"),
+    };
+    return map[action] ?? t("newsfeed.readNow");
+  };
+
+  const formatTime = (timeStr?: string) => {
+    if (!timeStr) return "";
+    if (timeStr === "Mới cập nhật") return t("newsfeed.time_just_now");
+    const minutesMatch = timeStr.match(/(\d+)\s+phút trước/);
+    if (minutesMatch) return t("newsfeed.time_minutes", { count: parseInt(minutesMatch[1]) });
+    const hoursMatch = timeStr.match(/(\d+)\s+giờ trước/);
+    if (hoursMatch) return t("newsfeed.time_hours", { count: parseInt(hoursMatch[1]) });
+    const daysMatch = timeStr.match(/(\d+)\s+ngày trước/);
+    if (daysMatch) return t("newsfeed.time_days", { count: parseInt(daysMatch[1]) });
+    return timeStr;
+  };
+
   const visual = resolveVisual(activeItem?.topicTag);
-  const statusLabel = feedState === "loading" ? "Đang đồng bộ" : feedState === "empty" ? "Bản demo" : feedState === "error" ? "Fallback" : null;
+  const statusLabel = feedState === "loading" ? t("newsfeed.status_syncing") : feedState === "empty" ? t("newsfeed.status_demo") : feedState === "error" ? t("newsfeed.status_fallback") : null;
 
   useEffect(() => {
     window.localStorage.setItem(NEWSFEED_COLLAPSED_KEY, String(isCollapsed));
@@ -130,7 +126,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
       >
         <span className="inline-flex items-center gap-2">
           <Newspaper size={16} />
-          Mở Newsfeed
+          {t("newsfeed.open")}
         </span>
         <Maximize2 size={15} />
       </button>
@@ -148,15 +144,15 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
           <button className="min-w-0 flex-1 text-left" onClick={() => setIsCollapsed((current) => !current)} type="button">
             <div className="flex items-center gap-2 text-white/60">
               <Newspaper size={15} />
-              <span className="text-[11px] font-black uppercase tracking-[0.14em]">Newsfeed</span>
+              <span className="text-[11px] font-black uppercase tracking-[0.14em]">{t("newsfeed.title")}</span>
               {statusLabel ? (
                 <span className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-white/70">
                   {statusLabel}
                 </span>
               ) : null}
             </div>
-            <h2 className="mt-1 truncate text-lg font-black text-white">{isCollapsed ? activeItem?.title ?? "For you" : "For you"}</h2>
-            {!isCollapsed ? <p className="mt-1 line-clamp-1 max-w-[34ch] text-xs leading-5 text-white/50">{note}</p> : null}
+            <h2 className="mt-1 truncate text-lg font-black text-white">{isCollapsed ? activeItem?.title ?? t("newsfeed.forYou") : t("newsfeed.forYou")}</h2>
+            {!isCollapsed ? <p className="mt-1 line-clamp-1 max-w-[34ch] text-xs leading-5 text-white/50">{t("newsfeed.note")}</p> : null}
           </button>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -189,7 +185,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
               </>
             ) : null}
             <button
-              aria-label={isCollapsed ? "Mở rộng Newsfeed" : "Thu nhỏ Newsfeed"}
+              aria-label={isCollapsed ? t("newsfeed.expand") : t("newsfeed.collapse")}
               className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/5 text-white transition hover:bg-white/10"
               onClick={() => setIsCollapsed((current) => !current)}
               type="button"
@@ -197,7 +193,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
               {isCollapsed ? <Maximize2 size={15} /> : <Minimize2 size={15} />}
             </button>
             <button
-              aria-label="Ẩn Newsfeed"
+              aria-label={t("newsfeed.hide")}
               className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/5 text-white transition hover:bg-white/10"
               onClick={() => setIsHidden(true)}
               type="button"
@@ -253,7 +249,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
                         </span>
                         {activeItem.isNew ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-fuchsia-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-fuchsia-50 backdrop-blur">
-                            <Sparkles size={9} /> mới
+                            <Sparkles size={9} /> {t("newsfeed.new")}
                           </span>
                         ) : null}
                       </div>
@@ -282,7 +278,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
                     >
                       <span className="inline-flex items-center gap-2 truncate text-sm font-black">
                         <BookOpenText size={15} />
-                        {activeItem.ctaLabel ?? (activeItem.learningAction ? actionLabel[activeItem.learningAction] : "Đọc nhanh")}
+                        {activeItem.ctaLabel ?? (activeItem.learningAction ? getActionLabel(activeItem.learningAction) : t("newsfeed.readNow"))}
                       </span>
                       <ChevronRight className="shrink-0" size={17} />
                     </button>
@@ -297,7 +293,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
                         ))}
                       </div>
 
-                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/45">{activeItem.publishedAt}</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/45">{formatTime(activeItem.publishedAt)}</span>
                     </div>
                   </div>
                 </motion.article>
@@ -309,7 +305,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
                   initial={{ opacity: 0, y: 10 }}
                   key="empty"
                 >
-                  Chưa có tin để hiển thị.
+                  {t("newsfeed.empty")}
                 </motion.div>
               )}
             </AnimatePresence>

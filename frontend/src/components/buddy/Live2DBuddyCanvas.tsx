@@ -139,6 +139,7 @@ export function Live2DBuddyCanvas({
   } | null>(null);
   const motionPriorityRef = useRef<number>(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [errorMessage, setErrorMessage] = useState<string>("");
 
   useEffect(() => {
     const host = hostRef.current;
@@ -203,11 +204,18 @@ export function Live2DBuddyCanvas({
         resizeObserver.observe(hostElement);
         cleanupResize = () => resizeObserver.disconnect();
 
-        motionPriorityRef.current = live2dModule.MotionPriority.IDLE;
-        void model.expression(expressionId).catch(() => undefined);
-        void model.motion("", motionIndex, live2dModule.MotionPriority.IDLE).catch(() => undefined);
-      } catch (error) {
+        setStatus("ready");
+
+        // trigger initial motion and expression
+        try {
+          model.expression(expressionId).catch((e) => console.warn("Expression error:", e));
+          model.motion("", motionIndex, live2dModule.MotionPriority.IDLE).catch((e) => console.warn("Motion error:", e));
+        } catch (e) {
+          console.warn("Failed to play initial motion/expression:", e);
+        }
+      } catch (error: any) {
         console.error("Failed to mount Live2D model", error);
+        setErrorMessage(error?.message || String(error));
         throw error;
       }
     }
@@ -226,10 +234,11 @@ export function Live2DBuddyCanvas({
           if (!isDisposed) {
             setStatus("ready");
           }
-        } catch (retryError) {
+        } catch (retryError: any) {
           console.error("Failed to mount Live2D model after retry", retryError);
           if (!isDisposed) {
             setStatus("error");
+            setErrorMessage(retryError?.message || String(retryError));
           }
         }
       }
@@ -237,23 +246,33 @@ export function Live2DBuddyCanvas({
 
     return () => {
       isDisposed = true;
-      cleanupResize?.();
-      modelRef.current?.destroy();
-      modelRef.current = null;
-      appRef.current?.destroy(true, { children: true });
-      appRef.current = null;
+      if (cleanupResize) cleanupResize();
+      try {
+        if (modelRef.current) modelRef.current.destroy();
+      } catch (e) { console.warn(e); }
+      try {
+        if (appRef.current) appRef.current.destroy(true); // pass true for removeView, assets unloading is done automatically
+      } catch (e) { console.warn(e); }
       hostElement.innerHTML = "";
     };
   }, [layout, modelUrl]);
 
   useEffect(() => {
-    if (status !== "ready") return;
-    void modelRef.current?.expression(expressionId).catch(() => undefined);
+    if (status !== "ready" || !modelRef.current) return;
+    try {
+      modelRef.current.expression(expressionId).catch((e) => console.warn("Expression error:", e));
+    } catch (e) {
+      console.warn("Failed to trigger expression:", e);
+    }
   }, [expressionId, status]);
 
   useEffect(() => {
-    if (status !== "ready") return;
-    void modelRef.current?.motion("", motionIndex, motionPriorityRef.current).catch(() => undefined);
+    if (status !== "ready" || !modelRef.current) return;
+    try {
+      modelRef.current.motion("", motionIndex, motionPriorityRef.current).catch((e) => console.warn("Motion error:", e));
+    } catch (e) {
+      console.warn("Failed to trigger motion:", e);
+    }
   }, [motionIndex, motionNonce, status]);
 
   return (
@@ -264,13 +283,12 @@ export function Live2DBuddyCanvas({
           Đang tải Chasam Live2D...
         </div>
       )}
-      {status === "error" && (
-        <div className="absolute inset-0 overflow-hidden rounded-[inherit] bg-white/70">
-          {fallbackImage ? (
-            <img alt="Buddy fallback" className="h-full w-full object-contain p-6" src={fallbackImage} />
-          ) : null}
-          <div className="absolute inset-x-6 bottom-6 rounded-2xl bg-white/90 px-4 py-3 text-center text-sm font-bold leading-6 text-slate-600 shadow-sm">
+      {status === "error" && fallbackImage && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-4">
+          <img alt="Fallback buddy" className={`h-full w-full object-contain ${className}`} src={fallbackImage} />
+          <div className="absolute bottom-6 w-full max-w-sm rounded-2xl bg-white/95 p-4 text-center text-sm font-medium text-slate-700 shadow-xl backdrop-blur-sm dark:bg-slate-800/95 dark:text-slate-200">
             Không tải được Live2D. Đang dùng fallback image để bạn tiếp tục test room.
+            <div className="mt-2 text-xs text-red-500 break-all">{errorMessage}</div>
           </div>
         </div>
       )}

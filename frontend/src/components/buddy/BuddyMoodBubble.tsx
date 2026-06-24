@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Brain, Flame, MoonStar, Smile, Sparkles, Target, Zap, type LucideIcon } from "lucide-react";
+import { Brain, Flame, MoonStar, Smile, Sparkles, Star, Target, Zap, type LucideIcon } from "lucide-react";
 import type { BuddyMood } from "./BuddyModel";
 
 export type MoodMeta = {
@@ -15,6 +15,12 @@ export const buddyMoodMeta: Record<BuddyMood, MoodMeta> = {
     dialogue: "Học chậm mà chắc vẫn là tiến bộ.",
     icon: MoonStar,
     label: "Calm",
+  },
+  excited: {
+    badge: "Excited",
+    dialogue: "Energy is high. Keep the learning streak moving.",
+    icon: Star,
+    label: "Excited",
   },
   focus: {
     badge: "Đang tập trung",
