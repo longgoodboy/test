@@ -12,6 +12,7 @@ If the POST fails, the pending file is restored so nothing is lost.
 import json
 import os
 import shutil
+import ssl
 import sys
 import time
 import urllib.request
@@ -44,11 +45,30 @@ API_KEY = os.environ.get("AI_LOG_API_KEY", "")
 LOG_DIR = Path(os.environ.get("AI_LOG_DIR", ".ai-log"))
 LOG_FILE = LOG_DIR / "session.jsonl"
 ARCHIVE_DIR = LOG_DIR / "archive"
+AI_LOG_CA_BUNDLE = os.environ.get("AI_LOG_CA_BUNDLE", "")
+AI_LOG_SSL_NO_VERIFY = os.environ.get("AI_LOG_SSL_NO_VERIFY", "").strip().lower() in {"1", "true", "yes", "on"}
 
 # Match server-side MAX_BATCH_ENTRIES so we never get a 422.
 # If the local file has more than this, we submit the oldest BATCH_LIMIT
 # and leave the rest for the next push.
 BATCH_LIMIT = 500
+
+
+def _ssl_context() -> ssl.SSLContext | None:
+    """Build a CA-aware HTTPS context for Python installs with sparse cert stores."""
+    if AI_LOG_SSL_NO_VERIFY:
+        print("[ai-log] WARNING: SSL verification disabled by AI_LOG_SSL_NO_VERIFY.", file=sys.stderr)
+        return ssl._create_unverified_context()
+
+    if AI_LOG_CA_BUNDLE:
+        return ssl.create_default_context(cafile=AI_LOG_CA_BUNDLE)
+
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
 
 
 def _archive(pending: Path) -> None:
@@ -133,7 +153,7 @@ def main():
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=10, context=_ssl_context()) as resp:
             print(f"[ai-log] Submitted {len(entries)} entries → {resp.status}", file=sys.stderr)
     except urllib.error.URLError as e:
         # Failure: restore the whole pending (including leftover) for next push.

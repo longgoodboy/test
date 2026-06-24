@@ -100,6 +100,7 @@ export function QuizPage() {
   const [listeningRate, setListeningRate] = useState(0.9);
   const [listeningVoices, setListeningVoices] = useState<SpeechSynthesisVoice[]>([]);
   const listeningPlaybackRequestRef = useRef(0);
+  const listeningSegmentIndexRef = useRef(0);
   const listeningAudioText = quiz?.passageAudioText || quiz?.passageContent || "";
 
   // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
@@ -249,14 +250,16 @@ export function QuizPage() {
   const progressPercentage = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
   const activeSelectedOptionId = activeQuestion ? selectedAnswers[activeQuestion.id] : undefined;
 
-  function handlePlayListeningPassage() {
-    if (typeof window === "undefined" || !("speechSynthesis" in window) || !listeningAudioText.trim()) return;
-
-    if (listeningPlaybackStatus === "paused" && window.speechSynthesis.paused) {
+  function resetListeningSpeechQueue() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (window.speechSynthesis.paused) {
       window.speechSynthesis.resume();
-      setListeningPlaybackStatus("speaking");
-      return;
     }
+    window.speechSynthesis.cancel();
+  }
+
+  function startListeningPassage(rate: number, startIndex = 0) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !listeningAudioText.trim()) return;
 
     listeningPlaybackRequestRef.current += 1;
     const requestId = listeningPlaybackRequestRef.current;
@@ -265,15 +268,17 @@ export function QuizPage() {
 
     function speakSegment(index: number) {
       if (requestId !== listeningPlaybackRequestRef.current) return;
+      listeningSegmentIndexRef.current = index;
       const segment = segments[index];
       if (!segment) {
+        listeningSegmentIndexRef.current = 0;
         setListeningPlaybackStatus("idle");
         return;
       }
 
       const utterance = new SpeechSynthesisUtterance(segment.text);
       utterance.lang = "en-US";
-      utterance.rate = listeningRate;
+      utterance.rate = rate;
       utterance.volume = 1;
       utterance.pitch = segment.gender === "male" ? 0.88 : segment.gender === "female" ? 1.12 : 1;
       if (segment.gender) {
@@ -283,13 +288,39 @@ export function QuizPage() {
         }
       }
       utterance.onend = () => speakSegment(index + 1);
-      utterance.onerror = () => setListeningPlaybackStatus("idle");
+      utterance.onerror = () => {
+        if (requestId === listeningPlaybackRequestRef.current) {
+          setListeningPlaybackStatus("idle");
+        }
+      };
       window.speechSynthesis.speak(utterance);
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
     }
 
-    window.speechSynthesis.cancel();
+    resetListeningSpeechQueue();
     setListeningPlaybackStatus("speaking");
-    speakSegment(0);
+    speakSegment(Math.max(0, Math.min(segments.length - 1, startIndex)));
+  }
+
+  function handlePlayListeningPassage() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !listeningAudioText.trim()) return;
+
+    if (listeningPlaybackStatus === "paused" && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setListeningPlaybackStatus("speaking");
+      return;
+    }
+
+    startListeningPassage(listeningRate);
+  }
+
+  function handleListeningRateChange(nextRate: number) {
+    setListeningRate(nextRate);
+    if (listeningPlaybackStatus === "speaking" || listeningPlaybackStatus === "paused") {
+      startListeningPassage(nextRate, listeningSegmentIndexRef.current);
+    }
   }
 
   function handlePauseListeningPassage() {
@@ -301,7 +332,8 @@ export function QuizPage() {
   function handleStopListeningPassage() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     listeningPlaybackRequestRef.current += 1;
-    window.speechSynthesis.cancel();
+    listeningSegmentIndexRef.current = 0;
+    resetListeningSpeechQueue();
     setListeningPlaybackStatus("idle");
   }
 
@@ -933,9 +965,9 @@ export function QuizPage() {
                       <span className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Tốc độ {listeningRate.toFixed(2)}x</span>
                       <input
                         className="mt-3 w-full accent-primary"
-                        max="1.2"
-                        min="0.7"
-                        onChange={(event) => setListeningRate(Number(event.target.value))}
+                        max="2.5"
+                        min="0.5"
+                        onChange={(event) => handleListeningRateChange(Number(event.target.value))}
                         step="0.05"
                         type="range"
                         value={listeningRate}
@@ -1173,11 +1205,6 @@ export function QuizPage() {
                       <h2 className="mt-5 max-w-3xl break-words text-4xl font-black leading-tight text-foreground sm:text-5xl md:text-6xl">
                         {activeBackText}
                       </h2>
-                      {activeQuestion.example ? (
-                        <p className="mt-7 max-w-2xl rounded-2xl bg-muted/60 px-5 py-3 text-sm font-semibold italic leading-6 text-muted-foreground">
-                          {activeQuestion.example}
-                        </p>
-                      ) : null}
                     </div>
                   ) : (
                     <div className="mt-7 grid gap-3">
@@ -1225,27 +1252,35 @@ export function QuizPage() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-center gap-3 sm:gap-5">
+          <div className={`mt-6 flex items-center justify-center ${isVocabMode ? "gap-1.5 sm:gap-2" : "gap-3 sm:gap-5"}`}>
             <button
               aria-label="Câu trước"
-              className="grid h-12 w-16 place-items-center rounded-full bg-muted/70 text-muted-foreground shadow-sm transition hover:-translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0 sm:h-14 sm:w-24"
+              className={`grid place-items-center rounded-full bg-muted/70 text-muted-foreground shadow-sm transition hover:-translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0 ${
+                isVocabMode ? "h-6 w-8 sm:h-7 sm:w-11" : "h-12 w-16 sm:h-14 sm:w-24"
+              }`}
               disabled={activeQuestionIndex === 0}
               onClick={() => goToQuestion(activeQuestionIndex - 1)}
               type="button"
             >
-              <ChevronLeft size={28} strokeWidth={2.2} />
+              <ChevronLeft size={isVocabMode ? 14 : 28} strokeWidth={2.2} />
             </button>
-            <div className="min-w-[76px] rounded-full bg-background px-3 py-3 text-center text-lg font-black tabular-nums text-slate-500 shadow-sm ring-1 ring-border/70 sm:min-w-[88px] sm:text-2xl">
+            <div
+              className={`rounded-full bg-background text-center font-black tabular-nums text-slate-500 shadow-sm ring-1 ring-border/70 ${
+                isVocabMode ? "min-w-[40px] px-1.5 py-1 text-[10px] sm:min-w-[46px] sm:text-xs" : "min-w-[76px] px-3 py-3 text-lg sm:min-w-[88px] sm:text-2xl"
+              }`}
+            >
               {activeQuestionIndex + 1} / {questions.length}
             </div>
             <button
               aria-label="Câu tiếp theo"
-              className="grid h-12 w-16 place-items-center rounded-full bg-muted/70 text-slate-600 shadow-sm transition hover:translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0 sm:h-14 sm:w-24"
+              className={`grid place-items-center rounded-full bg-muted/70 text-slate-600 shadow-sm transition hover:translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0 ${
+                isVocabMode ? "h-6 w-8 sm:h-7 sm:w-11" : "h-12 w-16 sm:h-14 sm:w-24"
+              }`}
               disabled={activeQuestionIndex >= questions.length - 1}
               onClick={() => goToQuestion(activeQuestionIndex + 1)}
               type="button"
             >
-              <ChevronRight size={28} strokeWidth={2.2} />
+              <ChevronRight size={isVocabMode ? 14 : 28} strokeWidth={2.2} />
             </button>
           </div>
 
@@ -1294,13 +1329,15 @@ export function QuizPage() {
             </div>
           </Card>
         ) : null}
-        <Card className="p-6">
-          <QuizVoiceSettings
-            isSupported={quizSpeech.isSupported}
-            settings={quizSpeech.settings}
-            updateSettings={quizSpeech.updateSettings}
-          />
-        </Card>
+        {!isVocabMode ? (
+          <Card className="p-6">
+            <QuizVoiceSettings
+              isSupported={quizSpeech.isSupported}
+              settings={quizSpeech.settings}
+              updateSettings={quizSpeech.updateSettings}
+            />
+          </Card>
+        ) : null}
       </aside>
     </div>
   );
