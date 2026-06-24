@@ -1,4 +1,4 @@
-import { BadgeCheck, Bot, CheckCircle2, Coins, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
+import { Bot, Coins, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -28,16 +28,7 @@ export function Buddy3DPage() {
   const { t, i18n } = useTranslation();
   const { mode } = useAuth();
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
-  const {
-    equipModel,
-    equippedModelId,
-    isBuddy3DEnabled,
-    refreshStore,
-    roomBackgrounds,
-    selectBackground,
-    selectedBackgroundId,
-    storeCompanionModels,
-  } = useCompanionModelStore();
+  const { refreshStore, roomBackgrounds, storeCompanionModels } = useCompanionModelStore();
   const { stats } = useUserStats();
   const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
   const [busyKey, setBusyKey] = useState("");
@@ -48,8 +39,11 @@ export function Buddy3DPage() {
     itemName: string;
     targetUrl: string;
   }>(null);
+
   const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
   const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
+  const lockedModels = localizedModels.filter((model) => !model.unlocked);
+  const lockedBackgrounds = localizedBackgrounds.filter((background) => !background.unlocked);
   const isPomodoroBreakMode = Boolean(activeQuizSession?.isOnBreak);
   const isLockedByActiveQuiz = mode !== "guest" && Boolean(activeQuizSession) && !isPomodoroBreakMode;
   const isLockedUntilFirstQuiz = mode === "authenticated" && !isPomodoroBreakMode && (stats?.quizCompleted ?? 0) <= 0;
@@ -75,25 +69,21 @@ export function Buddy3DPage() {
     emitUserStatsUpdated();
   }
 
-  async function handleModelAction(modelId: string, unlocked: boolean) {
+  async function handleModelUnlock(modelId: string) {
     setBusyKey(`model:${modelId}`);
     try {
       const model = localizedModels.find((item) => item.id === modelId);
 
-      if (!unlocked) {
-        await purchaseBuddy3DModel(modelId);
-        await syncStoreAndStats();
-        setShopMessage(t("store.unlockModelSuccess"));
-        setCelebration({
-          cost: model?.price ?? 0,
-          itemKind: "model",
-          itemName: model?.name ?? "model mới",
-          targetUrl: "/buddy-room",
-        });
-        window.dispatchEvent(new Event(USER_NOTIFICATIONS_UPDATED_EVENT));
-      }
-
-      equipModel(modelId);
+      await purchaseBuddy3DModel(modelId);
+      await syncStoreAndStats();
+      setShopMessage(t("store.unlockModelSuccess"));
+      setCelebration({
+        cost: model?.price ?? 0,
+        itemKind: "model",
+        itemName: model?.name ?? "new model",
+        targetUrl: "/buddies",
+      });
+      window.dispatchEvent(new Event(USER_NOTIFICATIONS_UPDATED_EVENT));
     } catch (error: any) {
       setShopMessage(error?.response?.data?.detail ?? t("store.unlockModelFailed"));
     } finally {
@@ -101,25 +91,21 @@ export function Buddy3DPage() {
     }
   }
 
-  async function handleBackgroundAction(backgroundId: string, unlocked: boolean) {
+  async function handleBackgroundUnlock(backgroundId: string) {
     setBusyKey(`background:${backgroundId}`);
     try {
       const background = localizedBackgrounds.find((item) => item.id === backgroundId);
 
-      if (!unlocked) {
-        await purchaseRoomBackground(backgroundId);
-        await syncStoreAndStats();
-        setShopMessage(t("store.unlockBackgroundSuccess"));
-        setCelebration({
-          cost: background?.price ?? 0,
-          itemKind: "background",
-          itemName: background?.name ?? "background mới",
-          targetUrl: "/buddy-room",
-        });
-        window.dispatchEvent(new Event(USER_NOTIFICATIONS_UPDATED_EVENT));
-      }
-
-      selectBackground(backgroundId);
+      await purchaseRoomBackground(backgroundId);
+      await syncStoreAndStats();
+      setShopMessage(t("store.unlockBackgroundSuccess"));
+      setCelebration({
+        cost: background?.price ?? 0,
+        itemKind: "background",
+        itemName: background?.name ?? "new background",
+        targetUrl: "/buddies",
+      });
+      window.dispatchEvent(new Event(USER_NOTIFICATIONS_UPDATED_EVENT));
     } catch (error: any) {
       setShopMessage(error?.response?.data?.detail ?? t("store.unlockBackgroundFailed"));
     } finally {
@@ -151,7 +137,7 @@ export function Buddy3DPage() {
         itemName={celebration?.itemName ?? ""}
         onClose={() => setCelebration(null)}
         open={Boolean(celebration)}
-        targetUrl={celebration?.targetUrl ?? "/buddy-room"}
+        targetUrl={celebration?.targetUrl ?? "/buddies"}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -179,129 +165,88 @@ export function Buddy3DPage() {
           {t("store.goBuddyRoom")}
         </Link>
         <Link className="secondary-button" to="/buddies">
-          {t("store.changeBuddy")}
+          {t("store.viewCollection")}
         </Link>
       </div>
 
       <section className="space-y-4">
         <CompactSectionHeader action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />} title={t("store.models")} />
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {localizedModels.map((model) => {
-            const isEquipped = equippedModelId === model.id;
-            const isActive = isEquipped && isBuddy3DEnabled;
-            const busy = busyKey === `model:${model.id}`;
+        {lockedModels.length ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {lockedModels.map((model) => {
+              const busy = busyKey === `model:${model.id}`;
 
-            return (
-              <Card className="p-5" key={model.id}>
-                <div className="flex items-start justify-between gap-4">
-                  <div className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${accentTone[model.accent]}`}>
-                    <Sparkles size={24} />
+              return (
+                <Card className="p-5" key={model.id}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${accentTone[model.accent]}`}>
+                      <Sparkles size={24} />
+                    </div>
+                    <span className="rounded-full bg-amber-500/12 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+                      {t("store.lockedWithCoins", { price: model.price ?? 1 })}
+                    </span>
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      model.unlocked
-                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                        : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
-                    }`}
-                  >
-                    {model.unlocked ? (isActive ? t("store.using") : isEquipped ? t("store.selected") : t("store.unlocked")) : t("store.lockedWithCoins", { price: model.price ?? 1 })}
-                  </span>
-                </div>
 
-                <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
+                  <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
 
-                <button
-                  className={`${isActive ? "secondary-button" : "primary-button"} mt-6 w-full`}
-                  data-onboarding="shop-action"
-                  disabled={busy}
-                  onClick={() => void handleModelAction(model.id, model.unlocked)}
-                  type="button"
-                >
-                  {model.unlocked ? (
-                    isActive ? (
-                      <>
-                        <CheckCircle2 size={18} />
-                        {t("store.usingInRoom")}
-                      </>
-                    ) : (
-                      <>
-                        <BadgeCheck size={18} />
-                        {t("store.chooseModel")}
-                      </>
-                    )
-                  ) : (
-                    <>
-                      <Lock size={18} />
-                      {t("store.unlockModel", { price: model.price ?? 1 })}
-                    </>
-                  )}
-                </button>
-              </Card>
-            );
-          })}
-        </div>
+                  <button className="primary-button mt-6 w-full" data-onboarding="shop-action" disabled={busy} onClick={() => void handleModelUnlock(model.id)} type="button">
+                    <Lock size={18} />
+                    {t("store.unlockModel", { price: model.price ?? 1 })}
+                  </button>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="p-5">
+            <p className="text-sm font-semibold text-muted-foreground">{t("store.emptyModels")}</p>
+          </Card>
+        )}
       </section>
 
       <section className="space-y-4">
         <CompactSectionHeader action={<ImageIcon className="text-brand-700 dark:text-violet-200" size={22} />} title={t("store.backgrounds")} />
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {localizedBackgrounds.map((background) => {
-            const isSelected = selectedBackgroundId === background.id;
-            const busy = busyKey === `background:${background.id}`;
+        {lockedBackgrounds.length ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {lockedBackgrounds.map((background) => {
+              const busy = busyKey === `background:${background.id}`;
 
-            return (
-              <Card className="p-4" key={background.id}>
-                <div className="overflow-hidden rounded-[1.5rem] border border-border bg-muted">
-                  <img alt={background.name} className="h-44 w-full object-cover" src={background.imageUrl} />
-                </div>
-
-                <div className="mt-4 flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="text-xl font-black text-foreground">{background.name}</h3>
+              return (
+                <Card className="p-4" key={background.id}>
+                  <div className="overflow-hidden rounded-[1.5rem] border border-border bg-muted">
+                    <img alt={background.name} className="h-44 w-full object-cover" src={background.imageUrl} />
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      background.unlocked
-                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                        : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
-                    }`}
-                  >
-                    {background.unlocked ? (isSelected ? t("store.using") : t("store.unlocked")) : t("store.lockedWithCoins", { price: background.price ?? 1 })}
-                  </span>
-                </div>
 
-                <button
-                  className={`${isSelected ? "secondary-button" : "primary-button"} mt-5 w-full`}
-                  data-onboarding="shop-action"
-                  disabled={busy}
-                  onClick={() => void handleBackgroundAction(background.id, background.unlocked)}
-                  type="button"
-                >
-                  {background.unlocked ? (
-                    isSelected ? (
-                      <>
-                        <CheckCircle2 size={18} />
-                        {t("store.backgroundUsing")}
-                      </>
-                    ) : (
-                      <>
-                        <BadgeCheck size={18} />
-                        {t("store.chooseBackground")}
-                      </>
-                    )
-                  ) : (
-                    <>
-                      <Lock size={18} />
-                      {t("store.unlockBackground", { price: background.price ?? 1 })}
-                    </>
-                  )}
-                </button>
-              </Card>
-            );
-          })}
-        </div>
+                  <div className="mt-4 flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-black text-foreground">{background.name}</h3>
+                    </div>
+                    <span className="rounded-full bg-amber-500/12 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+                      {t("store.lockedWithCoins", { price: background.price ?? 1 })}
+                    </span>
+                  </div>
+
+                  <button
+                    className="primary-button mt-5 w-full"
+                    data-onboarding="shop-action"
+                    disabled={busy}
+                    onClick={() => void handleBackgroundUnlock(background.id)}
+                    type="button"
+                  >
+                    <Lock size={18} />
+                    {t("store.unlockBackground", { price: background.price ?? 1 })}
+                  </button>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="p-5">
+            <p className="text-sm font-semibold text-muted-foreground">{t("store.emptyBackgrounds")}</p>
+          </Card>
+        )}
       </section>
     </div>
   );

@@ -2,12 +2,40 @@ import { VRMLoaderPlugin } from "@pixiv/three-vrm";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DEFAULT_VRM_URL, MODEL_CONFIGS, resolveCanonicalVRMUrl } from "../config/buddyModels";
 
-const VRM_MODEL_CACHE = new Map();
+export type VrmLike = {
+  expressionManager?: {
+    setValue: (name: string, value: number) => void;
+    update?: () => void;
+  };
+  humanoid?: {
+    getNormalizedBoneNode: (boneName: string) => import("three").Object3D | null;
+  };
+  scene: import("three").Object3D & {
+    rotation: {
+      y: number;
+    };
+    userData: Record<string, unknown>;
+  };
+  springBoneManager?: {
+    reset?: () => void;
+    update?: (delta: number) => void;
+  };
+  update: (delta: number) => void;
+};
+
+type VrmCacheEntry = {
+  error: Error | null;
+  promise: Promise<VrmLike> | null;
+  status: "pending" | "resolved" | "rejected";
+  vrm: VrmLike | null;
+};
+
+const VRM_MODEL_CACHE = new Map<string, VrmCacheEntry>();
 const VRM_LOADER = new GLTFLoader();
 
 VRM_LOADER.register((parser) => new VRMLoaderPlugin(parser));
 
-function createPendingEntry() {
+function createPendingEntry(): VrmCacheEntry {
   return {
     error: null,
     promise: null,
@@ -16,7 +44,7 @@ function createPendingEntry() {
   };
 }
 
-export function getCachedVRMModelState(vrmUrl) {
+export function getCachedVRMModelState(vrmUrl?: string) {
   const canonicalVrmUrl = resolveCanonicalVRMUrl(vrmUrl);
   const entry = VRM_MODEL_CACHE.get(canonicalVrmUrl);
 
@@ -35,7 +63,7 @@ export function getCachedVRMModelState(vrmUrl) {
   };
 }
 
-export function loadVRMModel(vrmUrl) {
+export function loadVRMModel(vrmUrl?: string): Promise<VrmLike> {
   const canonicalVrmUrl = resolveCanonicalVRMUrl(vrmUrl);
   let entry = VRM_MODEL_CACHE.get(canonicalVrmUrl);
 
@@ -50,11 +78,11 @@ export function loadVRMModel(vrmUrl) {
   entry = createPendingEntry();
   VRM_MODEL_CACHE.set(canonicalVrmUrl, entry);
 
-  entry.promise = new Promise((resolve, reject) => {
+  entry.promise = new Promise<VrmLike>((resolve, reject) => {
     VRM_LOADER.load(
       canonicalVrmUrl,
       (gltf) => {
-        const vrm = gltf.userData.vrm;
+        const vrm = (gltf.userData as { vrm?: VrmLike }).vrm;
 
         if (!vrm) {
           const error = new Error(`VRM not found in ${canonicalVrmUrl}`);
@@ -72,10 +100,10 @@ export function loadVRMModel(vrmUrl) {
       },
       undefined,
       (error) => {
-        entry.status = "rejected";
-        entry.error = error;
-        entry.promise = null;
-        reject(error);
+        entry!.status = "rejected";
+        entry!.error = error instanceof Error ? error : new Error(String(error));
+        entry!.promise = null;
+        reject(entry!.error);
       },
     );
   });
@@ -83,8 +111,8 @@ export function loadVRMModel(vrmUrl) {
   return entry.promise;
 }
 
-export function preloadVRMModel(vrmUrl) {
-  return loadVRMModel(vrmUrl).catch((error) => {
+export function preloadVRMModel(vrmUrl?: string) {
+  return loadVRMModel(vrmUrl).catch((error: unknown) => {
     console.warn("Failed to preload VRM model", { error, vrmUrl });
     return null;
   });

@@ -61,10 +61,12 @@ function readCachedJson<T>(storageKey: string): T | null {
 export function useCompanionModelStore() {
   const hasAuthSession = typeof window !== "undefined" && Boolean(window.localStorage.getItem(AUTH_TOKEN_KEY));
   const cachedSettings = hasAuthSession ? readCachedJson<{ buddy_3d_enabled?: boolean; equipped_model_id?: string | null; room_background_id?: string | null }>(API_SETTINGS_CACHE_KEY) : null;
+  const hasExplicitLocalEnabledPreference =
+    typeof window !== "undefined" && window.localStorage.getItem(ENABLED_STORAGE_KEY) !== null;
   const hasLocalModelOverrideRef = useRef(false);
   const hasLocalBackgroundOverrideRef = useRef(false);
   const hasPersistedLocalModelRef = useRef(Boolean(typeof window !== "undefined" && window.localStorage.getItem(MODEL_STORAGE_KEY)));
-  const hasPersistedLocalEnabledRef = useRef(typeof window !== "undefined" && window.localStorage.getItem(ENABLED_STORAGE_KEY) === "true");
+  const hasPersistedLocalEnabledRef = useRef(hasExplicitLocalEnabledPreference);
   const [equippedModelId, setEquippedModelId] = useState<CompanionModelId | null>(() => {
     if (typeof window === "undefined") return null;
     const persistedModelId = (window.localStorage.getItem(MODEL_STORAGE_KEY) as CompanionModelId | null) ?? null;
@@ -72,8 +74,11 @@ export function useCompanionModelStore() {
   });
   const [isBuddy3DEnabled, setIsBuddy3DEnabled] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    const persistedEnabled = window.localStorage.getItem(ENABLED_STORAGE_KEY) === "true";
-    return persistedEnabled || Boolean(cachedSettings?.buddy_3d_enabled);
+    const persistedEnabled = window.localStorage.getItem(ENABLED_STORAGE_KEY);
+    if (persistedEnabled !== null) {
+      return persistedEnabled === "true";
+    }
+    return Boolean(cachedSettings?.buddy_3d_enabled);
   });
   const [selectedBackgroundId, setSelectedBackgroundId] = useState<string>(() => {
     if (typeof window === "undefined") return roomBackgrounds[0]?.id ?? "";

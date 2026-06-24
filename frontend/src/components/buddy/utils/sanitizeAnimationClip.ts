@@ -1,7 +1,7 @@
-import { AnimationClip } from "three";
+import { AnimationClip, type KeyframeTrack } from "three";
 
-export function sanitizeVRMClip(clip) {
-  const sanitizedTracks = clip.tracks.flatMap((track) => {
+export function sanitizeVRMClip(clip: AnimationClip): AnimationClip {
+  const sanitizedTracks: KeyframeTrack[] = clip.tracks.flatMap((track) => {
     if (track.name.endsWith(".scale")) {
       return [];
     }

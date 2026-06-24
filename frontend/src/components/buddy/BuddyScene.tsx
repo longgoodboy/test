@@ -2,18 +2,81 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Environment, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useTranslation } from "react-i18next";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { PCFShadowMap } from "three";
 import { Buddy3DStage } from "./Buddy3DStage";
 import { BuddyVRM } from "./BuddyVRM";
 import { DEFAULT_VRM_URL, FORCED_CAMERA_ZOOM, MAX_CAMERA_ZOOM as CONFIG_MAX_CAMERA_ZOOM, MODEL_CONFIGS } from "./config/buddyModels";
+import type { BuddyInteractionZone } from "./actions/buddyActionResolver";
+import type { BuddyExpression } from "./types/buddyTypes";
 import { useTheme } from "../../theme/ThemeProvider";
+import type { BuddyAccent, BuddyMood, BuddyVariant } from "./BuddyModel";
 
 const DEFAULT_CAMERA_ZOOM = FORCED_CAMERA_ZOOM;
 const MAX_CAMERA_ZOOM = CONFIG_MAX_CAMERA_ZOOM;
 const MIN_CAMERA_ZOOM = DEFAULT_CAMERA_ZOOM;
-const DEFAULT_CAMERA_TARGET = [0, 1.05, 0];
+const DEFAULT_CAMERA_TARGET: [number, number, number] = [0, 1.05, 0];
 
-function SceneExposure({ exposure }) {
+type SceneTheme = {
+  ambientBoost: number;
+  backgroundFallback: string;
+  environmentIntensity: number;
+  exposure: number;
+  floorOpacity: number;
+  keyLightBoost: number;
+  overlay: string;
+  panelClassName: string;
+  rimColor: string;
+  rimLightBoost: number;
+  roomGradient: string;
+  shadowOpacity: number;
+};
+
+type BuddySceneBuddy = {
+  accent?: BuddyAccent;
+  emoji?: string;
+  fallbackImage?: string;
+  gradient?: string;
+  id: BuddyVariant | string;
+  mood?: BuddyMood;
+};
+
+type BuddySceneEquippedModel = {
+  id?: string;
+  name?: string;
+};
+
+type BuddySceneState = {
+  error: unknown;
+  loading: boolean;
+  loadingActions: Record<string, boolean>;
+  progress: number;
+  requiresContinuousRender: boolean;
+  visibleReady: boolean;
+  warmingUp: boolean;
+};
+
+type BuddySceneProps = {
+  actionNonce: number;
+  autoEnterOnMount?: boolean;
+  backgroundImage?: string;
+  buddy: BuddySceneBuddy;
+  className?: string;
+  currentAction: string;
+  currentExpression?: BuddyExpression;
+  entranceSequenceId?: number;
+  equippedModel?: BuddySceneEquippedModel | null;
+  modelId?: string;
+  onActionFinished?: (() => void) | null;
+  onBuddyInteraction?: ((zone: BuddyInteractionZone) => void) | null;
+  onReady?: (() => void) | null;
+  onStateChange?: ((sceneState: BuddySceneState) => void) | null;
+  sceneControls?: React.ReactNode;
+  topOverlay?: React.ReactNode;
+  vrmUrl: string;
+};
+
+function SceneExposure({ exposure }: { exposure: number }) {
   const gl = useThree((state) => state.gl);
 
   useEffect(() => {
@@ -23,7 +86,7 @@ function SceneExposure({ exposure }) {
   return null;
 }
 
-function createSceneTheme(resolvedTheme) {
+function createSceneTheme(resolvedTheme: string | undefined): SceneTheme {
   if (resolvedTheme === "dark") {
     return {
       ambientBoost: 0.64,
@@ -57,7 +120,7 @@ function createSceneTheme(resolvedTheme) {
   };
 }
 
-function BuddyFloor({ opacity }) {
+function BuddyFloor({ opacity }: { opacity: number }) {
   return (
     <mesh position={[0, -0.002, 0]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[8.5, 8.5]} />
@@ -81,11 +144,12 @@ export function BuddyScene({
   onBuddyInteraction = null,
   onReady,
   onStateChange,
+  sceneControls = null,
   topOverlay = null,
   vrmUrl,
-}) {
+}: BuddySceneProps) {
   const { t } = useTranslation();
-  const [sceneState, setSceneState] = useState({
+  const [sceneState, setSceneState] = useState<BuddySceneState>({
     error: null,
     loading: false,
     loadingActions: {},
@@ -94,13 +158,16 @@ export function BuddyScene({
     visibleReady: false,
     warmingUp: false,
   });
-  const controlsRef = useRef(null);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const hasSavedControlsStateRef = useRef(false);
   const isResettingViewRef = useRef(false);
   const zoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const previousZoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const isBuddy3DActive = Boolean(equippedModel);
   const modelConfig = MODEL_CONFIGS[vrmUrl] ?? MODEL_CONFIGS[DEFAULT_VRM_URL];
+  const ambientIntensity = modelConfig.ambientIntensity ?? 1;
+  const keyLightIntensity = modelConfig.keyLightIntensity ?? 1;
+  const rimLightIntensity = modelConfig.rimLightIntensity ?? 1;
   const { resolvedTheme } = useTheme();
   const sceneTheme = useMemo(() => createSceneTheme(resolvedTheme), [resolvedTheme]);
   const roomBackgroundStyle = backgroundImage
@@ -120,7 +187,7 @@ export function BuddyScene({
     onStateChange?.(sceneState);
   }, [onStateChange, sceneState]);
 
-  const syncZoom = (nextZoom) => {
+  const syncZoom = (nextZoom: number) => {
     const controls = controlsRef.current;
     const camera = controls?.object;
 
@@ -186,7 +253,7 @@ export function BuddyScene({
           mood={buddy.mood}
           selected
           stageVariant="room"
-          variant={buddy.id}
+          variant={buddy.id as BuddyVariant}
         />
       </div>
     );
@@ -206,6 +273,7 @@ export function BuddyScene({
       <div className="absolute inset-0" style={{ backgroundImage: sceneTheme.overlay }} />
       {topOverlay ? <div className="pointer-events-none absolute inset-x-4 top-4 z-20 md:inset-x-5 md:top-5">{topOverlay}</div> : null}
       <div className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-2xl border p-2 backdrop-blur md:bottom-5 md:right-5 ${sceneTheme.panelClassName}`}>
+        {sceneControls ? <div className="flex items-center gap-2">{sceneControls}</div> : null}
         <button
           className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--room-control)] text-lg font-black transition hover:bg-[var(--room-control-hover)]"
           onClick={handleZoomIn}
@@ -261,10 +329,10 @@ export function BuddyScene({
         shadows={{ type: PCFShadowMap }}
       >
         <SceneExposure exposure={sceneTheme.exposure} />
-        <ambientLight intensity={modelConfig.ambientIntensity * sceneTheme.ambientBoost} />
+        <ambientLight intensity={ambientIntensity * sceneTheme.ambientBoost} />
         <directionalLight
           castShadow
-          intensity={modelConfig.keyLightIntensity * sceneTheme.keyLightBoost}
+          intensity={keyLightIntensity * sceneTheme.keyLightBoost}
           position={[1.7, 3.4, 2.3]}
           shadow-bias={-0.00012}
           shadow-camera-left={-4}
@@ -277,7 +345,7 @@ export function BuddyScene({
           shadow-mapSize-height={512}
           shadow-opacity={sceneTheme.shadowOpacity}
         />
-        <directionalLight color={sceneTheme.rimColor} intensity={modelConfig.rimLightIntensity * sceneTheme.rimLightBoost} position={[-2.4, 1.8, 1.5]} />
+        <directionalLight color={sceneTheme.rimColor} intensity={rimLightIntensity * sceneTheme.rimLightBoost} position={[-2.4, 1.8, 1.5]} />
 
         <Suspense fallback={null}>
           <BuddyFloor opacity={sceneTheme.floorOpacity} />
@@ -295,7 +363,7 @@ export function BuddyScene({
             onStateChange={setSceneState}
             vrmUrl={vrmUrl}
           />
-          {sceneState.visibleReady ? <Environment intensity={sceneTheme.environmentIntensity} preset="city" resolution={32} /> : null}
+          {sceneState.visibleReady ? <Environment preset="city" resolution={32} /> : null}
         </Suspense>
 
         <OrbitControls

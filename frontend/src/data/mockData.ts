@@ -14,8 +14,105 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { BuddyAccent } from "../components/buddy/types/buddyTypes";
+import type { BuddyMood, BuddyVariant } from "../components/buddy/BuddyModel";
+import type { CompanionModel, RoomBackground } from "../services/types";
 
-export const user = {
+type Buddy = {
+  id: BuddyVariant;
+  name: string;
+  role: string;
+  type: string;
+  emoji: string;
+  gradient: string;
+  description: string;
+  personality: string;
+  fallbackImage?: string;
+  accent: BuddyAccent;
+  mood: BuddyMood;
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+  skills: string[];
+  tags: string[];
+};
+
+type CurrentBuddy = Buddy & {
+  energy: number;
+  focus: number;
+  motivation: number;
+  quote: string;
+};
+
+type Quest = {
+  id: string;
+  type: "daily" | "weekly" | "achievement";
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  progress: number;
+  target: number;
+  reward: string;
+  completed: boolean;
+};
+
+type QuizQuestion = {
+  id: number;
+  question: string;
+  options: string[];
+  correctIndex: number;
+};
+
+type Quiz = {
+  id: string;
+  title: string;
+  topic: string;
+  rewardXp: number;
+  rewardCoin: number;
+  questions: QuizQuestion[];
+};
+
+type Reward = {
+  id: string;
+  name: string;
+  type: "badge" | "item" | "theme";
+  icon: LucideIcon;
+  price?: number;
+  unlocked: boolean;
+  previewImage?: string;
+  description?: string;
+};
+
+type Activity = {
+  id: number;
+  icon: LucideIcon;
+  title: string;
+  meta: string;
+};
+
+type StatCardData = {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  tone: "violet" | "blue" | "orange" | "green";
+};
+
+export const user: {
+  name: string;
+  role: string;
+  avatar: string;
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+  totalXp: number;
+  streak: number;
+  coins: number;
+  todayMissions: number;
+  studyTime: string;
+  quizCompleted: number;
+  accuracy: number;
+} = {
   name: "Minh Anh",
   role: "Sinh viên Công nghệ thông tin",
   avatar: "MA",
@@ -31,7 +128,7 @@ export const user = {
   accuracy: 84,
 };
 
-export const buddies = [
+export const buddies: Buddy[] = [
   {
     id: "chasam",
     name: "Chasam",
@@ -160,7 +257,7 @@ export const buddies = [
   },
 ];
 
-export const currentBuddy = {
+export const currentBuddy: CurrentBuddy = {
   ...(buddies.find((buddy) => buddy.id === "chasam") ?? buddies[0]),
   level: 8,
   xp: 720,
@@ -171,7 +268,7 @@ export const currentBuddy = {
   quote: "Bạn đang tiến bộ tốt, làm thêm một quiz nữa nhé!",
 };
 
-export const quests = [
+export const quests: Quest[] = [
   {
     id: "daily-quiz",
     type: "daily",
@@ -229,7 +326,7 @@ export const quests = [
   },
 ];
 
-export const quizzes = [
+export const quizzes: Quiz[] = [
   {
     id: "grammar-01",
     title: "Bài kiểm tra Grammar",
@@ -278,7 +375,7 @@ export const progress = {
   ],
 };
 
-export const rewards = [
+export const rewards: Reward[] = [
   { id: "starter", name: "Starter Scholar", type: "badge", icon: Medal, unlocked: true, description: "Danh hiệu khởi động cho những người bắt đầu giữ nhịp học đều." },
   { id: "streak", name: "7-Day Focus", type: "badge", icon: Flame, unlocked: true, description: "Đánh dấu chuỗi học liên tiếp và khả năng giữ guồng focus." },
   { id: "grammar", name: "Grammar Explorer", type: "badge", icon: Award, unlocked: false, description: "Mở khóa khi hoàn thành các quiz ngữ pháp cột mốc." },
@@ -291,7 +388,7 @@ export const rewards = [
 const standardModelActions = ["idle", "relax", "thinking", "lookAround", "clapping", "goodbye", "jump", "angry", "blush", "sad", "sleepy", "surprised", "greeting", "peace", "shoot", "spin", "pose", "catwalk", "squat"];
 const narutoModelActions = [...standardModelActions, "rasengan"];
 
-export const companionModels = [
+export const companionModels: CompanionModel[] = [
   {
     id: "changli-vrm",
     name: "Changli",
@@ -447,7 +544,7 @@ export const companionModels = [
 export const storeCompanionModels = companionModels.filter((model) => model.source === "shop");
 export const achievementCompanionModels = companionModels.filter((model) => model.source === "achievement");
 
-export const roomBackgrounds = [
+export const roomBackgrounds: RoomBackground[] = [
   {
     id: "cozy-night",
     name: "Đêm ấm áp",
@@ -513,13 +610,13 @@ export const roomBackgrounds = [
   },
 ];
 
-export const activities = [
+export const activities: Activity[] = [
   { id: 1, icon: CheckCircle2, title: "Hoàn thành Grammar Quiz", meta: "+20 XP" },
   { id: 2, icon: BookOpen, title: "Ôn tập 6/10 từ vựng", meta: "+9 XP" },
   { id: 3, icon: GraduationCap, title: "Đọc bài Present Perfect", meta: "12 phút" },
 ];
 
-export const statsCards = [
+export const statsCards: StatCardData[] = [
   { label: "Level hiện tại", value: `Lv. ${user.level}`, icon: Zap, tone: "violet" },
   { label: "Tổng XP", value: user.totalXp.toLocaleString("vi-VN"), icon: Sparkles, tone: "blue" },
   { label: "Streak", value: `${user.streak} ngày`, icon: Flame, tone: "orange" },

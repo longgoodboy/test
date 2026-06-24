@@ -19,7 +19,7 @@ import { CompactSectionHeader } from "../components/CompactSectionHeader";
 import { StatCard } from "../components/StatCard";
 import { localizeRoadmapText } from "../i18n/contentLocalization";
 import { ProficiencyCard } from "../features/user-stats/ProficiencyCard";
-import { getProgressSummary } from "../services/progressApi";
+import { getProgressSummary, readCachedProgressSummary } from "../services/progressApi";
 import type { ProgressSummary } from "../services/types";
 
 const defaultWeekLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -178,9 +178,9 @@ function buildCompactRoadmap(progress: ProgressSummary, t: (key: string, params?
 export function ProgressPage() {
   const { t, i18n } = useTranslation();
   const { mode } = useAuth();
-  const [progress, setProgress] = useState<ProgressSummary | null>(null);
+  const [progress, setProgress] = useState<ProgressSummary | null>(() => (mode === "authenticated" ? readCachedProgressSummary() : null));
   const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => mode === "authenticated" && !readCachedProgressSummary());
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -192,7 +192,7 @@ export function ProgressPage() {
     }
 
     let cancelled = false;
-    setIsLoading(true);
+    setIsLoading(!progress);
     setError("");
 
     getProgressSummary()

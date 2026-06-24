@@ -149,9 +149,9 @@ export function getTouchFallbackCandidates(group: BuddyTouchFallbackGroup) {
     case "relaxed":
       return ["relax", "thinking", "lookAround"];
     case "angry":
-      return ["angrySoft", "sad", "lookAround"];
+      return ["angrySoft", "lookAround", "sad"];
     case "private":
-      return ["shy", "angrySoft", "sad", "goodbye", "lookAround"];
+      return ["angrySoft", "lookAround", "sad", "goodbye"];
     default:
       return ["lookAround"];
   }

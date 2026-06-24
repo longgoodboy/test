@@ -230,6 +230,17 @@
       "strongStreak": "You are keeping a solid rhythm with a {{streak}}-day streak. {{topic}} is currently a strength, so it can be your launch point into harder material.",
       "focusWeakness": "The AI mentor sees {{topic}} as your highest-priority area right now. A short review followed by another quiz will be more effective than spreading yourself thin.",
       "stableProgress": "Your learning progress looks steady. Keep the rhythm going so the system can update more personalized suggestions."
+    },
+    "proficiency": {
+      "title": "Your proficiency",
+      "subtitle": "CEFR and Elo estimate",
+      "elo": "Elo: {{value}}",
+      "helper": "The system adjusts practice difficulty from your Elo level.",
+      "skills": {
+        "vocabulary": "Vocabulary",
+        "grammar": "Grammar",
+        "reading": "Reading"
+      }
     }
   },
   "rewards": {
@@ -411,7 +422,10 @@
     "unlockModel": "Unlock for {{price}} coins",
     "backgroundUsing": "Background in use",
     "chooseBackground": "Choose this background",
-    "unlockBackground": "Unlock for {{price}} coins"
+    "unlockBackground": "Unlock for {{price}} coins",
+    "viewCollection": "Open collection",
+    "emptyModels": "All Buddy 3D models are already in your collection.",
+    "emptyBackgrounds": "All backgrounds are already in your collection."
   },
   "buddySelection": {
     "heroChip": "AI Study Buddy",
@@ -432,7 +446,13 @@
     "filters": {
       "all": "All"
     },
-    "optionsCount": "{{count}} options"
+    "optionsCount": "{{count}} options",
+    "collectionDescription": "Choose the owned model you want in Buddy Room.",
+    "ownedModelsTitle": "Owned Buddy 3D",
+    "emptyOwnedModels": "No Buddy 3D models have been unlocked yet.",
+    "backgroundCollectionDescription": "Choose the owned background for Buddy Room.",
+    "ownedBackgroundsTitle": "Owned backgrounds",
+    "emptyOwnedBackgrounds": "No backgrounds have been unlocked yet."
   },
   "onboarding": {
     "welcomeTitle": "Welcome to Buddy Study",

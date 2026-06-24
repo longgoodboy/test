@@ -1,4 +1,4 @@
-export const MIXAMO_RIG_MAP = {
+export const MIXAMO_RIG_MAP: Record<string, string> = {
   mixamorigHips: "hips",
   mixamorigSpine: "spine",
   mixamorigSpine1: "chest",
