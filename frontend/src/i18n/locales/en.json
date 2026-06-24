@@ -22,7 +22,9 @@
     "currentLevel": "Current level",
     "totalXp": "Total XP",
     "language": "Language",
-    "tagline": "Learn with more joy, grow with more clarity"
+    "tagline": "Learn with more joy, grow with more clarity",
+    "settings": "Settings",
+    "theme": "Theme"
   },
   "language": {
     "vi": "VI",
@@ -161,8 +163,8 @@
   },
   "progress": {
     "title": "Learning statistics",
-    "heroTitle": "Your real progress, clear and compact enough to show what to do next.",
-    "heroDescription": "The charts, metrics, and suggestions below are built from your current learning data. The more you study, the sharper the AI mentor becomes.",
+    "heroTitle": "Your learning progress",
+    "heroDescription": "Track XP, streak, accuracy, and the next best step.",
     "weeklyXpTotal": "Weekly XP total",
     "currentStreak": "Current streak",
     "completedQuiz": "Completed quizzes",
@@ -185,7 +187,7 @@
     "weeklyChart": {
       "title": "7-day XP chart",
       "subtitle": "This week's progress",
-      "description": "Track the real XP you earned each day from your recent learning activities.",
+      "description": "XP from your last 7 days.",
       "summary": "{{value}} XP / 7 days",
       "emptyTitle": "No XP on the chart this week",
       "emptyDescription": "Complete a quiz or a new study session so the system can start plotting your real 7-day progress."
@@ -202,7 +204,13 @@
     "roadmap": {
       "label": "AI roadmap",
       "title": "Recommended next steps",
-      "empty": "The AI roadmap will appear once the system has enough real study data to make more reliable suggestions."
+      "empty": "The AI roadmap will appear once the system has enough real study data to make more reliable suggestions.",
+      "defaultWeakTopic": "Review your weakest topic: {{topic}}.",
+      "defaultReview": "Review the topic you are weakest at.",
+      "defaultQuiz": "Take a short quiz to improve accuracy.",
+      "defaultStreak": "Keep your streak or finish the next study mission.",
+      "defaultStrength": "Use your strength in {{topic}} to keep momentum.",
+      "defaultMission": "Finish the next study mission to keep progress moving."
     },
     "stats": {
       "studyTime": "Total study time",
@@ -392,7 +400,7 @@
     "unlockBackgroundFailed": "This background could not be unlocked yet.",
     "goBuddyRoom": "Go to Buddy Room",
     "changeBuddy": "Change Buddy",
-    "models": "Buddy 3D models",
+    "models": "Buddy 3D",
     "backgrounds": "Buddy Room backgrounds",
     "using": "Using",
     "selected": "Selected",
@@ -502,6 +510,22 @@
     "sessionStatus": "Session status",
     "guestStatus": "You are using Guest Pass to preview the interface before creating an account.",
     "memberStatus": "This account is fully active and your learning data is already being saved.",
+    "streak": {
+      "title": "Streak controls",
+      "description": "Choose your target and decide how streak freezes protect your rhythm.",
+      "updated": "Streak settings updated.",
+      "freezePurchased": "You bought one streak shield.",
+      "goalDays": "{{count}} days",
+      "freezeInventory": "Shield inventory",
+      "freezeInventoryHint": "You can hold up to 2 shields at a time.",
+      "buyFreeze": "Buy 1 shield ({{cost}} coins)",
+      "autoProtect": "Auto-protect",
+      "autoProtectHint": "If you miss exactly one day, a shield can keep your streak alive.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off"
+    },
     "messages": {
       "upgradeOtpSent": "An OTP has been sent to your email. Enter it to finish upgrading.",
       "upgradeSuccess": "Account upgraded successfully.",
@@ -604,6 +628,24 @@
       "weekly": "Weekly",
       "achievement": "Achievements"
     },
+    "generated": {
+      "dailyFocus": {
+        "title": "AI focus: review {{topic}}",
+        "description": {
+          "weakness": "Complete 1 short quiz to improve {{topic}}.",
+          "strength": "Complete 1 quiz to keep your edge in {{topic}}.",
+          "start": "Complete your first quiz today so AI can guide you better."
+        }
+      },
+      "dailyMomentum": {
+        "title": "AI focus: keep momentum",
+        "description": "Complete {{count}} quizzes to keep your weekly XP chart moving."
+      },
+      "weeklyConsistency": {
+        "title": "AI focus: weekly rhythm",
+        "description": "Complete {{count}} quizzes this week to keep a steady learning pace."
+      }
+    },
     "catalog": {
       "daily-quiz-1": {
         "title": "Daily quiz",
@@ -668,9 +710,19 @@
   "streak": {
     "title": "{{count}}-day streak",
     "description": "Study today to start or extend your streak.",
+    "goalLabel": "Goal",
+    "goalValue": "{{count}} days",
+    "goalHint": "Pick the rhythm you want to protect.",
+    "freezeLabel": "Streak freezes",
+    "freezeCount": "{{count}} left",
+    "freezeHint": "Freeze protects one missed day.",
+    "autoApplyOn": "Auto-protect is on",
+    "autoApplyOff": "Auto-protect is off",
+    "buyFreeze": "Buy 1 shield ({{cost}} coins)",
     "clubTitle": "Streak Club",
     "clubDescription": "Reach a 7-day streak to join Streak Club and unlock exclusive rewards.",
-    "viewMore": "View more"
+    "viewMore": "View more",
+    "manage": "Manage streak"
   },
   "notifications": {
     "title": "Notifications",
@@ -681,7 +733,11 @@
     "streak": {
       "title": "Daily streak reward",
       "rewardBody": "You kept a {{count}}-day streak and earned +{{coins}} coins!",
-      "maintainedBody": "You maintained your {{count}}-day streak today."
+      "maintainedBody": "You maintained your {{count}}-day streak today.",
+      "freezeProtectedTitle": "Shield protected your streak",
+      "freezeProtectedBody": "Your learning streak is safe at {{count}} days thanks to a shield.",
+      "freezePurchasedTitle": "Shield purchased successfully",
+      "freezePurchasedBody": "You bought 1 shield for {{cost}} coins."
     },
     "permission": {
       "label": "Study reminders",
@@ -705,7 +761,13 @@
       "cost": "Cost",
       "costValue": "{{cost}} coins",
       "useNow": "Use now",
-      "later": "Later"
+      "later": "Later",
+      "kind": {
+        "background": "Background",
+        "buddy": "Buddy",
+        "model": "Model",
+        "streak_freeze": "Streak shield"
+      }
     }
   },
   "buddy": {
@@ -791,6 +853,11 @@
       "turnOff3d": "Turn off Buddy 3D",
       "turnOn3d": "Turn Buddy 3D back on",
       "skinButton": "Buddy skins",
+      "appearanceTitle": "Room style",
+      "appearanceDescription": "Switch skins and backgrounds only when you need them.",
+      "statsTitle": "Buddy status",
+      "skinCloset": "Skin closet",
+      "chooseSkin": "Choose buddy skin",
       "showReminders": "Show reminders",
       "hideReminders": "Hide reminders",
       "reminderLabel": "Study reminders",

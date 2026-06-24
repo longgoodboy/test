@@ -21,9 +21,11 @@ export function StatCard({ label, value, icon: Icon, tone = "violet" }: StatCard
       <div className={`grid h-12 w-12 place-items-center rounded-2xl ${toneClass[tone]}`}>
         <Icon size={24} />
       </div>
-      <div>
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <strong className="mt-1 block text-2xl font-bold text-foreground">{value}</strong>
+        <strong className="mt-1 block min-w-0 whitespace-nowrap text-2xl font-bold tracking-normal tabular-nums text-foreground">
+          {value}
+        </strong>
       </div>
     </Card>
   );

@@ -1,3 +1,4 @@
+import { repairMojibake } from "../utils/repairMojibake";
 import { normalizeLanguage, type AppLanguage } from "./index";
 
 type BuddyContent = {
@@ -195,8 +196,8 @@ function localizeMappedText(value: string, language: string, entries: Array<{ en
     (item) => normalizedValue === fallbackNormalize(item.en) || normalizedValue === fallbackNormalize(item.vi),
   );
 
-  if (!matched) return value;
-  return lang === "en" ? matched.en : matched.vi;
+  if (!matched) return repairMojibake(value) ?? value;
+  return repairMojibake(lang === "en" ? matched.en : matched.vi) ?? (lang === "en" ? matched.en : matched.vi);
 }
 
 export function getLocalizedBuddyContent<T extends { id: string; description?: string; personality?: string }>(
@@ -209,8 +210,8 @@ export function getLocalizedBuddyContent<T extends { id: string; description?: s
 
   return {
     ...buddy,
-    description: localized.description ?? buddy.description,
-    personality: localized.personality ?? buddy.personality,
+    description: repairMojibake(localized.description ?? buddy.description),
+    personality: repairMojibake(localized.personality ?? buddy.personality),
   };
 }
 
@@ -224,14 +225,21 @@ export function getLocalizedBackgroundContent<T extends { id: string; descriptio
 
   return {
     ...background,
-    description: localized.description ?? background.description,
-    name: localized.name ?? background.name,
+    description: repairMojibake(localized.description ?? background.description),
+    name: repairMojibake(localized.name ?? background.name),
   };
 }
 
 export function getLocalizedChasamSkinContent(skinId: string, language: string): SkinContent | null {
   const lang = normalizeLanguage(language);
-  return chasamSkinContentById[skinId]?.[lang] ?? null;
+  const localized = chasamSkinContentById[skinId]?.[lang];
+  if (!localized) return null;
+
+  return {
+    chip: repairMojibake(localized.chip) ?? localized.chip,
+    description: repairMojibake(localized.description) ?? localized.description,
+    label: repairMojibake(localized.label) ?? localized.label,
+  };
 }
 
 export function localizeRoadmapText(value: string, language: string) {

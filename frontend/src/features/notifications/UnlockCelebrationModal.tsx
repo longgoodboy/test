@@ -4,18 +4,12 @@ import { useNavigate } from "react-router-dom";
 
 type UnlockCelebrationModalProps = {
   cost: number;
-  itemKind: "background" | "buddy" | "model";
+  itemKind: "background" | "buddy" | "model" | "streak_freeze";
   itemName: string;
   onClose: () => void;
   open: boolean;
   targetUrl: string;
 };
-
-const itemKindLabel = {
-  background: "Background",
-  buddy: "Buddy",
-  model: "Model",
-} as const;
 
 export function UnlockCelebrationModal({
   cost,
@@ -27,6 +21,7 @@ export function UnlockCelebrationModal({
 }: UnlockCelebrationModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const itemKindLabel = t(`notifications.unlock.kind.${itemKind}`);
 
   if (!open) return null;
 
@@ -63,7 +58,7 @@ export function UnlockCelebrationModal({
           </div>
 
           <p className="mt-4 max-w-[38ch] text-[0.95rem] font-semibold leading-6 text-muted-foreground">
-            {t("notifications.unlock.description", { itemKind: itemKindLabel[itemKind] })}
+            {t("notifications.unlock.description", { itemKind: itemKindLabel })}
           </p>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
