@@ -2,7 +2,19 @@ import { BUDDY_ACTION_BY_ID, SAFE_IDLE_ACTIONS, type BuddyActionDefinition } fro
 
 export type BuddyActionIntent = "praise" | "encourage" | "thinking" | "celebrate" | "sad" | "sleepy" | "surprised" | "wave" | "goodbye" | "focus" | "relax" | "confused" | "angry_soft" | "shy";
 export type BuddyReactionEvent = "VOICE" | "QUIZ_STARTED" | "QUIZ_CORRECT" | "QUIZ_WRONG" | "QUIZ_COMPLETED" | "QUIZ_FAILED" | "MINI_QUIZ_STARTED" | "MINI_QUIZ_COMPLETED" | "MINI_QUIZ_FAST_COMPLETED" | "POMODORO_STARTED" | "POMODORO_BREAK_STARTED" | "POMODORO_BREAK_ENDED" | "POMODORO_COMPLETED" | "LOW_ENERGY" | "LOW_FOCUS" | "LOW_JOY" | "LEVEL_UP" | "STREAK_MILESTONE" | "API_ERROR" | "EMPTY_STATE" | "NEW_ACTION_UNLOCKED" | "TOUCH" | "MANUAL" | "IDLE";
-export type BuddyInteractionZone = "head" | "face" | "left_hand" | "right_hand" | "body" | "feet";
+export type BuddyInteractionZone =
+  | "head"
+  | "face"
+  | "left_hand"
+  | "right_hand"
+  | "hand"
+  | "body"
+  | "upper_body"
+  | "shoulder"
+  | "feet"
+  | "private"
+  | "restricted"
+  | "sensitive";
 
 export type BuddyActionContext = {
   isSpeaking?: boolean;
@@ -46,7 +58,18 @@ const EVENT_INTENTS: Partial<Record<BuddyReactionEvent, BuddyActionIntent>> = {
 };
 
 const ZONE_INTENTS: Record<BuddyInteractionZone, BuddyActionIntent> = {
-  head: "shy", face: "shy", left_hand: "wave", right_hand: "wave", body: "shy", feet: "surprised",
+  body: "shy",
+  face: "shy",
+  feet: "surprised",
+  hand: "wave",
+  head: "shy",
+  left_hand: "wave",
+  private: "surprised",
+  restricted: "surprised",
+  right_hand: "wave",
+  sensitive: "surprised",
+  shoulder: "shy",
+  upper_body: "shy",
 };
 
 export function analyzeBuddyText(text = ""): BuddyActionIntent {

@@ -25,21 +25,22 @@ apiClient.interceptors.response.use(
       response.data = response.data.data;
     }
     const dailyCheckIn = (response.data as { dailyCheckIn?: DailyCheckInStatus } | undefined)?.dailyCheckIn;
-    if (dailyCheckIn && (dailyCheckIn.awarded || dailyCheckIn.alreadyCheckedInToday) && dailyCheckIn.streakCount > 0 && typeof window !== "undefined") {
+    if (dailyCheckIn && dailyCheckIn.shouldNotify && dailyCheckIn.streakCount > 0 && typeof window !== "undefined") {
       const responseUser = response.data as { id?: string | number; user?: { id?: string | number } } | undefined;
       const userId = String(responseUser?.user?.id ?? responseUser?.id ?? "current-user");
+      const isFreezeNotice = Boolean(dailyCheckIn.streakFreezeUsed);
       const detail = {
         awarded: dailyCheckIn.awarded,
-        body: dailyCheckIn.awarded
-          ? `Bạn đã giữ streak ${dailyCheckIn.streakCount} ngày và nhận +${dailyCheckIn.reward} xu!`
-          : `Bạn đã duy trì streak ${dailyCheckIn.streakCount} ngày hôm nay.`,
+        body: isFreezeNotice
+          ? `Streak ${dailyCheckIn.streakCount} ngay da duoc bao ve thanh cong.`
+          : `Ban da giu streak ${dailyCheckIn.streakCount} ngay va nhan +${dailyCheckIn.reward} xu!`,
         createdAt: new Date().toISOString(),
-        id: `daily-streak:${userId}:${dailyCheckIn.checkedInDate}`,
+        id: `daily-streak:${userId}:${dailyCheckIn.checkedInDate}:${isFreezeNotice ? "freeze" : "reward"}`,
         reward: dailyCheckIn.reward,
         streakCount: dailyCheckIn.streakCount,
         targetUrl: "/dashboard",
-        title: "Thưởng streak hằng ngày",
-        type: "daily_streak_reward" as const,
+        title: isFreezeNotice ? "Bao ve streak thanh cong" : "Thuong streak hang ngay",
+        type: isFreezeNotice ? ("streak_freeze_used" as const) : ("daily_streak_reward" as const),
         userId,
       };
       if (persistInAppNotification(detail)) {

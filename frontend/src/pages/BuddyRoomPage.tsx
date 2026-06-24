@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   BookOpenCheck,
   Flame,
+  GripHorizontal,
   Laugh,
   Palette,
   RotateCw,
@@ -20,6 +21,8 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { CollapsibleDetails } from "../components/CollapsibleDetails";
+import { TextClamp } from "../components/TextClamp";
 import { BuddyBreakModePanel } from "../components/buddy/BuddyBreakModePanel";
 import { BuddyNewsfeedPanel } from "../components/buddy/BuddyNewsfeedPanel";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
@@ -107,6 +110,7 @@ type DemoBuddyStats = {
 };
 
 type BuddyRewardAction = "spin" | "jump" | "happyDance" | "laugh" | "stars";
+type BuddyVoicePlacementKey = "scene-mobile" | "scene-desktop" | "fullscreen";
 type CompanionLineTone = "gentle" | "focus" | "celebrate" | "care";
 
 type CompanionLine = {
@@ -129,6 +133,11 @@ type UnlockedBuddyReward = BuddyRewardBurst & {
 
 const STUDY_REMINDER_UI_HIDDEN_KEY = "study-buddy:buddy-room-study-reminder-hidden";
 const USER_STATS_CACHE_KEY = "study-buddy-user-stats-cache";
+const BUDDY_VOICE_DRAG_LIMITS: Record<BuddyVoicePlacementKey, { bottom: number; left: number; right: number; top: number }> = {
+  "scene-desktop": { left: -220, right: 220, top: -30, bottom: 260 },
+  "scene-mobile": { left: -140, right: 140, top: -18, bottom: 180 },
+  fullscreen: { left: -240, right: 240, top: -24, bottom: 220 },
+};
 
 function getUserStatsCacheKey(userId: string | number | null | undefined) {
   return userId ? `${USER_STATS_CACHE_KEY}:${String(userId)}` : USER_STATS_CACHE_KEY;
@@ -147,6 +156,10 @@ function readCachedJson<T>(storageKey: string): T | null {
 
 function clampStat(value: number) {
   return Math.max(0, Math.min(100, value));
+}
+
+function clampVoiceOffset(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value));
 }
 
 function resolveDemoStateKey(stats: DemoBuddyStats) {
@@ -403,6 +416,11 @@ export function BuddyRoomPage() {
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem(STUDY_REMINDER_UI_HIDDEN_KEY) === "true";
   });
+  const [buddyVoiceOffsets, setBuddyVoiceOffsets] = useState<Record<BuddyVoicePlacementKey, { x: number; y: number }>>({
+    "scene-desktop": { x: 0, y: 0 },
+    "scene-mobile": { x: 0, y: 0 },
+    fullscreen: { x: 0, y: 0 },
+  });
   const rewardSequenceRef = useRef(0);
   const motivationalQueueRef = useRef<string[]>([]);
   const lastShownMotivationalLineRef = useRef<string | null>(null);
@@ -451,11 +469,10 @@ export function BuddyRoomPage() {
   const isPomodoroBreakMode = Boolean(activeQuizSession?.isOnBreak);
   const isQuizLocked = Boolean(activeQuizSession) && !isPomodoroBreakMode;
   const isLockedUntilFirstQuiz = mode === "authenticated" && !isPomodoroBreakMode && (userStats?.quizCompleted ?? 0) <= 0;
-  const displayUserStats = {
-    coins: userStats?.coins ?? 0,
-    level: userStats?.level ?? activeBuddy.level,
-    nextLevelXp: userStats?.nextLevelXp ?? activeBuddy.nextLevelXp,
-    xp: userStats?.xp ?? activeBuddy.xp,
+  const displayBuddyStats = {
+    level: activeBuddy.level,
+    nextLevelXp: activeBuddy.nextLevelXp,
+    xp: activeBuddy.xp,
   };
   const buddyRoomFallback = (
     <div className="overflow-hidden rounded-[1.85rem] border border-border/70 bg-card/60 p-6 text-sm font-semibold text-muted-foreground">
@@ -473,12 +490,31 @@ export function BuddyRoomPage() {
   const buddyVoiceSide: "left" | "right" =
     buddyVoiceAnchorX >= 0.56 ? "left" : buddyVoiceAnchorX <= 0.44 ? "right" : selectedModelType === "3d" ? "right" : "left";
 
+  const handleBuddyVoiceDragEnd = (placement: BuddyVoicePlacementKey, offset: { x: number; y: number }) => {
+    const bounds = BUDDY_VOICE_DRAG_LIMITS[placement];
+    setBuddyVoiceOffsets((current) => {
+      const previous = current[placement];
+      return {
+        ...current,
+        [placement]: {
+          x: clampVoiceOffset(previous.x + offset.x, bounds.left, bounds.right),
+          y: clampVoiceOffset(previous.y + offset.y, bounds.top, bounds.bottom),
+        },
+      };
+    });
+  };
+
   const renderBuddyVoiceCard = (className = "") => (
     <div
       className={`relative rounded-[1.25rem] border border-white/65 bg-white/88 px-4 py-3 text-slate-900 shadow-[0_16px_36px_rgba(15,23,42,0.12)] backdrop-blur-md dark:border-white/12 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.92),rgba(10,18,34,0.96))] dark:text-slate-50 dark:shadow-[0_20px_44px_rgba(2,6,23,0.34)] ${className}`}
     >
-      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-300">
-        <Sparkles size={12} /> buddy voice
+      <div className="flex items-center justify-between gap-3 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-300">
+        <span className="inline-flex items-center gap-2">
+          <Sparkles size={12} /> buddy voice
+        </span>
+        <span className="inline-flex items-center rounded-full bg-slate-900/8 px-2 py-1 text-slate-500 dark:bg-white/10 dark:text-slate-300">
+          <GripHorizontal size={12} />
+        </span>
       </div>
       <p className="mt-2 text-sm font-semibold leading-5 text-slate-800 dark:text-slate-50 md:text-[14px]">{buddyVoiceText}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -491,6 +527,24 @@ export function BuddyRoomPage() {
       </div>
     </div>
   );
+
+  const renderDraggableBuddyVoiceCard = (placement: BuddyVoicePlacementKey, className = "") => {
+    const offset = buddyVoiceOffsets[placement];
+
+    return (
+      <motion.div
+        className="pointer-events-auto cursor-grab active:cursor-grabbing"
+        drag
+        dragElastic={0.08}
+        dragMomentum={false}
+        onDragEnd={(_, info) => handleBuddyVoiceDragEnd(placement, info.offset)}
+        style={{ x: offset.x, y: offset.y, touchAction: "none" }}
+        whileTap={{ scale: 0.985 }}
+      >
+        {renderBuddyVoiceCard(className)}
+      </motion.div>
+    );
+  };
 
   const renderBuddyVoiceBubble = (
     side: "left" | "right" = "left",
@@ -508,27 +562,16 @@ export function BuddyRoomPage() {
             side === "right" ? "justify-end" : "justify-start"
           } ${options?.mobileClassName ?? ""}`}
         >
-          {renderBuddyVoiceCard("w-[min(74vw,220px)] px-3 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.18)]")}
+          {renderDraggableBuddyVoiceCard("scene-mobile", "w-[min(74vw,220px)] px-3 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.18)]")}
         </div>
       ) : null}
-
-      <div
-        className={`pointer-events-none ${options?.desktopOnly ? "hidden md:block" : "hidden md:block"} absolute top-4 z-20 w-[min(56vw,280px)] md:top-6 md:w-[300px] ${
-          side === "right"
-            ? "right-3 sm:right-4 md:right-6"
-            : "left-3 sm:left-4 md:left-6"
-        } ${className}`}
-      >
-        <div className="relative">
-          {renderBuddyVoiceCard()}
-          <div
-            className={`absolute top-full h-3.5 w-3.5 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/88 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${
-              side === "right" ? "right-8" : "left-8"
-            }`}
-          />
-        </div>
-      </div>
     </>
+  );
+
+  const renderBuddyVoiceInset = (side: "left" | "right" = "left", className = "") => (
+    <div className={`pointer-events-none hidden md:flex ${side === "right" ? "justify-end" : "justify-start"} ${className}`}>
+      {renderDraggableBuddyVoiceCard("scene-desktop", "w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
+    </div>
   );
 
   useEffect(() => {
@@ -965,51 +1008,48 @@ export function BuddyRoomPage() {
 
   const renderBuddyCompanionSystems = () => (
     <>
-      <div className="grid gap-3 md:grid-cols-4">
-        <section className="rounded-[1.25rem] border border-border/70 bg-card/88 p-4 md:col-span-1">
-          <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Buddy level</p>
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <p className="text-2xl font-black text-foreground">Lv. {displayUserStats.level}</p>
-            {mode === "authenticated" ? (
-              <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-amber-700 shadow-sm dark:bg-card/80 dark:text-amber-200">
-                {displayUserStats.coins.toLocaleString("vi-VN")} xu
-              </span>
-            ) : null}
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <div className="rounded-full border border-border/70 bg-card/88 px-3 py-2 text-xs font-black text-foreground">
+            Lv. <span className="tabular-nums">{displayBuddyStats.level}</span>
           </div>
-          <p className="mt-2 text-sm font-semibold text-muted-foreground">
-            {displayUserStats.xp}/{displayUserStats.nextLevelXp} XP
-          </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
-              style={{ width: `${Math.min(100, Math.round((displayUserStats.xp / Math.max(displayUserStats.nextLevelXp, 1)) * 100))}%` }}
-            />
+          <div className="rounded-full border border-border/70 bg-card/88 px-3 py-2 text-xs font-black text-foreground">
+            <span className="tabular-nums">{displayBuddyStats.xp}/{displayBuddyStats.nextLevelXp}</span> XP
           </div>
-        </section>
+        </div>
 
-        {[
-          { icon: Zap, key: "energy", label: "Energy", value: demoStats.energy },
-          { icon: BadgeCheck, key: "focus", label: "Focus", value: demoStats.focus },
-          { icon: Flame, key: "motivation", label: "Joy", value: demoStats.motivation },
-        ].map((item) => (
-          <label className="rounded-[1.25rem] border border-border/70 bg-card/88 p-4" key={item.key}>
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
-                <item.icon size={14} />
-                {item.label}
-              </span>
-              <span className="text-sm font-black text-foreground">{item.value}</span>
+        <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+            style={{ width: `${Math.min(100, Math.round((displayBuddyStats.xp / Math.max(displayBuddyStats.nextLevelXp, 1)) * 100))}%` }}
+          />
+        </div>
+
+        <div className="grid gap-2 min-[420px]:grid-cols-3">
+          {[
+            { icon: Zap, key: "energy", label: t("buddy.stats.energy"), value: demoStats.energy },
+            { icon: BadgeCheck, key: "focus", label: t("buddy.stats.focus"), value: demoStats.focus },
+            { icon: Flame, key: "motivation", label: t("buddy.stats.motivation"), value: demoStats.motivation },
+          ].map((item) => (
+            <div className="min-w-0 rounded-2xl border border-border/70 bg-card/88 px-3 py-3" key={item.key}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="min-w-0 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">
+                  <item.icon size={13} />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                <span className="shrink-0 text-xs font-black tabular-nums text-foreground">{item.value}</span>
+              </div>
+              <input
+                className="mt-2 h-1.5 w-full cursor-not-allowed accent-violet-500 opacity-70"
+                disabled
+                max="100"
+                min="0"
+                type="range"
+                value={item.value}
+              />
             </div>
-            <input
-              className="mt-3 h-2 w-full cursor-not-allowed accent-violet-500 opacity-70"
-              disabled
-              max="100"
-              min="0"
-              type="range"
-              value={item.value}
-            />
-          </label>
-        ))}
+          ))}
+        </div>
       </div>
 
 
@@ -1029,28 +1069,27 @@ export function BuddyRoomPage() {
             <Shrink size={20} />
           </button>
 
-        <div className={`absolute inset-y-0 left-0 transition-all duration-300 ease-out ${isFullScreenNewsHidden ? "w-full" : "w-full md:w-[68%]"}`}>
-          <div className={`pointer-events-none absolute top-4 z-20 w-[min(62vw,230px)] sm:w-[min(52vw,260px)] md:w-[min(88%,390px)] ${buddyVoiceSide === "right" ? "right-3 sm:right-4 md:left-6 md:right-auto" : "left-3 sm:left-4 md:left-6"}`}>
-            <div className="relative">
-              {renderBuddyVoiceCard()}
-              <div className={`absolute top-full h-4 w-4 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
-            </div>
+        <div className={`absolute inset-y-0 left-0 flex min-h-0 flex-col gap-3 p-3 sm:p-4 md:p-6 transition-all duration-300 ease-out ${isFullScreenNewsHidden ? "w-full" : "w-full md:w-[68%]"}`}>
+          <div className={`pointer-events-none flex ${buddyVoiceSide === "right" ? "justify-end" : "justify-start"}`}>
+            {renderDraggableBuddyVoiceCard("fullscreen", "w-[min(78vw,240px)] sm:w-[min(56vw,280px)] md:w-[min(30vw,320px)]")}
           </div>
-          <Suspense fallback={buddyRoomFallback}>
-            <BuddyScene
-              actionNonce={0}
-              backgroundImage={roomBackgroundImage}
-              buddy={activeBuddy}
-              className="!h-full !w-full !rounded-none !border-none"
-              currentAction="idle"
-              equippedModel={activeEquippedModel}
-              modelId={activeBuddy.id}
-              onActionFinished={() => {}}
-              onReady={() => {}}
-              onStateChange={() => {}}
-              vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
-            />
-          </Suspense>
+          <div className="min-h-0 flex-1 overflow-hidden rounded-[1.75rem]">
+            <Suspense fallback={buddyRoomFallback}>
+              <BuddyScene
+                actionNonce={0}
+                backgroundImage={roomBackgroundImage}
+                buddy={activeBuddy}
+                className="!h-full !w-full !rounded-none !border-none"
+                currentAction="idle"
+                equippedModel={activeEquippedModel}
+                modelId={activeBuddy.id}
+                onActionFinished={() => {}}
+                onReady={() => {}}
+                onStateChange={() => {}}
+                vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
+              />
+            </Suspense>
+          </div>
           </div>
 
           {isFullScreenNewsHidden ? (
@@ -1119,15 +1158,8 @@ export function BuddyRoomPage() {
         <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
         <div className="absolute inset-x-0 bottom-0 h-[15vh] bg-gradient-to-t from-white/18 via-white/6 to-transparent" />
 
-        <div
-          className={`pointer-events-none absolute top-[7vh] z-20 w-[min(62vw,220px)] sm:w-[min(52vw,280px)] lg:w-[340px] transition-all duration-350 ease-out ${
-            buddyVoiceSide === "right" ? "right-3 sm:right-4 lg:right-8" : "left-3 sm:left-4 lg:left-8"
-          }`}
-        >
-          <div className="relative">
-            {renderBuddyVoiceCard()}
-            <div className={`absolute top-full h-3.5 w-3.5 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/88 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
-          </div>
+        <div className={`pointer-events-none absolute inset-x-3 top-3 z-20 flex sm:inset-x-4 sm:top-4 lg:inset-x-8 lg:top-6 ${buddyVoiceSide === "right" ? "justify-end" : "justify-start"}`}>
+          {renderDraggableBuddyVoiceCard("fullscreen", "w-[min(76vw,220px)] sm:w-[min(52vw,280px)] lg:w-[320px]")}
         </div>
 
         <div className={`buddy-character ${isFullScreenNewsHidden ? "buddy-character--break" : "buddy-character--post-break"}`}>
@@ -1240,14 +1272,14 @@ export function BuddyRoomPage() {
           <div className="flex flex-col flex-1 min-w-0">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               {selectedModelType === "2d" && (
-                <div>
+                <div className="min-w-0">
                   <p className="soft-chip">AI Mentor</p>
                   <h1 className="mt-3 text-3xl font-black text-foreground md:text-4xl">
                     {activeBuddy.name}
                   </h1>
-                  <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground md:text-base">
+                  <TextClamp className="mt-2 max-w-xl text-sm font-semibold leading-6 text-muted-foreground md:text-base" lines={1} title={t("buddy.room.showing2dModel")}>
                     {t("buddy.room.showing2dModel")}
-                  </p>
+                  </TextClamp>
                 </div>
               )}
 
@@ -1286,26 +1318,6 @@ export function BuddyRoomPage() {
                     >
                       <Palette size={16} /> {t("buddy.room.skinButton")}
                     </button>
-                    <div className="flex flex-wrap gap-2 rounded-full border border-border/70 bg-card/72 px-2 py-2 shadow-sm">
-                      {(Object.keys(chasamRoomThemes) as BuddyRoomBackgroundId[]).map((backgroundId) => {
-                        const option = roomThemeLabels[backgroundId];
-                        const active = preferences.backgroundId === backgroundId;
-                        return (
-                          <button
-                            className={`rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
-                              active
-                                ? "bg-primary text-primary-foreground shadow-sm"
-                                : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
-                            }`}
-                            key={backgroundId}
-                            onClick={() => setBackgroundId(backgroundId)}
-                            type="button"
-                          >
-                            {option.label}
-                          </button>
-                        );
-                      })}
-                    </div>
                   </>
                 ) : null}
               </div>
@@ -1323,6 +1335,7 @@ export function BuddyRoomPage() {
                       equippedModel={activeEquippedModel}
                       externalAction={buddy3DReactionCue as any}
                       showStatusPanel={false}
+                      topOverlay={renderBuddyVoiceInset(buddyVoiceSide) as any}
                       userProgress={{
                         coins: userStats?.coins,
                         level: userStats?.level ?? activeBuddy.level,
@@ -1340,8 +1353,6 @@ export function BuddyRoomPage() {
                   {t("buddy.room.showing3dModel")}
                 </div>
               )}
-
-              {renderBuddyCompanionSystems()}
             </div>
           ) : isChasam2D ? (
             <div className="space-y-4">
@@ -1353,34 +1364,37 @@ export function BuddyRoomPage() {
                 <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
                 <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white/18 via-white/6 to-transparent" />
 
-                <div className="relative z-10 flex min-h-[460px] flex-col justify-end px-4 pb-4 pt-14 md:min-h-[620px] md:px-6 md:pb-5 md:pt-16">
-                  {renderBuddyVoiceBubble(buddyVoiceSide)}
+                <div className="relative z-10 flex min-h-[460px] flex-col px-4 pb-4 pt-4 md:min-h-[620px] md:px-6 md:pb-5 md:pt-5">
+                  {renderBuddyVoiceInset(buddyVoiceSide, "mb-3")}
+                  <div className="mt-auto">
+                    {renderBuddyVoiceBubble(buddyVoiceSide)}
 
-                  <motion.div
-                    animate={rewardAnimation}
-                    className={`relative z-10 mx-auto w-full max-w-[980px] outline-none ${isQuizLocked ? "cursor-not-allowed" : "cursor-pointer"}`}
-                    data-onboarding="buddy-room-action"
-                    onClick={handleBuddyTap}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        handleBuddyTap();
-                      }
-                    }}
-                    role="button"
-                    tabIndex={isQuizLocked ? -1 : 0}
-                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <Live2DBuddyCanvas
-                      className="h-[340px] w-full md:h-[500px]"
-                      expressionId={activeExpressionId}
-                      fallbackImage={activeChasamSkin.image}
-                      layout={chasamRoomTheme.layout}
-                      modelUrl={activeChasamSkin.modelUrl}
-                      motionIndex={activeMotion.index}
-                      motionNonce={motionNonce}
-                    />
-                  </motion.div>
+                    <motion.div
+                      animate={rewardAnimation}
+                      className={`relative z-10 mx-auto w-full max-w-[980px] outline-none ${isQuizLocked ? "cursor-not-allowed" : "cursor-pointer"}`}
+                      data-onboarding="buddy-room-action"
+                      onClick={handleBuddyTap}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          handleBuddyTap();
+                        }
+                      }}
+                      role="button"
+                      tabIndex={isQuizLocked ? -1 : 0}
+                      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <Live2DBuddyCanvas
+                        className="h-[340px] w-full md:h-[500px]"
+                        expressionId={activeExpressionId}
+                        fallbackImage={activeChasamSkin.image}
+                        layout={chasamRoomTheme.layout}
+                        modelUrl={activeChasamSkin.modelUrl}
+                        motionIndex={activeMotion.index}
+                        motionNonce={motionNonce}
+                      />
+                    </motion.div>
+                  </div>
 
                   <AnimatePresence>
                     {rewardBurst ? (
@@ -1436,8 +1450,8 @@ export function BuddyRoomPage() {
                   <div className="absolute inset-x-5 bottom-5 z-30 rounded-[1.75rem] border border-border bg-card/95 p-4 shadow-[0_20px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl">
                     <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
                       <div>
-                        <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Skin closet</p>
-                        <h2 className="mt-1 text-lg font-black text-foreground">Chọn skin buddy</h2>
+                        <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("buddy.room.skinCloset")}</p>
+                        <h2 className="mt-1 text-lg font-black text-foreground">{t("buddy.room.chooseSkin")}</h2>
                       </div>
                       <button className="rounded-full bg-muted p-2 text-muted-foreground transition hover:text-foreground" onClick={() => setIsSkinTrayOpen(false)} type="button">
                         <X size={16} />
@@ -1473,37 +1487,75 @@ export function BuddyRoomPage() {
                   </div>
                 ) : null}
               </div>
-
-              {renderBuddyCompanionSystems()}
             </div>
           ) : (
             <div className="space-y-4">
               <div className="relative overflow-hidden rounded-[1.85rem] border border-border/70 bg-[radial-gradient(circle_at_top,rgba(248,250,252,0.96),rgba(241,245,249,0.88)_44%,rgba(255,255,255,0.98)_100%)] p-4 shadow-inner backdrop-blur md:p-5">
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(15,23,42,0.08))]" />
-                {renderBuddyVoiceBubble(buddyVoiceSide, "top-4 md:top-6")}
-                <div className="relative z-10">
-                  <Buddy3DStage
-                    accent={activeBuddy.accent as any}
-                    className="border-border/70 bg-card/40 shadow-none"
-                    fallbackEmoji={activeBuddy.emoji}
-                    fallbackImage={activeBuddy.fallbackImage}
-                    gradient={activeBuddy.gradient}
-                    mood={activeBuddy.mood as any}
-                    selected
-                    stageVariant="room"
-                    variant={activeBuddy.id as any}
-                  />
+                <div className="relative z-10 flex min-h-[460px] flex-col">
+                  {renderBuddyVoiceInset(buddyVoiceSide, "px-1 pb-3")}
+                  <div className="mt-auto">
+                    {renderBuddyVoiceBubble(buddyVoiceSide, "top-4 md:top-6")}
+                    <Buddy3DStage
+                      accent={activeBuddy.accent as any}
+                      className="border-border/70 bg-card/40 shadow-none"
+                      fallbackEmoji={activeBuddy.emoji}
+                      fallbackImage={activeBuddy.fallbackImage}
+                      gradient={activeBuddy.gradient}
+                      mood={activeBuddy.mood as any}
+                      selected
+                      stageVariant="room"
+                      variant={activeBuddy.id as any}
+                    />
+                  </div>
                 </div>
               </div>
-
-              {renderBuddyCompanionSystems()}
             </div>
           )}
+
+            <section className="mt-4 rounded-[1.35rem] border border-border/70 bg-card/90 p-3.5 shadow-soft md:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-black text-foreground">{t("buddy.room.statsTitle")}</h2>
+                <span className="rounded-full border border-border/70 bg-card/88 px-3 py-1.5 text-[11px] font-black text-muted-foreground">
+                  <span className="tabular-nums text-foreground">{displayBuddyStats.xp}/{displayBuddyStats.nextLevelXp}</span> XP
+                </span>
+              </div>
+              <div className="mt-3">{renderBuddyCompanionSystems()}</div>
+            </section>
 
           </div>
         </section>
 
         <div className="space-y-4">
+          {isChasam2D ? (
+            <CollapsibleDetails
+              defaultOpen={false}
+              description={t("buddy.room.appearanceDescription")}
+              title={t("buddy.room.appearanceTitle")}
+            >
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(chasamRoomThemes) as BuddyRoomBackgroundId[]).map((backgroundId) => {
+                  const option = roomThemeLabels[backgroundId];
+                  const active = preferences.backgroundId === backgroundId;
+                  return (
+                    <button
+                      className={`rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
+                        active
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+                      }`}
+                      key={backgroundId}
+                      onClick={() => setBackgroundId(backgroundId)}
+                      type="button"
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </CollapsibleDetails>
+          ) : null}
+
           {mode === "authenticated" ? (
             isStudyReminderUIHidden ? (
               <div className="flex justify-end">
@@ -1516,8 +1568,12 @@ export function BuddyRoomPage() {
                 </button>
               </div>
             ) : (
-              <>
-                <div className="flex justify-end">
+              <CollapsibleDetails
+                defaultOpen={false}
+                description={t("buddy.room.reminderGuestHint")}
+                title={t("buddy.room.reminderLabel")}
+              >
+                <div className="mb-3 flex justify-end">
                   <button
                     className="rounded-xl border border-border/80 bg-card/90 px-3 py-2 text-xs font-black text-muted-foreground shadow-sm transition hover:bg-muted hover:text-foreground"
                     onClick={() => setIsStudyReminderUIHidden(true)}
@@ -1526,9 +1582,11 @@ export function BuddyRoomPage() {
                     {t("buddy.room.hideReminders")}
                   </button>
                 </div>
-                <NotificationPermissionCard />
-                <StudyReminderSettings />
-              </>
+                <div className="space-y-3">
+                  <NotificationPermissionCard />
+                  <StudyReminderSettings />
+                </div>
+              </CollapsibleDetails>
             )
           ) : (
             <section className="rounded-xl border border-border bg-card p-4 shadow-sm">

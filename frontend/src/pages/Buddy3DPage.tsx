@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
+import { CompactSectionHeader } from "../components/CompactSectionHeader";
+import { TextClamp } from "../components/TextClamp";
 import { QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
@@ -153,11 +155,11 @@ export function Buddy3DPage() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-3xl font-black text-foreground">{t("store.title")}</h1>
-          <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
+          <TextClamp className="mt-2 text-sm font-semibold leading-6 text-muted-foreground" lines={1} title={t("store.description")}>
             {t("store.description")}
-          </p>
+          </TextClamp>
         </div>
 
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-500/12 px-4 py-2 text-sm font-black text-amber-800 dark:border-amber-400/20 dark:text-amber-200">
@@ -182,12 +184,7 @@ export function Buddy3DPage() {
       </div>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <Bot className="text-brand-700 dark:text-violet-200" size={22} />
-          <div>
-            <h2 className="text-2xl font-black text-foreground">{t("store.models")}</h2>
-          </div>
-        </div>
+        <CompactSectionHeader action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />} title={t("store.models")} />
 
         <div className="grid gap-5 md:grid-cols-2">
           {localizedModels.map((model) => {
@@ -247,12 +244,7 @@ export function Buddy3DPage() {
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <ImageIcon className="text-brand-700 dark:text-violet-200" size={22} />
-          <div>
-            <h2 className="text-2xl font-black text-foreground">{t("store.backgrounds")}</h2>
-          </div>
-        </div>
+        <CompactSectionHeader action={<ImageIcon className="text-brand-700 dark:text-violet-200" size={22} />} title={t("store.backgrounds")} />
 
         <div className="grid gap-5 md:grid-cols-2">
           {localizedBackgrounds.map((background) => {

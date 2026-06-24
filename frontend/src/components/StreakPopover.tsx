@@ -1,6 +1,11 @@
-import { Flame, Lock } from "lucide-react";
+import { Flame, Loader2, Lock, Shield, ShoppingBag } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+import { useUserStats } from "../features/user-stats/UserStatsProvider";
+import { emitStreakFreezePurchasedNotification, purchaseStreakFreeze, updateStreakSettings } from "../services/streakApi";
+import type { ApiUser } from "../services/types";
 
 const weekLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -27,11 +32,42 @@ function buildWeekProgress(streak: number) {
   }));
 }
 
-export function StreakPopover({ streak }: { streak: number }) {
+export function StreakPopover({ stats }: { stats: ApiUser | null }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const { applyStatsSnapshot } = useUserStats();
+  const [isSaving, setIsSaving] = useState(false);
+  const streak = stats?.streak ?? 0;
+  const streakGoal = stats?.streakGoal ?? 7;
+  const streakFreezes = stats?.streakFreezes ?? 0;
+  const streakFreezeNextCost = stats?.streakFreezeNextCost ?? 200;
+  const streakFreezeAutoApply = stats?.streakFreezeAutoApply ?? true;
+  const controlsDisabled = isSaving || !stats;
   const weekProgress = buildWeekProgress(streak);
-  const completedDays = weekProgress.filter((day) => day.completed).length;
-  const progressWidth = `${Math.max((completedDays / 7) * 100, streak > 0 ? 14 : 0)}%`;
+  const progressWidth = `${Math.max((Math.min(streak, streakGoal) / Math.max(streakGoal, 1)) * 100, streak > 0 ? 14 : 0)}%`;
+
+  async function handleToggleAutoApply() {
+    if (controlsDisabled) return;
+    setIsSaving(true);
+    try {
+      const nextStats = await updateStreakSettings({ autoApplyFreeze: !streakFreezeAutoApply });
+      applyStatsSnapshot(nextStats);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleBuyFreeze() {
+    if (controlsDisabled) return;
+    setIsSaving(true);
+    try {
+      const nextStats = await purchaseStreakFreeze();
+      applyStatsSnapshot(nextStats);
+      emitStreakFreezePurchasedNotification({ cost: streakFreezeNextCost, userId: user?.id });
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   return (
     <div className="absolute right-0 top-full z-50 mt-3 w-[min(340px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[28px] border border-border/70 bg-card p-4 text-card-foreground shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
@@ -78,6 +114,19 @@ export function StreakPopover({ streak }: { streak: number }) {
         </div>
       </div>
 
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-[22px] border border-border/70 bg-muted/50 p-4">
+          <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">{t("streak.goalLabel")}</p>
+          <p className="mt-2 text-lg font-black text-foreground">{t("streak.goalValue", { count: streakGoal })}</p>
+          <p className="mt-1 text-xs font-semibold text-muted-foreground">{t("streak.goalHint")}</p>
+        </div>
+        <div className="rounded-[22px] border border-border/70 bg-muted/50 p-4">
+          <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">{t("streak.freezeLabel")}</p>
+          <p className="mt-2 text-lg font-black text-foreground">{t("streak.freezeCount", { count: streakFreezes })}</p>
+          <p className="mt-1 text-xs font-semibold text-muted-foreground">{t("streak.freezeHint")}</p>
+        </div>
+      </div>
+
       <div className="mt-5 rounded-[24px] border border-border/70 bg-muted/50 p-4">
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-background text-muted-foreground shadow-sm">
@@ -90,11 +139,22 @@ export function StreakPopover({ streak }: { streak: number }) {
         </div>
       </div>
 
+      <div className="mt-5 space-y-3">
+        <button className="secondary-button w-full justify-center" disabled={controlsDisabled} onClick={handleToggleAutoApply} type="button">
+          {isSaving ? <Loader2 className="animate-spin" size={16} /> : <Shield size={16} />}
+          {streakFreezeAutoApply ? t("streak.autoApplyOn") : t("streak.autoApplyOff")}
+        </button>
+        <button className="secondary-button w-full justify-center" disabled={controlsDisabled || streakFreezes >= 2} onClick={handleBuyFreeze} type="button">
+          {isSaving ? <Loader2 className="animate-spin" size={16} /> : <ShoppingBag size={16} />}
+          {t("streak.buyFreeze", { cost: streakFreezeNextCost })}
+        </button>
+      </div>
+
       <Link
         className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-emerald-500 text-sm font-black uppercase tracking-[0.06em] text-white transition hover:bg-emerald-600"
-        to="/achievements"
+        to="/profile"
       >
-        {t("streak.viewMore")}
+        {t("streak.manage")}
       </Link>
     </div>
   );

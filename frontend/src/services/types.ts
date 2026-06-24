@@ -4,6 +4,11 @@ export type DailyCheckInStatus = {
   checkedInDate: string;
   reward: number;
   streakCount: number;
+  streakFreezeUsed?: boolean;
+  remainingFreezes?: number;
+  streakGoal?: number;
+  goalReached?: boolean;
+  shouldNotify?: boolean;
 };
 
 export type ApiUser = {
@@ -20,6 +25,12 @@ export type ApiUser = {
   nextLevelXp?: number;
   totalXp?: number;
   streak?: number;
+  streakGoal?: number;
+  streakFreezes?: number;
+  streakFreezePurchaseCount?: number;
+  streakFreezeNextCost?: number;
+  streakFreezeAutoApply?: boolean;
+  streakGoalReached?: boolean;
   coins?: number;
   studyTime?: string;
   quizCompleted?: number;
@@ -32,8 +43,10 @@ export type Mission = {
   type: "daily" | "weekly" | "achievement";
   title: string;
   titleKey?: string;
+  titleParams?: Record<string, string | number | boolean> | null;
   description: string;
   descriptionKey?: string;
+  descriptionParams?: Record<string, string | number | boolean> | null;
   progress: number;
   target: number;
   reward: string;

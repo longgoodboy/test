@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { CheckCircle2 } from "lucide-react";
 import { ProgressBar } from "./ProgressBar";
+import { TextClamp } from "./TextClamp";
 
 type QuestCardProps = {
   icon: LucideIcon;
@@ -29,17 +30,23 @@ export function QuestCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-bold text-foreground">{title}</h3>
+            <TextClamp as="h3" className="text-base font-bold text-foreground" lines={2} title={title}>
+              {title}
+            </TextClamp>
             {completed && <CheckCircle2 className="shrink-0 text-emerald-500" size={20} />}
           </div>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
+          <TextClamp className="mt-1 text-sm leading-6 text-muted-foreground" lines={1} title={description}>
+            {description}
+          </TextClamp>
           <div className="mt-4 flex items-center gap-3">
-            <span className="text-sm font-semibold text-foreground">
+            <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
               {progress}/{target}
             </span>
             <ProgressBar value={progress} max={target} className="flex-1" />
           </div>
-          <p className="mt-3 text-sm font-semibold text-brand-700">{reward}</p>
+          <TextClamp className="mt-3 text-sm font-semibold text-brand-700" lines={1} title={reward}>
+            {reward}
+          </TextClamp>
         </div>
       </div>
     </article>

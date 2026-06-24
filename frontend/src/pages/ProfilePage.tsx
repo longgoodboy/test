@@ -5,8 +5,10 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useOnboarding } from "../features/onboarding";
+import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { resendVerificationOtpWithApi } from "../services/authApi";
+import { emitStreakFreezePurchasedNotification, purchaseStreakFreeze, updateStreakSettings } from "../services/streakApi";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -19,7 +21,7 @@ function maskEmail(email: string) {
 export function ProfilePage() {
   const { t } = useTranslation();
   const { user, mode, register, verifyEmail, logout } = useAuth();
-  const { stats: liveStats } = useUserStats();
+  const { applyStatsSnapshot, stats: liveStats } = useUserStats();
   const { startReplayOnboarding } = useOnboarding();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -30,11 +32,13 @@ export function ProfilePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [isUpdatingStreak, setIsUpdatingStreak] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [upgradeVerification, setUpgradeVerification] = useState<{
     email: string;
     verificationSessionId: string;
   } | null>(null);
+  const [celebration, setCelebration] = useState<null | { cost: number; itemName: string }>(null);
   const isGuest = mode === "guest";
 
   const capabilities = useMemo(() => {
@@ -141,6 +145,10 @@ export function ProfilePage() {
     level: 0,
     xp: 0,
     streak: 0,
+    streakGoal: 7,
+    streakFreezes: 0,
+    streakFreezeNextCost: 200,
+    streakFreezeAutoApply: true,
     studyTime: "0h 0m",
     quizCompleted: 0,
     accuracy: 0,
@@ -148,12 +156,78 @@ export function ProfilePage() {
   const displayLevel = profileStats.level;
   const displayXp = profileStats.xp;
   const displayStreak = profileStats.streak;
+  const streakGoal = profileStats.streakGoal ?? 7;
+  const streakFreezes = profileStats.streakFreezes ?? 0;
+  const streakFreezeNextCost = profileStats.streakFreezeNextCost ?? 200;
+  const streakFreezeAutoApply = profileStats.streakFreezeAutoApply ?? true;
+
+  async function handleStreakGoalChange(goalDays: number) {
+    if (isUpdatingStreak) return;
+    setIsUpdatingStreak(true);
+    setError("");
+    setMessage("");
+    try {
+      const nextStats = await updateStreakSettings({ goalDays });
+      applyStatsSnapshot(nextStats);
+      setMessage(t("profile.streak.updated"));
+    } catch (nextError) {
+      setError(getErrorMessage(nextError));
+    } finally {
+      setIsUpdatingStreak(false);
+    }
+  }
+
+  async function handleToggleFreezeAutoApply() {
+    if (isUpdatingStreak) return;
+    setIsUpdatingStreak(true);
+    setError("");
+    setMessage("");
+    try {
+      const nextStats = await updateStreakSettings({ autoApplyFreeze: !streakFreezeAutoApply });
+      applyStatsSnapshot(nextStats);
+      setMessage(t("profile.streak.updated"));
+    } catch (nextError) {
+      setError(getErrorMessage(nextError));
+    } finally {
+      setIsUpdatingStreak(false);
+    }
+  }
+
+  async function handleBuyFreeze() {
+    if (isUpdatingStreak) return;
+    setIsUpdatingStreak(true);
+    setError("");
+    setMessage("");
+    try {
+      const nextStats = await purchaseStreakFreeze();
+      applyStatsSnapshot(nextStats);
+      setMessage(t("profile.streak.freezePurchased"));
+      setCelebration({
+        cost: streakFreezeNextCost,
+        itemName: t("profile.streak.freezeInventory"),
+      });
+      emitStreakFreezePurchasedNotification({ cost: streakFreezeNextCost, userId: user?.id });
+    } catch (nextError) {
+      setError(getErrorMessage(nextError));
+    } finally {
+      setIsUpdatingStreak(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
+      <UnlockCelebrationModal
+        cost={celebration?.cost ?? 0}
+        itemKind="streak_freeze"
+        itemName={celebration?.itemName ?? t("profile.streak.freezeInventory")}
+        onClose={() => setCelebration(null)}
+        open={Boolean(celebration)}
+        targetUrl="/profile"
+      />
+
       <section className="hero-surface overflow-hidden rounded-[1.35rem]">
         <div className="grid gap-6 p-5 sm:p-7 xl:grid-cols-[1fr_380px]">
-          <div className="flex items-start gap-5">
+          <div className="flex flex-col items-start gap-4 min-[360px]:flex-row min-[360px]:items-start min-[360px]:gap-5">
             <div className="surface-strong grid h-20 w-20 shrink-0 place-items-center rounded-[1.5rem] border border-border/70 text-2xl font-black text-foreground shadow-lift">
               {user.avatar}
             </div>
@@ -162,26 +236,26 @@ export function ProfilePage() {
                 <ShieldCheck size={16} />
                 {t(`roles.${user.role}`)}
               </p>
-              <h1 className="mt-4 break-words text-3xl font-black tracking-tight text-foreground sm:text-4xl">{user.name}</h1>
-              <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+              <h1 className="mt-4 break-words text-2xl font-black tracking-tight text-foreground sm:text-4xl">{user.name}</h1>
+              <p className="mt-2 flex min-w-0 items-start gap-2 break-all text-sm font-semibold text-muted-foreground">
                 <Mail size={16} />
                 {user.email}
               </p>
-              <div className="surface-accent mt-4 inline-flex rounded-full border border-border/60 px-4 py-2 text-sm font-black text-foreground">
+              <div className="surface-accent mt-4 inline-flex max-w-full rounded-full border border-border/60 px-4 py-2 text-sm font-black text-foreground">
                 {isGuest ? t("profile.guestActive") : t("profile.verifiedSession")}
               </div>
             </div>
           </div>
 
-          <div className="soft-panel grid grid-cols-3 gap-3 rounded-[1.2rem] p-3">
+          <div className="soft-panel grid grid-cols-1 gap-3 rounded-[1.2rem] p-3 min-[360px]:grid-cols-3">
             <div className="soft-tile rounded-2xl p-4">
               <Sparkles className="text-brand-600" size={20} />
-              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">Level</p>
+              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">{t("common.currentLevel")}</p>
               <p className="mt-1 text-2xl font-black text-foreground">{displayLevel}</p>
             </div>
             <div className="soft-tile rounded-2xl p-4">
               <Wallet className="text-amber-500" size={20} />
-              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">XP</p>
+              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">{t("common.xp")}</p>
               <p className="mt-1 text-2xl font-black text-foreground">{displayXp}</p>
             </div>
             <div className="soft-tile rounded-2xl p-4">
@@ -317,21 +391,69 @@ export function ProfilePage() {
           </div>
 
           <div className="soft-panel mt-6 rounded-2xl p-5" data-onboarding="profile-settings">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
                 <p className="font-black text-foreground">{t("profile.sessionStatus")}</p>
                 <p className="mt-1 text-sm font-semibold text-muted-foreground">
                   {isGuest ? t("profile.guestStatus") : t("profile.memberStatus")}
                 </p>
               </div>
-              <button className="secondary-button" onClick={handleLogout} type="button">
+              <button className="secondary-button justify-center" onClick={handleLogout} type="button">
                 <LogOut size={18} />
                 {t("common.logout")}
               </button>
-              <button className="secondary-button" onClick={startReplayOnboarding} type="button">
+              <button className="secondary-button justify-center" onClick={startReplayOnboarding} type="button">
                 <Sparkles size={18} />
                 {t("common.viewGuideAgain")}
               </button>
+            </div>
+          </div>
+
+          <div className="soft-panel mt-6 rounded-2xl p-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="font-black text-foreground">{t("profile.streak.title")}</p>
+                <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("profile.streak.description")}</p>
+              </div>
+              <div className="rounded-full bg-orange-500/10 px-3 py-1 text-sm font-black text-orange-600 dark:text-orange-300">
+                {displayStreak}/{streakGoal}
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {[3, 7, 14, 30].map((goal) => (
+                <button
+                  className={`${goal === streakGoal ? "primary-button" : "secondary-button"} justify-center`}
+                  disabled={isUpdatingStreak}
+                  key={goal}
+                  onClick={() => void handleStreakGoalChange(goal)}
+                  type="button"
+                >
+                  {t("profile.streak.goalDays", { count: goal })}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-border/70 bg-card/65 p-4">
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("profile.streak.freezeInventory")}</p>
+                <p className="mt-2 text-2xl font-black text-foreground">{streakFreezes}</p>
+                <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("profile.streak.freezeInventoryHint")}</p>
+                <button className="secondary-button mt-4 w-full justify-center sm:w-auto" disabled={isUpdatingStreak || streakFreezes >= 2} onClick={() => void handleBuyFreeze()} type="button">
+                  {t("profile.streak.buyFreeze", { cost: streakFreezeNextCost })}
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-border/70 bg-card/65 p-4">
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">{t("profile.streak.autoProtect")}</p>
+                <p className="mt-2 text-2xl font-black text-foreground">
+                  {streakFreezeAutoApply ? t("profile.streak.enabled") : t("profile.streak.disabled")}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("profile.streak.autoProtectHint")}</p>
+                <button className="secondary-button mt-4 w-full justify-center sm:w-auto" disabled={isUpdatingStreak} onClick={() => void handleToggleFreezeAutoApply()} type="button">
+                  {streakFreezeAutoApply ? t("profile.streak.turnOff") : t("profile.streak.turnOn")}
+                </button>
+              </div>
             </div>
           </div>
         </section>
