@@ -75,4 +75,4 @@ export type BuddyModelRenderConfig = {
   };
 };
 
-export type BuddyAccent = "cyan" | "violet" | "amber" | "indigo" | "rose" | "emerald";
+export type BuddyAccent = "cyan" | "violet" | "amber" | "indigo" | "rose" | "emerald" | "yellow" | "stone";

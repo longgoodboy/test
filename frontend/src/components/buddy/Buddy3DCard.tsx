@@ -36,6 +36,8 @@ const accentPill: Record<BuddyAccent, string> = {
   indigo: "bg-indigo-100/80 text-indigo-800 ring-indigo-200 dark:bg-indigo-400/10 dark:text-indigo-100 dark:ring-indigo-300/14",
   rose: "bg-rose-100/80 text-rose-800 ring-rose-200 dark:bg-rose-400/10 dark:text-rose-100 dark:ring-rose-300/14",
   violet: "bg-violet-100/80 text-violet-800 ring-violet-200 dark:bg-violet-400/10 dark:text-violet-100 dark:ring-violet-300/14",
+  yellow: "bg-yellow-100/80 text-yellow-800 ring-yellow-200 dark:bg-yellow-400/10 dark:text-yellow-100 dark:ring-yellow-300/14",
+  stone: "bg-stone-100/80 text-stone-800 ring-stone-200 dark:bg-stone-400/10 dark:text-stone-100 dark:ring-stone-300/14",
 };
 
 const accentButton: Record<BuddyAccent, string> = {
@@ -45,6 +47,8 @@ const accentButton: Record<BuddyAccent, string> = {
   indigo: "from-indigo-500 to-blue-500 hover:from-indigo-550 hover:to-blue-550",
   rose: "from-rose-500 to-pink-500 hover:from-rose-550 hover:to-pink-550",
   violet: "from-violet-500 to-fuchsia-500 hover:from-violet-550 hover:to-fuchsia-550",
+  yellow: "from-yellow-500 to-orange-400 hover:from-yellow-600 hover:to-orange-500",
+  stone: "from-stone-500 to-stone-400 hover:from-stone-600 hover:to-stone-500",
 };
 
 const accentFrame: Record<BuddyAccent, string> = {
@@ -54,6 +58,8 @@ const accentFrame: Record<BuddyAccent, string> = {
   indigo: "border-indigo-200/65 bg-white/44 dark:border-indigo-200/14 dark:bg-slate-900/84",
   rose: "border-rose-200/65 bg-white/44 dark:border-rose-200/14 dark:bg-slate-900/84",
   violet: "border-violet-200/65 bg-white/44 dark:border-violet-200/14 dark:bg-slate-900/84",
+  yellow: "border-yellow-200/65 bg-white/44 dark:border-yellow-200/14 dark:bg-slate-900/84",
+  stone: "border-stone-200/65 bg-white/44 dark:border-stone-200/14 dark:bg-slate-900/84",
 };
 
 const accentPanel: Record<BuddyAccent, string> = {
@@ -69,6 +75,10 @@ const accentPanel: Record<BuddyAccent, string> = {
     "border-rose-200/65 bg-[linear-gradient(180deg,rgba(255,241,242,0.96),rgba(255,255,255,0.94))] dark:border-rose-200/12 dark:bg-[linear-gradient(180deg,rgba(28,21,33,0.96),rgba(18,20,32,0.98))]",
   violet:
     "border-violet-200/65 bg-[linear-gradient(180deg,rgba(245,243,255,0.96),rgba(255,255,255,0.94))] dark:border-violet-200/12 dark:bg-[linear-gradient(180deg,rgba(23,22,38,0.96),rgba(16,20,34,0.98))]",
+  yellow:
+    "border-yellow-200/65 bg-[linear-gradient(180deg,rgba(254,252,232,0.96),rgba(255,255,255,0.94))] dark:border-yellow-200/12 dark:bg-[linear-gradient(180deg,rgba(28,26,20,0.96),rgba(20,18,14,0.98))]",
+  stone:
+    "border-stone-200/65 bg-[linear-gradient(180deg,rgba(245,245,244,0.96),rgba(255,255,255,0.94))] dark:border-stone-200/12 dark:bg-[linear-gradient(180deg,rgba(28,28,28,0.96),rgba(20,20,20,0.98))]",
 };
 
 const accentStatCard: Record<BuddyAccent, string> = {
@@ -78,6 +88,8 @@ const accentStatCard: Record<BuddyAccent, string> = {
   indigo: "bg-indigo-50/88 dark:bg-white/[0.02] dark:ring-1 dark:ring-white/5",
   rose: "bg-rose-50/88 dark:bg-white/[0.02] dark:ring-1 dark:ring-white/5",
   violet: "bg-violet-50/88 dark:bg-white/[0.02] dark:ring-1 dark:ring-white/5",
+  yellow: "bg-yellow-50/88 dark:bg-white/[0.02] dark:ring-1 dark:ring-white/5",
+  stone: "bg-stone-50/88 dark:bg-white/[0.02] dark:ring-1 dark:ring-white/5",
 };
 
 const accentIconShell: Record<BuddyAccent, string> = {
@@ -87,6 +99,8 @@ const accentIconShell: Record<BuddyAccent, string> = {
   indigo: "bg-indigo-500 text-white",
   rose: "bg-rose-500 text-white",
   violet: "bg-violet-500 text-white",
+  yellow: "bg-yellow-500 text-white",
+  stone: "bg-stone-500 text-white",
 };
 
 const moodLabel: Record<BuddyMood, string> = {
@@ -96,6 +110,7 @@ const moodLabel: Record<BuddyMood, string> = {
   idle: "Sẵn sàng",
   levelUp: "Bứt phá",
   thinking: "Suy nghĩ",
+  excited: "Hào hứng",
 };
 
 function resolveAccent(accent: Buddy3DCardData["accent"]): BuddyAccent {

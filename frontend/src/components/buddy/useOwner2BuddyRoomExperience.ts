@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchBuddyNewsfeed } from "../../services/newsfeedApi";
 import { owner2PrimaryBuddy2DContract, type Owner2Buddy2DContextKey, type Owner2Buddy2DStateKey } from "./owner2Buddy2DContract";
 
@@ -69,7 +69,7 @@ function repairMojibake(value?: string) {
 function normalizeNewsfeedItem(item: BuddyRoomFeedItem): BuddyRoomFeedItem {
   return {
     ...item,
-    ctaLabel: repairMojibake(item.ctaLabel),
+    ctaLabel: undefined,
     imageAlt: repairMojibake(item.imageAlt),
     publishedAt: repairMojibake(item.publishedAt) ?? item.publishedAt,
     source: repairMojibake(item.source) ?? item.source,
@@ -126,7 +126,6 @@ const dialogueFallbacks: Record<BuddyRoomDialogueContextKey, BuddyRoomDialoguePa
 
 const fallbackFeedItems: BuddyRoomFeedItem[] = [
   {
-    ctaLabel: "Đọc tóm tắt",
     id: "feed-grammar-1",
     imageAlt: "Bàn học tiếng Anh với ghi chú grammar trên bàn học",
     imageUrl: "https://picsum.photos/seed/study-buddy-grammar/960/1280",
@@ -139,7 +138,6 @@ const fallbackFeedItems: BuddyRoomFeedItem[] = [
     topicTag: "Grammar",
   },
   {
-    ctaLabel: "Lưu từ vựng",
     id: "feed-vocab-1",
     imageAlt: "Thẻ note từ vựng và flashcard cho study habit",
     imageUrl: "https://picsum.photos/seed/study-buddy-vocab/960/1280",
@@ -151,7 +149,6 @@ const fallbackFeedItems: BuddyRoomFeedItem[] = [
     topicTag: "Vocabulary",
   },
   {
-    ctaLabel: "Làm quiz nhanh",
     id: "feed-reading-1",
     imageAlt: "Khung đọc ngắn với hình minh họa sách và cà phê",
     imageUrl: "https://picsum.photos/seed/study-buddy-reading/960/1280",

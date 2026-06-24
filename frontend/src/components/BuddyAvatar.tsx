@@ -1,4 +1,4 @@
-type BuddyVariant = "miu" | "lumi" | "owly" | "nova" | "ivy" | "tree" | "chasam";
+type BuddyVariant = "chasam" | "kanisan" | "c01" | "pichu" | "hamster" | "purin" | "kemo";
 
 type BuddyAvatarProps = {
   emoji?: string;
@@ -18,28 +18,30 @@ const sizeClass = {
 
 const tones: Record<BuddyVariant, { primary: string; secondary: string; accent: string; blush: string }> = {
   chasam: { primary: "#FFD1E6", secondary: "#FFF3F8", accent: "#EC4899", blush: "#FB7185" },
-  miu: { primary: "#F8C7A7", secondary: "#FFF7ED", accent: "#14B8A6", blush: "#FB7185" },
-  lumi: { primary: "#B9E6FF", secondary: "#EEF8FF", accent: "#2563EB", blush: "#67E8F9" },
-  owly: { primary: "#F6C76D", secondary: "#FFF7DB", accent: "#92400E", blush: "#F97316" },
-  nova: { primary: "#CBD5E1", secondary: "#F8FAFC", accent: "#0F172A", blush: "#38BDF8" },
-  ivy: { primary: "#FBCFE8", secondary: "#FFF1F7", accent: "#BE185D", blush: "#FB7185" },
-  tree: { primary: "#A7F3D0", secondary: "#ECFDF5", accent: "#047857", blush: "#34D399" },
+  kanisan: { primary: "#FFD1D1", secondary: "#FFF0F0", accent: "#E11D48", blush: "#FB7185" },
+  c01: { primary: "#E2E8F0", secondary: "#F8FAFC", accent: "#334155", blush: "#94A3B8" },
+  pichu: { primary: "#FEF08A", secondary: "#FEF9C3", accent: "#CA8A04", blush: "#FACC15" },
+  hamster: { primary: "#FFEDD5", secondary: "#FFF7ED", accent: "#F59E0B", blush: "#FDBA74" },
+  purin: { primary: "#FEF3C7", secondary: "#FFFBEB", accent: "#EAB308", blush: "#FDE047" },
+  kemo: { primary: "#E7E5E4", secondary: "#F5F5F4", accent: "#78716C", blush: "#A8A29E" },
 };
 
 function resolveVariant(emoji?: string, variant?: BuddyVariant): BuddyVariant {
-  if (variant) return variant;
-  if (emoji?.includes("🤖")) return "lumi";
-  if (emoji?.includes("🦉")) return "owly";
-  if (emoji?.includes("🌳")) return "tree";
-  return "miu";
+  if (variant && tones[variant]) return variant;
+  if (emoji?.includes("🐹")) return "hamster";
+  if (emoji?.includes("🍮")) return "purin";
+  if (emoji?.includes("🐺")) return "kemo";
+  if (emoji?.includes("🦀")) return "kanisan";
+  if (emoji?.includes("⚡")) return "pichu";
+  return "chasam";
 }
 
 export function BuddyAvatar({ emoji, fallbackImage, size = "md", variant, className = "" }: BuddyAvatarProps) {
   const resolvedVariant = resolveVariant(emoji, variant);
   const tone = tones[resolvedVariant];
-  const isRobot = resolvedVariant === "lumi";
-  const isTree = resolvedVariant === "tree";
-  const isOwl = resolvedVariant === "owly";
+  const isRobot = false;
+  const isTree = false;
+  const isOwl = false;
 
   if (fallbackImage) {
     return (

@@ -3,7 +3,7 @@ import { supabase } from "../../services/supabaseClient";
 import { useAuth } from "../../auth/AuthContext";
 
 export type BuddyRoomBackgroundId = "cozy" | "plant" | "night" | "space";
-export type ChasamSkinId = "default" | "maneki";
+export type ChasamSkinId = "default" | "maneki" | "mega" | "tenshi" | "devil";
 
 export type BuddyRoomPreferences = {
   backgroundId: BuddyRoomBackgroundId;
@@ -23,7 +23,7 @@ function isBackgroundId(value: unknown): value is BuddyRoomBackgroundId {
 }
 
 function isSkinId(value: unknown): value is ChasamSkinId {
-  return value === "default" || value === "maneki";
+  return value === "default" || value === "maneki" || value === "mega" || value === "tenshi" || value === "devil";
 }
 
 function sanitizePreferences(value: unknown): BuddyRoomPreferences {
@@ -153,6 +153,14 @@ export function useBuddyRoomPreferences() {
     setChasamSkinId: (chasamSkinId: ChasamSkinId) => {
       setPreferences((current) => ({ ...current, chasamSkinId }));
     },
-    isRewardEquipped: (rewardId: string) => rewardId === "chasam-maneki" && preferences.chasamSkinId === "maneki",
+    isRewardEquipped: (rewardId: string) => {
+      const skinMap: Record<string, ChasamSkinId> = {
+        "chasam-maneki": "maneki",
+        "chasam-mega": "mega",
+        "chasam-tenshi": "tenshi",
+        "chasam-devil": "devil",
+      };
+      return skinMap[rewardId] ? preferences.chasamSkinId === skinMap[rewardId] : false;
+    },
   };
 }

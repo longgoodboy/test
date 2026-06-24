@@ -28,64 +28,34 @@ const buddyContentById: Record<string, Record<AppLanguage, BuddyContent>> = {
       personality: "Ấm áp, nhẹ nhàng, hợp với không gian phòng học và các skin reward.",
     },
   },
-  lumi: {
+  hamster: {
     en: {
-      description: "Analyzes your progress, suggests lessons, and helps you keep a steady study rhythm.",
-      personality: "Smart, energetic, and full of tech-driven study vibes.",
+      description: "Yi is a small hamster that loves running on the wheel, always bringing joy.",
+      personality: "Energetic, loves eating seeds.",
     },
     vi: {
-      description: "Phân tích tiến độ, gợi ý bài học và nhắc bạn giữ nhịp học đều.",
-      personality: "Thông minh, năng động, nhiều năng lượng công nghệ.",
+      description: "Yi là một bé Hamster nhỏ thích chạy vòng quay, luôn mang lại niềm vui.",
+      personality: "Năng động, thích ăn hạt.",
     },
   },
-  miu: {
+  purin: {
     en: {
-      description: "A gentle companion that cheers you on after each quiz and study mission.",
-      personality: "Warm, patient, and perfect for studying steadily without pressure.",
+      description: "A soft and cute flan that helps melt away your fatigue.",
+      personality: "Sweet and soft.",
     },
     vi: {
-      description: "Đồng hành nhẹ nhàng, động viên bạn sau mỗi quiz và nhiệm vụ học tập.",
-      personality: "Ấm áp, kiên nhẫn, phù hợp học đều mỗi ngày.",
+      description: "Bánh flan mềm mại dễ thương, giúp xua tan mệt mỏi.",
+      personality: "Ngọt ngào, mềm mại.",
     },
   },
-  owly: {
+  kemo: {
     en: {
-      description: "Focused on deep recall, smart review, and topic-based learning.",
-      personality: "Calm and thoughtful, always ready to point out what needs review next.",
+      description: "A reliable and mature friend.",
+      personality: "Calm and warm.",
     },
     vi: {
-      description: "Tập trung vào ghi nhớ sâu, ôn tập thông minh và học theo chủ đề.",
-      personality: "Điềm tĩnh, uyên bác, luôn biết phần nào cần ôn lại.",
-    },
-  },
-  nova: {
-    en: {
-      description: "A clear, goal-oriented mentor for learners who like structure.",
-      personality: "Focused and logical, always breaking lessons into doable checklists.",
-    },
-    vi: {
-      description: "Mentor rõ ràng, phù hợp học viên thích mục tiêu cụ thể.",
-      personality: "Tập trung, logic và luôn chia bài học thành checklist dễ làm.",
-    },
-  },
-  ivy: {
-    en: {
-      description: "Balanced study guidance with a friendly tone and strong emotional awareness.",
-      personality: "Thoughtful and supportive, good at balancing discipline with learner feelings.",
-    },
-    vi: {
-      description: "Gợi ý học tập cân bằng, thân thiện và theo sát cảm xúc học tập.",
-      personality: "Tinh tế, hỗ trợ, biết cân bằng giữa kỷ luật và cảm xúc.",
-    },
-  },
-  tree: {
-    en: {
-      description: "A growth-focused buddy that helps you build steady long-term progress.",
-      personality: "Calm, warm, and patient about helping you improve a little every day.",
-    },
-    vi: {
-      description: "Buddy hướng growth dài hạn, nhắc bạn học đều và tiến bộ bền vững.",
-      personality: "Điềm đạm, ấm áp và kiên trì.",
+      description: "Một người bạn trưởng thành đáng tin cậy.",
+      personality: "Điềm tĩnh, ấm áp.",
     },
   },
 };
@@ -144,6 +114,42 @@ const chasamSkinContentById: Record<string, Record<AppLanguage, SkinContent>> = 
       chip: "Reward",
       description: "Skin reward ấm áp, nổi bật vừa đủ và hợp với không gian học trong room.",
       label: "Maneki Gift",
+    },
+  },
+  mega: {
+    en: {
+      chip: "Reward",
+      description: "A futuristic tech skin for Chasam.",
+      label: "Mega Tech",
+    },
+    vi: {
+      chip: "Reward",
+      description: "Skin phong cách công nghệ cao cấp cho Chasam.",
+      label: "Mega Tech",
+    },
+  },
+  tenshi: {
+    en: {
+      chip: "Reward",
+      description: "An angelic, pure white skin for Chasam.",
+      label: "Tenshi Angel",
+    },
+    vi: {
+      chip: "Reward",
+      description: "Skin thiên thần trắng sáng tinh khôi.",
+      label: "Tenshi Angel",
+    },
+  },
+  devil: {
+    en: {
+      chip: "Reward",
+      description: "A mischievous devil skin for Chasam.",
+      label: "Devil Trick",
+    },
+    vi: {
+      chip: "Reward",
+      description: "Skin tiểu quỷ tinh nghịch cá tính.",
+      label: "Devil Trick",
     },
   },
 };

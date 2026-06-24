@@ -12,6 +12,7 @@ import {
   Trophy,
   X,
   Zap,
+  ArrowRight,
   Expand,
   Shrink,
 } from "lucide-react";
@@ -70,6 +71,30 @@ const chasamSkins = [
     image: "/buddies/skinchasam/140maneki/icon.png",
     label: "Maneki Gift",
     modelUrl: "/buddies/skinchasam/140maneki/140maneki.model3.json",
+  },
+  {
+    chip: "Reward",
+    description: "Skin phong cách Mega công nghệ.",
+    id: "mega",
+    image: "/buddies/skinchasam/045mega/icon.png",
+    label: "Mega Tech",
+    modelUrl: "/buddies/skinchasam/045mega/045mega.model3.json",
+  },
+  {
+    chip: "Reward",
+    description: "Skin Thiên thần trắng sáng tinh khôi.",
+    id: "tenshi",
+    image: "/buddies/skinchasam/050tenshi/icon.png",
+    label: "Tenshi Angel",
+    modelUrl: "/buddies/skinchasam/050tenshi/050tenshi.model3.json",
+  },
+  {
+    chip: "Reward",
+    description: "Skin Tiểu quỷ tinh nghịch cá tính.",
+    id: "devil",
+    image: "/buddies/skinchasam/059devil/icon.png",
+    label: "Devil Trick",
+    modelUrl: "/buddies/skinchasam/059devil/059devil.model3.json",
   },
 ] as const;
 
@@ -376,6 +401,9 @@ export function BuddyRoomPage() {
   const { activeBuddy } = useActiveBuddy();
   const {
     activeEquippedModel,
+    disableBuddy3D,
+    enableBuddy3D,
+    equippedModel,
     selectedBackground,
   } = useCompanionModelStore();
   const { preferences, setBackgroundId, setChasamSkinId } = useBuddyRoomPreferences();
@@ -441,19 +469,34 @@ export function BuddyRoomPage() {
     activeBuddyId: activeBuddy.id,
     energy: demoStats.energy,
     focus: demoStats.focus,
-    hasEquippedRewardSkin: preferences.chasamSkinId === "maneki",
+    hasEquippedRewardSkin: preferences.chasamSkinId !== "default",
     mood: activeBuddy.mood,
     motivation: demoStats.motivation,
   });
 
   const activeMotion = chasamMotions.find((motion) => motion.id === activeMotionId) ?? chasamMotions[0];
 
-  const isUsingBuddy3D = Boolean(activeEquippedModel);
+  const isUsingBuddy3D = Boolean(activeEquippedModel) && activeBuddy.id === "chasam";
   const selectedModelType: "2d" | "3d" = isUsingBuddy3D ? "3d" : "2d";
   const isChasam2D = activeBuddy.id === owner2PrimaryBuddy2DContract.buddyId && selectedModelType === "2d";
+  const hasSavedBuddy3D = Boolean(equippedModel);
+
+  const live2dModelUrl = useMemo(() => {
+    const buddyId = activeBuddy.id.toLowerCase();
+    if (buddyId === "chasam") return activeChasamSkin.modelUrl;
+    if (buddyId === "kanisan") return "/buddies/kanisan/kanisan.model3.json";
+    if (buddyId === "c01") return "/buddies/C-01/C-01.model3.json";
+    if (buddyId === "pichu") return "/buddies/Pichu/Pichu.model3.json";
+    if (buddyId === "hamster") return "/buddies/hamster/Hamster.model3.json";
+    if (buddyId === "purin") return "/buddies/purin/purin.model3.json";
+    if (buddyId === "kemo") return "/buddies/kemo/kemo.model3.json";
+    return undefined;
+  }, [activeBuddy.id, activeChasamSkin.modelUrl]);
+
+  const isLive2DBuddy = selectedModelType === "2d" && live2dModelUrl !== undefined;
   const roomBackgroundImage = selectedBackground?.imageUrl ?? "";
   const chasamRoomTheme = chasamRoomThemes[preferences.backgroundId] ?? chasamRoomThemes.cozy;
-  const contractState = owner2PrimaryBuddy2DContract.states[isChasam2D ? derived2DStateKey : owner2Experience.resolvedStateKey];
+  const contractState = owner2PrimaryBuddy2DContract.states[isLive2DBuddy ? derived2DStateKey : owner2Experience.resolvedStateKey];
   const rewardAnimation = useMemo(() => resolveBuddyReactionAnimation(rewardBurst?.action), [rewardBurst?.action]);
   const buddy3DReactionCue = useMemo(
     () => resolveBuddy3DReactionCue(rewardBurst?.action, rewardBurst?.id),
@@ -480,7 +523,7 @@ export function BuddyRoomPage() {
     nonce: buddyVoiceText,
     text: buddyVoiceText,
   }), [buddyVoiceText]);
-  const buddyVoiceAnchorX = isChasam2D ? chasamRoomTheme.layout.x : 0.5;
+  const buddyVoiceAnchorX = isLive2DBuddy ? chasamRoomTheme.layout.x : 0.5;
   const buddyVoiceSide: "left" | "right" =
     buddyVoiceAnchorX >= 0.56 ? "left" : buddyVoiceAnchorX <= 0.44 ? "right" : selectedModelType === "3d" ? "right" : "left";
 
@@ -908,15 +951,15 @@ export function BuddyRoomPage() {
   }, [activeBuddy.energy, activeBuddy.focus, activeBuddy.id, activeBuddy.motivation]);
 
   useEffect(() => {
-    if (!isChasam2D) return;
+    if (!isLive2DBuddy) return;
     const celebratory = ["praise", "celebrate", "surprised", "wave"].includes(buddyTextActionCue.actionIntent);
     setActiveExpressionId(celebratory ? "niyari" : contractState.expressionId);
     setActiveMotionId(celebratory ? "gsku" : contractState.motionId as (typeof chasamMotions)[number]["id"]);
     setMotionNonce((value) => value + 1);
-  }, [buddyTextActionCue.actionIntent, buddyTextActionCue.nonce, contractState.expressionId, contractState.motionId, isChasam2D, preferences.chasamSkinId]);
+  }, [buddyTextActionCue.actionIntent, buddyTextActionCue.nonce, contractState.expressionId, contractState.motionId, isLive2DBuddy, preferences.chasamSkinId]);
 
   useEffect(() => {
-    if (!isChasam2D) return;
+    if (!isLive2DBuddy) return;
 
     const timeoutId = window.setTimeout(() => {
       setActiveMotionId((currentMotionId) => {
@@ -927,7 +970,7 @@ export function BuddyRoomPage() {
     }, 3200 + Math.floor(Math.random() * 2200));
 
     return () => window.clearTimeout(timeoutId);
-  }, [buddyTextActionCue.nonce, derived2DStateKey, isChasam2D, motionNonce]);
+  }, [buddyTextActionCue.nonce, derived2DStateKey, isLive2DBuddy, motionNonce]);
 
   useEffect(() => {
     if (!rewardBurst) return undefined;
@@ -1084,27 +1127,29 @@ export function BuddyRoomPage() {
             <Shrink size={20} />
           </button>
 
-        <div className={`absolute inset-y-0 left-0 flex min-h-0 flex-col gap-3 p-3 sm:p-4 md:p-6 transition-all duration-300 ease-out ${isFullScreenNewsHidden ? "w-full" : "w-full md:w-[68%]"}`}>
-          <div className={`pointer-events-none flex ${buddyVoiceSide === "right" ? "justify-end" : "justify-start"}`}>
-            {renderDraggableBuddyVoiceCard("fullscreen", "w-[min(78vw,240px)] sm:w-[min(56vw,280px)] md:w-[min(30vw,320px)]")}
+        <div className="absolute inset-0 w-full">
+          <div className={`pointer-events-none absolute top-4 z-20 w-[min(62vw,230px)] sm:w-[min(52vw,260px)] md:w-[min(88%,390px)] transition-all duration-300 ease-out ${buddyVoiceSide === "right" ? "right-3 sm:right-4 md:left-6 md:right-auto" : "left-3 sm:left-4 md:left-6"} ${!isFullScreenNewsHidden ? "md:max-w-[calc(68%-40px)]" : ""}`}>
+            <div className="relative">
+              {renderDraggableBuddyVoiceCard("fullscreen", "w-full")}
+              <div className={`absolute top-full h-4 w-4 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
+            </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-hidden rounded-[1.75rem]">
-            <Suspense fallback={buddyRoomFallback}>
-              <BuddyScene
-                actionNonce={0}
-                backgroundImage={roomBackgroundImage}
-                buddy={activeBuddy}
-                className="!h-full !w-full !rounded-none !border-none"
-                currentAction="idle"
-                equippedModel={activeEquippedModel}
-                modelId={activeBuddy.id}
-                onActionFinished={() => {}}
-                onReady={() => {}}
-                onStateChange={() => {}}
-                vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
-              />
-            </Suspense>
-          </div>
+          <Suspense fallback={buddyRoomFallback}>
+            <BuddyScene
+              actionNonce={0}
+              backgroundImage={roomBackgroundImage}
+              buddy={activeBuddy}
+              cameraOffsetLeft={!isFullScreenNewsHidden}
+              className="!h-full !w-full !rounded-none !border-none"
+              currentAction="idle"
+              equippedModel={activeEquippedModel}
+              modelId={activeBuddy.id}
+              onActionFinished={() => {}}
+              onReady={() => {}}
+              onStateChange={() => {}}
+              vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
+            />
+          </Suspense>
           </div>
 
           {isFullScreenNewsHidden ? (
@@ -1114,7 +1159,9 @@ export function BuddyRoomPage() {
               type="button"
             >
               <BookOpenCheck size={18} />
-              Mở News / Quest
+              <span className="font-black">
+                {t("buddyRoom.openNewsQuest", "Mở News / Quest")}
+              </span>
             </button>
           ) : (
             <aside className="room-news-panel custom-scrollbar">
@@ -1186,9 +1233,9 @@ export function BuddyRoomPage() {
             <Live2DBuddyCanvas
               className="h-[400px] w-full md:h-[600px] lg:h-[800px]"
               expressionId={activeExpressionId}
-              fallbackImage={activeChasamSkin.image}
+              fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
               layout={chasamRoomTheme.layout}
-              modelUrl={activeChasamSkin.modelUrl}
+              modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
               motionIndex={activeMotion.index}
               motionNonce={motionNonce}
             />
@@ -1299,7 +1346,31 @@ export function BuddyRoomPage() {
               )}
 
               <div className="flex flex-wrap gap-3">
-                {isChasam2D ? (
+                <button
+                  className="inline-flex items-center gap-2 rounded-xl bg-card p-2 text-muted-foreground shadow-sm transition hover:bg-muted hover:text-foreground md:px-3"
+                  onClick={() => setIsFullScreen(true)}
+                  type="button"
+                >
+                  <Expand size={16} />
+                  <span className="hidden text-sm font-black md:inline">{t("buddy.room.expand")}</span>
+                </button>
+                <Link className="secondary-button" to="/buddies">
+                  {t("buddy.room.changeBuddy")}
+                </Link>
+                <Link className="secondary-button" to="/buddy-3d">
+                  {t("buddy.room.openStore")}
+                  <ArrowRight size={16} />
+                </Link>
+                {isUsingBuddy3D ? (
+                  <button className="primary-button" onClick={disableBuddy3D} type="button">
+                    {t("buddy.room.turnOff3d")}
+                  </button>
+                ) : hasSavedBuddy3D ? (
+                  <button className="primary-button" onClick={enableBuddy3D} type="button">
+                    {t("buddy.room.turnOn3d")}
+                  </button>
+                ) : null}
+                {isLive2DBuddy ? (
                   <>
                     <button
                       className="secondary-button disabled:opacity-55"
@@ -1346,7 +1417,7 @@ export function BuddyRoomPage() {
                 </div>
               )}
             </div>
-          ) : isChasam2D ? (
+          ) : isLive2DBuddy ? (
             <div className="space-y-4">
               <div className={`relative overflow-hidden rounded-[1.95rem] border border-border/70 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ${chasamRoomTheme.backgroundClass}`}>
                 {chasamRoomTheme.image ? (
@@ -1379,9 +1450,9 @@ export function BuddyRoomPage() {
                       <Live2DBuddyCanvas
                         className="h-[340px] w-full md:h-[500px]"
                         expressionId={activeExpressionId}
-                        fallbackImage={activeChasamSkin.image}
+                        fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
                         layout={chasamRoomTheme.layout}
-                        modelUrl={activeChasamSkin.modelUrl}
+                        modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
                         motionIndex={activeMotion.index}
                         motionNonce={motionNonce}
                       />

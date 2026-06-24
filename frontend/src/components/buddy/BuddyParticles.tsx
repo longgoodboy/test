@@ -6,7 +6,9 @@ const accentGlow: Record<BuddyAccent, string> = {
   emerald: "#10b981",
   indigo: "#2563eb",
   rose: "#db2777",
+  stone: "#78716c",
   violet: "#a855f7",
+  yellow: "#eab308",
 };
 
 function particleCount(mood: BuddyMood) {
