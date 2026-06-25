@@ -1,4 +1,5 @@
 import { Bot, Coins, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
+import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -13,7 +14,6 @@ import { USER_NOTIFICATIONS_UPDATED_EVENT } from "../features/notifications/noti
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { getLocalizedBackgroundContent, getLocalizedBuddyContent } from "../i18n/contentLocalization";
 import { purchaseBuddy3DModel, purchaseRoomBackground } from "../services/buddy3dApi";
-import { emitUserStatsUpdated } from "../services/userStatsEvents";
 
 const accentTone = {
   amber: "from-amber-100 to-orange-50 text-amber-700 dark:from-amber-400/18 dark:to-orange-400/12 dark:text-amber-200",
@@ -28,15 +28,16 @@ export function Buddy3DPage() {
   const { t, i18n } = useTranslation();
   const { mode } = useAuth();
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
-  const { refreshStore, roomBackgrounds, storeCompanionModels } = useCompanionModelStore();
-  const { stats } = useUserStats();
+  const { applyPurchaseResult, roomBackgrounds, storeCompanionModels } = useCompanionModelStore();
+  const { applyStatsSnapshot, stats } = useUserStats();
   const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
-  const [busyKey, setBusyKey] = useState("");
-  const [shopMessage, setShopMessage] = useState("");
+  const [pendingPurchases, setPendingPurchases] = useState<Record<string, boolean>>({});
+  const [shopToast, setShopToast] = useState<null | { id: number; text: string; tone: "error" | "success" }>(null);
   const [celebration, setCelebration] = useState<null | {
     cost: number;
     itemKind: "background" | "model";
     itemName: string;
+    status: "pending" | "success";
     targetUrl: string;
   }>(null);
 
@@ -64,52 +65,100 @@ export function Buddy3DPage() {
     };
   }, []);
 
-  async function syncStoreAndStats() {
-    await refreshStore();
-    emitUserStatsUpdated();
+  useEffect(() => {
+    if (!shopToast) return undefined;
+    const timeoutId = window.setTimeout(() => setShopToast(null), 2600);
+    return () => window.clearTimeout(timeoutId);
+  }, [shopToast]);
+
+  function showShopToast(tone: "error" | "success", text: string) {
+    setShopToast({ id: Date.now(), text, tone });
+  }
+
+  function setItemPending(itemKey: string, isPending: boolean) {
+    setPendingPurchases((current) => {
+      if (isPending) {
+        return { ...current, [itemKey]: true };
+      }
+      const next = { ...current };
+      delete next[itemKey];
+      return next;
+    });
+  }
+
+  function getPurchaseErrorMessage(error: unknown, kind: "background" | "model") {
+    if (!isAxiosError(error)) {
+      return t(kind === "model" ? "store.unlockModelFailed" : "store.unlockBackgroundFailed");
+    }
+
+    const detail = error.response?.data?.detail;
+    if (detail === "Not enough coins") {
+      return t("store.errorInsufficientCoins");
+    }
+    if (detail === "3D model already owned" || detail === "Room background already owned") {
+      return t("store.errorAlreadyOwned");
+    }
+    if (detail === "3D model not found" || detail === "Room background not found") {
+      return t("store.errorNotFound");
+    }
+    return t(kind === "model" ? "store.unlockModelFailed" : "store.unlockBackgroundFailed");
   }
 
   async function handleModelUnlock(modelId: string) {
-    setBusyKey(`model:${modelId}`);
+    const itemKey = `model:${modelId}`;
+    if (pendingPurchases[itemKey]) return;
+    setItemPending(itemKey, true);
+    const model = localizedModels.find((item) => item.id === modelId);
+    setCelebration({
+      cost: model?.price ?? 0,
+      itemKind: "model",
+      itemName: model?.name ?? "new model",
+      status: "pending",
+      targetUrl: "/buddies",
+    });
     try {
-      const model = localizedModels.find((item) => item.id === modelId);
-
-      await purchaseBuddy3DModel(modelId);
-      await syncStoreAndStats();
-      setShopMessage(t("store.unlockModelSuccess"));
-      setCelebration({
-        cost: model?.price ?? 0,
-        itemKind: "model",
-        itemName: model?.name ?? "new model",
-        targetUrl: "/buddies",
-      });
+      const settings = await purchaseBuddy3DModel(modelId);
+      applyPurchaseResult("model", modelId, settings);
+      applyStatsSnapshot(settings.userStats ?? null);
+      showShopToast("success", t("store.unlockModelSuccess"));
+      setCelebration((current) => (current?.itemKind === "model" && current.itemName === (model?.name ?? "new model")
+        ? { ...current, status: "success" }
+        : current));
       window.dispatchEvent(new Event(USER_NOTIFICATIONS_UPDATED_EVENT));
-    } catch (error: any) {
-      setShopMessage(error?.response?.data?.detail ?? t("store.unlockModelFailed"));
+    } catch (error) {
+      setCelebration(null);
+      showShopToast("error", getPurchaseErrorMessage(error, "model"));
     } finally {
-      setBusyKey("");
+      setItemPending(itemKey, false);
     }
   }
 
   async function handleBackgroundUnlock(backgroundId: string) {
-    setBusyKey(`background:${backgroundId}`);
+    const itemKey = `background:${backgroundId}`;
+    if (pendingPurchases[itemKey]) return;
+    setItemPending(itemKey, true);
+    const background = localizedBackgrounds.find((item) => item.id === backgroundId);
+    setCelebration({
+      cost: background?.price ?? 0,
+      itemKind: "background",
+      itemName: background?.name ?? "new background",
+      status: "pending",
+      targetUrl: "/buddies",
+    });
     try {
-      const background = localizedBackgrounds.find((item) => item.id === backgroundId);
-
-      await purchaseRoomBackground(backgroundId);
-      await syncStoreAndStats();
-      setShopMessage(t("store.unlockBackgroundSuccess"));
-      setCelebration({
-        cost: background?.price ?? 0,
-        itemKind: "background",
-        itemName: background?.name ?? "new background",
-        targetUrl: "/buddies",
-      });
+      const settings = await purchaseRoomBackground(backgroundId);
+      applyPurchaseResult("background", backgroundId, settings);
+      applyStatsSnapshot(settings.userStats ?? null);
+      showShopToast("success", t("store.unlockBackgroundSuccess"));
+      setCelebration((current) => (current?.itemKind === "background" && current.itemName === (background?.name ?? "new background")
+        ? { ...current, status: "success" }
+        : current));
       window.dispatchEvent(new Event(USER_NOTIFICATIONS_UPDATED_EVENT));
-    } catch (error: any) {
-      setShopMessage(error?.response?.data?.detail ?? t("store.unlockBackgroundFailed"));
+    } catch (error) {
+      setCelebration(null);
+      showShopToast("error", getPurchaseErrorMessage(error, "background"));
     } finally {
-      setBusyKey("");
+      setItemPending(itemKey, false);
     }
   }
 
@@ -137,6 +186,7 @@ export function Buddy3DPage() {
         itemName={celebration?.itemName ?? ""}
         onClose={() => setCelebration(null)}
         open={Boolean(celebration)}
+        status={celebration?.status ?? "success"}
         targetUrl={celebration?.targetUrl ?? "/buddies"}
       />
 
@@ -154,9 +204,16 @@ export function Buddy3DPage() {
         </div>
       </div>
 
-      {shopMessage ? (
-        <div className="rounded-[1.2rem] border border-border/70 bg-card/88 px-4 py-3 text-sm font-semibold text-muted-foreground">
-          {shopMessage}
+      {shopToast ? (
+        <div
+          className={`rounded-[1.2rem] border px-4 py-3 text-sm font-semibold shadow-soft ${
+            shopToast.tone === "success"
+              ? "border-emerald-300/40 bg-emerald-500/10 text-emerald-700 dark:border-emerald-300/20 dark:bg-emerald-400/10 dark:text-emerald-200"
+              : "border-rose-300/40 bg-rose-500/10 text-rose-700 dark:border-rose-300/20 dark:bg-rose-400/10 dark:text-rose-200"
+          }`}
+          key={shopToast.id}
+        >
+          {shopToast.text}
         </div>
       ) : null}
 
@@ -175,7 +232,7 @@ export function Buddy3DPage() {
         {lockedModels.length ? (
           <div className="grid gap-5 md:grid-cols-2">
             {lockedModels.map((model) => {
-              const busy = busyKey === `model:${model.id}`;
+              const busy = Boolean(pendingPurchases[`model:${model.id}`]);
 
               return (
                 <Card className="p-5" key={model.id}>
@@ -190,9 +247,9 @@ export function Buddy3DPage() {
 
                   <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
 
-                  <button className="primary-button mt-6 w-full" data-onboarding="shop-action" disabled={busy} onClick={() => void handleModelUnlock(model.id)} type="button">
+                  <button className="primary-button mt-6 w-full disabled:cursor-not-allowed disabled:opacity-55" data-onboarding="shop-action" disabled={busy} onClick={() => void handleModelUnlock(model.id)} type="button">
                     <Lock size={18} />
-                    {t("store.unlockModel", { price: model.price ?? 1 })}
+                    {busy ? t("store.purchasing") : t("store.unlockModel", { price: model.price ?? 1 })}
                   </button>
                 </Card>
               );
@@ -211,7 +268,7 @@ export function Buddy3DPage() {
         {lockedBackgrounds.length ? (
           <div className="grid gap-5 md:grid-cols-2">
             {lockedBackgrounds.map((background) => {
-              const busy = busyKey === `background:${background.id}`;
+              const busy = Boolean(pendingPurchases[`background:${background.id}`]);
 
               return (
                 <Card className="p-4" key={background.id}>
@@ -229,14 +286,14 @@ export function Buddy3DPage() {
                   </div>
 
                   <button
-                    className="primary-button mt-5 w-full"
+                    className="primary-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-55"
                     data-onboarding="shop-action"
                     disabled={busy}
                     onClick={() => void handleBackgroundUnlock(background.id)}
                     type="button"
                   >
                     <Lock size={18} />
-                    {t("store.unlockBackground", { price: background.price ?? 1 })}
+                    {busy ? t("store.purchasing") : t("store.unlockBackground", { price: background.price ?? 1 })}
                   </button>
                 </Card>
               );

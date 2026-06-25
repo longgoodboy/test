@@ -3,6 +3,7 @@ import type { Achievement } from "./types";
 
 const ACHIEVEMENTS_CACHE_KEY = "study-buddy:achievements";
 const ACHIEVEMENTS_CACHE_TTL_MS = 90_000;
+let achievementsRequestPromise: Promise<Achievement[]> | null = null;
 
 type CachedAchievements = {
   data: Achievement[];
@@ -39,10 +40,27 @@ export function readCachedAchievements(maxAgeMs = ACHIEVEMENTS_CACHE_TTL_MS) {
   }
 }
 
-export async function getAchievements() {
-  const response = await apiClient.get<Achievement[]>("/achievements");
-  writeAchievementsCache(response.data);
-  return response.data;
+export async function getAchievements(options?: { force?: boolean; signal?: AbortSignal }) {
+  const cached = options?.force ? null : readCachedAchievements();
+  if (cached) {
+    return cached;
+  }
+
+  if (achievementsRequestPromise && !options?.force) {
+    return achievementsRequestPromise;
+  }
+
+  achievementsRequestPromise = apiClient
+    .get<Achievement[]>("/achievements", { signal: options?.signal })
+    .then((response) => {
+      writeAchievementsCache(response.data);
+      return response.data;
+    })
+    .finally(() => {
+      achievementsRequestPromise = null;
+    });
+
+  return achievementsRequestPromise;
 }
 
 export async function claimAchievement(achievementId: string) {

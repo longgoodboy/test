@@ -6,6 +6,7 @@ import json
 import logging
 import random
 import re
+from threading import Thread
 from time import monotonic
 from typing import Any
 from uuid import uuid4
@@ -3414,10 +3415,11 @@ class AppStore:
         self.unlock_achievements(user_id)
         user_rows = self._achievement_rows(user_id)
         stats = self.get_stats(user_id)
+        unlocked_by_achievement_id = {row["achievement_id"]: row for row in user_rows}
         return [
             self.format_achievement(
                 item,
-                next((row for row in user_rows if row["achievement_id"] == item["id"]), None),
+                unlocked_by_achievement_id.get(item["id"]),
                 self.achievement_progress(item, stats),
             )
             for item in self._achievement_definitions()
@@ -3553,12 +3555,14 @@ class AppStore:
             "achievementName": row["name"],
             "description": row["description"],
             "rewardLabel": "Mở khóa từ cửa hàng",
+            "rarity": row.get("rarity", "common"),
             "type": "vrm",
             "price": row["price"],
             "source": row.get("source", "shop"),
             "unlocked": unlocked,
             "vrmUrl": row["model_url"],
             "modelUrl": row["model_url"],
+            "thumbnailUrl": row.get("thumbnail_url", ""),
             "actions": row.get("actions", []),
             "accent": row.get("accent", "cyan"),
         }
@@ -3591,66 +3595,259 @@ class AppStore:
             raise HTTPException(status_code=403, detail="Room background is locked")
         return self.update_settings(user_id, {"room_background_id": background_id})
 
-    def purchase_model(self, user_id: str, model_id: str) -> dict[str, Any]:
-        model = next((item for item in COMPANION_MODELS if item["id"] == model_id and item.get("source") == "shop"), None)
-        if not model:
-            raise HTTPException(status_code=404, detail="3D model not found")
-        unlocked_ids = self.get_unlocked_model_ids(user_id)
-        if model_id in unlocked_ids:
-            return self.get_settings(user_id)
-
-        stats = self.get_stats(user_id)
-        cost = int(model.get("price", 0) or 0)
-        if stats["coins"] < cost:
-            raise HTTPException(status_code=400, detail="Not enough coins")
-
-        if self.use_postgres:
-            if not self.postgres_table_exists("user_unlocked_companion_models"):
-                raise HTTPException(status_code=503, detail="3D model unlocks are unavailable until the shop schema is installed")
-            with postgres_db.connect() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute(
-                        """
-                        insert into user_unlocked_companion_models (user_id, model_id, unlocked_at)
-                        values (%s::uuid, %s, now())
-                        on conflict (user_id, model_id) do nothing
-                        """,
-                        (user_id, model_id),
-                    )
-                    cursor.execute(
-                        """
-                        update user_stats
-                        set coins = greatest(0, coins - %s),
-                            updated_at = now()
-                        where user_id = %s::uuid
-                        """,
-                        (cost, user_id),
-                    )
-                connection.commit()
+    def _emit_shop_unlock_notification(
+        self,
+        *,
+        user_id: str,
+        item_name: str,
+        item_kind: str,
+        cost: int,
+        target_url: str,
+        image_url: str | None = None,
+    ) -> None:
+        try:
             from backend.notifications.service import create_unlock_notification
 
             create_unlock_notification(
                 user_id,
-                item_name=str(model.get("name") or model_id),
-                item_kind="model",
+                item_name=item_name,
+                item_kind=item_kind,
                 cost=cost,
-                target_url="/buddy-3d",
-                image_url=model.get("thumbnail_url"),
+                target_url=target_url,
+                image_url=image_url,
             )
-            return self.get_settings(user_id)
+        except Exception:
+            logger.exception(
+                "shop_unlock_notification_failed",
+                extra={"user_id": user_id, "item_kind": item_kind, "item_name": item_name, "target_url": target_url},
+            )
+
+    def _emit_shop_unlock_notification_async(
+        self,
+        *,
+        user_id: str,
+        item_name: str,
+        item_kind: str,
+        cost: int,
+        target_url: str,
+        image_url: str | None = None,
+    ) -> None:
+        Thread(
+            target=self._emit_shop_unlock_notification,
+            kwargs={
+                "user_id": user_id,
+                "item_name": item_name,
+                "item_kind": item_kind,
+                "cost": cost,
+                "target_url": target_url,
+                "image_url": image_url,
+            },
+            daemon=True,
+        ).start()
+
+    def _purchase_unique_shop_item(
+        self,
+        *,
+        user_id: str,
+        item_id: str,
+        item_kind: str,
+        cost: int,
+        exists_label: str,
+        already_owned_detail: str,
+        insufficient_detail: str,
+        unavailable_detail: str,
+        postgres_table_name: str,
+        postgres_item_column: str,
+        target_url: str,
+        image_url: str | None = None,
+    ) -> None:
+        purchase_started_at = monotonic()
+        logger.info(
+            "shop_purchase_started",
+            extra={"user_id": user_id, "item_id": item_id, "item_kind": item_kind, "cost": cost},
+        )
+
+        if self.use_postgres:
+            if not self.postgres_table_exists(postgres_table_name):
+                raise HTTPException(status_code=503, detail=unavailable_detail)
+
+            with postgres_db.connect() as connection:
+                try:
+                    with connection.cursor() as cursor:
+                        cursor.execute("select coins from user_stats where user_id = %s::uuid for update", (user_id,))
+                        stats_row = cursor.fetchone()
+                        if not stats_row:
+                            raise HTTPException(status_code=404, detail="User stats not found")
+
+                        current_coins = max(0, int(stats_row["coins"] or 0))
+                        if current_coins < cost:
+                            raise HTTPException(status_code=400, detail=insufficient_detail)
+
+                        cursor.execute(
+                            f"select 1 from {postgres_table_name} where user_id = %s::uuid and {postgres_item_column} = %s",
+                            (user_id, item_id),
+                        )
+                        if cursor.fetchone():
+                            raise HTTPException(status_code=409, detail=already_owned_detail)
+
+                        cursor.execute(
+                            f"""
+                            insert into {postgres_table_name} (user_id, {postgres_item_column}, unlocked_at)
+                            values (%s::uuid, %s, now())
+                            on conflict (user_id, {postgres_item_column}) do nothing
+                            returning {postgres_item_column}
+                            """,
+                            (user_id, item_id),
+                        )
+                        inserted_row = cursor.fetchone()
+                        if not inserted_row:
+                            raise HTTPException(status_code=409, detail=already_owned_detail)
+
+                        cursor.execute(
+                            """
+                            update user_stats
+                            set coins = coins - %s,
+                                updated_at = now()
+                            where user_id = %s::uuid
+                              and coins >= %s
+                            returning coins
+                            """,
+                            (cost, user_id, cost),
+                        )
+                        updated_stats_row = cursor.fetchone()
+                        if not updated_stats_row:
+                            raise HTTPException(status_code=400, detail=insufficient_detail)
+
+                    connection.commit()
+                except Exception:
+                    connection.rollback()
+                    raise
+
+            logger.info(
+                "shop_purchase_succeeded",
+                extra={
+                    "user_id": user_id,
+                    "item_id": item_id,
+                    "item_kind": item_kind,
+                    "cost": cost,
+                    "duration_ms": round((monotonic() - purchase_started_at) * 1000, 2),
+                    "notification_mode": "async",
+                },
+            )
+            self._emit_shop_unlock_notification_async(
+                user_id=user_id,
+                item_name=exists_label,
+                item_kind=item_kind,
+                cost=cost,
+                target_url=target_url,
+                image_url=image_url,
+            )
+            return
 
         if self.use_supabase:
-            self._table("user_unlocked_companion_models").insert({"user_id": user_id, "model_id": model_id, "unlocked_at": utc_now()}).execute()
-        else:
-            self._unlocked_models.setdefault(user_id, set()).add(model_id)
-        self.update_stats(user_id, {"coins": stats["coins"] - cost})
-        from backend.notifications.service import create_unlock_notification
+            current_stats = dict(self.get_stats(user_id))
+            current_coins = max(0, int(current_stats.get("coins", 0) or 0))
+            if current_coins < cost:
+                raise HTTPException(status_code=400, detail=insufficient_detail)
 
-        create_unlock_notification(
-            user_id,
-            item_name=str(model.get("name") or model_id),
+            table = self._table(postgres_table_name)
+            existing = table.select(postgres_item_column).eq("user_id", user_id).eq(postgres_item_column, item_id).execute().data
+            if existing:
+                raise HTTPException(status_code=409, detail=already_owned_detail)
+
+            try:
+                self.update_stats(user_id, {"coins": current_coins - cost})
+                table.insert({"user_id": user_id, postgres_item_column: item_id, "unlocked_at": utc_now()}).execute()
+            except Exception:
+                self.update_stats(user_id, {"coins": current_stats.get("coins", 0)})
+                try:
+                    table.delete().eq("user_id", user_id).eq(postgres_item_column, item_id).execute()
+                except Exception:
+                    logger.exception(
+                        "shop_purchase_supabase_rollback_failed",
+                        extra={"user_id": user_id, "item_id": item_id, "item_kind": item_kind},
+                    )
+                raise
+
+            logger.info(
+                "shop_purchase_succeeded",
+                extra={
+                    "user_id": user_id,
+                    "item_id": item_id,
+                    "item_kind": item_kind,
+                    "cost": cost,
+                    "duration_ms": round((monotonic() - purchase_started_at) * 1000, 2),
+                    "notification_mode": "async",
+                },
+            )
+            self._emit_shop_unlock_notification_async(
+                user_id=user_id,
+                item_name=exists_label,
+                item_kind=item_kind,
+                cost=cost,
+                target_url=target_url,
+                image_url=image_url,
+            )
+            return
+
+        current_stats = deepcopy(self.get_stats(user_id))
+        current_coins = max(0, int(current_stats.get("coins", 0) or 0))
+        if current_coins < cost:
+            raise HTTPException(status_code=400, detail=insufficient_detail)
+
+        unlocked_map = self._unlocked_models if item_kind == "model" else self._unlocked_backgrounds
+        unlocked_before = set(unlocked_map.get(user_id, set()))
+        if item_id in unlocked_before:
+            raise HTTPException(status_code=409, detail=already_owned_detail)
+
+        try:
+            self.update_stats(user_id, {"coins": current_coins - cost})
+            unlocked_map.setdefault(user_id, set()).add(item_id)
+        except Exception:
+            self._stats[user_id] = current_stats
+            unlocked_map[user_id] = unlocked_before
+            logger.exception(
+                "shop_purchase_memory_rollback",
+                extra={"user_id": user_id, "item_id": item_id, "item_kind": item_kind},
+            )
+            raise
+
+        logger.info(
+            "shop_purchase_succeeded",
+            extra={
+                "user_id": user_id,
+                "item_id": item_id,
+                "item_kind": item_kind,
+                "cost": cost,
+                "duration_ms": round((monotonic() - purchase_started_at) * 1000, 2),
+                "notification_mode": "async",
+            },
+        )
+        self._emit_shop_unlock_notification_async(
+            user_id=user_id,
+            item_name=exists_label,
+            item_kind=item_kind,
+            cost=cost,
+            target_url=target_url,
+            image_url=image_url,
+        )
+
+    def purchase_model(self, user_id: str, model_id: str) -> dict[str, Any]:
+        model = next((item for item in COMPANION_MODELS if item["id"] == model_id and item.get("source") == "shop"), None)
+        if not model:
+            raise HTTPException(status_code=404, detail="3D model not found")
+        cost = int(model.get("price", 0) or 0)
+        self._purchase_unique_shop_item(
+            user_id=user_id,
+            item_id=model_id,
             item_kind="model",
             cost=cost,
+            exists_label=str(model.get("name") or model_id),
+            already_owned_detail="3D model already owned",
+            insufficient_detail="Not enough coins",
+            unavailable_detail="3D model unlocks are unavailable until the shop schema is installed",
+            postgres_table_name="user_unlocked_companion_models",
+            postgres_item_column="model_id",
             target_url="/buddy-3d",
             image_url=model.get("thumbnail_url"),
         )
@@ -3660,62 +3857,18 @@ class AppStore:
         background = next((item for item in ROOM_BACKGROUNDS if item["id"] == background_id), None)
         if not background:
             raise HTTPException(status_code=404, detail="Room background not found")
-        unlocked_ids = self.get_unlocked_background_ids(user_id)
-        if background_id in unlocked_ids:
-            return self.get_settings(user_id)
-
-        stats = self.get_stats(user_id)
         cost = int(background.get("price", 0) or 0)
-        if stats["coins"] < cost:
-            raise HTTPException(status_code=400, detail="Not enough coins")
-
-        if self.use_postgres:
-            if not self.postgres_table_exists("user_unlocked_room_backgrounds"):
-                raise HTTPException(status_code=503, detail="Room background unlocks are unavailable until the shop schema is installed")
-            with postgres_db.connect() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute(
-                        """
-                        insert into user_unlocked_room_backgrounds (user_id, background_id, unlocked_at)
-                        values (%s::uuid, %s, now())
-                        on conflict (user_id, background_id) do nothing
-                        """,
-                        (user_id, background_id),
-                    )
-                    cursor.execute(
-                        """
-                        update user_stats
-                        set coins = greatest(0, coins - %s),
-                            updated_at = now()
-                        where user_id = %s::uuid
-                        """,
-                        (cost, user_id),
-                    )
-                connection.commit()
-            from backend.notifications.service import create_unlock_notification
-
-            create_unlock_notification(
-                user_id,
-                item_name=str(background.get("name") or background_id),
-                item_kind="background",
-                cost=cost,
-                target_url="/buddy-room",
-                image_url=background.get("thumbnail_url") or background.get("image_url"),
-            )
-            return self.get_settings(user_id)
-
-        if self.use_supabase:
-            self._table("user_unlocked_room_backgrounds").insert({"user_id": user_id, "background_id": background_id, "unlocked_at": utc_now()}).execute()
-        else:
-            self._unlocked_backgrounds.setdefault(user_id, set()).add(background_id)
-        self.update_stats(user_id, {"coins": stats["coins"] - cost})
-        from backend.notifications.service import create_unlock_notification
-
-        create_unlock_notification(
-            user_id,
-            item_name=str(background.get("name") or background_id),
+        self._purchase_unique_shop_item(
+            user_id=user_id,
+            item_id=background_id,
             item_kind="background",
             cost=cost,
+            exists_label=str(background.get("name") or background_id),
+            already_owned_detail="Room background already owned",
+            insufficient_detail="Not enough coins",
+            unavailable_detail="Room background unlocks are unavailable until the shop schema is installed",
+            postgres_table_name="user_unlocked_room_backgrounds",
+            postgres_item_column="background_id",
             target_url="/buddy-room",
             image_url=background.get("thumbnail_url") or background.get("image_url"),
         )

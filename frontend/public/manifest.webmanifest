@@ -9,9 +9,9 @@
   "theme_color": "#7c3aed",
   "icons": [
     {
-      "src": "/buddy-study-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/study-buddy-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     },
     {

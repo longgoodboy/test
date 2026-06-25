@@ -3,6 +3,7 @@ import type { ProgressSummary } from "./types";
 
 const PROGRESS_SUMMARY_CACHE_KEY = "study-buddy:progress-summary";
 const PROGRESS_SUMMARY_CACHE_TTL_MS = 90_000;
+let progressSummaryRequestPromise: Promise<ProgressSummary> | null = null;
 
 type CachedProgressSummary = {
   data: ProgressSummary;
@@ -44,8 +45,25 @@ export function readCachedProgressSummary(maxAgeMs = PROGRESS_SUMMARY_CACHE_TTL_
   return cached.data;
 }
 
-export async function getProgressSummary() {
-  const response = await apiClient.get<ProgressSummary>("/progress/summary");
-  writeProgressSummaryCache(response.data);
-  return response.data;
+export async function getProgressSummary(options?: { force?: boolean; signal?: AbortSignal }) {
+  const cached = options?.force ? null : readCachedProgressSummary();
+  if (cached) {
+    return cached;
+  }
+
+  if (progressSummaryRequestPromise && !options?.force) {
+    return progressSummaryRequestPromise;
+  }
+
+  progressSummaryRequestPromise = apiClient
+    .get<ProgressSummary>("/progress/summary", { signal: options?.signal })
+    .then((response) => {
+      writeProgressSummaryCache(response.data);
+      return response.data;
+    })
+    .finally(() => {
+      progressSummaryRequestPromise = null;
+    });
+
+  return progressSummaryRequestPromise;
 }

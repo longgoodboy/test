@@ -11,16 +11,24 @@ export function ProficiencyCard() {
   const [isLoading, setIsLoading] = useState(() => !readCachedProficiency());
 
   useEffect(() => {
-    getProficiencyMe()
+    const controller = new AbortController();
+
+    getProficiencyMe({ signal: controller.signal })
       .then((res) => {
         setData(res);
       })
       .catch((err) => {
-        console.error("Failed to load proficiency", err);
+        if (import.meta.env.DEV) {
+          console.error("Failed to load proficiency", err);
+        }
       })
       .finally(() => {
         setIsLoading(false);
       });
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   if (isLoading) {

@@ -19,6 +19,9 @@ import { getProficiencyMe } from "../services/proficiencyApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz, UserProficiency } from "../services/types";
 
+const DEFAULT_POMODORO_BREAK_DURATION_SECONDS = 5 * 60;
+const POMODORO_BREAK_DURATION_STORAGE_KEY = "study-buddy:pomodoro-break-duration";
+
 type ListeningSpeakerGender = "female" | "male";
 
 type ListeningSegment = {
@@ -110,6 +113,14 @@ export function QuizPage() {
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
+  const [pomodoroBreakDurationSeconds, setPomodoroBreakDurationSeconds] = useState<number>(() => {
+    if (typeof window === "undefined") return DEFAULT_POMODORO_BREAK_DURATION_SECONDS;
+
+    const raw = window.localStorage.getItem(POMODORO_BREAK_DURATION_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_POMODORO_BREAK_DURATION_SECONDS;
+  });
+  const [hasUsedPomodoroBreak, setHasUsedPomodoroBreak] = useState(false);
 
   const [topics, setTopics] = useState<Array<{ id: string; name: string; description: string }>>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>("");
@@ -117,13 +128,24 @@ export function QuizPage() {
 
   useEffect(() => {
     if (mode === "guest") return;
-    getQuizTopics()
+    const controller = new AbortController();
+    getQuizTopics({ signal: controller.signal })
       .then((data) => setTopics(data))
-      .catch((err) => console.error("Failed to load topics:", err));
+      .catch((err) => {
+        if (import.meta.env.DEV) {
+          console.error("Failed to load topics:", err);
+        }
+      });
       
-    getProficiencyMe()
+    getProficiencyMe({ signal: controller.signal })
       .then((prof) => setUserProficiency(prof))
-      .catch((err) => console.error("Failed to load proficiency:", err));
+      .catch((err) => {
+        if (import.meta.env.DEV) {
+          console.error("Failed to load proficiency:", err);
+        }
+      });
+
+    return () => controller.abort();
   }, [mode]);
 
   useEffect(() => {
@@ -154,6 +176,10 @@ export function QuizPage() {
       setQuiz(storedSession.quiz);
       setSelectedAnswers(storedSession.selectedAnswers);
       setActiveQuestionIndex(storedSession.currentQuestionIndex);
+      setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
+      if (storedSession.breakDurationSeconds) {
+        setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
+      }
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
         ...storedSession,
@@ -165,6 +191,11 @@ export function QuizPage() {
 
     setShowLobby(true);
   }, [mode]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(POMODORO_BREAK_DURATION_STORAGE_KEY, String(pomodoroBreakDurationSeconds));
+  }, [pomodoroBreakDurationSeconds]);
 
   useEffect(() => {
     if (showLobby || !quiz) return;
@@ -197,14 +228,18 @@ export function QuizPage() {
   useEffect(() => {
     if (!quiz) return;
     writeActiveQuizPomodoroSession({
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
       currentQuestionIndex: activeQuestionIndex,
+      hasUsedPomodoroBreak,
+      isBreakPaused: false,
       isOnBreak: false,
       quiz,
       returnTo: "/quiz",
       selectedAnswers,
       updatedAt: new Date().toISOString(),
     });
-  }, [activeQuestionIndex, quiz, selectedAnswers]);
+  }, [activeQuestionIndex, hasUsedPomodoroBreak, pomodoroBreakDurationSeconds, quiz, selectedAnswers]);
 
   useEffect(() => {
     const state = location.state as { restoreQuizSession?: boolean } | null;
@@ -216,6 +251,10 @@ export function QuizPage() {
     setQuiz(storedSession.quiz);
     setSelectedAnswers(storedSession.selectedAnswers);
     setActiveQuestionIndex(storedSession.currentQuestionIndex);
+    setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
+    if (storedSession.breakDurationSeconds) {
+      setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
+    }
     navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state, navigate]);
 
@@ -354,7 +393,11 @@ export function QuizPage() {
       setIsCardFlipped(false);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
+        breakDurationSeconds: pomodoroBreakDurationSeconds,
+        breakRemainingSeconds: pomodoroBreakDurationSeconds,
         currentQuestionIndex: 0,
+        hasUsedPomodoroBreak: false,
+        isBreakPaused: false,
         isOnBreak: false,
         quiz: data,
         returnTo: "/quiz",
@@ -384,7 +427,11 @@ export function QuizPage() {
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
     writeActiveQuizPomodoroSession({
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
       currentQuestionIndex: 0,
+      hasUsedPomodoroBreak: false,
+      isBreakPaused: false,
       isOnBreak: false,
       quiz: data,
       returnTo: "/quiz",
@@ -413,7 +460,11 @@ export function QuizPage() {
       setIsCardFlipped(false);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
+        breakDurationSeconds: pomodoroBreakDurationSeconds,
+        breakRemainingSeconds: pomodoroBreakDurationSeconds,
         currentQuestionIndex: 0,
+        hasUsedPomodoroBreak: false,
+        isBreakPaused: false,
         isOnBreak: false,
         quiz: data,
         returnTo: "/quiz",
@@ -540,12 +591,17 @@ export function QuizPage() {
   }
 
   function handleStartBreak() {
-    if (!quiz) return;
+    if (!quiz || hasUsedPomodoroBreak) return;
 
     handleStopListeningPassage();
+    setHasUsedPomodoroBreak(true);
     writeActiveQuizPomodoroSession({
-      breakEndsAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakEndsAt: new Date(Date.now() + pomodoroBreakDurationSeconds * 1000).toISOString(),
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
       currentQuestionIndex: activeQuestionIndex,
+      hasUsedPomodoroBreak: true,
+      isBreakPaused: false,
       isOnBreak: true,
       quiz,
       returnTo: "/quiz",
@@ -1067,7 +1123,13 @@ export function QuizPage() {
           </section>
         </Card>
         <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
-          <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+          <QuizPomodoroEntry
+            breakDurationSeconds={pomodoroBreakDurationSeconds}
+            currentQuestionIndex={activeQuestionIndex}
+            hasUsedBreak={hasUsedPomodoroBreak}
+            onBreakDurationChange={setPomodoroBreakDurationSeconds}
+            onStartBreak={handleStartBreak}
+          />
         </aside>
       </div>
     );
@@ -1314,7 +1376,13 @@ export function QuizPage() {
       </Card>
 
       <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
-        <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+        <QuizPomodoroEntry
+          breakDurationSeconds={pomodoroBreakDurationSeconds}
+          currentQuestionIndex={activeQuestionIndex}
+          hasUsedBreak={hasUsedPomodoroBreak}
+          onBreakDurationChange={setPomodoroBreakDurationSeconds}
+          onStartBreak={handleStartBreak}
+        />
         {isReadingMode && quiz.passageContent ? (
           <Card className="max-h-[calc(100vh-8rem)] overflow-hidden p-0">
             <div className="border-b border-border/60 p-5">
@@ -1498,7 +1566,13 @@ export function QuizPage() {
           />
         </Card>
 
-        <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+        <QuizPomodoroEntry
+          breakDurationSeconds={pomodoroBreakDurationSeconds}
+          currentQuestionIndex={activeQuestionIndex}
+          hasUsedBreak={hasUsedPomodoroBreak}
+          onBreakDurationChange={setPomodoroBreakDurationSeconds}
+          onStartBreak={handleStartBreak}
+        />
 
         <Card className="p-6">
           <div className="flex items-center gap-3">

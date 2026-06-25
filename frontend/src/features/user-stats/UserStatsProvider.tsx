@@ -1,6 +1,6 @@
 import { Award, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/AuthContext";
 import { apiClient } from "../../services/apiClient";
@@ -21,6 +21,11 @@ type UserStatsSnapshot = Pick<
   "accuracy" | "coins" | "level" | "nextLevelXp" | "quizCompleted" | "streak" | "streakFreezeAutoApply" | "streakFreezeNextCost" | "streakFreezePurchaseCount" | "streakFreezes" | "streakGoal" | "streakGoalReached" | "studyTime" | "totalXp" | "xp"
 >;
 
+type CachedStatsEnvelope = {
+  data: ApiUser;
+  timestamp: number;
+};
+
 type UserStatsContextValue = {
   applyStatsSnapshot: (nextStats: UserStatsSnapshot | null, options?: { levelUp?: LevelUpState | null }) => void;
   isLoading: boolean;
@@ -34,7 +39,12 @@ function readCachedStatsForKey(storageKey: string) {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(storageKey);
-    return raw ? (JSON.parse(raw) as ApiUser) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ApiUser | CachedStatsEnvelope;
+    if (parsed && typeof parsed === "object" && "data" in parsed && "timestamp" in parsed) {
+      return parsed;
+    }
+    return { data: parsed as ApiUser, timestamp: 0 } satisfies CachedStatsEnvelope;
   } catch {
     return null;
   }
@@ -113,42 +123,44 @@ function LevelUpModal({
 export function UserStatsProvider({ children }: { children: ReactNode }) {
   const { mode, user } = useAuth();
   const userStatsCacheKey = user?.id ? `${USER_STATS_CACHE_KEY}:${String(user.id)}` : USER_STATS_CACHE_KEY;
-  const [stats, setStats] = useState<ApiUser | null>(() => readCachedStatsForKey(userStatsCacheKey));
+  const initialCachedStats = readCachedStatsForKey(userStatsCacheKey);
+  const [stats, setStats] = useState<ApiUser | null>(() => initialCachedStats?.data ?? null);
   const [isLoading, setIsLoading] = useState(false);
   const [levelUpState, setLevelUpState] = useState<LevelUpState | null>(null);
   const previousLevelRef = useRef<number | null>(stats?.level ?? null);
-  const lastFetchedAtRef = useRef(0);
+  const lastFetchedAtRef = useRef(initialCachedStats?.timestamp ?? 0);
   const inFlightRefreshRef = useRef<Promise<ApiUser | null> | null>(null);
+  const statsRef = useRef<ApiUser | null>(stats);
 
-  function applyStatsSnapshot(nextStats: UserStatsSnapshot | null, options?: { levelUp?: LevelUpState | null }) {
+  const applyStatsSnapshot = useCallback((nextStats: UserStatsSnapshot | null, options?: { levelUp?: LevelUpState | null }) => {
     if (!nextStats) return;
 
-    setStats((current) => ({
-      id: current?.id ?? null,
-      email: current?.email ?? "",
-      role: current?.role ?? "student",
-      ...current,
-      ...nextStats,
-    }));
-    previousLevelRef.current = nextStats.level ?? previousLevelRef.current ?? 0;
-    if (typeof window !== "undefined") {
-      const mergedStats = {
-        id: stats?.id ?? null,
-        email: stats?.email ?? "",
-        role: stats?.role ?? "student",
-        ...stats,
+    setStats((current) => {
+      const merged = {
+        id: current?.id ?? null,
+        email: current?.email ?? "",
+        role: current?.role ?? "student",
+        ...current,
         ...nextStats,
       };
-      if (mergedStats.id) {
-        window.localStorage.setItem(`${USER_STATS_CACHE_KEY}:${String(mergedStats.id)}`, JSON.stringify(mergedStats));
+      if (typeof window !== "undefined" && merged.id) {
+        window.localStorage.setItem(
+          `${USER_STATS_CACHE_KEY}:${String(merged.id)}`,
+          JSON.stringify({
+            data: merged,
+            timestamp: Date.now(),
+          } satisfies CachedStatsEnvelope),
+        );
       }
-    }
+      return merged;
+    });
+    previousLevelRef.current = nextStats.level ?? previousLevelRef.current ?? 0;
     if (options?.levelUp) {
       setLevelUpState(options.levelUp);
     }
-  }
+  }, []);
 
-  async function refreshStats(options?: { silent?: boolean; trigger?: "init" | "event" | "manual" }) {
+  const refreshStats = useCallback(async (options?: { silent?: boolean; trigger?: "init" | "event" | "manual" }) => {
     if (mode !== "authenticated") {
       setStats(null);
       previousLevelRef.current = null;
@@ -156,9 +168,10 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
     }
 
     const isManual = options?.trigger === "manual";
-    const hasFreshStats = stats && Date.now() - lastFetchedAtRef.current < USER_STATS_REFRESH_COOLDOWN_MS;
+    const currentStats = statsRef.current;
+    const hasFreshStats = currentStats && Date.now() - lastFetchedAtRef.current < USER_STATS_REFRESH_COOLDOWN_MS;
     if (!isManual && hasFreshStats) {
-      return stats;
+      return currentStats;
     }
     if (inFlightRefreshRef.current) {
       return inFlightRefreshRef.current;
@@ -199,17 +212,24 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
 
     inFlightRefreshRef.current = request;
     return request;
-  }
+  }, [applyStatsSnapshot, mode]);
 
   useEffect(() => {
     if (mode !== "authenticated") {
       setStats(null);
       previousLevelRef.current = null;
+      lastFetchedAtRef.current = 0;
       return;
     }
-    setStats(readCachedStatsForKey(userStatsCacheKey));
+    const cached = readCachedStatsForKey(userStatsCacheKey);
+    setStats(cached?.data ?? null);
+    lastFetchedAtRef.current = cached?.timestamp ?? 0;
     void refreshStats({ silent: true, trigger: "init" });
-  }, [mode, userStatsCacheKey]);
+  }, [mode, refreshStats, userStatsCacheKey]);
+
+  useEffect(() => {
+    statsRef.current = stats;
+  }, [stats]);
 
   useEffect(() => {
     if (mode !== "authenticated") return undefined;
@@ -220,7 +240,7 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener(USER_STATS_UPDATED_EVENT, handleStatsUpdated);
     return () => window.removeEventListener(USER_STATS_UPDATED_EVENT, handleStatsUpdated);
-  }, [mode]);
+  }, [mode, refreshStats]);
 
   const value = useMemo(
     () => ({
@@ -229,7 +249,7 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
       refreshStats,
       stats,
     }),
-    [isLoading, stats],
+    [applyStatsSnapshot, isLoading, refreshStats, stats],
   );
 
   return (

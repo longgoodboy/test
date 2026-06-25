@@ -295,7 +295,7 @@ export function HeaderNotificationsPopover() {
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-slate-700/70 dark:bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.08),transparent_38%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(15,23,42,0.94))] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
+        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-slate-700/70 dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.08),transparent_38%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(17,24,39,0.96))] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("notifications.title")}</p>
@@ -328,8 +328,8 @@ export function HeaderNotificationsPopover() {
                   <button
                     className={`flex w-full items-start gap-3 rounded-[1.25rem] border p-3 text-left transition ${
                       isRead
-                        ? "border-border/70 bg-muted/35 opacity-90 hover:border-primary/20 hover:bg-muted/45"
-                        : "border-primary/15 bg-slate-50 hover:border-primary/30 hover:bg-slate-100 dark:bg-slate-900/92 dark:hover:bg-slate-900"
+                        ? "border-border/70 bg-muted/35 opacity-90 hover:border-primary/20 hover:bg-muted/45 dark:border-slate-700/70 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]"
+                        : "border-primary/15 bg-slate-50 hover:border-primary/30 hover:bg-slate-100 dark:border-violet-400/20 dark:bg-[linear-gradient(180deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96))] dark:hover:border-violet-300/30 dark:hover:bg-[linear-gradient(180deg,rgba(37,51,74,0.96),rgba(15,23,42,0.98))]"
                     }`}
                     key={notification.id}
                     onClick={() => {
