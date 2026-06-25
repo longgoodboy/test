@@ -183,7 +183,7 @@ function TimePickerDialog({
 
 export function StudyReminderSettings() {
   const { i18n } = useTranslation();
-  const { isLoading, message, reminders, removeReminder, saveReminder, setReminderEnabled, timezone } = useStudyReminders();
+  const { isLoading, message, reminders, removeReminder, saveReminder, setReminderEnabled, timezone, triggerTest } = useStudyReminders();
   const currentLanguage: "en" | "vi" = i18n.language.startsWith("en") ? "en" : "vi";
   const [reminderTime, setReminderTime] = useState("01:00");
   const [selectedDays, setSelectedDays] = useState<number[]>(defaultDays);
@@ -192,6 +192,7 @@ export function StudyReminderSettings() {
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [pendingToggleId, setPendingToggleId] = useState<string | null>(null);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -284,6 +285,18 @@ export function StudyReminderSettings() {
         },
       }),
     );
+  }
+
+  async function previewReminderFromServer() {
+    setFormError("");
+    setIsPreviewing(true);
+    try {
+      await triggerTest();
+    } catch (error) {
+      setFormError(getNotificationErrorMessage(error));
+    } finally {
+      setIsPreviewing(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -479,8 +492,13 @@ export function StudyReminderSettings() {
               ))}
             </div>
 
-            <button className="mt-4 w-full rounded-xl border border-border bg-card px-3 py-2 text-xs font-black text-foreground transition hover:bg-background" onClick={previewReminder} type="button">
-              {labels.preview}
+            <button
+              className="mt-4 w-full rounded-xl border border-border bg-card px-3 py-2 text-xs font-black text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isPreviewing}
+              onClick={() => void previewReminderFromServer()}
+              type="button"
+            >
+              {isPreviewing ? labels.saving : labels.preview}
             </button>
           </>
         ) : null}
