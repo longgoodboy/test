@@ -48,6 +48,7 @@ SMTP_FROM_EMAIL=
 SMTP_FROM_NAME=Study Buddy
 
 FRONTEND_BASE_URL=http://localhost:5173
+BACKEND_PUBLIC_URL=http://localhost:8000
 
 BUDDY_VOICE_ENABLED=false
 BUDDY_VOICE_BASE_URL=http://127.0.0.1:9880
@@ -140,6 +141,13 @@ Backend compose:
 ```powershell
 docker compose -f docker-compose.backend.yml up --build
 ```
+
+Backend compose also starts MinIO for uploaded avatars and future asset files.
+
+- S3 endpoint inside Docker: `minio:9000`
+- Local public URL: `http://localhost:9000`
+- MinIO console: `http://localhost:9001`
+- Default local bucket: `buddy-study-assets`
 
 Production backend compose:
 

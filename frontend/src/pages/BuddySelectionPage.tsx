@@ -53,6 +53,7 @@ export function BuddySelectionPage() {
   const isGuest = mode === "guest";
   const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
   const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
+  const [selectedCollectionModelId, setSelectedCollectionModelId] = useState<string>(() => equippedModelId ?? localizedModels[0]?.id ?? "");
   const allCollectionModels = useMemo(
     () =>
       localizedModels.map((model) => {
@@ -60,22 +61,23 @@ export function BuddySelectionPage() {
         const isUnlocked = Boolean(model.unlocked);
         const rarity = resolveModelUiRarity(model.rarity, model.id);
         const isNew = isUnlocked && MODEL_NEW_IDS.has(model.id);
-        const status = !isUnlocked ? "locked" : isNew ? "new" : "unlocked";
+        const isSelected = selectedCollectionModelId === model.id;
+        const status = isActive ? "using" : isSelected ? "selected" : !isUnlocked ? "locked" : isNew ? "new" : "unlocked";
 
         return {
           ...model,
           isActive,
+          isSelected,
           isNew,
           isUnlocked,
           rarity,
           status,
         };
       }),
-    [equippedModelId, i18n.language, isBuddy3DEnabled, localizedModels],
+    [equippedModelId, i18n.language, isBuddy3DEnabled, localizedModels, selectedCollectionModelId],
   );
   const ownedBackgrounds = localizedBackgrounds.filter((background) => background.unlocked);
   const selected2DBuddyId = isBuddy3DEnabled ? null : activeBuddyId;
-  const [selectedCollectionModelId, setSelectedCollectionModelId] = useState<string>(() => equippedModelId ?? localizedModels[0]?.id ?? "");
 
   useEffect(() => {
     if (equippedModelId) {
@@ -275,6 +277,7 @@ export function BuddySelectionPage() {
               <div className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {filteredCollectionModels.map((model) => {
                   const isLocked = !model.isUnlocked;
+                  const isUsing = model.isActive;
                   const rarityLabel = t(`buddySelection.rarity.${model.rarity}`);
                   const statusLabel = t(`buddySelection.modelStatus.${model.status}`);
 
@@ -297,17 +300,23 @@ export function BuddySelectionPage() {
                       <div className="absolute inset-x-10 top-4 h-16 rounded-full bg-white/80 blur-3xl dark:bg-violet-400/10" />
 
                       <div className="relative rounded-[1.45rem] border border-white/70 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.92),transparent_45%),linear-gradient(180deg,rgba(241,245,249,0.96),rgba(255,255,255,0.84))] px-4 py-4 dark:border-white/8 dark:bg-[radial-gradient(circle_at_top,rgba(148,163,184,0.16),transparent_45%),linear-gradient(180deg,rgba(17,24,39,0.98),rgba(15,23,42,0.98))]">
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-col gap-3">
                           <div className="min-w-0">
-                            <h3 className="text-xl font-black text-foreground dark:text-slate-50">{model.name}</h3>
-                            <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">
-                              {t(`buddySelection.rarity.${model.rarity}`)}
-                            </p>
+                            <h3 className="truncate text-xl font-black text-foreground dark:text-slate-50">{model.name}</h3>
+                            <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{rarityLabel}</p>
                           </div>
-                          <span className={`ml-3 shrink-0 ${compactChipClassName} ${rarityClassName[model.rarity]}`}>
+                          <span
+                            className={`max-w-full self-start whitespace-nowrap ${compactChipClassName} ${
+                              model.status === "using"
+                                ? "border-emerald-300/75 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/45 dark:bg-emerald-400/12 dark:text-emerald-200"
+                                : model.status === "selected"
+                                  ? "border-primary/40 bg-primary/10 text-primary dark:border-violet-300/45 dark:bg-violet-400/12 dark:text-violet-200"
+                                  : rarityClassName[model.rarity]
+                            }`}
+                          >
                             {statusLabel}
                           </span>
-                          </div>
+                        </div>
                         </div>
 
                       <div className="relative mt-4 flex flex-1 flex-col px-1 pb-1">
@@ -326,9 +335,13 @@ export function BuddySelectionPage() {
                             </button>
                           ) : (
                             <button
-                              className={`${actionButtonClassName} border-transparent bg-[linear-gradient(135deg,rgba(111,92,255,0.96),rgba(87,72,227,0.95))] text-white shadow-[0_14px_32px_rgba(99,102,241,0.28)] w-full`}
+                              className={`${isUsing ? `${actionButtonClassName} w-full border-border/80 bg-background/80 text-foreground dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100` : `${actionButtonClassName} w-full border-transparent bg-[linear-gradient(135deg,rgba(111,92,255,0.96),rgba(87,72,227,0.95))] text-white shadow-[0_14px_32px_rgba(99,102,241,0.28)]`}`}
+                              disabled={isUsing}
                               onClick={(event) => {
                                 event.stopPropagation();
+                                if (isUsing) {
+                                  return;
+                                }
                                 if (isGuest) {
                                   showGuestPrompt(t("buddySelection.guestFeature.open3d"));
                                   return;
@@ -338,7 +351,7 @@ export function BuddySelectionPage() {
                               }}
                               type="button"
                             >
-                              {t("buddySelection.selectModel")}
+                              {isUsing ? t("buddySelection.modelStatus.using") : t("buddySelection.selectModel")}
                             </button>
                           )}
                         </div>

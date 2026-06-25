@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
@@ -31,14 +31,15 @@ from backend.database.seed_data import (
 STREAK_DAILY_COIN_REWARD = 15
 STREAK_FREEZE_MAX = 2
 STREAK_GOAL_OPTIONS = {3, 7, 14, 30}
+DISPLAY_NAME_CHANGE_COOLDOWN = timedelta(days=7)
 logger = logging.getLogger(__name__)
 
 
 def streak_freeze_cost(purchase_count: int) -> int:
     return min(1000, 200 * (max(0, purchase_count) + 1))
 PROGRESS_SUMMARY_CACHE_TTL_SECONDS = 20
-FAST_RESPONSE_CACHE_TTL_SECONDS = 5
-DASHBOARD_CACHE_TTL_SECONDS = 8
+FAST_RESPONSE_CACHE_TTL_SECONDS = 60
+DASHBOARD_CACHE_TTL_SECONDS = 60
 
 MISSION_DEFINITIONS: list[dict[str, Any]] = [
     {"id": "daily-quiz-1", "type": "daily", "target_type": "quiz_completed", "target_value": 1, "title": "Daily quiz", "description": "Complete one quiz today.", "reward_xp": 20, "reward_coins": 5},
@@ -103,16 +104,38 @@ def mission_scope_for_type(mission_type: str) -> str:
 
 
 def public_user(row: dict[str, Any]) -> dict[str, Any]:
+    display_name = row.get("display_name") or row.get("email", "").split("@")[0]
+    display_name_changed_at = parse_iso_datetime(row.get("display_name_updated_at"))
+    next_display_name_change_at = None
+    can_change_display_name = True
+    cooldown_seconds_remaining = 0
+    cooldown_days_remaining = 0
+    if display_name_changed_at:
+        candidate = display_name_changed_at + DISPLAY_NAME_CHANGE_COOLDOWN
+        if candidate > datetime.now(timezone.utc):
+            next_display_name_change_at = candidate
+            can_change_display_name = False
+            cooldown_seconds_remaining = max(1, int((candidate - datetime.now(timezone.utc)).total_seconds()))
+            cooldown_days_remaining = max(1, int(((candidate - datetime.now(timezone.utc)).total_seconds() + 86399) // 86400))
     return {
         "id": str(row["id"]),
         "email": row["email"],
         "role": row.get("role", "student"),
-        "displayName": row.get("display_name") or row.get("email", "").split("@")[0],
-        "display_name": row.get("display_name") or row.get("email", "").split("@")[0],
-        "name": row.get("display_name") or row.get("email", "").split("@")[0],
-        "avatar": initials(row.get("display_name") or row.get("email", "SL")),
+        "displayName": display_name,
+        "display_name": display_name,
+        "name": display_name,
+        "avatar": initials(display_name or row.get("email", "SL")),
         "avatarUrl": row.get("avatar_url") or "",
         "avatar_url": row.get("avatar_url") or "",
+        "displayNameChangedAt": display_name_changed_at.isoformat() if display_name_changed_at else None,
+        "display_name_changed_at": display_name_changed_at.isoformat() if display_name_changed_at else None,
+        "nextDisplayNameChangeAt": next_display_name_change_at.isoformat() if next_display_name_change_at else None,
+        "next_display_name_change_at": next_display_name_change_at.isoformat() if next_display_name_change_at else None,
+        "canChangeDisplayName": can_change_display_name,
+        "displayNameCooldownDaysRemaining": cooldown_days_remaining,
+        "display_name_cooldown_days_remaining": cooldown_days_remaining,
+        "displayNameCooldownRemaining": cooldown_seconds_remaining,
+        "display_name_cooldown_remaining": cooldown_seconds_remaining,
     }
 
 
@@ -120,6 +143,16 @@ def initials(name: str) -> str:
     parts = [part for part in name.replace(".", " ").replace("_", " ").split(" ") if part]
     value = "".join(part[0].upper() for part in parts[:2])
     return value or "SL"
+
+
+def normalize_display_name(value: Any) -> str:
+    normalized = re.sub(r"\s+", " ", str(value or "").strip())
+    if len(normalized) < 2 or len(normalized) > 32:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"message": "Display name must be between 2 and 32 characters."},
+        )
+    return normalized
 
 
 def next_level_xp(level: int) -> int:
@@ -292,6 +325,8 @@ class AppStore:
         self._stats_with_daily_check_in_cache: dict[str, dict[str, Any]] = {}
         self._dashboard_cache: dict[str, dict[str, Any]] = {}
         self._missions_cache: dict[str, dict[str, Any]] = {}
+        self._ai_missions_cache: dict[str, dict[str, Any]] = {}
+        self._ensured_mission_rows_keys: set[str] = set()
         self._ensured_default_users: set[str] = set()
         self._postgres_progress_catalog_seeded = False
 
@@ -362,6 +397,12 @@ class AppStore:
         mission_cache_keys = [key for key in self._missions_cache if key.startswith(f"{cache_key}:")]
         for mission_cache_key in mission_cache_keys:
             self._missions_cache.pop(mission_cache_key, None)
+        ai_mission_cache_keys = [key for key in self._ai_missions_cache if key.startswith(f"{cache_key}:")]
+        for ai_mission_cache_key in ai_mission_cache_keys:
+            self._ai_missions_cache.pop(ai_mission_cache_key, None)
+        ensured_keys = [key for key in self._ensured_mission_rows_keys if key.startswith(f"{cache_key}:")]
+        for ensured_key in ensured_keys:
+            self._ensured_mission_rows_keys.discard(ensured_key)
 
     def _mark_user_defaults_ensured(self, user_id: str) -> None:
         self._ensured_default_users.add(str(user_id))
@@ -403,6 +444,10 @@ class AppStore:
 
     def _ai_mission_definitions(self, user_id: str) -> list[dict[str, Any]]:
         stats = self._stats_snapshot_for_ai_missions(user_id)
+        cache_key = f"{user_id}:{self._progress_summary_fingerprint(stats)}:{today_scope()}:{week_scope()}"
+        cached = self._ai_missions_cache.get(cache_key)
+        if cached and monotonic() - float(cached.get("created_at", 0.0)) < FAST_RESPONSE_CACHE_TTL_SECONDS:
+            return deepcopy(cached["value"])
         xp7days, _ = self.build_weekly_xp_activity(user_id)
         topic_progress = self.build_topic_progress(user_id)
         weak_topics = [item["topic"] for item in topic_progress if item["score"] < 60][:2]
@@ -427,7 +472,7 @@ class AppStore:
         weekly_consistency_reward_xp = 88 if weekly_consistency_target >= 5 else 62
         weekly_consistency_reward_coins = 18 if weekly_consistency_target >= 5 else 12
 
-        return [
+        value = [
             {
                 "id": AI_MISSION_IDS["daily_focus"],
                 "type": "daily",
@@ -471,6 +516,8 @@ class AppStore:
                 "reward_coins": weekly_consistency_reward_coins,
             },
         ]
+        self._ai_missions_cache[cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
+        return value
 
     def _mission_definitions(self, user_id: str | None = None, *, include_dynamic: bool = False) -> list[dict[str, Any]]:
         definitions = list(MISSION_DEFINITIONS)
@@ -589,13 +636,31 @@ class AppStore:
                     existing = cursor.fetchone()
                     if existing:
                         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
+                    profile_columns = ["id", "email", "display_name", "avatar_url", "role", "password_hash", "is_email_verified", "email_verified_at", "status", "created_at", "updated_at"]
+                    profile_values: list[Any] = [
+                        str(uuid4()),
+                        email,
+                        display_name or email.split("@")[0],
+                        "",
+                        "student",
+                        hash_password(password),
+                        False,
+                        None,
+                        "pending_verification",
+                    ]
+                    profile_placeholders = ["%s::uuid", "%s", "%s", "%s", "%s", "%s", "%s", "%s", "%s", "now()", "now()"]
+                    if self.postgres_column_exists("profiles", "display_name_updated_at"):
+                        profile_columns.insert(4, "display_name_updated_at")
+                        profile_values.insert(4, None)
+                        profile_placeholders.insert(4, "%s")
+
                     cursor.execute(
-                        """
-                        insert into profiles (id, email, display_name, avatar_url, role, password_hash, is_email_verified, email_verified_at, status, created_at, updated_at)
-                        values (%s::uuid, %s, %s, %s, %s, %s, false, null, 'pending_verification', now(), now())
+                        f"""
+                        insert into profiles ({", ".join(profile_columns)})
+                        values ({", ".join(profile_placeholders)})
                         returning *
                         """,
-                        (str(uuid4()), email, display_name or email.split("@")[0], "", "student", hash_password(password)),
+                        tuple(profile_values),
                     )
                     row = cursor.fetchone()
                     self._ensure_user_defaults_postgres(str(row["id"]), cursor)
@@ -613,6 +678,7 @@ class AppStore:
                 "email": email,
                 "display_name": display_name or email.split("@")[0],
                 "avatar_url": "",
+                "display_name_updated_at": None,
                 "role": "student",
                 "password_hash": hash_password(password),
                 "is_email_verified": False,
@@ -633,6 +699,7 @@ class AppStore:
             "email": email,
             "display_name": display_name or email.split("@")[0],
             "avatar_url": "",
+            "display_name_updated_at": None,
             "role": "student",
             "password_hash": hash_password(password),
             "is_email_verified": False,
@@ -842,23 +909,62 @@ class AppStore:
         return self._users[user_id]
 
     def update_profile(self, user_id: str, patch: dict[str, Any]) -> dict[str, Any]:
-        fields = {
-            "display_name": patch.get("displayName") or patch.get("display_name"),
-            "avatar_url": patch.get("avatarUrl") or patch.get("avatar_url"),
-            "updated_at": utc_now(),
-        }
-        fields = {key: value for key, value in fields.items() if value is not None}
+        current_user = self.get_user(user_id)
+        fields: dict[str, Any] = {"updated_at": utc_now()}
+        current_display_name = current_user.get("display_name") or current_user.get("email", "").split("@")[0]
+        requested_display_name = patch.get("displayName") if "displayName" in patch else patch.get("display_name")
+        requested_avatar_url = patch.get("avatarUrl") if "avatarUrl" in patch else patch.get("avatar_url")
+
+        if requested_display_name is not None:
+            normalized_display_name = normalize_display_name(requested_display_name)
+            if normalized_display_name != current_display_name:
+                display_name_changed_at = parse_iso_datetime(current_user.get("display_name_updated_at")) if current_user.get("display_name_updated_at") else None
+                if display_name_changed_at:
+                    next_allowed_at = display_name_changed_at + DISPLAY_NAME_CHANGE_COOLDOWN
+                    if next_allowed_at > datetime.now(timezone.utc):
+                        cooldown_seconds_remaining = max(1, int((next_allowed_at - datetime.now(timezone.utc)).total_seconds()))
+                        cooldown_days_remaining = max(1, int(((next_allowed_at - datetime.now(timezone.utc)).total_seconds() + 86399) // 86400))
+                        raise HTTPException(
+                            status_code=status.HTTP_403_FORBIDDEN,
+                            detail={
+                                "message": "Bạn chỉ có thể đổi tên 1 lần trong 7 ngày.",
+                                "nextDisplayNameChangeAt": next_allowed_at.isoformat(),
+                                "next_display_name_change_at": next_allowed_at.isoformat(),
+                                "displayNameCooldownDaysRemaining": cooldown_days_remaining,
+                                "display_name_cooldown_days_remaining": cooldown_days_remaining,
+                                "displayNameCooldownRemaining": cooldown_seconds_remaining,
+                                "display_name_cooldown_remaining": cooldown_seconds_remaining,
+                            },
+                        )
+                fields["display_name"] = normalized_display_name
+                fields["display_name_updated_at"] = utc_now()
+
+        if requested_avatar_url is not None:
+            fields["avatar_url"] = str(requested_avatar_url).strip()
+
         if self.use_postgres:
+            has_avatar_url_column = self.postgres_column_exists("profiles", "avatar_url")
+            has_display_name_updated_at_column = self.postgres_column_exists("profiles", "display_name_updated_at")
+            assignments = ["display_name = coalesce(%s, display_name)"]
+            params: list[Any] = [fields.get("display_name")]
+
+            if has_avatar_url_column:
+                assignments.append("avatar_url = coalesce(%s, avatar_url)")
+                params.append(fields.get("avatar_url"))
+            if has_display_name_updated_at_column:
+                assignments.append("display_name_updated_at = coalesce(%s, display_name_updated_at)")
+                params.append(fields.get("display_name_updated_at"))
+
+            assignments.append("updated_at = now()")
+            params.append(user_id)
             row = postgres_db.execute_returning(
-                """
+                f"""
                 update profiles
-                set display_name = coalesce(%s, display_name),
-                    avatar_url = coalesce(%s, avatar_url),
-                    updated_at = now()
+                set {", ".join(assignments)}
                 where id = %s::uuid
                 returning *
                 """,
-                (fields.get("display_name"), fields.get("avatar_url"), user_id),
+                tuple(params),
             )
             if not row:
                 raise HTTPException(status_code=404, detail="User not found")
@@ -1775,6 +1881,9 @@ class AppStore:
         return self._user_missions[user_id]
 
     def ensure_mission_rows(self, user_id: str) -> None:
+        ensure_key = f"{user_id}:{today_scope()}:{week_scope()}"
+        if ensure_key in self._ensured_mission_rows_keys:
+            return
         definitions = self._mission_definitions(user_id, include_dynamic=True)
         if self.use_postgres:
             self._seed_progress_catalog_postgres()
@@ -1801,6 +1910,7 @@ class AppStore:
                     """,
                     params,
                 )
+            self._ensured_mission_rows_keys.add(ensure_key)
             return
 
         if self.use_supabase:
@@ -1814,6 +1924,7 @@ class AppStore:
                     rows.append({"id": str(uuid4()), "user_id": user_id, "mission_id": mission["id"], "progress": 0, "is_completed": False, "is_claimed": False, "date_scope": date_scope, "created_at": utc_now(), "updated_at": utc_now()})
             if rows:
                 self._table("user_missions").insert(rows).execute()
+            self._ensured_mission_rows_keys.add(ensure_key)
             return
 
         rows = self._user_missions.setdefault(user_id, [])
@@ -1822,6 +1933,7 @@ class AppStore:
             date_scope = mission_scope_for_type(mission["type"])
             if (mission["id"], date_scope) not in existing_keys:
                 rows.append({"id": str(uuid4()), "user_id": user_id, "mission_id": mission["id"], "progress": 0, "is_completed": False, "is_claimed": False, "date_scope": date_scope, "created_at": utc_now(), "updated_at": utc_now()})
+        self._ensured_mission_rows_keys.add(ensure_key)
 
     def sync_stat_based_missions(self, user_id: str) -> None:
         stats = self.get_stats(user_id)
@@ -4365,16 +4477,7 @@ class AppStore:
                 "updated_at": row.get("stats_updated_at"),
             }
             progress_summary = self.progress_summary_from_stats(stats, user_id)
-            self.sync_stat_based_missions(user_id)
-            mission_rows = [
-                dict(item)
-                for item in postgres_db.fetch_all("select * from user_missions where user_id = %s::uuid", (user_id,))
-            ]
-            daily_quests = [
-                self.format_mission(mission, next((item for item in mission_rows if item["mission_id"] == mission["id"] and item.get("date_scope") == today_scope()), None))
-                for mission in self._mission_definitions(user_id, include_dynamic=True)
-                if mission["type"] == "daily"
-            ]
+            daily_quests = self.list_missions(user_id, "daily")
             settings = {
                 "active_buddy_id": row["active_buddy_id"],
                 "equipped_model_id": row.get("equipped_model_id"),

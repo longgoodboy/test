@@ -20,6 +20,16 @@ export type ApiUser = {
   display_name?: string;
   avatar?: string;
   avatarUrl?: string;
+  avatar_url?: string;
+  canChangeDisplayName?: boolean;
+  displayNameChangedAt?: string | null;
+  display_name_changed_at?: string | null;
+  nextDisplayNameChangeAt?: string | null;
+  next_display_name_change_at?: string | null;
+  displayNameCooldownDaysRemaining?: number;
+  display_name_cooldown_days_remaining?: number;
+  displayNameCooldownRemaining?: number;
+  display_name_cooldown_remaining?: number;
   level?: number;
   xp?: number;
   nextLevelXp?: number;

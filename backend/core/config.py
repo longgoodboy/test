@@ -16,11 +16,19 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 10080
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
+    storage_endpoint: str = ""
+    storage_public_url: str = ""
+    storage_access_key: str = ""
+    storage_secret_key: str = ""
+    storage_bucket: str = "buddy-study-assets"
+    storage_secure: bool = False
+    storage_max_upload_mb: int = 5
     newsfeed_allowed_hosts: str = "feeds.bbci.co.uk,feeds.npr.org"
     newsfeed_cache_max_items: int = 24
     newsfeed_cache_ttl_minutes: int = 20
     newsfeed_request_timeout_seconds: int = 8
     postgres_pool_max_size: int = 8
+    postgres_connect_timeout_seconds: int = 3
     environment: str = "development"
     mistral_api_key: str = ""
     mistral_model: str = "mistral-small-latest"
@@ -43,6 +51,7 @@ class Settings(BaseSettings):
     max_study_reminders_per_user: int = 12
     email_notifications_enabled: bool = False
     frontend_base_url: str = "http://localhost:5173"
+    backend_public_url: str = "http://localhost:8000"
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""
@@ -74,7 +83,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return origins or ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"]
+
+    @property
+    def storage_enabled(self) -> bool:
+        return bool(self.storage_endpoint and self.storage_access_key and self.storage_secret_key)
 
     @property
     def newsfeed_allowed_hosts_list(self) -> list[str]:

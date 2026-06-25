@@ -1,11 +1,35 @@
 services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-buddyminio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-buddyminio123}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - api-internal
+
   backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
+    depends_on:
+      - minio
     env_file:
       - path: .env.production
         required: false
+    environment:
+      STORAGE_ENDPOINT: minio:9000
+      STORAGE_PUBLIC_URL: ${STORAGE_PUBLIC_URL:-http://localhost:9000}
+      STORAGE_ACCESS_KEY: ${MINIO_ROOT_USER:-buddyminio}
+      STORAGE_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-buddyminio123}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-buddy-study-assets}
+      STORAGE_SECURE: "false"
     restart: unless-stopped
     expose:
       - "8000"
@@ -27,3 +51,6 @@ services:
 networks:
   api-internal:
     driver: bridge
+
+volumes:
+  minio-data:
