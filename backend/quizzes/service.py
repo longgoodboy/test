@@ -13,8 +13,8 @@ def get_quiz(quiz_id: str) -> dict[str, object]:
     return store.get_quiz(quiz_id)
 
 
-def submit_attempt(user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None) -> dict[str, object]:
-    return store.submit_attempt(user_id, quiz_id, answers, submission_token)
+def submit_attempt(user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None, background_tasks: object | None = None) -> dict[str, object]:
+    return store.submit_attempt(user_id, quiz_id, answers, submission_token, background_tasks)
 
 
 def generate_quiz(user_id: str, count: int | None, difficulty: str, question_types: list[str], cefr_level: str | None = None, mode: str | None = None, topic_id: str | None = None) -> dict[str, object]:
@@ -22,8 +22,8 @@ def generate_quiz(user_id: str, count: int | None, difficulty: str, question_typ
 
 
 
-def submit_generated_attempt(user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None) -> dict[str, object]:
-    return store.submit_generated_attempt(user_id, quiz_id, answers, submission_token)
+def submit_generated_attempt(user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None, background_tasks: object | None = None) -> dict[str, object]:
+    return store.submit_generated_attempt(user_id, quiz_id, answers, submission_token, background_tasks)
 
 
 def get_attempt(attempt_id: str) -> dict[str, object]:
