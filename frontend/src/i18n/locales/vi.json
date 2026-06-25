@@ -564,7 +564,7 @@
     "grammarMission": "Nhiệm vụ ngữ pháp",
     "topic": "Chủ đề",
     "needAllAnswers": "Bạn cần chọn đủ đáp án trước khi nộp bài.",
-    "expiredReloaded": "Quiz đã hết hạn, Buddy đã tạo quiz mới cho bạn.",
+    "expiredReloaded": "Quiz \u0111\u00e3 h\u1ebft h\u1ea1n.",
     "expiredFailed": "Quiz đã hết hạn và chưa tạo được quiz mới. Hãy thử lại sau.",
     "submitFailed": "Không nộp được quiz. Hãy thử lại sau.",
     "guestMessage": "Đăng nhập để làm quiz thật và lưu XP/coin.",
@@ -572,6 +572,115 @@
     "question": "Câu {{index}}. {{text}}",
     "submit": "Nộp bài",
     "submitting": "Đang nộp...",
+    "actions": {
+      "backToLobby": "Về sảnh",
+      "flipCard": "Lật thẻ",
+      "next": "Tiếp",
+      "nextQuestion": "Câu tiếp theo",
+      "previous": "Trước",
+      "previousQuestion": "Câu trước",
+      "reviewQuestion": "Xem lại câu hỏi"
+    },
+    "card": {
+      "back": "Mặt sau",
+      "chooseCorrectAnswer": "Chọn đáp án đúng",
+      "front": "Mặt trước",
+      "index": "Thẻ {{index}}",
+      "readingHint": "Đọc passage bên cạnh, sau đó lật thẻ để chọn đáp án.",
+      "selected": "Đã chọn",
+      "vietnameseMeaning": "Nghĩa tiếng Việt",
+      "vocabHint": "Chạm vào thẻ để xem nghĩa tiếng Việt."
+    },
+    "labels": {
+      "listeningCards": "Listening Cards",
+      "listeningPassage": "Listening Passage",
+      "listeningQuiz": "Listening Quiz",
+      "readingCards": "Reading Cards",
+      "readingPassage": "Reading Passage",
+      "readingQuiz": "Reading Quiz",
+      "vocabularyCards": "Vocabulary Cards"
+    },
+    "listening": {
+      "audioHint": "Nghe đoạn audio rồi trả lời câu hỏi bên dưới. Transcript sẽ không hiện trong lúc làm bài.",
+      "audioOnly": "Audio only",
+      "brokenDescription": "Đề Listening hiện tại thiếu audio hoặc thiếu đáp án trắc nghiệm. Trang này sẽ không render thành danh sách từ vựng nữa.",
+      "brokenTitle": "Đề nghe đang thiếu dữ liệu",
+      "listen": "Nghe",
+      "pause": "Tạm dừng",
+      "recreate": "Tạo lại đề Listening",
+      "recreating": "Đang tạo lại...",
+      "resume": "Tiếp tục",
+      "speed": "Tốc độ {{speed}}x",
+      "status": "Trạng thái",
+      "statusPaused": "Đang tạm dừng",
+      "statusReady": "Sẵn sàng",
+      "statusSpeaking": "Đang phát audio",
+      "stop": "Dừng",
+      "reloadFailed": "Chưa tạo được đề Listening. Hãy kiểm tra dữ liệu listening quiz bank rồi thử lại."
+    },
+    "vocabulary": {
+      "backToReview": "\u00d4n l\u1ea1i th\u1ebb",
+      "reviewProgress": "\u0110\u00e3 xem {{reviewed}}/{{total}} th\u1ebb",
+      "startTest": "B\u1eaft \u0111\u1ea7u test t\u1eeb v\u1ef1ng",
+      "testHint": "Ch\u1ecdn ngh\u0129a b\u1ea1n nh\u1edb t\u1eeb ph\u1ea7n flashcard, sau \u0111\u00f3 n\u1ed9p b\u00e0i \u0111\u1ec3 xem k\u1ebft qu\u1ea3.",
+      "testTitle": "Vocabulary Test"
+    },
+    "buddyPrompts": {
+      "answerSelected": "Tốt lắm, mình qua câu tiếp theo.",
+      "completed": "Hoàn thành bộ thẻ rồi, tuyệt!",
+      "finalCard": "Từ cuối rồi. Chốt lại thật chắc nhé.",
+      "frontRecall": "Quay lại mặt trước để tự nhớ lại.",
+      "guessBeforeFlip": "Thử đoán nghĩa trước khi lật thẻ nhé.",
+      "incomplete": "Còn vài thẻ chưa xem kỹ đó.",
+      "newDeckReady": "Bộ thẻ mới đã sẵn sàng.",
+      "nextWord": "Từ mới nào. Đoán trước rồi hãy lật.",
+      "reachedCard": "Bạn đã tới thẻ {{card}}. Giữ nhịp tốt lắm.",
+      "ready": "Sẵn sàng rồi, mình học từ đầu tiên nhé.",
+      "revealMeaning": "Đáp án đây. Nhìn kỹ nghĩa tiếng Việt nhé.",
+      "reviewWord": "Ôn lại từ này một chút nhé.",
+      "watchingAnswer": "Mình đang theo dõi câu trả lời của bạn."
+    },
+    "lobby": {
+      "allTopics": "Tất cả chủ đề",
+      "allTopicsHint": "Hệ thống chọn ngẫu nhiên từ toàn bộ ngân hàng câu hỏi.",
+      "allTopicsSelect": "Tất cả chủ đề (Ngẫu nhiên)",
+      "autoLevel": "Tự động",
+      "badge": "Luyện tập tiếng Anh",
+      "basedOnElo": "Dựa theo Elo",
+      "cefrLabel": "1. Chọn Trình độ (CEFR Level)",
+      "creating": "Đang tạo đề...",
+      "description": "Tận dụng ngân hàng câu hỏi khổng lồ để cải thiện trình độ của bạn",
+      "goal": "Mục tiêu: Đạt tỷ lệ đúng > 70%",
+      "level": "Trình độ",
+      "levels": {
+        "A1": "Sơ cấp",
+        "A2": "Sơ trung",
+        "B1": "Trung cấp",
+        "B2": "Trung cao"
+      },
+      "modeLabel": "2. Chọn Kỹ năng ôn luyện",
+      "modes": {
+        "listening": "Nghe audio passage theo CEFR rồi trả lời câu hỏi main idea, detail, inference, purpose.",
+        "reading": "Đọc passage theo CEFR và trả lời câu hỏi main idea, detail, inference, vocabulary.",
+        "vocabulary": "Học flashcard từ vựng curated theo CEFR A1-B2 và chủ đề."
+      },
+      "noTopics": "Không tìm thấy chủ đề phù hợp.",
+      "randomTopic": "Ngẫu nhiên",
+      "searchTopic": "Tìm chủ đề...",
+      "start": "Bắt đầu làm bài",
+      "suggestedLevel": "Gợi ý: {{level}}",
+      "title": "Hệ thống Trắc nghiệm Thông minh",
+      "topicDescriptionFallback": "Ôn luyện câu hỏi về {{topic}}.",
+      "topicHint": "Chọn nhanh một chủ đề, hoặc để ngẫu nhiên nếu bạn muốn ôn tổng hợp.",
+      "topicLabel": "3. Chọn Chủ đề (Topic)",
+      "topicsUnavailable": "Chưa tải được danh sách chủ đề. Bạn vẫn có thể bắt đầu với chế độ ngẫu nhiên."
+    },
+    "progress": {
+      "answered": "{{answered}}/{{total}} câu đã trả lời",
+      "cardCount": "Thẻ {{current}}/{{total}}",
+      "seen": "Đã xem {{answered}}/{{total}}",
+      "title": "Tiến độ"
+    },
     "goalsTitle": "Mục tiêu lần này",
     "goals": {
       "complete": "Hoàn thành toàn bộ câu hỏi.",
@@ -590,6 +699,11 @@
       "readQuestion": "Đọc câu hỏi",
       "disabled": "Quiz voice đang tắt",
       "empty": "Câu hỏi không có nội dung để đọc"
+    },
+    "expiredKeepCurrent": "Quiz \u0111\u00e3 h\u1ebft h\u1ea1n n\u00ean kh\u00f4ng th\u1ec3 n\u1ed9p b\u00e0i n\u00e0y. H\u00e3y v\u1ec1 s\u1ea3nh v\u00e0 t\u1ea1o b\u00e0i m\u1edbi.",
+    "timer": {
+      "expired": "\u0110\u00e3 h\u1ebft th\u1eddi gian l\u01b0u b\u00e0i",
+      "remaining": "C\u00f2n {{time}}"
     }
   },
   "quizResult": {

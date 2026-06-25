@@ -228,8 +228,11 @@ def enqueue_test_notification(user_id: str, repo: NotificationRepository = repos
     last_sent = _test_cooldowns.get(user_id)
     if last_sent and (now - last_sent).total_seconds() < settings.notification_test_cooldown_seconds:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Notification test cooldown is active")
-    if not repo.active_subscriptions(user_id):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No active Web Push subscription")
+    active_subscriptions = repo.active_subscriptions(user_id)
+    profile = repo.get_user_notification_profile(user_id)
+    has_email_channel = settings.email_notifications_enabled and bool(str((profile or {}).get("email") or "").strip())
+    if not active_subscriptions and not has_email_channel:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No active notification channel")
 
     reminder_id = f"test-{uuid4()}"
     reminders = repo.list_reminders(user_id)

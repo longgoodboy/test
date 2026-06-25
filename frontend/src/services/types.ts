@@ -132,6 +132,7 @@ export type Quiz = {
   rewardCoin?: number | null;
   rewardCoins?: number | null;
   submissionToken?: string;
+  expiresAt?: string;
   totalQuestions?: number;
   questions?: QuizQuestion[];
   mode?: string;
@@ -145,6 +146,7 @@ export type Quiz = {
 export type QuizAttempt = {
   id: string;
   attemptId: string;
+  userId?: string;
   quizId: string;
   totalQuestions: number;
   correctAnswers: number;

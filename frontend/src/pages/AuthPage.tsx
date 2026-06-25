@@ -1,5 +1,5 @@
 import { isAxiosError } from "axios";
-import { ArrowRight, LockKeyhole, Mail, ShieldCheck, Sparkles, Ticket, UserRound } from "lucide-react";
+import { ArrowRight, BadgeCheck, Cloud, Flame, LockKeyhole, Mail, ShieldCheck, Sparkles, Ticket, UserRound } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -23,7 +23,9 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 function getRedirectTarget(state: unknown) {
   const from = (state as { from?: unknown } | null)?.from;
-  return typeof from === "string" && from.startsWith("/") ? from : "/dashboard";
+  if (typeof from !== "string" || !from.startsWith("/")) return "/dashboard";
+  if (from.startsWith("/quiz-result")) return "/quiz";
+  return from;
 }
 
 export function AuthPage() {
@@ -43,6 +45,26 @@ export function AuthPage() {
   const authTabs: { id: AuthMode; label: string }[] = [
     { id: "login", label: t("auth.login") },
     { id: "register", label: t("auth.register") },
+  ];
+  const authHighlights = [
+    {
+      description: "Lưu XP thật theo từng phiên học.",
+      icon: Cloud,
+      title: "Đồng bộ XP",
+      tone: "xp",
+    },
+    {
+      description: "Theo dõi nhịp học liên tục.",
+      icon: Flame,
+      title: "Chuỗi Streak",
+      tone: "streak",
+    },
+    {
+      description: "Lưu kết quả từ lịch sử quiz.",
+      icon: BadgeCheck,
+      title: "Lịch sử Quiz",
+      tone: "quiz",
+    },
   ];
 
   if (mode !== "signed_out") {
@@ -109,18 +131,18 @@ export function AuthPage() {
             </div>
 
             <div className="mt-10 grid grid-cols-3 gap-3">
-              <div className="auth-metric">
-                <p>{t("auth.metrics.xp")}</p>
-                <strong>2.450</strong>
-              </div>
-              <div className="auth-metric">
-                <p>{t("auth.metrics.streak")}</p>
-                <strong>{t("common.day", { count: 9 })}</strong>
-              </div>
-              <div className="auth-metric">
-                <p>{t("auth.metrics.quiz")}</p>
-                <strong>84%</strong>
-              </div>
+              {authHighlights.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div className={`auth-metric auth-metric--${item.tone}`} key={item.title}>
+                    <div className="auth-metric-icon">
+                      <Icon size={36} strokeWidth={2.6} />
+                    </div>
+                    <strong>{item.title}</strong>
+                    <p>{item.description}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

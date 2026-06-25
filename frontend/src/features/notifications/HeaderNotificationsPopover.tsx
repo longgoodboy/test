@@ -303,11 +303,11 @@ export function HeaderNotificationsPopover() {
             </div>
             <div className="flex items-center gap-2">
               {visibleNotifications.length >= 2 ? (
-                <button
-                  className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/20 hover:text-foreground"
-                  onClick={handleMarkAllRead}
-                  type="button"
-                >
+                  <button
+                    className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-foreground"
+                    onClick={handleMarkAllRead}
+                    type="button"
+                  >
                   {t("notifications.markAllRead")}
                 </button>
               ) : null}

@@ -230,15 +230,50 @@
   }
 
   .auth-metric {
-    @apply rounded-2xl border border-border bg-card p-4 shadow-sm;
+    @apply relative overflow-hidden rounded-2xl border border-border bg-card px-3 py-5 text-center shadow-sm;
+    min-height: 128px;
   }
 
-  .auth-metric p {
-    @apply text-xs font-black uppercase text-muted-foreground;
+  .auth-metric::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 18%, var(--auth-metric-glow, hsl(var(--accent) / 0.18)), transparent 4.8rem);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .auth-metric-icon {
+    @apply relative mx-auto grid h-12 w-12 place-items-center;
+    color: var(--auth-metric-color, hsl(var(--accent)));
+    filter: drop-shadow(0 8px 12px var(--auth-metric-shadow, hsl(var(--accent) / 0.22)));
   }
 
   .auth-metric strong {
-    @apply mt-2 block text-lg font-black text-foreground;
+    @apply relative mt-4 block text-base font-black leading-tight text-foreground;
+  }
+
+  .auth-metric p {
+    @apply relative mx-auto mt-2 max-w-[8.25rem] text-[11px] font-semibold leading-4 text-muted-foreground;
+    text-wrap: balance;
+  }
+
+  .auth-metric--xp {
+    --auth-metric-color: #8b5cf6;
+    --auth-metric-glow: rgba(139, 92, 246, 0.24);
+    --auth-metric-shadow: rgba(139, 92, 246, 0.34);
+  }
+
+  .auth-metric--streak {
+    --auth-metric-color: #fb923c;
+    --auth-metric-glow: rgba(251, 146, 60, 0.24);
+    --auth-metric-shadow: rgba(251, 146, 60, 0.34);
+  }
+
+  .auth-metric--quiz {
+    --auth-metric-color: #22c55e;
+    --auth-metric-glow: rgba(34, 197, 94, 0.22);
+    --auth-metric-shadow: rgba(34, 197, 94, 0.32);
   }
 
   .auth-input {
