@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -6,6 +6,7 @@ import { useAuth } from "../auth/AuthContext";
 import { QuizPomodoroEntry } from "../components/buddy/QuizPomodoroEntry";
 import {
   clearActiveQuizPomodoroSession,
+  getQuizPomodoroSessionUserKey,
   readActiveQuizPomodoroSession,
   writeActiveQuizPomodoroSession,
 } from "../components/buddy/quizPomodoroBridge";
@@ -30,6 +31,7 @@ type ListeningSegment = {
 };
 
 type QuizTopic = { id: string; slug?: string; name: string; description: string };
+type VocabularyQuizPhase = "review" | "test";
 
 const FEMALE_VOICE_HINTS = ["female", "zira", "aria", "jenny", "susan", "samantha", "victoria", "girl", "woman"];
 const MALE_VOICE_HINTS = ["male", "david", "andrew", "brian", "daniel", "alex", "guy", "man"];
@@ -87,12 +89,24 @@ function parseListeningSegments(text: string): ListeningSegment[] {
   return segments.length ? segments : [{ gender: null, text }];
 }
 
+function formatQuizTimeLeft(seconds: number) {
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const remainingSeconds = safeSeconds % 60;
+
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+  }
+  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
 
 export function QuizPage() {
   const { i18n, t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { mode } = useAuth();
+  const { mode, user } = useAuth();
   const { applyStatsSnapshot } = useUserStats();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
@@ -100,6 +114,7 @@ export function QuizPage() {
   const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [quizNow, setQuizNow] = useState(() => Date.now());
   const quizSpeech = useQuizSpeech();
   const [listeningPlaybackStatus, setListeningPlaybackStatus] = useState<"idle" | "speaking" | "paused">("idle");
   const [listeningRate, setListeningRate] = useState(0.9);
@@ -115,6 +130,8 @@ export function QuizPage() {
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
+  const [vocabularyPhase, setVocabularyPhase] = useState<VocabularyQuizPhase>("review");
+  const [reviewedVocabularyCardIds, setReviewedVocabularyCardIds] = useState<string[]>([]);
   const [pomodoroBreakDurationSeconds, setPomodoroBreakDurationSeconds] = useState<number>(() => {
     if (typeof window === "undefined") return DEFAULT_POMODORO_BREAK_DURATION_SECONDS;
 
@@ -127,6 +144,7 @@ export function QuizPage() {
   const [topics, setTopics] = useState<QuizTopic[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>("");
   const [topicSearch, setTopicSearch] = useState("");
+  const quizSessionUserKey = useMemo(() => getQuizPomodoroSessionUserKey(user?.id, mode), [mode, user?.id]);
 
   useEffect(() => {
     if (mode === "guest") return;
@@ -173,12 +191,14 @@ export function QuizPage() {
   useEffect(() => {
     if (mode === "guest") return;
 
-    const storedSession = readActiveQuizPomodoroSession();
+    const storedSession = readActiveQuizPomodoroSession(quizSessionUserKey);
     if (storedSession?.quiz) {
       setQuiz(storedSession.quiz);
       setSelectedAnswers(storedSession.selectedAnswers);
       setActiveQuestionIndex(storedSession.currentQuestionIndex);
       setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
+      setVocabularyPhase(storedSession.vocabularyPhase ?? "review");
+      setReviewedVocabularyCardIds(storedSession.reviewedVocabularyCardIds ?? []);
       if (storedSession.breakDurationSeconds) {
         setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
       }
@@ -187,17 +207,25 @@ export function QuizPage() {
         ...storedSession,
         isOnBreak: false,
         updatedAt: new Date().toISOString(),
-      });
+      }, quizSessionUserKey);
       return;
     }
 
     setShowLobby(true);
-  }, [mode]);
+  }, [mode, quizSessionUserKey]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     window.localStorage.setItem(POMODORO_BREAK_DURATION_STORAGE_KEY, String(pomodoroBreakDurationSeconds));
   }, [pomodoroBreakDurationSeconds]);
+
+  useEffect(() => {
+    if (!quiz?.expiresAt) return undefined;
+
+    setQuizNow(Date.now());
+    const intervalId = window.setInterval(() => setQuizNow(Date.now()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, [quiz?.expiresAt]);
 
   useEffect(() => {
     if (showLobby || !quiz) return;
@@ -238,32 +266,38 @@ export function QuizPage() {
       isOnBreak: false,
       quiz,
       returnTo: "/quiz",
+      reviewedVocabularyCardIds,
       selectedAnswers,
       updatedAt: new Date().toISOString(),
-    });
-  }, [activeQuestionIndex, hasUsedPomodoroBreak, pomodoroBreakDurationSeconds, quiz, selectedAnswers]);
+      vocabularyPhase,
+    }, quizSessionUserKey);
+  }, [activeQuestionIndex, hasUsedPomodoroBreak, pomodoroBreakDurationSeconds, quiz, quizSessionUserKey, reviewedVocabularyCardIds, selectedAnswers, vocabularyPhase]);
 
   useEffect(() => {
     const state = location.state as { restoreQuizSession?: boolean } | null;
     if (!state?.restoreQuizSession) return;
 
-    const storedSession = readActiveQuizPomodoroSession();
+    const storedSession = readActiveQuizPomodoroSession(quizSessionUserKey);
     if (!storedSession) return;
 
     setQuiz(storedSession.quiz);
     setSelectedAnswers(storedSession.selectedAnswers);
     setActiveQuestionIndex(storedSession.currentQuestionIndex);
     setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
+    setVocabularyPhase(storedSession.vocabularyPhase ?? "review");
+    setReviewedVocabularyCardIds(storedSession.reviewedVocabularyCardIds ?? []);
     if (storedSession.breakDurationSeconds) {
       setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
     }
     navigate(location.pathname, { replace: true, state: null });
-  }, [location.pathname, location.state, navigate]);
+  }, [location.pathname, location.state, navigate, quizSessionUserKey]);
 
   const allAnswered = useMemo(() => {
     const questions = quiz?.questions ?? [];
+    const isVocabularyReview = (quiz?.mode === "vocabulary" || !quiz?.mode) && vocabularyPhase === "review";
+    if (isVocabularyReview) return false;
     return questions.length > 0 && questions.every((question) => selectedAnswers[question.id]);
-  }, [quiz, selectedAnswers]);
+  }, [quiz, selectedAnswers, vocabularyPhase]);
 
   const isEnglishUi = i18n.language.toLowerCase().startsWith("en");
 
@@ -309,8 +343,15 @@ export function QuizPage() {
   const activeBackText = activeQuestion?.backText ?? activeQuestion?.options?.[0]?.text ?? "";
   const isActiveVocabularyCard = activeQuestion?.type === "vocabulary_card" || Boolean(activeQuestion?.frontText && activeQuestion?.backText);
   const answeredCount = questions.filter((question) => selectedAnswers[question.id]).length;
-  const progressPercentage = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
+  const isVocabularyReviewPhase = (quiz?.mode === "vocabulary" || !quiz?.mode) && vocabularyPhase === "review";
+  const reviewedVocabularyCount = questions.filter((question) => reviewedVocabularyCardIds.includes(question.id)).length;
+  const displayedProgressCount = isVocabularyReviewPhase ? reviewedVocabularyCount : answeredCount;
+  const progressPercentage = questions.length ? Math.round((displayedProgressCount / questions.length) * 100) : 0;
   const activeSelectedOptionId = activeQuestion ? selectedAnswers[activeQuestion.id] : undefined;
+  const quizExpiresAtMs = quiz?.expiresAt ? Date.parse(quiz.expiresAt) : NaN;
+  const quizSecondsLeft = Number.isFinite(quizExpiresAtMs) ? Math.ceil((quizExpiresAtMs - quizNow) / 1000) : null;
+  const isQuizExpired = quizSecondsLeft !== null && quizSecondsLeft <= 0;
+  const quizTimeLeftLabel = quizSecondsLeft === null ? null : formatQuizTimeLeft(quizSecondsLeft);
 
   function resetListeningSpeechQueue() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -414,6 +455,8 @@ export function QuizPage() {
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
       setIsCardFlipped(false);
+      setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
+      setReviewedVocabularyCardIds([]);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -423,10 +466,12 @@ export function QuizPage() {
         isBreakPaused: false,
         isOnBreak: false,
         quiz: data,
+        reviewedVocabularyCardIds: [],
         returnTo: "/quiz",
         selectedAnswers: {},
         updatedAt: new Date().toISOString(),
-      });
+        vocabularyPhase: selectedMode === "vocabulary" ? "review" : "test",
+      }, quizSessionUserKey);
       setTimeout(() => {
         triggerBuddyAction("greeting", t("quiz.buddyPrompts.ready"));
       }, 500);
@@ -449,6 +494,8 @@ export function QuizPage() {
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
+    setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
+    setReviewedVocabularyCardIds([]);
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
       breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -457,10 +504,12 @@ export function QuizPage() {
       isBreakPaused: false,
       isOnBreak: false,
       quiz: data,
+      reviewedVocabularyCardIds: [],
       returnTo: "/quiz",
       selectedAnswers: {},
       updatedAt: new Date().toISOString(),
-    });
+      vocabularyPhase: selectedMode === "vocabulary" ? "review" : "test",
+    }, quizSessionUserKey);
     setTimeout(() => {
       triggerBuddyAction("greeting", t("quiz.buddyPrompts.newDeckReady"));
     }, 500);
@@ -481,6 +530,8 @@ export function QuizPage() {
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
       setIsCardFlipped(false);
+      setVocabularyPhase("test");
+      setReviewedVocabularyCardIds([]);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -490,10 +541,12 @@ export function QuizPage() {
         isBreakPaused: false,
         isOnBreak: false,
         quiz: data,
+        reviewedVocabularyCardIds: [],
         returnTo: "/quiz",
         selectedAnswers: {},
         updatedAt: new Date().toISOString(),
-      });
+        vocabularyPhase: "test",
+      }, quizSessionUserKey);
     } catch {
       setError(t("quiz.listening.reloadFailed"));
     } finally {
@@ -518,10 +571,9 @@ export function QuizPage() {
   function handleFlipCard() {
     if (isActiveVocabularyCard && activeQuestion) {
       if (!isCardFlipped) {
-        const meaningOption = activeQuestion.options[0];
-        if (meaningOption && !selectedAnswers[activeQuestion.id]) {
-          setSelectedAnswers((current) => ({ ...current, [activeQuestion.id]: meaningOption.id }));
-        }
+        setReviewedVocabularyCardIds((current) => (
+          current.includes(activeQuestion.id) ? current : [...current, activeQuestion.id]
+        ));
         setIsCardFlipped(true);
         triggerBuddyAction("surprised", t("quiz.buddyPrompts.revealMeaning"));
         return;
@@ -551,6 +603,38 @@ export function QuizPage() {
       safeIndex > activeQuestionIndex ? "lookAround" : "thinking",
       safeIndex > activeQuestionIndex ? t("quiz.buddyPrompts.nextWord") : t("quiz.buddyPrompts.reviewWord"),
     );
+  }
+
+  function handleStartVocabularyTest() {
+    if (!quiz) return;
+    setVocabularyPhase("test");
+    setSelectedAnswers({});
+    setActiveQuestionIndex(0);
+    setIsCardFlipped(false);
+    setError("");
+    writeActiveQuizPomodoroSession({
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
+      currentQuestionIndex: 0,
+      hasUsedPomodoroBreak,
+      isBreakPaused: false,
+      isOnBreak: false,
+      quiz,
+      reviewedVocabularyCardIds,
+      returnTo: "/quiz",
+      selectedAnswers: {},
+      updatedAt: new Date().toISOString(),
+      vocabularyPhase: "test",
+    }, quizSessionUserKey);
+    triggerBuddyAction("pose", t("quiz.vocabulary.testHint"));
+  }
+
+  function handleBackToVocabularyReview() {
+    setVocabularyPhase("review");
+    setSelectedAnswers({});
+    setActiveQuestionIndex(0);
+    setIsCardFlipped(false);
+    setError("");
   }
 
   function handleSubmitWithBuddy() {
@@ -584,6 +668,10 @@ export function QuizPage() {
       setError(t("quiz.needAllAnswers"));
       return;
     }
+    if (isQuizExpired) {
+      setError(t("quiz.expiredKeepCurrent"));
+      return;
+    }
 
     setError("");
     setIsSubmitting(true);
@@ -597,17 +685,11 @@ export function QuizPage() {
         applyStatsSnapshot(attempt.userStats, { levelUp: attempt.levelUp ?? null });
       }
       emitUserStatsUpdated();
-      clearActiveQuizPomodoroSession();
+      clearActiveQuizPomodoroSession(quizSessionUserKey);
       navigate(`/quiz-result?attemptId=${attempt.attemptId}`, { state: { attempt } });
     } catch (submitError) {
       if (isQuizSessionExpiredError(submitError)) {
-        clearActiveQuizPomodoroSession();
-        try {
-          await loadFreshQuiz();
-          setError(t("quiz.expiredReloaded"));
-        } catch {
-          setError(t("quiz.expiredFailed"));
-        }
+        setError(t("quiz.expiredKeepCurrent"));
         return;
       }
       setError(t("quiz.submitFailed"));
@@ -630,10 +712,12 @@ export function QuizPage() {
       isBreakPaused: false,
       isOnBreak: true,
       quiz,
+      reviewedVocabularyCardIds,
       returnTo: "/quiz",
       selectedAnswers,
       updatedAt: new Date().toISOString(),
-    });
+      vocabularyPhase,
+    }, quizSessionUserKey);
 
     navigate("/buddy-room", {
       state: {
@@ -906,11 +990,22 @@ export function QuizPage() {
   const isReadingMode = quiz.mode === "reading";
   const isListeningMode = quiz.mode === "listening";
   const isVocabMode = quiz.mode === "vocabulary" || !quiz.mode;
+  const isVocabularyTestPhase = isVocabMode && vocabularyPhase === "test";
   const isBrokenListeningQuiz =
     isListeningMode &&
     (!listeningAudioText.trim() || questions.length === 0 || questions.some((question) => (question.options?.length ?? 0) < 2));
   const activeSpeechKey = activeQuestion ? `quiz-question-${activeQuestion.id}` : "";
   const isActiveSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !activeQuestionText.trim();
+  const quizTimerBadge = quizTimeLeftLabel ? (
+    <div className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-black ${
+      isQuizExpired
+        ? "border-rose-300/60 bg-rose-100/70 text-rose-700"
+        : "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-200"
+    }`}>
+      <Clock3 size={17} />
+      {isQuizExpired ? t("quiz.timer.expired") : t("quiz.timer.remaining", { time: quizTimeLeftLabel })}
+    </div>
+  ) : null;
 
   if (isBrokenListeningQuiz) {
     return (
@@ -930,7 +1025,7 @@ export function QuizPage() {
             onClick={() => {
               setShowLobby(true);
               setQuiz(null);
-              clearActiveQuizPomodoroSession();
+              clearActiveQuizPomodoroSession(quizSessionUserKey);
             }}
             type="button"
           >
@@ -945,7 +1040,7 @@ export function QuizPage() {
     return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
   }
 
-  if (isReadingMode || isListeningMode) {
+  if (isReadingMode || isListeningMode || isVocabularyTestPhase) {
     return (
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
         <Card className="border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
@@ -953,17 +1048,25 @@ export function QuizPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-black uppercase text-muted-foreground">
-                  {isListeningMode ? <Headphones size={14} /> : <BookOpen size={14} />}
-                  {isListeningMode ? t("quiz.labels.listeningQuiz") : t("quiz.labels.readingQuiz")} · CEFR {quiz.difficulty}
+                  {isListeningMode ? <Headphones size={14} /> : isReadingMode ? <BookOpen size={14} /> : <Layers size={14} />}
+                  {isListeningMode ? t("quiz.labels.listeningQuiz") : isReadingMode ? t("quiz.labels.readingQuiz") : t("quiz.vocabulary.testTitle")} · CEFR {quiz.difficulty}
                 </span>
                 <h1 className="mt-3 text-3xl font-black leading-tight text-foreground">{quiz.title}</h1>
                 <p className="mt-1 text-sm font-bold text-muted-foreground">
-                  {selectedTopicDisplay?.name ?? quiz.topic ?? (isListeningMode ? "Listening" : "Reading")} · {t("quiz.progress.answered", { answered: answeredCount, total: questions.length })}
+                  {selectedTopicDisplay?.name ?? quiz.topic ?? (isListeningMode ? "Listening" : isReadingMode ? "Reading" : "Vocabulary")} · {t("quiz.progress.answered", { answered: answeredCount, total: questions.length })}
                 </p>
+                {isVocabularyTestPhase ? (
+                  <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">
+                    {t("quiz.vocabulary.testHint")}
+                  </p>
+                ) : null}
               </div>
-              <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
-                <p>+{quiz.rewardXp} XP</p>
-                <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                {quizTimerBadge}
+                <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
+                  <p>+{quiz.rewardXp} XP</p>
+                  <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+                </div>
               </div>
             </div>
 
@@ -981,6 +1084,7 @@ export function QuizPage() {
             </div>
           </div>
 
+          {isReadingMode || isListeningMode ? (
           <section className="border-b border-border/60 bg-background/70 px-6 py-6 md:px-8">
             <div className="mx-auto max-w-5xl">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1064,6 +1168,7 @@ export function QuizPage() {
               )}
             </div>
           </section>
+          ) : null}
 
           <section className="px-6 py-6 md:px-8">
             <div className="mx-auto max-w-5xl space-y-4">
@@ -1123,11 +1228,21 @@ export function QuizPage() {
                 {t("quiz.progress.answered", { answered: answeredCount, total: questions.length })}
               </p>
               <div className="flex flex-wrap items-center justify-end gap-3">
+                {isVocabularyTestPhase ? (
+                  <button
+                    className="secondary-button h-12 px-5 py-0"
+                    onClick={handleBackToVocabularyReview}
+                    type="button"
+                  >
+                    <RotateCcw size={17} />
+                    {t("quiz.vocabulary.backToReview")}
+                  </button>
+                ) : null}
                 <button
                   onClick={() => {
                     setShowLobby(true);
                     setQuiz(null);
-                    clearActiveQuizPomodoroSession();
+                    clearActiveQuizPomodoroSession(quizSessionUserKey);
                   }}
                   className="secondary-button h-12 px-5 py-0"
                   type="button"
@@ -1137,7 +1252,7 @@ export function QuizPage() {
                 <button
                   className="primary-button h-12 px-6 py-0 disabled:opacity-55"
                   data-onboarding="quiz-action"
-                  disabled={!allAnswered || isSubmitting}
+                  disabled={!allAnswered || isSubmitting || isQuizExpired}
                   onClick={handleSubmitWithBuddy}
                   type="button"
                 >
@@ -1177,16 +1292,19 @@ export function QuizPage() {
                   {selectedTopicDisplay?.name ?? quiz.topic ?? "Vocabulary"} · {t("quiz.progress.cardCount", { current: activeQuestionIndex + 1, total: questions.length })}
                 </p>
               </div>
-              <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
-                <p>+{quiz.rewardXp} XP</p>
-                <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                {quizTimerBadge}
+                <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
+                  <p>+{quiz.rewardXp} XP</p>
+                  <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+                </div>
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
                 <Layers size={15} />
-                {t("quiz.progress.seen", { answered: answeredCount, total: questions.length })}
+                {t("quiz.vocabulary.reviewProgress", { reviewed: reviewedVocabularyCount, total: questions.length })}
               </div>
               <div className="min-w-[180px] flex-1">
                 <div className="h-2 rounded-full bg-muted">
@@ -1224,9 +1342,9 @@ export function QuizPage() {
                         isSpeaking={quizSpeech.speakingKey === activeSpeechKey}
                         onClick={() => {
                           triggerBuddyAction("thinking");
-                          quizSpeech.speakQuestion({ key: activeSpeechKey, text: activeQuestionText });
+                          quizSpeech.speakQuestion({ key: activeSpeechKey, text: activeFrontText });
                         }}
-                        title={getQuizVoiceTitle(activeQuestionText)}
+                        title={getQuizVoiceTitle(activeFrontText)}
                       />
                     </span>
                   </div>
@@ -1374,12 +1492,16 @@ export function QuizPage() {
 
           {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
 
-          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border/60 pt-5 sm:flex-row sm:flex-wrap sm:justify-end">
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border/60 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <p className="text-sm font-black text-muted-foreground">
+              {t("quiz.vocabulary.reviewProgress", { reviewed: reviewedVocabularyCount, total: questions.length })}
+            </p>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <button
               onClick={() => {
                 setShowLobby(true);
                 setQuiz(null);
-                clearActiveQuizPomodoroSession();
+                clearActiveQuizPomodoroSession(quizSessionUserKey);
               }}
               className="secondary-button"
               type="button"
@@ -1389,13 +1511,14 @@ export function QuizPage() {
             <button
               className="primary-button disabled:opacity-55"
               data-onboarding="quiz-action"
-              disabled={!allAnswered || isSubmitting}
-              onClick={handleSubmitWithBuddy}
+              disabled={questions.some((question) => (question.options?.length ?? 0) < 2) || isSubmitting || isQuizExpired}
+              onClick={handleStartVocabularyTest}
               type="button"
             >
-              {isSubmitting ? t("quiz.submitting") : t("quiz.submit")}
+              {t("quiz.vocabulary.startTest")}
               <ArrowRight size={18} />
             </button>
+            </div>
           </div>
         </div>
         </div>
@@ -1543,7 +1666,7 @@ export function QuizPage() {
               onClick={() => {
                 setShowLobby(true);
                 setQuiz(null);
-                clearActiveQuizPomodoroSession();
+                clearActiveQuizPomodoroSession(quizSessionUserKey);
               }}
               className="secondary-button"
               type="button"

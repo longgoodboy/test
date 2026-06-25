@@ -564,7 +564,7 @@
     "grammarMission": "Nhiệm vụ ngữ pháp",
     "topic": "Chủ đề",
     "needAllAnswers": "Bạn cần chọn đủ đáp án trước khi nộp bài.",
-    "expiredReloaded": "Quiz đã hết hạn, Buddy đã tạo quiz mới cho bạn.",
+    "expiredReloaded": "Quiz \u0111\u00e3 h\u1ebft h\u1ea1n.",
     "expiredFailed": "Quiz đã hết hạn và chưa tạo được quiz mới. Hãy thử lại sau.",
     "submitFailed": "Không nộp được quiz. Hãy thử lại sau.",
     "guestMessage": "Đăng nhập để làm quiz thật và lưu XP/coin.",
@@ -617,6 +617,13 @@
       "statusSpeaking": "Đang phát audio",
       "stop": "Dừng",
       "reloadFailed": "Chưa tạo được đề Listening. Hãy kiểm tra dữ liệu listening quiz bank rồi thử lại."
+    },
+    "vocabulary": {
+      "backToReview": "\u00d4n l\u1ea1i th\u1ebb",
+      "reviewProgress": "\u0110\u00e3 xem {{reviewed}}/{{total}} th\u1ebb",
+      "startTest": "B\u1eaft \u0111\u1ea7u test t\u1eeb v\u1ef1ng",
+      "testHint": "Ch\u1ecdn ngh\u0129a b\u1ea1n nh\u1edb t\u1eeb ph\u1ea7n flashcard, sau \u0111\u00f3 n\u1ed9p b\u00e0i \u0111\u1ec3 xem k\u1ebft qu\u1ea3.",
+      "testTitle": "Vocabulary Test"
     },
     "buddyPrompts": {
       "answerSelected": "Tốt lắm, mình qua câu tiếp theo.",
@@ -692,6 +699,11 @@
       "readQuestion": "Đọc câu hỏi",
       "disabled": "Quiz voice đang tắt",
       "empty": "Câu hỏi không có nội dung để đọc"
+    },
+    "expiredKeepCurrent": "Quiz \u0111\u00e3 h\u1ebft h\u1ea1n n\u00ean kh\u00f4ng th\u1ec3 n\u1ed9p b\u00e0i n\u00e0y. H\u00e3y v\u1ec1 s\u1ea3nh v\u00e0 t\u1ea1o b\u00e0i m\u1edbi.",
+    "timer": {
+      "expired": "\u0110\u00e3 h\u1ebft th\u1eddi gian l\u01b0u b\u00e0i",
+      "remaining": "C\u00f2n {{time}}"
     }
   },
   "quizResult": {

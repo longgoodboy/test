@@ -14,8 +14,8 @@ def list_quizzes(_user_id: str = Depends(get_current_user_id)):
 
 
 @router.get("/attempts/{attempt_id}")
-def get_attempt(attempt_id: str, _user_id: str = Depends(get_current_user_id)):
-    return ok(service.get_attempt(attempt_id))
+def get_attempt(attempt_id: str, user_id: str = Depends(get_current_user_id)):
+    return ok(service.get_attempt(user_id, attempt_id))
 
 
 @router.get("/topics")

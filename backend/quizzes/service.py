@@ -26,5 +26,5 @@ def submit_generated_attempt(user_id: str, quiz_id: str, answers: list[dict[str,
     return store.submit_generated_attempt(user_id, quiz_id, answers, submission_token, background_tasks)
 
 
-def get_attempt(attempt_id: str) -> dict[str, object]:
-    return store.format_attempt(attempt_id)
+def get_attempt(user_id: str, attempt_id: str) -> dict[str, object]:
+    return store.format_attempt(attempt_id, user_id=user_id)

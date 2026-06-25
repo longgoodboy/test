@@ -616,7 +616,7 @@
     "grammarMission": "Grammar mission",
     "topic": "Topic",
     "needAllAnswers": "Please answer all questions before submitting.",
-    "expiredReloaded": "This quiz expired, so Buddy created a new one for you.",
+    "expiredReloaded": "This quiz expired.",
     "expiredFailed": "This quiz expired and a new one could not be created yet. Please try again later.",
     "submitFailed": "Could not submit the quiz. Please try again later.",
     "guestMessage": "Sign in to take real quizzes and save XP/coins.",
@@ -669,6 +669,13 @@
       "statusSpeaking": "Playing audio",
       "stop": "Stop",
       "reloadFailed": "Could not regenerate the Listening quiz. Please check the listening quiz bank and try again."
+    },
+    "vocabulary": {
+      "backToReview": "Review cards again",
+      "reviewProgress": "{{reviewed}}/{{total}} cards reviewed",
+      "startTest": "Start vocabulary test",
+      "testHint": "Choose the meaning you remember from the flashcards, then submit to see your result.",
+      "testTitle": "Vocabulary Test"
     },
     "buddyPrompts": {
       "answerSelected": "Nice work. Let's move to the next question.",
@@ -744,6 +751,11 @@
       "readQuestion": "Read question",
       "disabled": "Quiz voice is turned off",
       "empty": "This question has no text to read"
+    },
+    "expiredKeepCurrent": "This quiz expired, so this attempt cannot be submitted. Please go back to the lobby and create a new quiz.",
+    "timer": {
+      "expired": "Saved quiz time expired",
+      "remaining": "{{time}} left"
     }
   },
   "quizResult": {

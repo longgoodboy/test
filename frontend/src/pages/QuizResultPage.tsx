@@ -1,7 +1,8 @@
 import { ArrowRight, CheckCircle2, Trophy, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 import { Card, GradientCard } from "../components/Card";
 import { getQuizAttempt } from "../services/quizzesApi";
 import type { QuizAttempt } from "../services/types";
@@ -9,15 +10,21 @@ import type { QuizAttempt } from "../services/types";
 
 export function QuizResultPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const attemptId = searchParams.get("attemptId");
   const routeAttempt = (location.state as { attempt?: QuizAttempt } | null)?.attempt ?? null;
-  const [attempt, setAttempt] = useState<QuizAttempt | null>(routeAttempt);
+  const routeAttemptBelongsToUser =
+    Boolean(routeAttempt?.userId) && String(routeAttempt?.userId) === String(user?.id ?? "");
+  const [attempt, setAttempt] = useState<QuizAttempt | null>(() => (routeAttemptBelongsToUser ? routeAttempt : null));
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (routeAttempt?.attemptId === attemptId || routeAttempt?.id === attemptId) {
+    setAttempt(null);
+
+    if (routeAttemptBelongsToUser && (routeAttempt?.attemptId === attemptId || routeAttempt?.id === attemptId)) {
       setAttempt(routeAttempt);
       setError("");
       return;
@@ -31,16 +38,21 @@ export function QuizResultPage() {
     let cancelled = false;
     getQuizAttempt(attemptId)
       .then((data) => {
-        if (!cancelled) setAttempt(data);
+        if (!cancelled) {
+          setAttempt(data);
+          setError("");
+        }
       })
       .catch(() => {
-        if (!cancelled) setError(t("quizResult.errors.loadFailed"));
+        if (!cancelled) {
+          navigate("/quiz", { replace: true });
+        }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [attemptId, routeAttempt, t]);
+  }, [attemptId, navigate, routeAttempt, routeAttemptBelongsToUser, t, user?.id]);
 
   if (error) {
     return (
