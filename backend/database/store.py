@@ -299,6 +299,9 @@ class AppStore:
     def use_postgres(self) -> bool:
         return postgres_db is not None
 
+    def quiz_session_expires_at(self) -> datetime:
+        return datetime.now(timezone.utc) + timedelta(hours=2)
+
     @property
     def use_supabase(self) -> bool:
         return supabase is not None and not self.use_postgres
@@ -2210,23 +2213,67 @@ class AppStore:
                 break
         return words
 
-    def build_vocabulary_flashcard_question(self, word: dict[str, Any]) -> dict[str, Any]:
+    def build_vocabulary_flashcard_question(
+        self,
+        word: dict[str, Any],
+        all_words: list[dict[str, Any]] | None = None,
+        question_variant: str | None = None,
+    ) -> dict[str, Any]:
         meaning = str(word.get("meaning") or "").strip()
         value = str(word.get("word") or "").strip()
-        option_id = str(uuid4())
+        variants = ["meaning", "reverse", "pair_match"]
+        variant = question_variant if question_variant in variants else random.choice(variants)
+
+        if variant == "reverse":
+            correct_text = value
+            distractor_field = "word"
+            question_text = f'Which English word means "{meaning}"?'
+            subtype = "vocabulary_reverse"
+        elif variant == "pair_match":
+            correct_text = f"{value} = {meaning}"
+            distractor_field = "word_meaning_pair"
+            question_text = "Which word-meaning pair is correct?"
+            subtype = "vocabulary_pair_match"
+        else:
+            correct_text = meaning
+            distractor_field = "meaning"
+            question_text = f'What does "{value}" mean?'
+            subtype = "vocabulary_meaning"
+
+        distractors: list[str] = []
+        shuffled_words = list(all_words or [])
+        random.shuffle(shuffled_words)
+        for item in shuffled_words:
+            if distractor_field == "word_meaning_pair":
+                candidate_word = str(item.get("word") or "").strip()
+                candidate_meaning = str(item.get("meaning") or "").strip()
+                candidate = f"{candidate_word} = {candidate_meaning}" if candidate_word and candidate_meaning else ""
+            else:
+                candidate = str(item.get(distractor_field) or "").strip()
+            if not candidate or candidate == correct_text or candidate in distractors:
+                continue
+            distractors.append(candidate)
+            if len(distractors) >= 3:
+                break
+
+        options = [{"id": str(uuid4()), "text": correct_text, "optionText": correct_text, "isCorrect": True}]
+        options.extend({"id": str(uuid4()), "text": item, "optionText": item, "isCorrect": False} for item in distractors[:3])
+        random.shuffle(options)
         return {
             "id": str(uuid4()),
             "dictionaryWordId": str(word["id"]),
-            "type": "vocabulary_card",
-            "questionText": value,
+            "type": subtype,
+            "skill": "vocabulary",
+            "interactionType": "multiple_choice",
+            "questionText": question_text,
             "frontText": value,
             "backText": meaning,
             "partOfSpeech": str(word.get("type") or "").strip(),
             "pronunciation": str(word.get("pronunciation") or "").strip(),
             "example": str(word.get("example") or "").strip(),
-            "correctAnswerText": meaning,
+            "correctAnswerText": correct_text,
             "explanation": str(word.get("example") or "") or f"{value} means {meaning}.",
-            "options": [{"id": option_id, "text": meaning, "optionText": meaning, "isCorrect": True}],
+            "options": options,
         }
 
     def build_mini_vocabulary_question(self, word: dict[str, Any], all_words: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -2276,9 +2323,11 @@ class AppStore:
     ) -> dict[str, Any]:
         if not self.use_postgres:
             quiz = self.format_quiz_detail(QUIZZES[0])
+            expires_at = self.quiz_session_expires_at()
             quiz["quizId"] = quiz["id"]
             quiz["difficulty"] = difficulty
             quiz["totalQuestions"] = len(quiz.get("questions", []))
+            quiz["expiresAt"] = expires_at.isoformat()
             self._generated_quiz_sessions[str(quiz["quizId"])] = {
                 "user_id": user_id,
                 "questions": deepcopy(quiz.get("questions", [])),
@@ -2497,8 +2546,8 @@ class AppStore:
                         break
                 bank_questions = []
             else:
-                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, safe_count, topic_id)
-                questions = [self.build_vocabulary_flashcard_question(word) for word in vocabulary_words]
+                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count, 4), topic_id)
+                questions = [self.build_vocabulary_flashcard_question(word, vocabulary_words) for word in vocabulary_words[:safe_count]]
                 bank_questions = []
                 
             if mode not in {"listening", "reading", "vocabulary"} and not questions and not bank_questions:
@@ -2609,14 +2658,15 @@ class AppStore:
             passage_content = None
 
         session_id = str(uuid4())
+        expires_at = self.quiz_session_expires_at()
         with postgres_db.connect() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
                     """
                     insert into quiz_sessions (id, user_id, title, difficulty, question_types, total_questions, created_at, expires_at)
-                    values (%s::uuid, %s::uuid, %s, %s, %s, %s, now(), now() + interval '2 hours')
+                    values (%s::uuid, %s::uuid, %s, %s, %s, %s, now(), %s)
                     """,
-                    (session_id, user_id, f"{mode.capitalize() if mode else 'Vocabulary'} Quiz", cefr_level or "mixed", [], len(questions)),
+                    (session_id, user_id, f"{mode.capitalize() if mode else 'Vocabulary'} Quiz", cefr_level or "mixed", [], len(questions), expires_at),
                 )
                 question_values = []
                 question_params: list[Any] = []
@@ -2678,6 +2728,7 @@ class AppStore:
             "id": session_id,
             "quizId": session_id,
             "submissionToken": self.create_quiz_submission_token(user_id, session_id, deepcopy(questions)),
+            "expiresAt": expires_at.isoformat(),
             "title": f"{mode.capitalize() if mode else 'Vocabulary'} Quiz",
             "description": f"Practice {mode if mode else 'vocabulary'} at {cefr_level or 'mixed'} level",
             "difficulty": cefr_level or "mixed",
@@ -2828,6 +2879,7 @@ class AppStore:
     def build_scored_attempt_payload(
         self,
         attempt_id: str,
+        user_id: str,
         quiz_id: str,
         details: list[dict[str, Any]],
         correct_count: int,
@@ -2839,6 +2891,7 @@ class AppStore:
         return {
             "id": attempt_id,
             "attemptId": attempt_id,
+            "userId": str(user_id),
             "quizId": quiz_id,
             "score": correct_count,
             "totalQuestions": total,
@@ -3011,10 +3064,10 @@ class AppStore:
         cursor.execute(
             """
             insert into quiz_sessions (id, user_id, title, difficulty, question_types, total_questions, created_at, expires_at)
-            values (%s::uuid, %s::uuid, %s, %s, %s, %s, now(), now() + interval '2 hours')
+            values (%s::uuid, %s::uuid, %s, %s, %s, %s, now(), %s)
             on conflict (id) do nothing
             """,
-            (quiz_id, user_id, "Vocabulary Quiz", "mixed", [], len(questions)),
+            (quiz_id, user_id, "Vocabulary Quiz", "mixed", [], len(questions), self.quiz_session_expires_at()),
         )
 
         question_values = []
@@ -3250,6 +3303,7 @@ class AppStore:
 
             attempt_payload = self.build_scored_attempt_payload(
                 attempt_id,
+                user_id,
                 quiz_id,
                 details,
                 correct_count,
@@ -3377,6 +3431,7 @@ class AppStore:
 
         attempt_payload = self.build_scored_attempt_payload(
             attempt_id,
+            user_id,
             quiz_id,
             details,
             correct_count,
@@ -3387,9 +3442,15 @@ class AppStore:
         )
         return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count, attempt_payload, background_tasks)
 
-    def format_attempt(self, attempt_id: str) -> dict[str, Any]:
+    def format_attempt(self, attempt_id: str, user_id: str | None = None) -> dict[str, Any]:
         if self.use_postgres:
-            attempt = postgres_db.fetch_one("select * from quiz_attempts where id = %s::uuid", (attempt_id,))
+            if user_id is None:
+                attempt = postgres_db.fetch_one("select * from quiz_attempts where id = %s::uuid", (attempt_id,))
+            else:
+                attempt = postgres_db.fetch_one(
+                    "select * from quiz_attempts where id = %s::uuid and user_id = %s::uuid",
+                    (attempt_id, user_id),
+                )
             if not attempt:
                 raise HTTPException(status_code=404, detail="Quiz attempt not found")
             rows = postgres_db.fetch_all(
@@ -3415,6 +3476,7 @@ class AppStore:
             return {
                 "id": str(attempt["id"]),
                 "attemptId": str(attempt["id"]),
+                "userId": str(attempt["user_id"]),
                 "quizId": attempt["quiz_id"],
                 "score": attempt["score"],
                 "totalQuestions": attempt["total_questions"],
@@ -3441,11 +3503,12 @@ class AppStore:
             }
 
         attempt = self._attempts.get(attempt_id)
-        if not attempt:
+        if not attempt or (user_id is not None and str(attempt.get("user_id")) != str(user_id)):
             raise HTTPException(status_code=404, detail="Quiz attempt not found")
         return {
             "id": attempt["id"],
             "attemptId": attempt["id"],
+            "userId": str(attempt["user_id"]),
             "quizId": attempt["quiz_id"],
             "score": attempt["score"],
             "totalQuestions": attempt["total_questions"],

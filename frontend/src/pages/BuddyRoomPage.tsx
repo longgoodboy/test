@@ -28,6 +28,7 @@ import { BuddyNewsfeedPanel } from "../components/buddy/BuddyNewsfeedPanel";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
 import { clearPendingBuddyReward, readPendingBuddyReward } from "../components/buddy/buddyRewardBridge";
 import {
+  getQuizPomodoroSessionUserKey,
   getQuizPomodoroSecondsLeft,
   QUIZ_POMODORO_SESSION_UPDATED_EVENT,
   patchActiveQuizPomodoroSession,
@@ -399,6 +400,7 @@ export function BuddyRoomPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { mode, user } = useAuth();
+  const quizSessionUserKey = getQuizPomodoroSessionUserKey(user?.id, mode);
   const { activeBuddy } = useActiveBuddy();
   const {
     activeEquippedModel,
@@ -434,7 +436,7 @@ export function BuddyRoomPage() {
   const [unlockedRewards, setUnlockedRewards] = useState<UnlockedBuddyReward[]>([]);
   const [lastCompanionInteractionAt, setLastCompanionInteractionAt] = useState(() => Date.now());
   const [breakReturnHintShown, setBreakReturnHintShown] = useState(false);
-  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
+  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession(quizSessionUserKey));
   const [isFullScreenNewsHidden, setIsFullScreenNewsHidden] = useState(false);
   const [isStudyReminderUIHidden, setIsStudyReminderUIHidden] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -771,7 +773,7 @@ export function BuddyRoomPage() {
       breakRemainingSeconds: 0,
       isBreakPaused: false,
       isOnBreak: false,
-    });
+    }, quizSessionUserKey);
     setActiveQuizSession(nextSession);
     navigate(routeState?.returnTo ?? nextSession?.returnTo ?? "/quiz", {
       state: { restoreQuizSession: true },
@@ -788,7 +790,7 @@ export function BuddyRoomPage() {
       breakRemainingSeconds: Math.max(0, secondsLeft),
       isBreakPaused: true,
       isOnBreak: true,
-    });
+    }, quizSessionUserKey);
     setActiveQuizSession(nextSession);
   };
 
@@ -799,7 +801,7 @@ export function BuddyRoomPage() {
       breakRemainingSeconds: safeSecondsLeft,
       isBreakPaused: false,
       isOnBreak: true,
-    });
+    }, quizSessionUserKey);
     setActiveQuizSession(nextSession);
   };
 
@@ -811,7 +813,7 @@ export function BuddyRoomPage() {
       breakRemainingSeconds: safeSecondsLeft,
       isBreakPaused: false,
       isOnBreak: true,
-    });
+    }, quizSessionUserKey);
     setActiveQuizSession(nextSession);
   };
 
@@ -1025,7 +1027,7 @@ export function BuddyRoomPage() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setActiveQuizSession(readActiveQuizPomodoroSession());
+    setActiveQuizSession(readActiveQuizPomodoroSession(quizSessionUserKey));
     const pendingReward = readPendingBuddyReward();
     if (!pendingReward) return;
 
@@ -1039,10 +1041,10 @@ export function BuddyRoomPage() {
       text: pendingReward.message,
       tone: "celebrate",
     });
-  }, []);
+  }, [quizSessionUserKey]);
 
   useEffect(() => {
-    const syncQuizSession = () => setActiveQuizSession(readActiveQuizPomodoroSession());
+    const syncQuizSession = () => setActiveQuizSession(readActiveQuizPomodoroSession(quizSessionUserKey));
 
     syncQuizSession();
     window.addEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
@@ -1052,7 +1054,7 @@ export function BuddyRoomPage() {
       window.removeEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
       window.removeEventListener("storage", syncQuizSession);
     };
-  }, [location.key]);
+  }, [location.key, quizSessionUserKey]);
 
   useEffect(() => {
     if (isPomodoroBreakMode) {

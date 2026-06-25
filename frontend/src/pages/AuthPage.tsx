@@ -23,7 +23,9 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 function getRedirectTarget(state: unknown) {
   const from = (state as { from?: unknown } | null)?.from;
-  return typeof from === "string" && from.startsWith("/") ? from : "/dashboard";
+  if (typeof from !== "string" || !from.startsWith("/")) return "/dashboard";
+  if (from.startsWith("/quiz-result")) return "/quiz";
+  return from;
 }
 
 export function AuthPage() {
