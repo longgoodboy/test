@@ -197,7 +197,7 @@ function useVRMModel(vrmUrl: string, modelId?: string): VRMModelState & { vrmUrl
     return () => {
       cancelled = true;
     };
-  }, [canonicalVrmUrl, state.vrm]);
+  }, [canonicalVrmUrl]);
 
   return {
     ...state,

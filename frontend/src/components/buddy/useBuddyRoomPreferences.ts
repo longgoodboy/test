@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../services/supabaseClient";
 import { useAuth } from "../../auth/AuthContext";
 
@@ -8,6 +8,10 @@ export type ChasamSkinId = "default" | "maneki" | "mega" | "tenshi" | "devil";
 export type BuddyRoomPreferences = {
   backgroundId: BuddyRoomBackgroundId;
   chasamSkinId: ChasamSkinId;
+};
+
+type UseBuddyRoomPreferencesOptions = {
+  skipRemoteRead?: boolean;
 };
 
 const DEFAULT_PREFERENCES: BuddyRoomPreferences = {
@@ -57,11 +61,12 @@ function readLocalPreferences(storageKey: string) {
   }
 }
 
-export function useBuddyRoomPreferences() {
+export function useBuddyRoomPreferences(options?: UseBuddyRoomPreferencesOptions) {
   const { user, mode, isSupabaseReady } = useAuth();
   const storageKey = useMemo(() => buildStorageKey(user?.id ?? null, mode), [mode, user?.id]);
   const [preferences, setPreferences] = useState<BuddyRoomPreferences>(() => readLocalPreferences(storageKey));
   const [isLoaded, setIsLoaded] = useState(false);
+  const hasLocalEditsRef = useRef(false);
 
   useEffect(() => {
     setPreferences(readLocalPreferences(storageKey));
@@ -76,7 +81,7 @@ export function useBuddyRoomPreferences() {
       setPreferences(localPreferences);
     }
 
-    if (!isSupabaseReady || !supabase || !user?.id || mode !== "authenticated") {
+    if (options?.skipRemoteRead || !isSupabaseReady || !supabase || !user?.id || mode !== "authenticated") {
       setIsLoaded(true);
       return () => {
         isMounted = false;
@@ -117,7 +122,7 @@ export function useBuddyRoomPreferences() {
     return () => {
       isMounted = false;
     };
-  }, [isSupabaseReady, mode, storageKey, user?.id]);
+  }, [isSupabaseReady, mode, options?.skipRemoteRead, storageKey, user?.id]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -125,7 +130,7 @@ export function useBuddyRoomPreferences() {
   }, [preferences, storageKey]);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || !hasLocalEditsRef.current) return;
     if (!isSupabaseReady || !supabase || !user?.id || mode !== "authenticated") return;
 
     const payload = {
@@ -148,9 +153,11 @@ export function useBuddyRoomPreferences() {
     preferences,
     isLoaded,
     setBackgroundId: (backgroundId: BuddyRoomBackgroundId) => {
+      hasLocalEditsRef.current = true;
       setPreferences((current) => ({ ...current, backgroundId }));
     },
     setChasamSkinId: (chasamSkinId: ChasamSkinId) => {
+      hasLocalEditsRef.current = true;
       setPreferences((current) => ({ ...current, chasamSkinId }));
     },
     isRewardEquipped: (rewardId: string) => {

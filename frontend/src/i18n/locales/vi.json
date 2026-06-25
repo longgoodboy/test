@@ -357,6 +357,12 @@
     "unlockBackgroundSuccess": "Đã mở khóa background và trừ xu từ tài khoản.",
     "unlockModelFailed": "Chưa thể mở khóa model này.",
     "unlockBackgroundFailed": "Chưa thể mở khóa background này.",
+    "errorInsufficientCoins": "Bạn chưa đủ xu",
+    "errorAlreadyOwned": "Bạn đã sở hữu vật phẩm này",
+    "errorNotFound": "Không tìm thấy vật phẩm",
+    "purchasing": "Đang mua...",
+    "purchaseModalTitle": "Đang mở khóa {{itemName}}",
+    "purchaseModalDescription": "Buddy đang xử lý giao dịch. Popup này sẽ giữ chỗ để tránh mua lặp.",
     "goBuddyRoom": "Vào Buddy Room",
     "changeBuddy": "Đổi Buddy",
     "models": "Buddy 3D",
@@ -400,7 +406,35 @@
     "emptyOwnedModels": "Chưa có model Buddy 3D nào trong bộ sưu tập.",
     "backgroundCollectionDescription": "Chọn background đã mở cho Buddy Room.",
     "ownedBackgroundsTitle": "Background đã mở",
-    "emptyOwnedBackgrounds": "Chưa có background nào trong bộ sưu tập."
+    "emptyOwnedBackgrounds": "Chưa có background nào trong bộ sưu tập.",
+    "modelFilters": {
+      "all": "Tất cả",
+      "unlocked": "Đã mở",
+      "locked": "Chưa mở"
+    },
+    "modelStatus": {
+      "using": "Đang dùng",
+      "unlocked": "Đã mở khóa",
+      "locked": "Chưa mở khóa",
+      "new": "Mới"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "modelCollectionTitle": "Bộ sưu tập Buddy 3D",
+    "emptyFilteredModels": "Không có model nào khớp với bộ lọc này.",
+    "previewLabel": "Preview 3D",
+    "actionCount": "actions",
+    "selectModel": "Chọn làm buddy",
+    "unlockFromStore": "Mở trong cửa hàng",
+    "detailStats": {
+      "rarity": "Độ hiếm",
+      "actions": "Action",
+      "status": "Trạng thái"
+    }
   },
   "onboarding": {
     "welcomeTitle": "Chào mừng đến Buddy Study",
@@ -758,11 +792,14 @@
     "pomodoro": {
       "badge": "Pomodoro break",
       "title": "Nghỉ ngắn với Buddy",
-      "description": "Tiến trình quiz sẽ được lưu lại, rồi Buddy Room mở ở chế độ break để bạn nghỉ và chơi nhanh với Buddy.",
+      "description": "Chọn thời gian nghỉ, sau đó Buddy sẽ đưa bạn quay lại quiz.",
       "question": "câu {{index}}",
-      "breakOnlyTitle": "Trong lúc làm quiz, Buddy chỉ mở cho bạn khi vào break.",
-      "breakOnlyDescription": "Hết giờ nghỉ, app sẽ đưa bạn quay lại đúng quiz đang làm dở.",
-      "start": "Bắt đầu break với Buddy",
+      "breakOnlyTitle": "Trong giờ làm quiz, Buddy chỉ mở khi bạn vào break.",
+      "breakOnlyDescription": "",
+      "durationLabel": "Thời gian nghỉ",
+      "minutes": "phút",
+      "start": "Bắt đầu break",
+      "used": "Đã dùng break",
       "storeHint": "Trong giờ break, Buddy Room và Cửa hàng được mở tạm cho phiên quiz này."
     },
     "breakMode": {

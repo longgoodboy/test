@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 type BadgeListProps = {
   emptyLabel: string;
   items: string[];
@@ -11,7 +13,7 @@ const toneClass = {
   weak: "warning-soft text-orange-700 dark:text-orange-200",
 } as const;
 
-export function BadgeList({ emptyLabel, items, limit = 4, tone = "neutral" }: BadgeListProps) {
+function BadgeListComponent({ emptyLabel, items, limit = 4, tone = "neutral" }: BadgeListProps) {
   if (items.length === 0) {
     return <p className="text-sm font-semibold text-muted-foreground">{emptyLabel}</p>;
   }
@@ -30,3 +32,5 @@ export function BadgeList({ emptyLabel, items, limit = 4, tone = "neutral" }: Ba
     </div>
   );
 }
+
+export const BadgeList = memo(BadgeListComponent);

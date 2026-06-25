@@ -2,7 +2,11 @@ import type { Quiz } from "../../services/types";
 
 export type StoredQuizPomodoroSession = {
   breakEndsAt?: string;
+  breakDurationSeconds?: number;
+  breakRemainingSeconds?: number;
   currentQuestionIndex: number;
+  hasUsedPomodoroBreak?: boolean;
+  isBreakPaused?: boolean;
   isOnBreak: boolean;
   quiz: Quiz;
   returnTo: string;
@@ -29,10 +33,12 @@ export function readActiveQuizPomodoroSession() {
 
   try {
     const session = JSON.parse(raw) as StoredQuizPomodoroSession;
-    if (session.isOnBreak && session.breakEndsAt && Date.parse(session.breakEndsAt) <= Date.now()) {
+    if (session.isOnBreak && !session.isBreakPaused && session.breakEndsAt && Date.parse(session.breakEndsAt) <= Date.now()) {
       const expiredSession = {
         ...session,
         breakEndsAt: undefined,
+        breakRemainingSeconds: 0,
+        isBreakPaused: false,
         isOnBreak: false,
         updatedAt: new Date().toISOString(),
       };
@@ -47,6 +53,20 @@ export function readActiveQuizPomodoroSession() {
     }
     return null;
   }
+}
+
+export function getQuizPomodoroSecondsLeft(session: StoredQuizPomodoroSession | null) {
+  if (!session?.isOnBreak) return 0;
+
+  if (session.isBreakPaused) {
+    return Math.max(0, session.breakRemainingSeconds ?? session.breakDurationSeconds ?? 5 * 60);
+  }
+
+  if (session.breakEndsAt) {
+    return Math.max(0, Math.ceil((Date.parse(session.breakEndsAt) - Date.now()) / 1000));
+  }
+
+  return Math.max(0, session.breakRemainingSeconds ?? session.breakDurationSeconds ?? 5 * 60);
 }
 
 export function writeActiveQuizPomodoroSession(session: StoredQuizPomodoroSession) {

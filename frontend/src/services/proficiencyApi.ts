@@ -8,6 +8,7 @@ import type {
 
 const PROFICIENCY_CACHE_KEY = "study-buddy:proficiency-me";
 const PROFICIENCY_CACHE_TTL_MS = 90_000;
+let proficiencyRequestPromise: Promise<UserProficiency> | null = null;
 
 type CachedProficiency = {
   data: UserProficiency;
@@ -44,10 +45,27 @@ export function readCachedProficiency(maxAgeMs = PROFICIENCY_CACHE_TTL_MS) {
   }
 }
 
-export const getProficiencyMe = async (): Promise<UserProficiency> => {
-  const response = await apiClient.get("/proficiency/me");
-  writeProficiencyCache(response.data);
-  return response.data;
+export const getProficiencyMe = async (options?: { force?: boolean; signal?: AbortSignal }): Promise<UserProficiency> => {
+  const cached = options?.force ? null : readCachedProficiency();
+  if (cached) {
+    return cached;
+  }
+
+  if (proficiencyRequestPromise && !options?.force) {
+    return proficiencyRequestPromise;
+  }
+
+  proficiencyRequestPromise = apiClient
+    .get("/proficiency/me", { signal: options?.signal })
+    .then((response) => {
+      writeProficiencyCache(response.data);
+      return response.data;
+    })
+    .finally(() => {
+      proficiencyRequestPromise = null;
+    });
+
+  return proficiencyRequestPromise;
 };
 
 export const getPlacementStatus = async (): Promise<PlacementStatus> => {

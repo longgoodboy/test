@@ -28,6 +28,7 @@ import { BuddyNewsfeedPanel } from "../components/buddy/BuddyNewsfeedPanel";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
 import { clearPendingBuddyReward, readPendingBuddyReward } from "../components/buddy/buddyRewardBridge";
 import {
+  getQuizPomodoroSecondsLeft,
   QUIZ_POMODORO_SESSION_UPDATED_EVENT,
   patchActiveQuizPomodoroSession,
   readActiveQuizPomodoroSession,
@@ -504,6 +505,8 @@ export function BuddyRoomPage() {
   );
   const routeState = (location.state as { mode?: string; returnTo?: string } | null) ?? null;
   const isPomodoroBreakMode = Boolean(activeQuizSession?.isOnBreak);
+  const activeBreakDurationSeconds = activeQuizSession?.breakDurationSeconds ?? 5 * 60;
+  const activeBreakSecondsLeft = getQuizPomodoroSecondsLeft(activeQuizSession);
   const isQuizLocked = Boolean(activeQuizSession) && !isPomodoroBreakMode;
   const isLockedUntilFirstQuiz = mode === "authenticated" && !isPomodoroBreakMode && (userStats?.quizCompleted ?? 0) <= 0;
   const displayBuddyStats = {
@@ -763,7 +766,12 @@ export function BuddyRoomPage() {
   };
 
   const returnToQuiz = () => {
-    const nextSession = patchActiveQuizPomodoroSession({ breakEndsAt: undefined, isOnBreak: false });
+    const nextSession = patchActiveQuizPomodoroSession({
+      breakEndsAt: undefined,
+      breakRemainingSeconds: 0,
+      isBreakPaused: false,
+      isOnBreak: false,
+    });
     setActiveQuizSession(nextSession);
     navigate(routeState?.returnTo ?? nextSession?.returnTo ?? "/quiz", {
       state: { restoreQuizSession: true },
@@ -772,6 +780,39 @@ export function BuddyRoomPage() {
     void applyBuddyReward({ activityType: "break_return" }).catch(() => {
       // Let the break flow continue even if the lightweight return reward fails.
     });
+  };
+
+  const handlePauseBreak = (secondsLeft: number) => {
+    const nextSession = patchActiveQuizPomodoroSession({
+      breakEndsAt: undefined,
+      breakRemainingSeconds: Math.max(0, secondsLeft),
+      isBreakPaused: true,
+      isOnBreak: true,
+    });
+    setActiveQuizSession(nextSession);
+  };
+
+  const handleResumeBreak = (secondsLeft: number) => {
+    const safeSecondsLeft = Math.max(0, secondsLeft);
+    const nextSession = patchActiveQuizPomodoroSession({
+      breakEndsAt: new Date(Date.now() + safeSecondsLeft * 1000).toISOString(),
+      breakRemainingSeconds: safeSecondsLeft,
+      isBreakPaused: false,
+      isOnBreak: true,
+    });
+    setActiveQuizSession(nextSession);
+  };
+
+  const handleResetBreak = (secondsLeft: number) => {
+    const safeSecondsLeft = Math.max(60, secondsLeft);
+    const nextSession = patchActiveQuizPomodoroSession({
+      breakDurationSeconds: safeSecondsLeft,
+      breakEndsAt: new Date(Date.now() + safeSecondsLeft * 1000).toISOString(),
+      breakRemainingSeconds: safeSecondsLeft,
+      isBreakPaused: false,
+      isOnBreak: true,
+    });
+    setActiveQuizSession(nextSession);
   };
 
   useEffect(() => {
@@ -1684,8 +1725,14 @@ export function BuddyRoomPage() {
 
           {isPomodoroBreakMode ? (
             <BuddyBreakModePanel
+              breakDurationSeconds={activeBreakDurationSeconds}
+              initialSecondsLeft={activeBreakSecondsLeft}
+              isPaused={Boolean(activeQuizSession?.isBreakPaused)}
               onBreakComplete={returnToQuiz}
+              onPauseBreak={handlePauseBreak}
+              onResetBreak={handleResetBreak}
               onReturnNow={returnToQuiz}
+              onResumeBreak={handleResumeBreak}
             />
           ) : null}
         </div>

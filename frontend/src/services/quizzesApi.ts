@@ -2,6 +2,41 @@ import { isAxiosError } from "axios";
 import { apiClient } from "./apiClient";
 import type { Quiz, QuizAttempt } from "./types";
 
+type QuizTopic = { id: string; slug: string; name: string; description: string };
+
+const QUIZ_TOPICS_CACHE_KEY = "study-buddy:quiz-topics";
+const QUIZ_TOPICS_CACHE_TTL_MS = 5 * 60_000;
+let quizTopicsRequestPromise: Promise<QuizTopic[]> | null = null;
+
+function readCachedQuizTopics(maxAgeMs = QUIZ_TOPICS_CACHE_TTL_MS) {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const raw = window.sessionStorage.getItem(QUIZ_TOPICS_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as { data: QuizTopic[]; timestamp: number };
+    if (Date.now() - cached.timestamp > maxAgeMs) return null;
+    return cached.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedQuizTopics(data: QuizTopic[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      QUIZ_TOPICS_CACHE_KEY,
+      JSON.stringify({
+        data,
+        timestamp: Date.now(),
+      }),
+    );
+  } catch {
+    // ignore cache write failures
+  }
+}
+
 export async function getQuizzes() {
   const response = await apiClient.get<Quiz[]>("/quizzes");
   return response.data;
@@ -26,9 +61,29 @@ export async function generateQuiz(params: { count?: number; difficulty?: string
   return response.data;
 }
 
-export async function getQuizTopics() {
-  const response = await apiClient.get<Array<{ id: string; slug: string; name: string; description: string }>>("/quizzes/topics");
-  return response.data;
+export async function getQuizTopics(options?: { force?: boolean; signal?: AbortSignal }) {
+  const cached = options?.force ? null : readCachedQuizTopics();
+  if (cached) {
+    return cached;
+  }
+
+  if (quizTopicsRequestPromise && !options?.force) {
+    return quizTopicsRequestPromise;
+  }
+
+  quizTopicsRequestPromise = apiClient
+    .get<QuizTopic[]>("/quizzes/topics", {
+      signal: options?.signal,
+    })
+    .then((response) => {
+      writeCachedQuizTopics(response.data);
+      return response.data;
+    })
+    .finally(() => {
+      quizTopicsRequestPromise = null;
+    });
+
+  return quizTopicsRequestPromise;
 }
 
 

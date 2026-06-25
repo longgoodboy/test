@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { CheckCircle2, Sparkles, Star, Target } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Buddy3DStage } from "./Buddy3DStage";
 import type { BuddyAccent, BuddyMood, BuddyVariant } from "./BuddyModel";
 
@@ -104,33 +105,41 @@ const accentIconShell: Record<BuddyAccent, string> = {
 };
 
 const moodLabel: Record<BuddyMood, string> = {
-  calm: "Bình tĩnh",
-  focus: "Tập trung",
-  happy: "Vui vẻ",
-  idle: "Sẵn sàng",
-  levelUp: "Bứt phá",
-  thinking: "Suy nghĩ",
-  excited: "Hào hứng",
+  calm: "Calm",
+  excited: "Excited",
+  focus: "Focus",
+  happy: "Happy",
+  idle: "Ready",
+  levelUp: "Level up",
+  thinking: "Thinking",
 };
 
 function resolveAccent(accent: Buddy3DCardData["accent"]): BuddyAccent {
   return accent && accent in accentButton ? (accent as BuddyAccent) : "rose";
 }
 
-function shortLine(text?: string) {
-  return (text ?? "").split(".")[0];
+function shortLine(text: string) {
+  return (text || "").split(".")[0] || "";
 }
 
 export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardProps) {
+  const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
-  const accent = resolveAccent(buddy.accent);
-  const tags = Array.isArray(buddy.tags) ? buddy.tags : [];
-  const gradient = buddy.gradient || "from-pink-50 via-rose-50 to-orange-50";
-  const mood = buddy.mood ?? "idle";
+  const accentKey = resolveAccent(buddy.accent);
+  const gradient = buddy.gradient;
+  const mood = buddy.mood;
+  const tags = buddy.tags ?? [];
   const level = buddy.level ?? 0;
   const xp = buddy.xp ?? 0;
   const nextLevelXp = buddy.nextLevelXp ?? 120;
-  const progressPercent = Math.min(100, Math.round((xp / nextLevelXp) * 100));
+  const progressPercent = nextLevelXp > 0 ? Math.min(100, Math.round((xp / nextLevelXp) * 100)) : 0;
+  const accentPillClass = accentPill[accentKey];
+  const accentButtonClass = accentButton[accentKey];
+  const accentFrameClass = accentFrame[accentKey];
+  const accentPanelClass = accentPanel[accentKey];
+  const accentStatCardClass = accentStatCard[accentKey];
+  const accentIconShellClass = accentIconShell[accentKey];
+  const accentButtonGradientClass = accentButtonClass.split(" hover:")[0] ?? "from-violet-500 to-fuchsia-500";
   const compareStats = useMemo(
     () => [
       { icon: Star, label: `Lv ${level}` },
@@ -155,15 +164,15 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
       <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-transparent dark:from-slate-950/90 dark:via-slate-900/92 dark:to-slate-900/94" />
 
       {selected ? (
-        <div className="absolute right-4 top-4 z-20 flex items-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-xs font-black text-background shadow-sm dark:bg-slate-100 dark:text-slate-950">
+        <div className="absolute right-4 top-4 z-20 inline-flex h-8 items-center gap-1 rounded-full border border-emerald-300/70 bg-emerald-500/12 px-3 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-700 shadow-sm dark:border-emerald-300/20 dark:bg-emerald-400/12 dark:text-emerald-200">
           <CheckCircle2 size={15} />
-          Đang chọn
+          {t("buddySelection.modelStatus.using")}
         </div>
       ) : null}
 
-      <div className={`relative z-10 overflow-hidden rounded-[1.7rem] border pt-1 ${accentFrame[accent]}`}>
+      <div className={`relative z-10 overflow-hidden rounded-[1.7rem] border pt-1 ${accentFrameClass}`}>
         <Buddy3DStage
-          accent={accent}
+          accent={accentKey}
           className="relative z-10"
           fallbackEmoji={buddy.emoji}
           fallbackImage={buddy.fallbackImage}
@@ -176,27 +185,23 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
         />
       </div>
 
-      <div
-        className={`relative z-10 mt-3 flex flex-1 flex-col rounded-[1.4rem] border p-4 text-card-foreground shadow-sm backdrop-blur ${accentPanel[accent]}`}
-      >
+      <div className={`relative z-10 mt-3 flex flex-1 flex-col rounded-[1.4rem] border p-4 text-card-foreground shadow-sm backdrop-blur ${accentPanelClass}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap gap-1.5">
-              {tags.slice(0, 3).map((tag, index) => (
+              {tags.slice(0, 3).map((tag) => (
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ring-1 ${accentPill[accent]}`}
-                  key={`${buddy.id}-${tag}-${index}`}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ring-1 ${accentPillClass}`}
+                  key={`${buddy.id}-tag-${tag}`}
                 >
                   {tag}
                 </span>
               ))}
             </div>
             <h2 className="mt-3 text-[30px] font-black leading-none text-foreground dark:text-slate-50">{buddy.name}</h2>
-            <p className="mt-1 text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">
-              {buddy.type}
-            </p>
+            <p className="mt-1 text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">{buddy.type}</p>
           </div>
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-sm ${accentIconShell[accent]}`}>
+          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-sm ${accentIconShellClass}`}>
             <Sparkles size={17} />
           </div>
         </div>
@@ -207,37 +212,34 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           {compareStats.map(({ icon: Icon, label }) => (
-            <div className={`rounded-2xl px-3 py-2 text-center ${accentStatCard[accent]}`} key={label}>
+            <div className={`rounded-2xl px-3 py-2 text-center ${accentStatCardClass}`} key={`${buddy.id}-stat-${label}`}>
               <Icon className="mx-auto text-slate-500 dark:text-slate-300" size={14} />
-              <p className="mt-1 text-[11px] font-black uppercase tracking-[0.08em] text-slate-500 dark:text-slate-300">
-                {label}
-              </p>
+              <p className="mt-1 text-[11px] font-black uppercase tracking-[0.08em] text-slate-500 dark:text-slate-300">{label}</p>
             </div>
           ))}
         </div>
 
-        <div className={`mt-4 rounded-2xl p-3 ${accentStatCard[accent]}`}>
+        <div className={`mt-4 rounded-2xl p-3 ${accentStatCardClass}`}>
           <div className="flex items-center justify-between text-xs font-black text-slate-500 dark:text-slate-300">
-            <span>Độ tương thích</span>
+            <span>{t("buddySelection.compatibility")}</span>
             <span>
               {xp}/{nextLevelXp} XP
             </span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/8">
-            <div
-              className={`h-full rounded-full bg-gradient-to-r ${accentButton[accent].split(" hover:")[0]}`}
-              style={{ width: `${progressPercent}%` }}
-            />
+            <div className={`h-full rounded-full bg-gradient-to-r ${accentButtonGradientClass}`} style={{ width: `${progressPercent}%` }} />
           </div>
         </div>
 
-        <button
-          className={`mt-auto rounded-2xl bg-gradient-to-r px-5 py-3 text-sm font-black text-white shadow-soft transition ${accentButton[accent]}`}
-          onClick={() => onSelect(buddy.id)}
-          type="button"
-        >
-          {selected ? "Đang đồng hành" : "Chọn làm buddy"}
-        </button>
+        {!selected ? (
+          <button
+            className={`mt-auto inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r px-5 text-sm font-black text-white shadow-soft transition ${accentButtonClass}`}
+            onClick={() => onSelect(buddy.id)}
+            type="button"
+          >
+            {t("buddySelection.selectModel")}
+          </button>
+        ) : null}
       </div>
     </motion.article>
   );
