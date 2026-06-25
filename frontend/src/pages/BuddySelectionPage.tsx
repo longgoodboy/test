@@ -1,5 +1,5 @@
 import { BadgeCheck, Bot, Image as ImageIcon, Lock, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -14,6 +14,31 @@ import { useCompanionModelStore } from "../components/buddy/useCompanionModelSto
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { getLocalizedBackgroundContent, getLocalizedBuddyContent } from "../i18n/contentLocalization";
 
+type CollectionFilter = "all" | "locked" | "unlocked";
+type ModelUiRarity = "common" | "rare" | "epic" | "legendary";
+
+const MODEL_RARITY_OVERRIDES: Record<string, ModelUiRarity> = {
+  "buddy-1-vrm": "legendary",
+  "naruto-vrm": "legendary",
+  "vrm-8329890252317737768": "epic",
+  "vrm-8590256991748008892": "epic",
+  "changli-vrm": "rare",
+  "carlotta-vrm": "rare",
+  "yinlin-vrm": "rare",
+};
+
+const MODEL_NEW_IDS = new Set(["vrm-8329890252317737768", "vrm-8590256991748008892", "vivi-vrm"]);
+
+function resolveModelUiRarity(value?: string, modelId?: string): ModelUiRarity {
+  if (modelId && MODEL_RARITY_OVERRIDES[modelId]) {
+    return MODEL_RARITY_OVERRIDES[modelId];
+  }
+  if (value === "legendary" || value === "achievement") return "legendary";
+  if (value === "epic") return "epic";
+  if (value === "rare") return "rare";
+  return "common";
+}
+
 export function BuddySelectionPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
@@ -24,11 +49,53 @@ export function BuddySelectionPage() {
     useCompanionModelStore();
   const navigate = useNavigate();
   const [guestPrompt, setGuestPrompt] = useState("");
+  const [collectionFilter, setCollectionFilter] = useState<CollectionFilter>("all");
   const isGuest = mode === "guest";
   const localizedModels = storeCompanionModels.map((model) => getLocalizedBuddyContent(model, i18n.language));
   const localizedBackgrounds = roomBackgrounds.map((background) => getLocalizedBackgroundContent(background, i18n.language));
-  const ownedModels = localizedModels.filter((model) => model.unlocked);
+  const allCollectionModels = useMemo(
+    () =>
+      localizedModels.map((model) => {
+        const isActive = isBuddy3DEnabled && equippedModelId === model.id;
+        const isUnlocked = Boolean(model.unlocked);
+        const rarity = resolveModelUiRarity(model.rarity, model.id);
+        const isNew = isUnlocked && MODEL_NEW_IDS.has(model.id);
+        const status = !isUnlocked ? "locked" : isNew ? "new" : "unlocked";
+
+        return {
+          ...model,
+          isActive,
+          isNew,
+          isUnlocked,
+          rarity,
+          status,
+        };
+      }),
+    [equippedModelId, i18n.language, isBuddy3DEnabled, localizedModels],
+  );
   const ownedBackgrounds = localizedBackgrounds.filter((background) => background.unlocked);
+  const selected2DBuddyId = isBuddy3DEnabled ? null : activeBuddyId;
+  const [selectedCollectionModelId, setSelectedCollectionModelId] = useState<string>(() => equippedModelId ?? localizedModels[0]?.id ?? "");
+
+  useEffect(() => {
+    if (equippedModelId) {
+      setSelectedCollectionModelId(equippedModelId);
+      return;
+    }
+    if (!selectedCollectionModelId && allCollectionModels[0]?.id) {
+      setSelectedCollectionModelId(allCollectionModels[0].id);
+    }
+  }, [allCollectionModels, equippedModelId, selectedCollectionModelId]);
+
+  const filteredCollectionModels = useMemo(() => {
+    if (collectionFilter === "unlocked") {
+      return allCollectionModels.filter((model) => model.isUnlocked);
+    }
+    if (collectionFilter === "locked") {
+      return allCollectionModels.filter((model) => !model.isUnlocked);
+    }
+    return allCollectionModels;
+  }, [allCollectionModels, collectionFilter]);
 
   const heroShellClassName = `bg-gradient-to-br ${activeBuddy.gradient} shadow-[0_26px_80px_rgba(15,23,42,0.10)] dark:bg-none`;
   const heroPanelClassName =
@@ -36,7 +103,26 @@ export function BuddySelectionPage() {
   const chipClassName =
     "border-white/85 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(247,248,255,0.84))] text-slate-700 shadow-sm dark:!border-white/10 dark:!bg-[linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.92))] dark:!text-slate-100";
   const actionButtonClassName =
-    "inline-flex items-center justify-center rounded-2xl border px-5 py-3 text-sm font-black shadow-[0_10px_28px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.92))] dark:text-slate-50 dark:shadow-[0_10px_24px_rgba(2,6,23,0.22)] dark:hover:border-white/14 dark:hover:bg-[linear-gradient(135deg,rgba(39,50,70,0.98),rgba(20,28,45,0.94))]";
+    "inline-flex h-11 items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-black shadow-[0_10px_28px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.92))] dark:text-slate-50 dark:shadow-[0_10px_24px_rgba(2,6,23,0.22)] dark:hover:border-white/14 dark:hover:bg-[linear-gradient(135deg,rgba(39,50,70,0.98),rgba(20,28,45,0.94))]";
+  const compactChipClassName =
+    "inline-flex h-8 items-center justify-center rounded-full border px-3 text-[11px] font-black uppercase tracking-[0.14em]";
+  const collectionFilters: Array<{ key: CollectionFilter; label: string }> = [
+    { key: "all", label: t("buddySelection.modelFilters.all") },
+    { key: "unlocked", label: t("buddySelection.modelFilters.unlocked") },
+    { key: "locked", label: t("buddySelection.modelFilters.locked") },
+  ];
+  const rarityClassName: Record<ModelUiRarity, string> = {
+    common: "border-slate-300/75 bg-slate-500/10 text-slate-700 dark:border-slate-500/45 dark:bg-slate-400/12 dark:text-slate-200",
+    rare: "border-cyan-300/75 bg-cyan-500/10 text-cyan-700 dark:border-cyan-400/45 dark:bg-cyan-400/12 dark:text-cyan-200",
+    epic: "border-violet-300/75 bg-violet-500/10 text-violet-700 dark:border-violet-400/45 dark:bg-violet-400/12 dark:text-violet-200",
+    legendary: "border-amber-300/75 bg-amber-500/10 text-amber-700 dark:border-amber-400/45 dark:bg-amber-400/12 dark:text-amber-200",
+  };
+  const cardShellClassName: Record<ModelUiRarity, string> = {
+    common: "border-slate-200/80 dark:border-slate-700/60",
+    rare: "border-cyan-200/80 shadow-[0_18px_40px_rgba(34,211,238,0.10)] dark:border-cyan-400/22 dark:shadow-[0_18px_40px_rgba(8,145,178,0.16)]",
+    epic: "border-violet-200/80 shadow-[0_18px_44px_rgba(168,85,247,0.12)] dark:border-violet-400/22 dark:shadow-[0_18px_44px_rgba(109,40,217,0.18)]",
+    legendary: "border-amber-200/80 shadow-[0_18px_48px_rgba(245,158,11,0.16)] dark:border-amber-400/25 dark:shadow-[0_18px_48px_rgba(180,83,9,0.22)]",
+  };
 
   function showGuestPrompt(feature: string) {
     setGuestPrompt(feature);
@@ -149,56 +235,125 @@ export function BuddySelectionPage() {
         </div>
       </div>
 
-      <BuddySelectionGrid buddies={allBuddies as any} onSelect={handleSelectBuddy} selectedBuddyId={activeBuddyId} />
+      <BuddySelectionGrid buddies={allBuddies as any} onSelect={handleSelectBuddy} selectedBuddyId={selected2DBuddyId} />
 
       <section className="space-y-4">
-        <CompactSectionHeader action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />} description={t("buddySelection.collectionDescription")} title={t("buddySelection.ownedModelsTitle")} />
+        <CompactSectionHeader
+          action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />}
+          description={t("buddySelection.collectionDescription")}
+          title={t("buddySelection.modelCollectionTitle")}
+        />
 
-        {ownedModels.length ? (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {ownedModels.map((model) => {
-              const isEquipped = equippedModelId === model.id;
-              const isActive = isEquipped && isBuddy3DEnabled;
+        {allCollectionModels.length ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.6rem] border border-border/80 bg-card/75 p-3 shadow-soft backdrop-blur dark:border-white/10 dark:bg-slate-900/70">
+              <div className="flex flex-wrap gap-2">
+                {collectionFilters.map((filter) => {
+                  const active = collectionFilter === filter.key;
+                  return (
+                    <button
+                      className={`h-9 rounded-full px-4 text-sm font-black transition ${
+                        active
+                          ? "bg-foreground text-background shadow-sm dark:bg-white dark:text-slate-950"
+                          : "border border-border/80 bg-background/70 text-muted-foreground hover:border-primary/25 hover:text-foreground dark:border-white/12 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+                      }`}
+                      key={filter.key}
+                      onClick={() => setCollectionFilter(filter.key)}
+                      type="button"
+                    >
+                      {filter.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="inline-flex h-9 items-center justify-center rounded-full border border-border/80 bg-background/70 px-3 text-xs font-black text-muted-foreground dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+                {t("buddySelection.optionsCount", { count: filteredCollectionModels.length })}
+              </span>
+            </div>
 
-              return (
-                <Card className="p-5" key={model.id}>
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-500/12 text-brand-700 dark:text-violet-200">
-                      <Sparkles size={24} />
+            {filteredCollectionModels.length ? (
+              <div className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {filteredCollectionModels.map((model) => {
+                  const isLocked = !model.isUnlocked;
+                  const rarityLabel = t(`buddySelection.rarity.${model.rarity}`);
+                  const statusLabel = t(`buddySelection.modelStatus.${model.status}`);
+
+                  return (
+                    <div
+                      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.8rem] border bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,250,252,0.92))] p-4 text-left shadow-[0_20px_50px_rgba(15,23,42,0.08)] transition hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(17,24,39,0.98))] ${
+                        cardShellClassName[model.rarity]
+                      } ${selectedCollectionModelId === model.id ? "ring-2 ring-primary/35 dark:ring-violet-300/35" : ""}`}
+                      key={model.id}
+                      onClick={() => setSelectedCollectionModelId(model.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelectedCollectionModelId(model.id);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                    >
+                      <div className="absolute inset-x-10 top-4 h-16 rounded-full bg-white/80 blur-3xl dark:bg-violet-400/10" />
+
+                      <div className="relative rounded-[1.45rem] border border-white/70 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.92),transparent_45%),linear-gradient(180deg,rgba(241,245,249,0.96),rgba(255,255,255,0.84))] px-4 py-4 dark:border-white/8 dark:bg-[radial-gradient(circle_at_top,rgba(148,163,184,0.16),transparent_45%),linear-gradient(180deg,rgba(17,24,39,0.98),rgba(15,23,42,0.98))]">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="text-xl font-black text-foreground dark:text-slate-50">{model.name}</h3>
+                            <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">
+                              {t(`buddySelection.rarity.${model.rarity}`)}
+                            </p>
+                          </div>
+                          <span className={`ml-3 shrink-0 ${compactChipClassName} ${rarityClassName[model.rarity]}`}>
+                            {statusLabel}
+                          </span>
+                          </div>
+                        </div>
+
+                      <div className="relative mt-4 flex flex-1 flex-col px-1 pb-1">
+                        <div className="mt-auto pt-2">
+                          {isLocked ? (
+                            <button
+                              className={`${actionButtonClassName} border-border/80 bg-background/80 text-foreground dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100 w-full`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                navigate("/buddy-3d");
+                              }}
+                              type="button"
+                            >
+                              <Lock size={16} />
+                              {t("buddySelection.unlockFromStore")}
+                            </button>
+                          ) : (
+                            <button
+                              className={`${actionButtonClassName} border-transparent bg-[linear-gradient(135deg,rgba(111,92,255,0.96),rgba(87,72,227,0.95))] text-white shadow-[0_14px_32px_rgba(99,102,241,0.28)] w-full`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (isGuest) {
+                                  showGuestPrompt(t("buddySelection.guestFeature.open3d"));
+                                  return;
+                                }
+                                equipModel(model.id);
+                                setSelectedCollectionModelId(model.id);
+                              }}
+                              type="button"
+                            >
+                              {t("buddySelection.selectModel")}
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                      {isActive ? t("store.using") : isEquipped ? t("store.selected") : t("store.unlocked")}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-5 text-xl font-black text-foreground">{model.name}</h3>
-
-                  <button
-                    className={`${isActive ? "secondary-button" : "primary-button"} mt-6 w-full`}
-                    onClick={() => {
-                      if (isGuest) {
-                        showGuestPrompt(t("buddySelection.guestFeature.open3d"));
-                        return;
-                      }
-                      equipModel(model.id);
-                    }}
-                    type="button"
-                  >
-                    {isActive ? (
-                      <>
-                        <BadgeCheck size={18} />
-                        {t("store.usingInRoom")}
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={18} />
-                        {t("store.chooseModel")}
-                      </>
-                    )}
-                  </button>
-                </Card>
-              );
-            })}
+                  );
+                })}
+              </div>
+            ) : (
+              <Card className="p-5">
+                <TextClamp className="text-sm font-semibold text-muted-foreground" lines={2} title={t("buddySelection.emptyFilteredModels")}>
+                  {t("buddySelection.emptyFilteredModels")}
+                </TextClamp>
+              </Card>
+            )}
           </div>
         ) : (
           <Card className="p-5">

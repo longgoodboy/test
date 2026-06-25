@@ -1,30 +1,83 @@
 import { apiClient } from "./apiClient";
 import type { Mission } from "./types";
 
+const MISSION_CACHE_TTL_MS = 90_000;
+
+type CachedMissionsEnvelope = {
+  data: Mission[];
+  timestamp: number;
+};
+
+const missionRequestPromises = new Map<string, Promise<Mission[]>>();
+
 function missionCacheKey(type?: string) {
   return `study-buddy-missions-cache:${type ?? "all"}`;
 }
 
-export async function getMissions(type?: string, signal?: AbortSignal) {
-  const response = await apiClient.get<Mission[]>("/missions", {
-    params: type ? { type } : undefined,
-    signal,
-    timeout: 15000,
-  });
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(missionCacheKey(type), JSON.stringify(response.data));
-  }
-  return response.data;
-}
-
-export function getCachedMissions(type?: string) {
+function readCachedMissionsEnvelope(type?: string) {
   if (typeof window === "undefined") return null;
+
   try {
     const raw = window.localStorage.getItem(missionCacheKey(type));
-    return raw ? (JSON.parse(raw) as Mission[]) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Mission[] | CachedMissionsEnvelope;
+    if (parsed && typeof parsed === "object" && "data" in parsed && "timestamp" in parsed) {
+      if (Date.now() - parsed.timestamp > MISSION_CACHE_TTL_MS) return null;
+      return parsed.data;
+    }
+    return parsed as Mission[];
   } catch {
     return null;
   }
+}
+
+function writeCachedMissions(type: string | undefined, data: Mission[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      missionCacheKey(type),
+      JSON.stringify({
+        data,
+        timestamp: Date.now(),
+      } satisfies CachedMissionsEnvelope),
+    );
+  } catch {
+    // ignore cache write failures
+  }
+}
+
+export async function getMissions(type?: string, signal?: AbortSignal, options?: { force?: boolean }) {
+  const cacheKey = missionCacheKey(type);
+  const cached = options?.force ? null : readCachedMissionsEnvelope(type);
+  if (cached) {
+    return cached;
+  }
+
+  const pending = missionRequestPromises.get(cacheKey);
+  if (pending && !options?.force) {
+    return pending;
+  }
+
+  const request = apiClient
+    .get<Mission[]>("/missions", {
+      params: type ? { type } : undefined,
+      signal,
+      timeout: 15000,
+    })
+    .then((response) => {
+      writeCachedMissions(type, response.data);
+      return response.data;
+    })
+    .finally(() => {
+      missionRequestPromises.delete(cacheKey);
+    });
+
+  missionRequestPromises.set(cacheKey, request);
+  return request;
+}
+
+export function getCachedMissions(type?: string) {
+  return readCachedMissionsEnvelope(type);
 }
 
 export async function completeMission(missionId: string) {

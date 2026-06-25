@@ -409,6 +409,12 @@
     "unlockBackgroundSuccess": "The background has been unlocked and coins were deducted from your account.",
     "unlockModelFailed": "This model could not be unlocked yet.",
     "unlockBackgroundFailed": "This background could not be unlocked yet.",
+    "errorInsufficientCoins": "You do not have enough coins",
+    "errorAlreadyOwned": "You already own this item",
+    "errorNotFound": "Item not found",
+    "purchasing": "Purchasing...",
+    "purchaseModalTitle": "Unlocking {{itemName}}",
+    "purchaseModalDescription": "Buddy is processing your purchase. This popup stays open to prevent duplicate buys.",
     "goBuddyRoom": "Go to Buddy Room",
     "changeBuddy": "Change Buddy",
     "models": "Buddy 3D",
@@ -452,7 +458,35 @@
     "emptyOwnedModels": "No Buddy 3D models have been unlocked yet.",
     "backgroundCollectionDescription": "Choose the owned background for Buddy Room.",
     "ownedBackgroundsTitle": "Owned backgrounds",
-    "emptyOwnedBackgrounds": "No backgrounds have been unlocked yet."
+    "emptyOwnedBackgrounds": "No backgrounds have been unlocked yet.",
+    "modelFilters": {
+      "all": "All",
+      "unlocked": "Unlocked",
+      "locked": "Locked"
+    },
+    "modelStatus": {
+      "using": "Using",
+      "unlocked": "Unlocked",
+      "locked": "Locked",
+      "new": "New"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "modelCollectionTitle": "Buddy 3D Collection",
+    "emptyFilteredModels": "No models match this filter yet.",
+    "previewLabel": "3D Preview",
+    "actionCount": "actions",
+    "selectModel": "Choose as buddy",
+    "unlockFromStore": "Unlock in Store",
+    "detailStats": {
+      "rarity": "Rarity",
+      "actions": "Actions",
+      "status": "Status"
+    }
   },
   "onboarding": {
     "welcomeTitle": "Welcome to Buddy Study",
@@ -633,7 +667,23 @@
       "statusPaused": "Paused",
       "statusReady": "Ready",
       "statusSpeaking": "Playing audio",
-      "stop": "Stop"
+      "stop": "Stop",
+      "reloadFailed": "Could not regenerate the Listening quiz. Please check the listening quiz bank and try again."
+    },
+    "buddyPrompts": {
+      "answerSelected": "Nice work. Let's move to the next question.",
+      "completed": "The full deck is complete. Great work!",
+      "finalCard": "Last word. Lock it in.",
+      "frontRecall": "Back to the front side and try to recall it.",
+      "guessBeforeFlip": "Try guessing the meaning before flipping the card.",
+      "incomplete": "A few cards still need a closer look.",
+      "newDeckReady": "The new deck is ready.",
+      "nextWord": "New word. Guess first, then flip.",
+      "reachedCard": "You reached card {{card}}. Keep the rhythm going.",
+      "ready": "Ready. Let's start with the first word.",
+      "revealMeaning": "Here is the answer. Look closely at the Vietnamese meaning.",
+      "reviewWord": "Review this word for a moment.",
+      "watchingAnswer": "I am following your answer."
     },
     "lobby": {
       "allTopics": "All topics",
@@ -926,11 +976,14 @@
     "pomodoro": {
       "badge": "Pomodoro break",
       "title": "Take a short break with Buddy",
-      "description": "Your quiz progress will be saved, then Buddy Room will open in break mode so you can rest and spend a quick moment with Buddy.",
+      "description": "Choose your break length, then Buddy will bring you back to the quiz.",
       "question": "question {{index}}",
-      "breakOnlyTitle": "While you are taking a quiz, Buddy only opens during breaks.",
-      "breakOnlyDescription": "When the break ends, the app will return you to the exact quiz you were doing.",
-      "start": "Start a break with Buddy",
+      "breakOnlyTitle": "During quiz time, Buddy only opens when you enter break mode.",
+      "breakOnlyDescription": "",
+      "durationLabel": "Break length",
+      "minutes": "minutes",
+      "start": "Start break",
+      "used": "Break used",
       "storeHint": "During break time, Buddy Room and the Store are temporarily unlocked for this quiz session."
     },
     "breakMode": {

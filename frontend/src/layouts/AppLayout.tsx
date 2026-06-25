@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { memo, type MouseEvent as ReactMouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -108,6 +108,18 @@ function MetricCard({
     </button>
   );
 }
+
+const MemoMetricCard = memo(MetricCard, (previous, next) =>
+  previous.label === next.label &&
+  previous.value === next.value &&
+  previous.wide === next.wide &&
+  previous.current === next.current &&
+  previous.max === next.max &&
+  previous.interactive === next.interactive &&
+  previous.isActive === next.isActive &&
+  previous.dataOnboarding === next.dataOnboarding &&
+  previous.onClick === next.onClick,
+);
 
 export function AppLayout() {
   const { t, i18n } = useTranslation();
@@ -222,15 +234,15 @@ export function AppLayout() {
     };
   }, [isStreakPopoverOpen]);
 
-  function handleLogout() {
+  const handleLogout = useCallback(() => {
     logout();
     navigate("/auth", { replace: true });
-  }
+  }, [logout, navigate]);
 
-  function handleReplayGuide() {
+  const handleReplayGuide = useCallback(() => {
     setIsMobileMenuOpen(false);
     startReplayOnboarding();
-  }
+  }, [startReplayOnboarding]);
 
   const learningStats = {
     level: stats?.level ?? 0,
@@ -243,6 +255,9 @@ export function AppLayout() {
   const isFirstQuizUnlockRequired = mode === "authenticated" && !hasCompletedFirstQuiz;
   const isQuizNavigationLocked = Boolean(activeQuizSession) && !activeQuizSession?.isOnBreak;
   const lockedNavMessage = t("layout.lockedMessage");
+  const toggleStreakPopover = useCallback(() => {
+    setIsStreakPopoverOpen((current) => !current);
+  }, []);
 
   function renderNavLink(item: (typeof navItems)[number], mobile = false) {
     const Icon = item.icon;
@@ -468,7 +483,7 @@ export function AppLayout() {
             </div>
 
             <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
-              <MetricCard
+              <MemoMetricCard
                 current={learningStats.xp}
                 icon={<Sparkles size={24} />}
                 label={t("common.level", { value: learningStats.level })}
@@ -476,19 +491,19 @@ export function AppLayout() {
                 value={`${learningStats.xp} XP`}
                 wide
               />
-              <MetricCard
+              <MemoMetricCard
                 icon={<Wallet className="text-amber-500" size={23} />}
                 dataOnboarding="header-coins"
                 label={t("common.coins")}
                 value={learningStats.coins.toLocaleString(locale)}
               />
               <div className="relative" ref={streakPopoverRef}>
-                <MetricCard
+                <MemoMetricCard
                   icon={<Flame className="text-orange-500" size={24} />}
                   interactive
                   isActive={isStreakPopoverOpen}
                   label={t("common.streak")}
-                  onClick={() => setIsStreakPopoverOpen((current) => !current)}
+                  onClick={toggleStreakPopover}
                   value={t("common.day", { count: learningStats.streak })}
                 />
                 {isStreakPopoverOpen ? <StreakPopover stats={stats} /> : null}

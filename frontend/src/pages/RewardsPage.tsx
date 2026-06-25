@@ -64,7 +64,7 @@ const achievementPalette: AchievementVisual[] = [
 export function RewardsPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
-  const { isRewardEquipped, setChasamSkinId } = useBuddyRoomPreferences();
+  const { isRewardEquipped, setChasamSkinId } = useBuddyRoomPreferences({ skipRemoteRead: true });
   const { refreshStats, stats } = useUserStats();
   const [rewards, setRewards] = useState<RewardItem[]>(() => readCachedAchievements() ?? []);
   const [claimingId, setClaimingId] = useState<string | null>(null);
@@ -72,8 +72,9 @@ export function RewardsPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
 
-    getAchievements()
+    getAchievements({ signal: controller.signal })
       .then((achievements) => {
         if (!cancelled) setRewards(achievements);
       })
@@ -83,6 +84,7 @@ export function RewardsPage() {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, []);
 

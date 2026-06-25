@@ -4,6 +4,8 @@ export type PomodoroSessionMode = "idle" | "focus" | "paused" | "break" | "compl
 
 type UsePomodoroSessionArgs = {
   breakDurationSeconds: number;
+  initialMode?: PomodoroSessionMode;
+  initialSecondsLeft?: number;
   onBreakComplete?: () => void;
 };
 
@@ -13,13 +15,14 @@ export function formatPomodoroTime(totalSeconds: number) {
   return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export function usePomodoroSession({ breakDurationSeconds, onBreakComplete }: UsePomodoroSessionArgs) {
-  const [mode, setMode] = useState<PomodoroSessionMode>("idle");
-  const [secondsLeft, setSecondsLeft] = useState(breakDurationSeconds);
+export function usePomodoroSession({ breakDurationSeconds, initialMode = "idle", initialSecondsLeft, onBreakComplete }: UsePomodoroSessionArgs) {
+  const [mode, setMode] = useState<PomodoroSessionMode>(initialMode);
+  const [secondsLeft, setSecondsLeft] = useState(initialSecondsLeft ?? breakDurationSeconds);
 
   useEffect(() => {
-    setSecondsLeft((current) => (mode === "idle" ? breakDurationSeconds : current));
-  }, [breakDurationSeconds, mode]);
+    setMode(initialMode);
+    setSecondsLeft(initialSecondsLeft ?? breakDurationSeconds);
+  }, [breakDurationSeconds, initialMode, initialSecondsLeft]);
 
   useEffect(() => {
     if (mode !== "break") return undefined;

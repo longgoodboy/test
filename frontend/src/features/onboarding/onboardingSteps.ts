@@ -8,6 +8,7 @@ export type OnboardingStep = {
   placement?: "top" | "bottom" | "center";
   route?: string;
   target?: string;
+  waitMs?: number;
   titleKey: string;
 };
 
@@ -45,6 +46,7 @@ const authenticatedOnboardingSteps: OnboardingStep[] = [
     optional: true,
     route: "/quiz",
     target: '[data-onboarding="pomodoro-entry"]',
+    waitMs: 350,
     titleKey: "onboarding.pomodoroTitle",
   },
   {

@@ -163,13 +163,7 @@ export function BuddyRoom({
     }
 
     previousSelectionRef.current = nextSelection;
-    console.debug("[BuddyRoom] selected model changed", {
-      buddyId: buddy.id,
-      isBuddy3DActive,
-      selectedModelId: activeModelId,
-      vrmUrl: activeVrmUrl,
-    });
-  }, [activeModelId, activeVrmUrl, buddy.id, isBuddy3DActive]);
+  }, [activeModelId, activeVrmUrl, buddy.id]);
 
   useEffect(() => {
     const next = syncUnlockedBuddyActions(unlockProgress);

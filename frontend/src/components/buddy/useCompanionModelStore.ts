@@ -17,6 +17,7 @@ const BACKGROUND_STORAGE_KEY = "study-buddy-room-background";
 const API_MODELS_CACHE_KEY = "study-buddy-api-3d-models";
 const API_BACKGROUNDS_CACHE_KEY = "study-buddy-api-3d-backgrounds";
 const API_SETTINGS_CACHE_KEY = "study-buddy-api-3d-settings";
+const STORE_CACHE_UPDATED_EVENT = "study-buddy:3d-store-cache-updated";
 const NARUTO_MODEL_ID = "naruto-vrm";
 const NARUTO_ONLY_ACTIONS = new Set(["rasengan"]);
 
@@ -58,6 +59,11 @@ function readCachedJson<T>(storageKey: string): T | null {
   }
 }
 
+function emitStoreCacheUpdated() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(STORE_CACHE_UPDATED_EVENT));
+}
+
 export function useCompanionModelStore() {
   const hasAuthSession = typeof window !== "undefined" && Boolean(window.localStorage.getItem(AUTH_TOKEN_KEY));
   const cachedSettings = hasAuthSession ? readCachedJson<{ buddy_3d_enabled?: boolean; equipped_model_id?: string | null; room_background_id?: string | null }>(API_SETTINGS_CACHE_KEY) : null;
@@ -95,6 +101,39 @@ export function useCompanionModelStore() {
   const [apiBackgrounds, setApiBackgrounds] = useState<RoomBackground[]>(() => (hasAuthSession ? readCachedJson<RoomBackground[]>(API_BACKGROUNDS_CACHE_KEY) ?? [] : []));
   const [isInitialLoading, setIsInitialLoading] = useState(hasAuthSession);
 
+  const persistStoreSnapshot = useCallback((
+    models: CompanionModel[],
+    backgrounds: RoomBackground[],
+    settings: { buddy_3d_enabled?: boolean; equipped_model_id?: string | null; room_background_id?: string | null },
+  ) => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(API_MODELS_CACHE_KEY, JSON.stringify(models));
+    window.localStorage.setItem(API_BACKGROUNDS_CACHE_KEY, JSON.stringify(backgrounds));
+    window.localStorage.setItem(API_SETTINGS_CACHE_KEY, JSON.stringify(settings));
+    emitStoreCacheUpdated();
+  }, []);
+
+  const syncFromPersistedSnapshot = useCallback(() => {
+    const cachedModels = readCachedJson<CompanionModel[]>(API_MODELS_CACHE_KEY) ?? [];
+    const cachedBackgrounds = readCachedJson<RoomBackground[]>(API_BACKGROUNDS_CACHE_KEY) ?? [];
+    const cachedStoreSettings = readCachedJson<{ buddy_3d_enabled?: boolean; equipped_model_id?: string | null; room_background_id?: string | null }>(API_SETTINGS_CACHE_KEY);
+
+    setApiModels(cachedModels.map((model) => normalizeModelVrmUrl(normalizeModelActions(model))));
+    setApiBackgrounds(cachedBackgrounds);
+
+    if (cachedStoreSettings) {
+      if (!hasLocalModelOverrideRef.current && !hasPersistedLocalModelRef.current) {
+        setEquippedModelId((cachedStoreSettings.equipped_model_id as CompanionModelId | null) ?? null);
+      }
+      if (!hasLocalModelOverrideRef.current && !hasPersistedLocalEnabledRef.current) {
+        setIsBuddy3DEnabled(Boolean(cachedStoreSettings.buddy_3d_enabled));
+      }
+      if (!hasLocalBackgroundOverrideRef.current) {
+        setSelectedBackgroundId(cachedStoreSettings.room_background_id ?? cachedBackgrounds[0]?.id ?? "");
+      }
+    }
+  }, []);
+
   const refreshStore = useCallback(() => {
     if (typeof window === "undefined" || !window.localStorage.getItem(AUTH_TOKEN_KEY)) {
       return Promise.resolve();
@@ -104,9 +143,7 @@ export function useCompanionModelStore() {
       .then(([models, backgrounds, settings]) => {
         setApiModels(models);
         setApiBackgrounds(backgrounds);
-        window.localStorage.setItem(API_MODELS_CACHE_KEY, JSON.stringify(models));
-        window.localStorage.setItem(API_BACKGROUNDS_CACHE_KEY, JSON.stringify(backgrounds));
-        window.localStorage.setItem(API_SETTINGS_CACHE_KEY, JSON.stringify(settings));
+        persistStoreSnapshot(models, backgrounds, settings);
         if (!hasLocalModelOverrideRef.current && !hasPersistedLocalModelRef.current) {
           setEquippedModelId((settings.equipped_model_id as CompanionModelId | null) ?? null);
         }
@@ -122,7 +159,7 @@ export function useCompanionModelStore() {
         setIsInitialLoading(false);
         return undefined;
       });
-  }, []);
+  }, [persistStoreSnapshot]);
 
   const mergedCompanionModels = useMemo(() => {
     if (!apiModels.length) {
@@ -151,39 +188,24 @@ export function useCompanionModelStore() {
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.localStorage.getItem(AUTH_TOKEN_KEY)) return;
-    let cancelled = false;
-    Promise.all([getBuddy3DModels(), getRoomBackgrounds(), getBuddy3DSettings()])
-      .then(([models, backgrounds, settings]) => {
-        if (cancelled) return;
-        setApiModels(models);
-        setApiBackgrounds(backgrounds);
-        window.localStorage.setItem(API_MODELS_CACHE_KEY, JSON.stringify(models));
-        window.localStorage.setItem(API_BACKGROUNDS_CACHE_KEY, JSON.stringify(backgrounds));
-        window.localStorage.setItem(API_SETTINGS_CACHE_KEY, JSON.stringify(settings));
 
-        if (!hasLocalModelOverrideRef.current && !hasPersistedLocalModelRef.current) {
-          setEquippedModelId((settings.equipped_model_id as CompanionModelId | null) ?? null);
-        }
+    void refreshStore();
+  }, [refreshStore]);
 
-        if (!hasLocalModelOverrideRef.current && !hasPersistedLocalEnabledRef.current) {
-          setIsBuddy3DEnabled(Boolean(settings.buddy_3d_enabled));
-        }
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
 
-        if (!hasLocalBackgroundOverrideRef.current) {
-          setSelectedBackgroundId(settings.room_background_id ?? backgrounds[0]?.id ?? "");
-        }
-        setIsInitialLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return undefined;
-        setIsInitialLoading(false);
-        return undefined;
-      });
-
-    return () => {
-      cancelled = true;
+    const handleStoreCacheUpdated = () => {
+      syncFromPersistedSnapshot();
     };
-  }, []);
+
+    window.addEventListener(STORE_CACHE_UPDATED_EVENT, handleStoreCacheUpdated);
+    window.addEventListener("storage", handleStoreCacheUpdated);
+    return () => {
+      window.removeEventListener(STORE_CACHE_UPDATED_EVENT, handleStoreCacheUpdated);
+      window.removeEventListener("storage", handleStoreCacheUpdated);
+    };
+  }, [syncFromPersistedSnapshot]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -239,10 +261,12 @@ export function useCompanionModelStore() {
     setIsBuddy3DEnabled(true);
     if (typeof window !== "undefined" && window.localStorage.getItem(AUTH_TOKEN_KEY)) {
       void equipBuddy3DModel(id).catch((error) => {
-        console.warn("[Buddy3D] Backend chưa lưu được equipped model, giữ lựa chọn local", {
-          modelId: id,
-          status: error?.response?.status,
-        });
+        if (import.meta.env.DEV) {
+          console.warn("[Buddy3D] Backend chưa lưu được equipped model, giữ lựa chọn local", {
+            modelId: id,
+            status: error?.response?.status,
+          });
+        }
       });
     }
   }, [equippedModelId, isBuddy3DEnabled]);
@@ -273,8 +297,42 @@ export function useCompanionModelStore() {
     }
   }, []);
 
+  const applyPurchaseResult = useCallback((
+    kind: "background" | "model",
+    itemId: string,
+    settings: { buddy_3d_enabled?: boolean; equipped_model_id?: string | null; room_background_id?: string | null },
+  ) => {
+    const nextModels =
+      kind === "model"
+        ? (apiModels.length ? apiModels : mergedStoreCompanionModels).map((model) =>
+            model.id === itemId ? { ...model, unlocked: true } : model,
+          )
+        : (apiModels.length ? apiModels : mergedStoreCompanionModels);
+    const nextBackgrounds =
+      kind === "background"
+        ? (apiBackgrounds.length ? apiBackgrounds : roomBackgrounds).map((background) =>
+            background.id === itemId ? { ...background, unlocked: true } : background,
+          )
+        : (apiBackgrounds.length ? apiBackgrounds : roomBackgrounds);
+
+    setApiModels(nextModels);
+    setApiBackgrounds(nextBackgrounds);
+    persistStoreSnapshot(nextModels, nextBackgrounds, settings);
+
+    if (!hasLocalModelOverrideRef.current && !hasPersistedLocalModelRef.current) {
+      setEquippedModelId((settings.equipped_model_id as CompanionModelId | null) ?? null);
+    }
+    if (!hasLocalModelOverrideRef.current && !hasPersistedLocalEnabledRef.current) {
+      setIsBuddy3DEnabled(Boolean(settings.buddy_3d_enabled));
+    }
+    if (!hasLocalBackgroundOverrideRef.current) {
+      setSelectedBackgroundId(settings.room_background_id ?? nextBackgrounds[0]?.id ?? "");
+    }
+  }, [apiBackgrounds, apiModels, mergedStoreCompanionModels, persistStoreSnapshot]);
+
   return {
     activeEquippedModel,
+    applyPurchaseResult,
     clearEquippedModel,
     companionModels: mergedCompanionModels,
     storeCompanionModels: mergedStoreCompanionModels.length ? mergedStoreCompanionModels : storeCompanionModels,

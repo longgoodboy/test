@@ -19,6 +19,9 @@ import { getProficiencyMe } from "../services/proficiencyApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz, UserProficiency } from "../services/types";
 
+const DEFAULT_POMODORO_BREAK_DURATION_SECONDS = 5 * 60;
+const POMODORO_BREAK_DURATION_STORAGE_KEY = "study-buddy:pomodoro-break-duration";
+
 type ListeningSpeakerGender = "female" | "male";
 
 type ListeningSegment = {
@@ -112,6 +115,14 @@ export function QuizPage() {
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
+  const [pomodoroBreakDurationSeconds, setPomodoroBreakDurationSeconds] = useState<number>(() => {
+    if (typeof window === "undefined") return DEFAULT_POMODORO_BREAK_DURATION_SECONDS;
+
+    const raw = window.localStorage.getItem(POMODORO_BREAK_DURATION_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_POMODORO_BREAK_DURATION_SECONDS;
+  });
+  const [hasUsedPomodoroBreak, setHasUsedPomodoroBreak] = useState(false);
 
   const [topics, setTopics] = useState<QuizTopic[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>("");
@@ -119,13 +130,24 @@ export function QuizPage() {
 
   useEffect(() => {
     if (mode === "guest") return;
-    getQuizTopics()
+    const controller = new AbortController();
+    getQuizTopics({ signal: controller.signal })
       .then((data) => setTopics(data))
-      .catch((err) => console.error("Failed to load topics:", err));
+      .catch((err) => {
+        if (import.meta.env.DEV) {
+          console.error("Failed to load topics:", err);
+        }
+      });
       
-    getProficiencyMe()
+    getProficiencyMe({ signal: controller.signal })
       .then((prof) => setUserProficiency(prof))
-      .catch((err) => console.error("Failed to load proficiency:", err));
+      .catch((err) => {
+        if (import.meta.env.DEV) {
+          console.error("Failed to load proficiency:", err);
+        }
+      });
+
+    return () => controller.abort();
   }, [mode]);
 
   useEffect(() => {
@@ -156,6 +178,10 @@ export function QuizPage() {
       setQuiz(storedSession.quiz);
       setSelectedAnswers(storedSession.selectedAnswers);
       setActiveQuestionIndex(storedSession.currentQuestionIndex);
+      setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
+      if (storedSession.breakDurationSeconds) {
+        setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
+      }
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
         ...storedSession,
@@ -169,12 +195,17 @@ export function QuizPage() {
   }, [mode]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(POMODORO_BREAK_DURATION_STORAGE_KEY, String(pomodoroBreakDurationSeconds));
+  }, [pomodoroBreakDurationSeconds]);
+
+  useEffect(() => {
     if (showLobby || !quiz) return;
     const timer = setTimeout(() => {
-      triggerBuddyAction("thinking", "Thử đoán nghĩa trước khi lật thẻ nhé.");
+      triggerBuddyAction("thinking", t("quiz.buddyPrompts.guessBeforeFlip"));
     }, 12000);
     return () => clearTimeout(timer);
-  }, [activeQuestionIndex, quiz, showLobby]);
+  }, [activeQuestionIndex, quiz, showLobby, t]);
 
   useEffect(() => {
     setIsCardFlipped(false);
@@ -199,14 +230,18 @@ export function QuizPage() {
   useEffect(() => {
     if (!quiz) return;
     writeActiveQuizPomodoroSession({
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
       currentQuestionIndex: activeQuestionIndex,
+      hasUsedPomodoroBreak,
+      isBreakPaused: false,
       isOnBreak: false,
       quiz,
       returnTo: "/quiz",
       selectedAnswers,
       updatedAt: new Date().toISOString(),
     });
-  }, [activeQuestionIndex, quiz, selectedAnswers]);
+  }, [activeQuestionIndex, hasUsedPomodoroBreak, pomodoroBreakDurationSeconds, quiz, selectedAnswers]);
 
   useEffect(() => {
     const state = location.state as { restoreQuizSession?: boolean } | null;
@@ -218,6 +253,10 @@ export function QuizPage() {
     setQuiz(storedSession.quiz);
     setSelectedAnswers(storedSession.selectedAnswers);
     setActiveQuestionIndex(storedSession.currentQuestionIndex);
+    setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
+    if (storedSession.breakDurationSeconds) {
+      setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
+    }
     navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state, navigate]);
 
@@ -377,7 +416,11 @@ export function QuizPage() {
       setIsCardFlipped(false);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
+        breakDurationSeconds: pomodoroBreakDurationSeconds,
+        breakRemainingSeconds: pomodoroBreakDurationSeconds,
         currentQuestionIndex: 0,
+        hasUsedPomodoroBreak: false,
+        isBreakPaused: false,
         isOnBreak: false,
         quiz: data,
         returnTo: "/quiz",
@@ -385,7 +428,7 @@ export function QuizPage() {
         updatedAt: new Date().toISOString(),
       });
       setTimeout(() => {
-        triggerBuddyAction("greeting", "Sẵn sàng rồi, mình học từ đầu tiên nhé.");
+        triggerBuddyAction("greeting", t("quiz.buddyPrompts.ready"));
       }, 500);
     } catch (e) {
       setError(t("quiz.submitFailed"));
@@ -407,7 +450,11 @@ export function QuizPage() {
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
     writeActiveQuizPomodoroSession({
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
       currentQuestionIndex: 0,
+      hasUsedPomodoroBreak: false,
+      isBreakPaused: false,
       isOnBreak: false,
       quiz: data,
       returnTo: "/quiz",
@@ -415,7 +462,7 @@ export function QuizPage() {
       updatedAt: new Date().toISOString(),
     });
     setTimeout(() => {
-      triggerBuddyAction("greeting", "Bộ thẻ mới đã sẵn sàng.");
+      triggerBuddyAction("greeting", t("quiz.buddyPrompts.newDeckReady"));
     }, 500);
   }
 
@@ -436,7 +483,11 @@ export function QuizPage() {
       setIsCardFlipped(false);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
+        breakDurationSeconds: pomodoroBreakDurationSeconds,
+        breakRemainingSeconds: pomodoroBreakDurationSeconds,
         currentQuestionIndex: 0,
+        hasUsedPomodoroBreak: false,
+        isBreakPaused: false,
         isOnBreak: false,
         quiz: data,
         returnTo: "/quiz",
@@ -444,7 +495,7 @@ export function QuizPage() {
         updatedAt: new Date().toISOString(),
       });
     } catch {
-      setError("Chua tao duoc de Listening. Hay kiem tra du lieu listening quiz bank roi thu lai.");
+      setError(t("quiz.listening.reloadFailed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -454,7 +505,7 @@ export function QuizPage() {
     setSelectedAnswers((current) => ({ ...current, [questionId]: optionId }));
     const animations = ["clapping", "pose", "peace", "lookAround"];
     const randomAnim = animations[Math.floor(Math.random() * animations.length)];
-    triggerBuddyAction(randomAnim, "Tốt lắm, mình qua câu tiếp theo.");
+    triggerBuddyAction(randomAnim, t("quiz.buddyPrompts.answerSelected"));
     const nextIndex = activeQuestionIndex + 1;
     if (nextIndex < questions.length) {
       window.setTimeout(() => {
@@ -472,12 +523,15 @@ export function QuizPage() {
           setSelectedAnswers((current) => ({ ...current, [activeQuestion.id]: meaningOption.id }));
         }
         setIsCardFlipped(true);
-        triggerBuddyAction("surprised", "Đáp án đây. Nhìn kỹ nghĩa tiếng Việt nhé.");
+        triggerBuddyAction("surprised", t("quiz.buddyPrompts.revealMeaning"));
         return;
       }
     }
     setIsCardFlipped((current) => !current);
-    triggerBuddyAction(isCardFlipped ? "lookAround" : "surprised", isCardFlipped ? "Quay lại mặt trước để tự nhớ lại." : "Đáp án đây. Nhìn kỹ nghĩa tiếng Việt nhé.");
+    triggerBuddyAction(
+      isCardFlipped ? "lookAround" : "surprised",
+      isCardFlipped ? t("quiz.buddyPrompts.frontRecall") : t("quiz.buddyPrompts.revealMeaning"),
+    );
   }
 
   function goToQuestion(nextIndex: number) {
@@ -486,21 +540,21 @@ export function QuizPage() {
     setActiveQuestionIndex(safeIndex);
     const nextCardNumber = safeIndex + 1;
     if (safeIndex > activeQuestionIndex && nextCardNumber % 5 === 0) {
-      triggerBuddyAction("clapping", `Bạn đã tới thẻ ${nextCardNumber}. Giữ nhịp tốt lắm.`);
+      triggerBuddyAction("clapping", t("quiz.buddyPrompts.reachedCard", { card: nextCardNumber }));
       return;
     }
     if (safeIndex === questions.length - 1 && safeIndex > activeQuestionIndex) {
-      triggerBuddyAction("peace", "Từ cuối rồi. Chốt lại thật chắc nhé.");
+      triggerBuddyAction("peace", t("quiz.buddyPrompts.finalCard"));
       return;
     }
     triggerBuddyAction(
       safeIndex > activeQuestionIndex ? "lookAround" : "thinking",
-      safeIndex > activeQuestionIndex ? "Từ mới nào. Đoán trước rồi hãy lật." : "Ôn lại từ này một chút nhé.",
+      safeIndex > activeQuestionIndex ? t("quiz.buddyPrompts.nextWord") : t("quiz.buddyPrompts.reviewWord"),
     );
   }
 
   function handleSubmitWithBuddy() {
-    triggerBuddyAction(allAnswered ? "jump" : "thinking", allAnswered ? "Hoàn thành bộ thẻ rồi, tuyệt!" : "Còn vài thẻ chưa xem kỹ đó.");
+    triggerBuddyAction(allAnswered ? "jump" : "thinking", allAnswered ? t("quiz.buddyPrompts.completed") : t("quiz.buddyPrompts.incomplete"));
     void handleSubmit();
   }
 
@@ -518,7 +572,7 @@ export function QuizPage() {
     }));
     
     if (text.length % 3 === 0) {
-      triggerBuddyAction("thinking", "Mình đang theo dõi câu trả lời của bạn.");
+      triggerBuddyAction("thinking", t("quiz.buddyPrompts.watchingAnswer"));
     }
   }
 
@@ -563,12 +617,17 @@ export function QuizPage() {
   }
 
   function handleStartBreak() {
-    if (!quiz) return;
+    if (!quiz || hasUsedPomodoroBreak) return;
 
     handleStopListeningPassage();
+    setHasUsedPomodoroBreak(true);
     writeActiveQuizPomodoroSession({
-      breakEndsAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+      breakDurationSeconds: pomodoroBreakDurationSeconds,
+      breakEndsAt: new Date(Date.now() + pomodoroBreakDurationSeconds * 1000).toISOString(),
+      breakRemainingSeconds: pomodoroBreakDurationSeconds,
       currentQuestionIndex: activeQuestionIndex,
+      hasUsedPomodoroBreak: true,
+      isBreakPaused: false,
       isOnBreak: true,
       quiz,
       returnTo: "/quiz",
@@ -1090,7 +1149,13 @@ export function QuizPage() {
           </section>
         </Card>
         <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
-          <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+          <QuizPomodoroEntry
+            breakDurationSeconds={pomodoroBreakDurationSeconds}
+            currentQuestionIndex={activeQuestionIndex}
+            hasUsedBreak={hasUsedPomodoroBreak}
+            onBreakDurationChange={setPomodoroBreakDurationSeconds}
+            onStartBreak={handleStartBreak}
+          />
         </aside>
       </div>
     );
@@ -1337,7 +1402,13 @@ export function QuizPage() {
       </Card>
 
       <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
-        <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+        <QuizPomodoroEntry
+          breakDurationSeconds={pomodoroBreakDurationSeconds}
+          currentQuestionIndex={activeQuestionIndex}
+          hasUsedBreak={hasUsedPomodoroBreak}
+          onBreakDurationChange={setPomodoroBreakDurationSeconds}
+          onStartBreak={handleStartBreak}
+        />
         {isReadingMode && quiz.passageContent ? (
           <Card className="max-h-[calc(100vh-8rem)] overflow-hidden p-0">
             <div className="border-b border-border/60 p-5">
@@ -1521,7 +1592,13 @@ export function QuizPage() {
           />
         </Card>
 
-        <QuizPomodoroEntry currentQuestionIndex={activeQuestionIndex} onStartBreak={handleStartBreak} />
+        <QuizPomodoroEntry
+          breakDurationSeconds={pomodoroBreakDurationSeconds}
+          currentQuestionIndex={activeQuestionIndex}
+          hasUsedBreak={hasUsedPomodoroBreak}
+          onBreakDurationChange={setPomodoroBreakDurationSeconds}
+          onStartBreak={handleStartBreak}
+        />
 
         <Card className="p-6">
           <div className="flex items-center gap-3">
