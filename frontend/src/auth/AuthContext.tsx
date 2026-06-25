@@ -2,6 +2,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { createContext, startTransition, useContext, useEffect, useState, type ReactNode } from "react";
 import { AUTH_TOKEN_KEY, AUTH_UNAUTHORIZED_EVENT } from "../services/apiClient";
 import { getMeWithApi, loginWithApi, registerWithApi, verifyEmailWithApi, type RegisterResponse } from "../services/authApi";
+import { updateProfileWithApi, uploadAvatarWithApi, type UpdateProfilePayload } from "../services/profileApi";
 import { isSupabaseConfigured, supabase } from "../services/supabaseClient";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 
@@ -14,6 +15,12 @@ export type AuthUser = {
   role: Role;
   name: string;
   avatar: string;
+  avatarUrl?: string;
+  canChangeDisplayName?: boolean;
+  displayNameChangedAt?: string | null;
+  nextDisplayNameChangeAt?: string | null;
+  displayNameCooldownDaysRemaining?: number;
+  displayNameCooldownRemaining?: number;
 };
 
 type BackendTokenResponse = {
@@ -26,6 +33,17 @@ type BackendTokenResponse = {
     display_name?: string;
     name?: string;
     avatar?: string;
+    avatarUrl?: string;
+    avatar_url?: string;
+    canChangeDisplayName?: boolean;
+    displayNameChangedAt?: string | null;
+    display_name_changed_at?: string | null;
+    nextDisplayNameChangeAt?: string | null;
+    next_display_name_change_at?: string | null;
+    displayNameCooldownDaysRemaining?: number;
+    display_name_cooldown_days_remaining?: number;
+    displayNameCooldownRemaining?: number;
+    display_name_cooldown_remaining?: number;
   };
 };
 
@@ -40,6 +58,8 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<RegisterResponse | void>;
   verifyEmail: (verificationSessionId: string, otp: string) => Promise<void>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<AuthUser>;
+  uploadAvatar: (file: File) => Promise<AuthUser>;
   continueAsGuest: () => void;
   logout: () => Promise<void>;
 };
@@ -84,6 +104,53 @@ function toBackendAuthUser(user: BackendTokenResponse["user"]): AuthUser {
     role: user.role,
     name: displayName,
     avatar: user.avatar ?? buildAvatar(displayName),
+    avatarUrl: user.avatarUrl ?? user.avatar_url ?? "",
+    canChangeDisplayName: user.canChangeDisplayName ?? true,
+    displayNameChangedAt: user.displayNameChangedAt ?? user.display_name_changed_at ?? null,
+    nextDisplayNameChangeAt: user.nextDisplayNameChangeAt ?? user.next_display_name_change_at ?? null,
+    displayNameCooldownDaysRemaining: user.displayNameCooldownDaysRemaining ?? user.display_name_cooldown_days_remaining ?? 0,
+    displayNameCooldownRemaining: user.displayNameCooldownRemaining ?? user.display_name_cooldown_remaining ?? 0,
+  };
+}
+
+function getDisplayNameCooldownMeta(displayNameChangedAt: string | null | undefined) {
+  if (!displayNameChangedAt) {
+    return {
+      canChangeDisplayName: true,
+      nextDisplayNameChangeAt: null,
+      displayNameCooldownDaysRemaining: 0,
+      displayNameCooldownRemaining: 0,
+    };
+  }
+
+  const changedAt = new Date(displayNameChangedAt).getTime();
+  if (Number.isNaN(changedAt)) {
+    return {
+      canChangeDisplayName: true,
+      nextDisplayNameChangeAt: null,
+      displayNameCooldownDaysRemaining: 0,
+      displayNameCooldownRemaining: 0,
+    };
+  }
+
+  const nextAllowedAtMs = changedAt + 7 * 24 * 60 * 60 * 1000;
+  const remainingMs = nextAllowedAtMs - Date.now();
+  if (remainingMs <= 0) {
+    return {
+      canChangeDisplayName: true,
+      nextDisplayNameChangeAt: null,
+      displayNameCooldownDaysRemaining: 0,
+      displayNameCooldownRemaining: 0,
+    };
+  }
+
+  const remainingSeconds = Math.max(1, Math.ceil(remainingMs / 1000));
+  const remainingDays = Math.max(1, Math.ceil(remainingSeconds / 86400));
+  return {
+    canChangeDisplayName: false,
+    nextDisplayNameChangeAt: new Date(nextAllowedAtMs).toISOString(),
+    displayNameCooldownDaysRemaining: remainingDays,
+    displayNameCooldownRemaining: remainingSeconds,
   };
 }
 
@@ -102,6 +169,9 @@ function toSupabaseAuthUser(user: User): AuthUser {
     role: metadataRole === "teacher" || metadataRole === "admin" ? metadataRole : "student",
     name: metadataName,
     avatar: buildAvatar(metadataName),
+    avatarUrl: "",
+    ...getDisplayNameCooldownMeta(null),
+    displayNameChangedAt: null,
   };
 }
 
@@ -115,7 +185,7 @@ async function buildSupabaseAuthUser(user: User): Promise<AuthUser> {
   try {
     const [appUserResult, profileResult] = await Promise.all([
       supabase.from("users").select("email, role").eq("id", user.id).maybeSingle(),
-      supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("display_name, avatar, avatar_url, display_name_updated_at").eq("id", user.id).maybeSingle(),
     ]);
 
     const appUser = appUserResult.data;
@@ -125,13 +195,18 @@ async function buildSupabaseAuthUser(user: User): Promise<AuthUser> {
       typeof profile?.display_name === "string" && profile.display_name.trim()
         ? profile.display_name
         : fallbackUser.name;
+    const displayNameChangedAt = typeof profile?.display_name_updated_at === "string" ? profile.display_name_updated_at : null;
+    const cooldownMeta = getDisplayNameCooldownMeta(displayNameChangedAt);
 
     return {
       ...fallbackUser,
       email: typeof appUser?.email === "string" ? appUser.email : fallbackUser.email,
       role,
       name,
-      avatar: buildAvatar(name),
+      avatar: typeof profile?.avatar === "string" && profile.avatar.trim() ? profile.avatar : buildAvatar(name),
+      avatarUrl: typeof profile?.avatar_url === "string" ? profile.avatar_url : "",
+      displayNameChangedAt,
+      ...cooldownMeta,
     };
   } catch {
     return fallbackUser;
@@ -343,6 +418,93 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     emitUserStatsUpdated();
   }
 
+  async function updateProfile(payload: UpdateProfilePayload) {
+    if (!user || mode === "guest") {
+      throw new Error("Guest Pass cannot update profile.");
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      const updates: Record<string, unknown> = { updated_at: nowIso };
+      if (payload.displayName !== undefined && payload.displayName !== user.name) {
+        updates.display_name = payload.displayName;
+        updates.display_name_updated_at = nowIso;
+      }
+      if (payload.avatar !== undefined) {
+        updates.avatar = payload.avatar;
+      }
+      if (payload.avatarUrl !== undefined) {
+        updates.avatar_url = payload.avatarUrl;
+      }
+      const { error } = await supabase.from("profiles").update(updates).eq("id", user.id);
+      if (error) throw error;
+      const { data: authData } = await supabase.auth.getUser();
+      const nextUser = authData.user ? await buildSupabaseAuthUser(authData.user) : { ...user };
+      setStoredUser(nextUser);
+      setUser(nextUser);
+      return nextUser;
+    }
+
+    const data = await updateProfileWithApi(payload);
+    const nextUser = toBackendAuthUser({
+      id: data.id as string | number,
+      email: data.email,
+      role: data.role as Exclude<Role, "guest">,
+      displayName: data.displayName,
+      display_name: data.display_name,
+      name: data.name,
+      avatar: data.avatar,
+      avatarUrl: data.avatarUrl,
+      avatar_url: data.avatar_url,
+      canChangeDisplayName: data.canChangeDisplayName,
+      displayNameChangedAt: data.displayNameChangedAt,
+      display_name_changed_at: data.display_name_changed_at,
+      nextDisplayNameChangeAt: data.nextDisplayNameChangeAt,
+      next_display_name_change_at: data.next_display_name_change_at,
+      displayNameCooldownDaysRemaining: data.displayNameCooldownDaysRemaining,
+      display_name_cooldown_days_remaining: data.display_name_cooldown_days_remaining,
+      displayNameCooldownRemaining: data.displayNameCooldownRemaining,
+      display_name_cooldown_remaining: data.display_name_cooldown_remaining,
+    });
+    setStoredUser(nextUser);
+    setUser(nextUser);
+    return nextUser;
+  }
+
+  async function uploadAvatar(file: File) {
+    if (!user || mode === "guest") {
+      throw new Error("Guest Pass cannot update profile.");
+    }
+    if (isSupabaseConfigured && supabase) {
+      throw new Error("Avatar upload is available through the backend API storage service.");
+    }
+
+    const data = await uploadAvatarWithApi(file);
+    const nextUser = toBackendAuthUser({
+      id: data.id as string | number,
+      email: data.email,
+      role: data.role as Exclude<Role, "guest">,
+      displayName: data.displayName,
+      display_name: data.display_name,
+      name: data.name,
+      avatar: data.avatar,
+      avatarUrl: data.avatarUrl,
+      avatar_url: data.avatar_url,
+      canChangeDisplayName: data.canChangeDisplayName,
+      displayNameChangedAt: data.displayNameChangedAt,
+      display_name_changed_at: data.display_name_changed_at,
+      nextDisplayNameChangeAt: data.nextDisplayNameChangeAt,
+      next_display_name_change_at: data.next_display_name_change_at,
+      displayNameCooldownDaysRemaining: data.displayNameCooldownDaysRemaining,
+      display_name_cooldown_days_remaining: data.display_name_cooldown_days_remaining,
+      displayNameCooldownRemaining: data.displayNameCooldownRemaining,
+      display_name_cooldown_remaining: data.display_name_cooldown_remaining,
+    });
+    setStoredUser(nextUser);
+    setUser(nextUser);
+    return nextUser;
+  }
+
   function continueAsGuest() {
     clearStoredAuth();
     localStorage.setItem(AUTH_MODE_KEY, "guest");
@@ -372,6 +534,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         verifyEmail,
+        updateProfile,
+        uploadAvatar,
         continueAsGuest,
         logout,
       }}

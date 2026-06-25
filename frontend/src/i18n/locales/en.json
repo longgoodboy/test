@@ -466,6 +466,7 @@
     },
     "modelStatus": {
       "using": "Using",
+      "selected": "Selected",
       "unlocked": "Unlocked",
       "locked": "Locked",
       "new": "New"
@@ -559,6 +560,20 @@
     "studyTime": "Study time: {{value}}",
     "quizCompleted": "Quizzes completed: {{value}}",
     "accuracy": "Accuracy: {{value}}%",
+    "personalization": "Personalization",
+    "editProfile": "Edit profile",
+    "displayNameLabel": "Display name",
+    "displayNamePlaceholder": "Enter your display name",
+    "displayNameReady": "You can change your display name now.",
+    "nameCooldownHint": "Display name can be changed once every 7 days.",
+    "nextNameChange": "You can change your name again on {{date}}.",
+    "nameLockedWhileCooldown": "Keep your current name to save avatar changes now.",
+    "avatarLabel": "Avatar",
+    "uploadAvatar": "Upload image",
+    "uploadingAvatar": "Uploading...",
+    "avatarUploadHint": "PNG, JPG, WebP or GIF. Max 5MB.",
+    "saveProfile": "Save profile",
+    "savingProfile": "Saving...",
     "permissions": "Permissions",
     "currentPermissions": "Current permissions",
     "sessionStatus": "Session status",
@@ -584,10 +599,12 @@
       "upgradeOtpSent": "An OTP has been sent to your email. Enter it to finish upgrading.",
       "upgradeSuccess": "Account upgraded successfully.",
       "verifySuccess": "Account upgraded successfully. Your learning profile is now active.",
-      "resendSuccess": "A new OTP has been sent. Please check your email."
+      "resendSuccess": "A new OTP has been sent. Please check your email.",
+      "profileUpdated": "Profile updated successfully."
     },
     "errors": {
-      "createAccountFailed": "Could not create the account. Please try again later."
+      "createAccountFailed": "Could not create the account. Please try again later.",
+      "displayNameLength": "Display name must be between 2 and 32 characters."
     },
     "capabilities": {
       "admin": [

@@ -25,7 +25,12 @@ class PostgresDatabase:
     def _new_connection(self):
         if psycopg is None or dict_row is None:
             raise RuntimeError("psycopg is required when SUPABASE_DB_URL is configured. Run: pip install psycopg[binary]")
-        return psycopg.connect(self.database_url, row_factory=dict_row, connect_timeout=15, prepare_threshold=None)
+        return psycopg.connect(
+            self.database_url,
+            row_factory=dict_row,
+            connect_timeout=max(1, settings.postgres_connect_timeout_seconds),
+            prepare_threshold=None,
+        )
 
     def _acquire(self):
         while True:

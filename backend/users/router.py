@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, UploadFile
 
 from backend.core.errors import ok
 from backend.core.security import get_current_user_id
@@ -32,4 +32,10 @@ def purchase_streak_freeze(user_id: str = Depends(get_current_user_id)):
 @router.patch("/me/profile")
 def update_profile(payload: ProfilePatch, user_id: str = Depends(get_current_user_id)):
     return ok(service.update_profile(user_id, payload.model_dump(exclude_none=True)))
+
+
+@router.post("/me/avatar")
+async def upload_avatar(file: UploadFile = File(...), user_id: str = Depends(get_current_user_id)):
+    content = await file.read()
+    return ok(service.upload_avatar(user_id, content, file.content_type))
 

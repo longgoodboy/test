@@ -1,4 +1,5 @@
 from backend.database.store import public_user, store
+from backend.storage.service import upload_user_avatar
 
 
 def stats(user_id: str) -> dict[str, object]:
@@ -15,4 +16,9 @@ def purchase_streak_freeze(user_id: str) -> dict[str, object]:
 
 def update_profile(user_id: str, patch: dict[str, object]) -> dict[str, object]:
     return public_user(store.update_profile(user_id, patch))
+
+
+def upload_avatar(user_id: str, content: bytes, content_type: str | None) -> dict[str, object]:
+    avatar_url = upload_user_avatar(user_id, content, content_type)
+    return public_user(store.update_profile(user_id, {"avatarUrl": avatar_url}))
 
