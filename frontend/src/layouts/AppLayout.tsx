@@ -29,7 +29,7 @@ import { MobileQuickSettingsMenu } from "../components/MobileQuickSettingsMenu";
 import { StreakPopover } from "../components/StreakPopover";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
-import { QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
+import { getQuizPomodoroSessionUserKey, QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { HeaderNotificationsPopover } from "../features/notifications/HeaderNotificationsPopover";
 import {
@@ -145,9 +145,10 @@ export function AppLayout() {
     [t],
   );
   const currentRole = user ? t(`roles.${user.role}`) : t("roles.signedOut");
+  const quizSessionUserKey = useMemo(() => getQuizPomodoroSessionUserKey(user?.id, mode), [mode, user?.id]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isGuestHeaderExpanded, setIsGuestHeaderExpanded] = useState(false);
-  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
+  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession(quizSessionUserKey));
   const [isStreakPopoverOpen, setIsStreakPopoverOpen] = useState(false);
   const [lockedNavPrompt, setLockedNavPrompt] = useState<null | { label: string; to: string }>(null);
   const streakPopoverRef = useRef<HTMLDivElement | null>(null);
@@ -174,7 +175,7 @@ export function AppLayout() {
 
   useEffect(() => {
     const syncQuizSession = () => {
-      setActiveQuizSession(readActiveQuizPomodoroSession());
+      setActiveQuizSession(readActiveQuizPomodoroSession(quizSessionUserKey));
     };
 
     syncQuizSession();
@@ -187,17 +188,17 @@ export function AppLayout() {
       window.removeEventListener("storage", syncQuizSession);
       window.removeEventListener("focus", syncQuizSession);
     };
-  }, [location.pathname]);
+  }, [location.pathname, quizSessionUserKey]);
 
   useEffect(() => {
     if (!activeQuizSession?.isOnBreak) return undefined;
 
     const intervalId = window.setInterval(() => {
-      setActiveQuizSession(readActiveQuizPomodoroSession());
+      setActiveQuizSession(readActiveQuizPomodoroSession(quizSessionUserKey));
     }, 5000);
 
     return () => window.clearInterval(intervalId);
-  }, [activeQuizSession?.isOnBreak]);
+  }, [activeQuizSession?.isOnBreak, quizSessionUserKey]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;

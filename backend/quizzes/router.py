@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 
 from backend.core.errors import ok
 from backend.core.security import get_current_user_id
@@ -14,8 +14,8 @@ def list_quizzes(_user_id: str = Depends(get_current_user_id)):
 
 
 @router.get("/attempts/{attempt_id}")
-def get_attempt(attempt_id: str, _user_id: str = Depends(get_current_user_id)):
-    return ok(service.get_attempt(attempt_id))
+def get_attempt(attempt_id: str, user_id: str = Depends(get_current_user_id)):
+    return ok(service.get_attempt(user_id, attempt_id))
 
 
 @router.get("/topics")
@@ -48,9 +48,9 @@ def generate_quiz(
 
 
 @router.post("/generated/attempts")
-def submit_generated_attempt(payload: GeneratedQuizAttemptCreate, user_id: str = Depends(get_current_user_id)):
+def submit_generated_attempt(payload: GeneratedQuizAttemptCreate, background_tasks: BackgroundTasks, user_id: str = Depends(get_current_user_id)):
     answers = [answer.model_dump() for answer in payload.answers]
-    return ok(service.submit_generated_attempt(user_id, payload.quizId, answers, payload.submissionToken))
+    return ok(service.submit_generated_attempt(user_id, payload.quizId, answers, payload.submissionToken, background_tasks))
 
 
 @router.get("/{quiz_id}")
@@ -59,6 +59,6 @@ def get_quiz(quiz_id: str, _user_id: str = Depends(get_current_user_id)):
 
 
 @router.post("/{quiz_id}/attempts")
-def submit_attempt(quiz_id: str, payload: QuizAttemptCreate, user_id: str = Depends(get_current_user_id)):
+def submit_attempt(quiz_id: str, payload: QuizAttemptCreate, background_tasks: BackgroundTasks, user_id: str = Depends(get_current_user_id)):
     answers = [answer.model_dump() for answer in payload.answers]
-    return ok(service.submit_attempt(user_id, quiz_id, answers, payload.submissionToken))
+    return ok(service.submit_attempt(user_id, quiz_id, answers, payload.submissionToken, background_tasks))

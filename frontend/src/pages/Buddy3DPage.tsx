@@ -7,7 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
 import { CompactSectionHeader } from "../components/CompactSectionHeader";
 import { TextClamp } from "../components/TextClamp";
-import { QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
+import { getQuizPomodoroSessionUserKey, QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
 import { USER_NOTIFICATIONS_UPDATED_EVENT } from "../features/notifications/notificationEvents";
@@ -26,11 +26,12 @@ const accentTone = {
 
 export function Buddy3DPage() {
   const { t, i18n } = useTranslation();
-  const { mode } = useAuth();
+  const { mode, user } = useAuth();
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const { applyPurchaseResult, roomBackgrounds, storeCompanionModels } = useCompanionModelStore();
   const { applyStatsSnapshot, stats } = useUserStats();
-  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession());
+  const quizSessionUserKey = getQuizPomodoroSessionUserKey(user?.id, mode);
+  const [activeQuizSession, setActiveQuizSession] = useState(() => readActiveQuizPomodoroSession(quizSessionUserKey));
   const [pendingPurchases, setPendingPurchases] = useState<Record<string, boolean>>({});
   const [shopToast, setShopToast] = useState<null | { id: number; text: string; tone: "error" | "success" }>(null);
   const [celebration, setCelebration] = useState<null | {
@@ -51,7 +52,7 @@ export function Buddy3DPage() {
   const isStoreLocked = isLockedByActiveQuiz || isLockedUntilFirstQuiz;
 
   useEffect(() => {
-    const syncQuizSession = () => setActiveQuizSession(readActiveQuizPomodoroSession());
+    const syncQuizSession = () => setActiveQuizSession(readActiveQuizPomodoroSession(quizSessionUserKey));
 
     syncQuizSession();
     window.addEventListener(QUIZ_POMODORO_SESSION_UPDATED_EVENT, syncQuizSession);
@@ -63,7 +64,7 @@ export function Buddy3DPage() {
       window.removeEventListener("storage", syncQuizSession);
       window.removeEventListener("focus", syncQuizSession);
     };
-  }, []);
+  }, [quizSessionUserKey]);
 
   useEffect(() => {
     if (!shopToast) return undefined;

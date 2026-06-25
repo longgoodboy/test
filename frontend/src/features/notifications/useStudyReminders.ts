@@ -31,6 +31,14 @@ export function useStudyReminders() {
 
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Ho_Chi_Minh", []);
 
+  async function tryEnsurePushSubscription() {
+    try {
+      await ensureCurrentPushSubscription();
+    } catch {
+      // Email and the in-app mailbox still work without browser push.
+    }
+  }
+
   const refresh = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -54,7 +62,7 @@ export function useStudyReminders() {
         return;
       }
       if (payload.isEnabled) {
-        await ensureCurrentPushSubscription();
+        await tryEnsurePushSubscription();
       }
       const body = {
         days_of_week: payload.daysOfWeek,
@@ -76,7 +84,7 @@ export function useStudyReminders() {
   const setReminderEnabled = useCallback(async (reminderId: string, isEnabled: boolean) => {
     try {
       if (isEnabled) {
-        await ensureCurrentPushSubscription();
+        await tryEnsurePushSubscription();
       }
       const saved = await updateStudyReminder(reminderId, { is_enabled: isEnabled, language: currentLanguage });
       setReminders((current) => current.map((item) => (item.id === reminderId ? saved : item)));
@@ -100,16 +108,31 @@ export function useStudyReminders() {
   }, [currentLanguage]);
 
   const triggerTest = useCallback(async () => {
-    await ensureCurrentPushSubscription();
     const result = await sendTestNotification();
     const reminderId = result.reminderId || `test-${Date.now()}`;
+    const targetUrl = buildFocusModeUrl(reminderId);
+    const body = currentLanguage === "en" ? "Buddy is waiting for you. Start a short focus session now!" : "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!";
+    const title = currentLanguage === "en" ? "It's study time!" : "Đến giờ học rồi!";
+    window.dispatchEvent(
+      new CustomEvent("study-buddy:in-app-notification", {
+        detail: {
+          body,
+          createdAt: new Date().toISOString(),
+          id: reminderId,
+          reminderId,
+          targetUrl,
+          title,
+          type: "daily_study_reminder",
+        },
+      }),
+    );
     await showLocalSystemNotification({
       body: currentLanguage === "en" ? "Buddy is waiting for you. Start a short focus session now!" : "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!",
       forceWindowNotification: true,
       reminderId,
-      targetUrl: buildFocusModeUrl(reminderId),
+      targetUrl,
       title: currentLanguage === "en" ? "It's study time! 📚" : "Đến giờ học rồi! 📚",
-    });
+    }).catch(() => undefined);
     setMessage(currentLanguage === "en" ? "Test notification sent." : "Đã gửi thông báo thử.");
   }, [currentLanguage]);
 

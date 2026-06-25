@@ -21,12 +21,18 @@ type SubscriptionPayload = {
 };
 
 const RECENT_NOTIFICATIONS_CACHE_TTL_MS = 15000;
+const STUDY_REMINDERS_CACHE_TTL_MS = 30000;
 
 let recentNotificationsCache: {
   data: RecentNotification[];
   fetchedAt: number;
 } | null = null;
 let recentNotificationsPromise: Promise<RecentNotification[]> | null = null;
+let studyRemindersCache: {
+  data: StudyReminder[];
+  fetchedAt: number;
+} | null = null;
+let studyRemindersPromise: Promise<StudyReminder[]> | null = null;
 
 export async function registerPushSubscription(payload: SubscriptionPayload) {
   const response = await apiClient.post<WebPushSubscriptionSummary>("/notifications/subscriptions", payload);
@@ -61,8 +67,32 @@ export async function listPushSubscriptions() {
 }
 
 export async function listStudyReminders() {
-  const response = await apiClient.get<StudyReminder[]>("/notifications/reminders");
-  return response.data;
+  const now = Date.now();
+  if (studyRemindersCache && now - studyRemindersCache.fetchedAt < STUDY_REMINDERS_CACHE_TTL_MS) {
+    return studyRemindersCache.data;
+  }
+  if (studyRemindersPromise) {
+    return studyRemindersPromise;
+  }
+
+  studyRemindersPromise = apiClient
+    .get<StudyReminder[]>("/notifications/reminders")
+    .then((response) => {
+      studyRemindersCache = {
+        data: response.data,
+        fetchedAt: Date.now(),
+      };
+      return response.data;
+    })
+    .finally(() => {
+      studyRemindersPromise = null;
+    });
+
+  return studyRemindersPromise;
+}
+
+export function invalidateStudyRemindersCache() {
+  studyRemindersCache = null;
 }
 
 export async function listRecentNotifications() {
@@ -102,6 +132,7 @@ export async function createStudyReminder(payload: {
   timezone: string;
 }) {
   const response = await apiClient.post<StudyReminder>("/notifications/reminders", payload);
+  invalidateStudyRemindersCache();
   return response.data;
 }
 
@@ -116,16 +147,19 @@ export async function updateStudyReminder(
   }>,
 ) {
   const response = await apiClient.patch<StudyReminder>(`/notifications/reminders/${reminderId}`, payload);
+  invalidateStudyRemindersCache();
   return response.data;
 }
 
 export async function deleteStudyReminder(reminderId: string) {
   const response = await apiClient.delete<StudyReminder>(`/notifications/reminders/${reminderId}`);
+  invalidateStudyRemindersCache();
   return response.data;
 }
 
 export async function sendTestNotification() {
   const response = await apiClient.post<TestNotificationResult>("/notifications/test");
+  invalidateRecentNotificationsCache();
   return response.data;
 }
 

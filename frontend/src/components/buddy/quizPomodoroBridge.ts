@@ -12,23 +12,42 @@ export type StoredQuizPomodoroSession = {
   returnTo: string;
   selectedAnswers: Record<string, string>;
   updatedAt: string;
+  userKey?: string;
+  vocabularyPhase?: "review" | "test";
+  reviewedVocabularyCardIds?: string[];
 };
 
-const STORAGE_KEY = "buddy-study-active-quiz-session";
+const LEGACY_STORAGE_KEY = "buddy-study-active-quiz-session";
+const STORAGE_KEY_PREFIX = "buddy-study-active-quiz-session:";
 export const QUIZ_POMODORO_SESSION_UPDATED_EVENT = "buddy-study-quiz-pomodoro-session-updated";
+
+export function getQuizPomodoroSessionUserKey(userId: string | number | null | undefined, mode?: string) {
+  if (mode === "guest") return "guest";
+  if (userId !== null && userId !== undefined && String(userId).trim()) {
+    return String(userId);
+  }
+  return "signed-out";
+}
+
+function getStorageKey(userKey?: string | number | null) {
+  const normalizedUserKey = userKey !== null && userKey !== undefined && String(userKey).trim()
+    ? String(userKey)
+    : "signed-out";
+  return `${STORAGE_KEY_PREFIX}${normalizedUserKey}`;
+}
 
 function emitSessionUpdated() {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(QUIZ_POMODORO_SESSION_UPDATED_EVENT));
 }
 
-function readStorage() {
+function readStorage(userKey?: string | number | null) {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(STORAGE_KEY);
+  return window.localStorage.getItem(getStorageKey(userKey));
 }
 
-export function readActiveQuizPomodoroSession() {
-  const raw = readStorage();
+export function readActiveQuizPomodoroSession(userKey?: string | number | null) {
+  const raw = readStorage(userKey);
   if (!raw) return null;
 
   try {
@@ -42,14 +61,14 @@ export function readActiveQuizPomodoroSession() {
         isOnBreak: false,
         updatedAt: new Date().toISOString(),
       };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(expiredSession));
+      window.localStorage.setItem(getStorageKey(userKey), JSON.stringify(expiredSession));
       emitSessionUpdated();
       return expiredSession;
     }
     return session;
   } catch {
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(getStorageKey(userKey));
     }
     return null;
   }
@@ -69,16 +88,18 @@ export function getQuizPomodoroSecondsLeft(session: StoredQuizPomodoroSession | 
   return Math.max(0, session.breakRemainingSeconds ?? session.breakDurationSeconds ?? 5 * 60);
 }
 
-export function writeActiveQuizPomodoroSession(session: StoredQuizPomodoroSession) {
+export function writeActiveQuizPomodoroSession(session: StoredQuizPomodoroSession, userKey?: string | number | null) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+  window.localStorage.setItem(getStorageKey(userKey), JSON.stringify({ ...session, userKey: String(userKey ?? "signed-out") }));
   emitSessionUpdated();
 }
 
 export function patchActiveQuizPomodoroSession(
   patch: Partial<StoredQuizPomodoroSession>,
+  userKey?: string | number | null,
 ) {
-  const current = readActiveQuizPomodoroSession();
+  const current = readActiveQuizPomodoroSession(userKey);
   if (!current) return null;
 
   const nextSession = {
@@ -86,12 +107,13 @@ export function patchActiveQuizPomodoroSession(
     ...patch,
     updatedAt: new Date().toISOString(),
   };
-  writeActiveQuizPomodoroSession(nextSession);
+  writeActiveQuizPomodoroSession(nextSession, userKey);
   return nextSession;
 }
 
-export function clearActiveQuizPomodoroSession() {
+export function clearActiveQuizPomodoroSession(userKey?: string | number | null) {
   if (typeof window === "undefined") return;
-  window.localStorage.removeItem(STORAGE_KEY);
+  window.localStorage.removeItem(getStorageKey(userKey));
+  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
   emitSessionUpdated();
 }
