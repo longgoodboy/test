@@ -129,27 +129,36 @@ export function GuidedTour({
   const [stepIndex, setStepIndex] = useState(0);
   const [targetBox, setTargetBox] = useState<TargetBox | null>(null);
   const [isPreparingStep, setIsPreparingStep] = useState(false);
+  const [isTargetMissingFallback, setIsTargetMissingFallback] = useState(false);
   const [isMobile, setIsMobile] = useState(() => isMobileViewport());
   const shouldFollowTourRouteRef = useRef(false);
-  const currentStep = steps[stepIndex];
-  const isLastStep = stepIndex === steps.length - 1;
+  const visibleSteps = useMemo(() => (isMobile ? steps : steps.filter((step) => step.id !== "mobile-menu")), [isMobile, steps]);
+  const currentStep = visibleSteps[stepIndex];
+  const isLastStep = stepIndex === visibleSteps.length - 1;
   const activeTarget = isMobile && currentStep?.mobileTarget ? currentStep.mobileTarget : currentStep?.target;
   const shouldWaitForFirstTimeTarget = runMode === "first-time" && Boolean(activeTarget) && !currentStep?.optional;
-  const canMoveForward = !shouldWaitForFirstTimeTarget || Boolean(targetBox);
+  const canMoveForward = !shouldWaitForFirstTimeTarget || Boolean(targetBox) || isTargetMissingFallback;
+
+  useEffect(() => {
+    if (!isOpen || visibleSteps.length === 0) return;
+    setStepIndex((current) => Math.min(current, visibleSteps.length - 1));
+  }, [isOpen, visibleSteps.length]);
 
   function moveToStep(nextIndex: number) {
-    if (nextIndex >= steps.length) {
+    if (nextIndex >= visibleSteps.length) {
       onClose(true);
       return;
     }
     if (nextIndex < 0) return;
     shouldFollowTourRouteRef.current = true;
+    setIsTargetMissingFallback(false);
     setStepIndex(nextIndex);
   }
 
   useEffect(() => {
     if (!isOpen) return;
     shouldFollowTourRouteRef.current = false;
+    setIsTargetMissingFallback(false);
     setStepIndex(0);
   }, [isOpen, runId]);
 
@@ -169,6 +178,7 @@ export function GuidedTour({
     async function prepareStep() {
       setIsPreparingStep(true);
       setTargetBox(null);
+      setIsTargetMissingFallback(false);
 
       const nextRoute = currentStep.route ?? HOME_ROUTE;
       if (location.pathname !== nextRoute) {
@@ -200,19 +210,20 @@ export function GuidedTour({
       const target = await waitForTarget(
         activeTarget,
         controller.signal,
-        shouldWaitForFirstTimeTarget ? null : TARGET_WAIT_MS,
+        currentStep.waitMs ?? (shouldWaitForFirstTimeTarget ? Math.max(TARGET_WAIT_MS * 4, 4200) : TARGET_WAIT_MS),
       );
       if (controller.signal.aborted) return;
 
       if (!target) {
+        setIsTargetMissingFallback(true);
         setIsPreparingStep(false);
-        moveToStep(stepIndex + 1);
         return;
       }
 
       target.scrollIntoView({ block: "center", inline: "center", behavior: isMobile ? "auto" : "smooth" });
       window.setTimeout(() => {
         if (controller.signal.aborted) return;
+        setIsTargetMissingFallback(false);
         setTargetBox(getTargetBox(target));
         setIsPreparingStep(false);
       }, isMobile ? 80 : 220);
@@ -304,34 +315,25 @@ export function GuidedTour({
 
   const overlay = (
     <div className="fixed inset-0 z-[100002] pointer-events-auto">
-      {targetBox ? (
-        <>
-          <div className="absolute left-0 top-0 bg-overlay/72 backdrop-blur-[3px]" style={{ height: targetBox.top, width: "100%" }} />
-          <div
-            className="absolute left-0 bg-overlay/72 backdrop-blur-[3px]"
-            style={{ height: targetBox.height, top: targetBox.top, width: targetBox.left }}
-          />
-          <div
-            className="absolute bg-overlay/72 backdrop-blur-[3px]"
-            style={{
-              height: targetBox.height,
-              left: targetBox.left + targetBox.width,
-              top: targetBox.top,
-              width: `calc(100% - ${targetBox.left + targetBox.width}px)`,
-            }}
-          />
-          <div
-            className="absolute left-0 bg-overlay/72 backdrop-blur-[3px]"
-            style={{
-              height: `calc(100% - ${targetBox.top + targetBox.height}px)`,
-              top: targetBox.top + targetBox.height,
-              width: "100%",
-            }}
-          />
-        </>
-      ) : (
-        <div className="absolute inset-0 bg-overlay/72 backdrop-blur-[3px]" />
-      )}
+      <svg aria-hidden="true" className="absolute inset-0 h-full w-full">
+        <defs>
+          <mask id={`onboarding-tour-mask-${runId}-${stepIndex}`}>
+            <rect fill="white" height="100%" width="100%" x="0" y="0" />
+            {targetBox ? (
+              <rect
+                fill="black"
+                height={targetBox.height}
+                rx="22"
+                ry="22"
+                width={targetBox.width}
+                x={targetBox.left}
+                y={targetBox.top}
+              />
+            ) : null}
+          </mask>
+        </defs>
+        <rect fill="rgba(15, 23, 42, 0.72)" height="100%" mask={`url(#onboarding-tour-mask-${runId}-${stepIndex})`} width="100%" x="0" y="0" />
+      </svg>
 
       {targetBox ? (
         <div
@@ -404,7 +406,7 @@ export function GuidedTour({
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-1.5">
-            {steps.map((step, index) => (
+            {visibleSteps.map((step, index) => (
               <span
                 aria-label={t("onboarding.stepLabel", { index: index + 1, title: t(step.titleKey) })}
                 className={`h-2 rounded-full transition-all ${index === stepIndex ? "w-6 bg-primary" : "w-2 bg-muted"}`}

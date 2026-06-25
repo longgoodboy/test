@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "./Card";
 
@@ -15,7 +16,7 @@ const toneClass = {
   green: "success-soft text-emerald-600 dark:text-emerald-200",
 };
 
-export function StatCard({ label, value, icon: Icon, tone = "violet" }: StatCardProps) {
+function StatCardComponent({ label, value, icon: Icon, tone = "violet" }: StatCardProps) {
   return (
     <Card className="flex items-center gap-4">
       <div className={`grid h-12 w-12 place-items-center rounded-2xl ${toneClass[tone]}`}>
@@ -30,3 +31,5 @@ export function StatCard({ label, value, icon: Icon, tone = "violet" }: StatCard
     </Card>
   );
 }
+
+export const StatCard = memo(StatCardComponent);

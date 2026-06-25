@@ -214,12 +214,14 @@ export type CompanionModel = {
   achievementName?: string;
   description: string;
   rewardLabel?: string;
+  rarity?: "common" | "rare" | "epic" | "legendary" | "achievement" | string;
   source?: "shop" | "achievement";
   type: "vrm";
   price?: number;
   unlocked: boolean;
   vrmUrl: string;
   modelUrl?: string;
+  thumbnailUrl?: string;
   actions: string[];
   accent: "cyan" | "violet" | "amber" | "indigo" | "rose" | "emerald";
 };

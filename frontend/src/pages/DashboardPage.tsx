@@ -32,27 +32,32 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (mode === "guest") {
+      setDashboard(null);
       setIsLoading(false);
       return;
     }
 
+    const controller = new AbortController();
     let cancelled = false;
-    if (!dashboard) {
-      setIsLoading(true);
-    }
+    setIsLoading(!getCachedDashboard());
 
-    getDashboard()
+    getDashboard({ signal: controller.signal })
       .then((data) => {
-        if (!cancelled) setDashboard(data);
+        if (!cancelled) {
+          setDashboard(data);
+        }
       })
       .finally(() => {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       });
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [dashboard, mode]);
+  }, [mode]);
 
   const dashboardUser = {
     level: stats?.level ?? dashboard?.user?.level ?? 1,

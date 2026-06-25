@@ -25,6 +25,25 @@ CEFR_BOUNDARIES = [
 _placement_sessions: dict[str, dict[str, object]] = {}
 
 
+def default_user_proficiency(*, placement_completed: bool = False) -> dict[str, object]:
+    skills = []
+    for skill in ["vocabulary", "grammar", "reading", "listening"]:
+        skills.append({
+            "skill": skill,
+            "eloRating": ELO_DEFAULT,
+            "cefrLevel": "A1",
+            "totalAnswers": 0,
+            "correctAnswers": 0,
+            "accuracy": 0.0,
+        })
+
+    return {
+        "skills": skills,
+        "overallCefr": elo_to_cefr(ELO_DEFAULT),
+        "placementCompleted": placement_completed,
+    }
+
+
 def elo_to_cefr(elo: float) -> str:
     for threshold, cefr in CEFR_BOUNDARIES:
         if elo >= threshold:
@@ -40,6 +59,9 @@ def calculate_elo_update(user_elo: float, question_difficulty: float, is_correct
 
 
 def get_user_proficiency(user_id: str) -> dict[str, object]:
+    if postgres_db is None:
+        return default_user_proficiency()
+
     with postgres_db.connect() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT placement_completed FROM profiles WHERE id = %s::uuid", (user_id,))
@@ -69,7 +91,7 @@ def get_user_proficiency(user_id: str) -> dict[str, object]:
 
             if not skills:
                 # Defaults
-                for skill in ["vocabulary", "grammar", "reading"]:
+                for skill in ["vocabulary", "grammar", "reading", "listening"]:
                     skills.append({
                         "skill": skill,
                         "eloRating": ELO_DEFAULT,

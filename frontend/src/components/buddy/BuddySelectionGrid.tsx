@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Buddy3DCard, type Buddy3DCardData } from "./Buddy3DCard";
 import type { BuddyVariant } from "./BuddyModel";
@@ -6,19 +6,23 @@ import type { BuddyVariant } from "./BuddyModel";
 type BuddySelectionGridProps = {
   buddies: Buddy3DCardData[];
   onSelect: (id: BuddyVariant) => void;
-  selectedBuddyId: BuddyVariant;
+  selectedBuddyId?: BuddyVariant | null;
 };
 
-export function BuddySelectionGrid({ buddies, onSelect, selectedBuddyId }: BuddySelectionGridProps) {
+function BuddySelectionGridComponent({ buddies, onSelect, selectedBuddyId }: BuddySelectionGridProps) {
   const { t } = useTranslation();
-  const filters = [
-    { label: t("buddySelection.filters.all"), value: "all" },
-    { label: "AI", value: "AI" },
-    { label: "Cute", value: "Cute" },
-    { label: "Mentor", value: "Mentor" },
-    { label: "Focus", value: "Focus" },
-    { label: "Growth", value: "Growth" },
-  ] as const;
+  const filters = useMemo(
+    () =>
+      [
+        { label: t("buddySelection.filters.all"), value: "all" },
+        { label: "AI", value: "AI" },
+        { label: "Cute", value: "Cute" },
+        { label: "Mentor", value: "Mentor" },
+        { label: "Focus", value: "Focus" },
+        { label: "Growth", value: "Growth" },
+      ] as const,
+    [t],
+  );
   const [activeFilter, setActiveFilter] = useState<(typeof filters)[number]["value"]>("all");
 
   const visibleBuddies = useMemo(() => {
@@ -61,3 +65,5 @@ export function BuddySelectionGrid({ buddies, onSelect, selectedBuddyId }: Buddy
     </div>
   );
 }
+
+export const BuddySelectionGrid = memo(BuddySelectionGridComponent);

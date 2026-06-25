@@ -191,11 +191,12 @@ export function ProgressPage() {
       return;
     }
 
+    const controller = new AbortController();
     let cancelled = false;
     setIsLoading(!progress);
     setError("");
 
-    getProgressSummary()
+    getProgressSummary({ signal: controller.signal })
       .then((data) => {
         if (cancelled) return;
         setProgress(data);
@@ -213,8 +214,9 @@ export function ProgressPage() {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [mode, reloadKey, t]);
+  }, [mode, reloadKey]);
 
   const xp7Days = progress?.xp7Days ?? progress?.weeklyActivity ?? [];
   const xp7DayLabels =

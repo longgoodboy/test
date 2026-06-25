@@ -10,6 +10,10 @@ import type { BuddyVariant } from "./BuddyModel";
 const STORAGE_KEY = "study-buddy-active-id";
 const API_ACTIVE_BUDDY_CACHE_KEY = "study-buddy-api-active-buddy";
 const API_BUDDIES_CACHE_KEY = "study-buddy-api-buddies";
+const BUDDY_DATA_REFRESH_TTL_MS = 30_000;
+
+let buddyDataCache: { activeBuddy: ApiBuddy; buddies: ApiBuddy[]; fetchedAt: number } | null = null;
+let buddyDataPromise: Promise<{ activeBuddy: ApiBuddy; buddies: ApiBuddy[] }> | null = null;
 
 function readCachedJson<T>(storageKey: string): T | null {
   if (typeof window === "undefined") {
@@ -48,6 +52,66 @@ function mergeBuddyVisuals<T extends ApiBuddy>(buddy: T): T {
   };
 }
 
+function readCachedBuddyData() {
+  if (buddyDataCache) {
+    return buddyDataCache;
+  }
+
+  const cachedBuddies = readCachedJson<ApiBuddy[]>(API_BUDDIES_CACHE_KEY);
+  const cachedActiveBuddy = readCachedJson<ApiBuddy>(API_ACTIVE_BUDDY_CACHE_KEY);
+  if (!cachedBuddies?.length || !cachedActiveBuddy) {
+    return null;
+  }
+
+  buddyDataCache = {
+    activeBuddy: cachedActiveBuddy,
+    buddies: cachedBuddies,
+    fetchedAt: 0,
+  };
+  return buddyDataCache;
+}
+
+function persistBuddyData(buddies: ApiBuddy[], activeBuddy: ApiBuddy) {
+  buddyDataCache = {
+    activeBuddy,
+    buddies,
+    fetchedAt: Date.now(),
+  };
+
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(API_BUDDIES_CACHE_KEY, JSON.stringify(buddies));
+  window.localStorage.setItem(API_ACTIVE_BUDDY_CACHE_KEY, JSON.stringify(activeBuddy));
+}
+
+function loadBuddyData(force = false) {
+  if (typeof window === "undefined" || !window.localStorage.getItem(AUTH_TOKEN_KEY)) {
+    return Promise.resolve(null);
+  }
+
+  const cached = readCachedBuddyData();
+  if (!force && cached && Date.now() - cached.fetchedAt < BUDDY_DATA_REFRESH_TTL_MS) {
+    return Promise.resolve({
+      activeBuddy: cached.activeBuddy,
+      buddies: cached.buddies,
+    });
+  }
+
+  if (buddyDataPromise) {
+    return buddyDataPromise;
+  }
+
+  buddyDataPromise = Promise.all([getBuddies(), getActiveBuddy()])
+    .then(([buddies, activeBuddy]) => {
+      persistBuddyData(buddies, activeBuddy);
+      return { activeBuddy, buddies };
+    })
+    .finally(() => {
+      buddyDataPromise = null;
+    });
+
+  return buddyDataPromise;
+}
+
 export function useActiveBuddy() {
   const { i18n } = useTranslation();
   const hasAuthSession = typeof window !== "undefined" && Boolean(window.localStorage.getItem(AUTH_TOKEN_KEY));
@@ -56,22 +120,17 @@ export function useActiveBuddy() {
     const stored = window.localStorage.getItem(STORAGE_KEY) as BuddyVariant | null;
     return stored ?? currentBuddy.id;
   });
-  const [apiBuddies, setApiBuddies] = useState<ApiBuddy[]>(() => (hasAuthSession ? readCachedJson<ApiBuddy[]>(API_BUDDIES_CACHE_KEY) ?? [] : []));
-  const [apiActiveBuddy, setApiActiveBuddy] = useState<ApiBuddy | null>(() => (hasAuthSession ? readCachedJson<ApiBuddy>(API_ACTIVE_BUDDY_CACHE_KEY) : null));
+  const [apiBuddies, setApiBuddies] = useState<ApiBuddy[]>(() => (hasAuthSession ? readCachedBuddyData()?.buddies ?? [] : []));
+  const [apiActiveBuddy, setApiActiveBuddy] = useState<ApiBuddy | null>(() => (hasAuthSession ? readCachedBuddyData()?.activeBuddy ?? null : null));
   const [isInitialLoading, setIsInitialLoading] = useState(hasAuthSession);
 
   const refreshBuddyData = useCallback(() => {
-    if (typeof window === "undefined" || !window.localStorage.getItem(AUTH_TOKEN_KEY)) {
-      return Promise.resolve();
-    }
-
-    return Promise.all([getBuddies(), getActiveBuddy()])
-      .then(([nextBuddies, nextActiveBuddy]) => {
-        setApiBuddies(nextBuddies);
-        setApiActiveBuddy(nextActiveBuddy);
-        setActiveBuddyId(nextActiveBuddy.id as BuddyVariant);
-        window.localStorage.setItem(API_BUDDIES_CACHE_KEY, JSON.stringify(nextBuddies));
-        window.localStorage.setItem(API_ACTIVE_BUDDY_CACHE_KEY, JSON.stringify(nextActiveBuddy));
+    return loadBuddyData(true)
+      .then((payload) => {
+        if (!payload) return;
+        setApiBuddies(payload.buddies);
+        setApiActiveBuddy(payload.activeBuddy);
+        setActiveBuddyId(payload.activeBuddy.id as BuddyVariant);
         setIsInitialLoading(false);
       })
       .catch(() => {
@@ -85,14 +144,14 @@ export function useActiveBuddy() {
     if (typeof window === "undefined" || !window.localStorage.getItem(AUTH_TOKEN_KEY)) return;
     let cancelled = false;
 
-    Promise.all([getBuddies(), getActiveBuddy()])
-      .then(([nextBuddies, nextActiveBuddy]) => {
+    loadBuddyData()
+      .then((payload) => {
+        if (!payload || cancelled) return;
+        const { buddies: nextBuddies, activeBuddy: nextActiveBuddy } = payload;
         if (cancelled) return;
         setApiBuddies(nextBuddies);
         setApiActiveBuddy(nextActiveBuddy);
         setActiveBuddyId(nextActiveBuddy.id as BuddyVariant);
-        window.localStorage.setItem(API_BUDDIES_CACHE_KEY, JSON.stringify(nextBuddies));
-        window.localStorage.setItem(API_ACTIVE_BUDDY_CACHE_KEY, JSON.stringify(nextActiveBuddy));
         setIsInitialLoading(false);
       })
       .catch(() => {
@@ -137,10 +196,11 @@ export function useActiveBuddy() {
       void setActiveBuddyApi(id).then((nextBuddy) => {
         const mergedBuddy = mergeBuddyVisuals(nextBuddy);
         setApiActiveBuddy(mergedBuddy);
-        window.localStorage.setItem(API_ACTIVE_BUDDY_CACHE_KEY, JSON.stringify(mergedBuddy));
+        const cached = readCachedBuddyData();
+        persistBuddyData(cached?.buddies ?? apiBuddies, mergedBuddy);
       }).catch(() => undefined);
     }
-  }, []);
+  }, [apiBuddies]);
 
   return { activeBuddy, activeBuddyId, allBuddies, isInitialLoading, refreshBuddyData, selectBuddy };
 }
