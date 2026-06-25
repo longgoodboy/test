@@ -1,0 +1,23 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "kemo.moc3",
+		"Textures": [
+			"kemo.8192/texture_00.png"
+		],
+		"Physics": "kemo.physics3.json",
+		"DisplayInfo": "kemo.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	]
+}

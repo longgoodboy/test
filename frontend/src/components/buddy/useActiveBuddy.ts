@@ -10,7 +10,9 @@ import type { BuddyVariant } from "./BuddyModel";
 const STORAGE_KEY = "study-buddy-active-id";
 const API_ACTIVE_BUDDY_CACHE_KEY = "study-buddy-api-active-buddy";
 const API_BUDDIES_CACHE_KEY = "study-buddy-api-buddies";
+const PENDING_BUDDY_SELECTION_KEY = "study-buddy-pending-active-id";
 const BUDDY_DATA_REFRESH_TTL_MS = 30_000;
+const PENDING_BUDDY_SELECTION_TTL_MS = 15_000;
 
 let buddyDataCache: { activeBuddy: ApiBuddy; buddies: ApiBuddy[]; fetchedAt: number } | null = null;
 let buddyDataPromise: Promise<{ activeBuddy: ApiBuddy; buddies: ApiBuddy[] }> | null = null;
@@ -52,6 +54,22 @@ function mergeBuddyVisuals<T extends ApiBuddy>(buddy: T): T {
   };
 }
 
+function buildOptimisticBuddy(id: BuddyVariant, apiBuddies: ApiBuddy[]): ApiBuddy {
+  const apiMatch = apiBuddies.find((buddy) => buddy.id === id);
+  if (apiMatch) {
+    return mergeBuddyVisuals(apiMatch);
+  }
+
+  const fallbackBuddy = buddies.find((buddy) => buddy.id === id) ?? currentBuddy;
+  return {
+    ...fallbackBuddy,
+    energy: currentBuddy.energy,
+    focus: currentBuddy.focus,
+    motivation: currentBuddy.motivation,
+    quote: currentBuddy.quote,
+  } as ApiBuddy;
+}
+
 function readCachedBuddyData() {
   if (buddyDataCache) {
     return buddyDataCache;
@@ -69,6 +87,45 @@ function readCachedBuddyData() {
     fetchedAt: 0,
   };
   return buddyDataCache;
+}
+
+function readPendingBuddySelection() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const raw = readCachedJson<{ id: BuddyVariant; updatedAt: number }>(PENDING_BUDDY_SELECTION_KEY);
+  if (!raw?.id || !raw.updatedAt) {
+    return null;
+  }
+
+  if (Date.now() - raw.updatedAt > PENDING_BUDDY_SELECTION_TTL_MS) {
+    window.localStorage.removeItem(PENDING_BUDDY_SELECTION_KEY);
+    return null;
+  }
+
+  return raw;
+}
+
+function persistPendingBuddySelection(id: BuddyVariant) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.setItem(PENDING_BUDDY_SELECTION_KEY, JSON.stringify({ id, updatedAt: Date.now() }));
+}
+
+function clearPendingBuddySelection(id?: BuddyVariant) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  const pending = readPendingBuddySelection();
+  if (id && pending?.id && pending.id !== id) {
+    return;
+  }
+
+  window.localStorage.removeItem(PENDING_BUDDY_SELECTION_KEY);
 }
 
 function persistBuddyData(buddies: ApiBuddy[], activeBuddy: ApiBuddy) {
@@ -121,16 +178,38 @@ export function useActiveBuddy() {
     return stored ?? currentBuddy.id;
   });
   const [apiBuddies, setApiBuddies] = useState<ApiBuddy[]>(() => (hasAuthSession ? readCachedBuddyData()?.buddies ?? [] : []));
-  const [apiActiveBuddy, setApiActiveBuddy] = useState<ApiBuddy | null>(() => (hasAuthSession ? readCachedBuddyData()?.activeBuddy ?? null : null));
+  const [apiActiveBuddy, setApiActiveBuddy] = useState<ApiBuddy | null>(() => {
+    if (!hasAuthSession) {
+      return null;
+    }
+
+    const cached = readCachedBuddyData();
+    const pending = readPendingBuddySelection();
+    if (pending) {
+      return buildOptimisticBuddy(pending.id, cached?.buddies ?? []);
+    }
+
+    return cached?.activeBuddy ?? null;
+  });
   const [isInitialLoading, setIsInitialLoading] = useState(hasAuthSession);
 
   const refreshBuddyData = useCallback(() => {
     return loadBuddyData(true)
       .then((payload) => {
         if (!payload) return;
+        const pending = readPendingBuddySelection();
+        if (pending && payload.activeBuddy.id !== pending.id) {
+          const optimisticBuddy = buildOptimisticBuddy(pending.id, payload.buddies);
+          setApiBuddies(payload.buddies);
+          setApiActiveBuddy(optimisticBuddy);
+          setActiveBuddyId(pending.id);
+          setIsInitialLoading(false);
+          return;
+        }
         setApiBuddies(payload.buddies);
         setApiActiveBuddy(payload.activeBuddy);
         setActiveBuddyId(payload.activeBuddy.id as BuddyVariant);
+        clearPendingBuddySelection(payload.activeBuddy.id as BuddyVariant);
         setIsInitialLoading(false);
       })
       .catch(() => {
@@ -149,9 +228,19 @@ export function useActiveBuddy() {
         if (!payload || cancelled) return;
         const { buddies: nextBuddies, activeBuddy: nextActiveBuddy } = payload;
         if (cancelled) return;
+        const pending = readPendingBuddySelection();
+        if (pending && nextActiveBuddy.id !== pending.id) {
+          const optimisticBuddy = buildOptimisticBuddy(pending.id, nextBuddies);
+          setApiBuddies(nextBuddies);
+          setApiActiveBuddy(optimisticBuddy);
+          setActiveBuddyId(pending.id);
+          setIsInitialLoading(false);
+          return;
+        }
         setApiBuddies(nextBuddies);
         setApiActiveBuddy(nextActiveBuddy);
         setActiveBuddyId(nextActiveBuddy.id as BuddyVariant);
+        clearPendingBuddySelection(nextActiveBuddy.id as BuddyVariant);
         setIsInitialLoading(false);
       })
       .catch(() => {
@@ -192,12 +281,28 @@ export function useActiveBuddy() {
 
   const selectBuddy = useCallback((id: BuddyVariant) => {
     setActiveBuddyId(id);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(STORAGE_KEY, id);
+    }
+    persistPendingBuddySelection(id);
+
+    const optimisticBuddy = buildOptimisticBuddy(id, apiBuddies);
+    setApiActiveBuddy(optimisticBuddy);
+
+    if (typeof window !== "undefined" && window.localStorage.getItem(AUTH_TOKEN_KEY)) {
+      const cached = readCachedBuddyData();
+      persistBuddyData(cached?.buddies ?? apiBuddies, optimisticBuddy);
+    }
+
     if (typeof window !== "undefined" && window.localStorage.getItem(AUTH_TOKEN_KEY)) {
       void setActiveBuddyApi(id).then((nextBuddy) => {
         const mergedBuddy = mergeBuddyVisuals(nextBuddy);
         setApiActiveBuddy(mergedBuddy);
         const cached = readCachedBuddyData();
         persistBuddyData(cached?.buddies ?? apiBuddies, mergedBuddy);
+        clearPendingBuddySelection(nextBuddy.id as BuddyVariant);
+        window.localStorage.setItem(STORAGE_KEY, nextBuddy.id as BuddyVariant);
+        setActiveBuddyId(nextBuddy.id as BuddyVariant);
       }).catch(() => undefined);
     }
   }, [apiBuddies]);

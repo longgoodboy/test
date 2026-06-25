@@ -1275,9 +1275,11 @@ export function BuddyRoomPage() {
           >
             <Live2DBuddyCanvas
               className="h-[400px] w-full md:h-[600px] lg:h-[800px]"
+              enableMotion={activeBuddy.id === "chasam"}
               expressionId={activeExpressionId}
               fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
               layout={chasamRoomTheme.layout}
+              modelLabel={activeBuddy.name}
               modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
               motionIndex={activeMotion.index}
               motionNonce={motionNonce}
@@ -1492,9 +1494,11 @@ export function BuddyRoomPage() {
                     >
                       <Live2DBuddyCanvas
                         className="h-[340px] w-full md:h-[500px]"
+                        enableMotion={activeBuddy.id === "chasam"}
                         expressionId={activeExpressionId}
                         fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
                         layout={chasamRoomTheme.layout}
+                        modelLabel={activeBuddy.name}
                         modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
                         motionIndex={activeMotion.index}
                         motionNonce={motionNonce}

@@ -1,0 +1,35 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "Hamster.moc3",
+		"Textures": [
+			"Hamster.4096/texture_00.png"
+		],
+		"DisplayInfo": "Hamster.cdi3.json",
+		"Motions": {
+			"": [
+				{"File": "motion/3mouth.motion3.json"},
+				{"File": "motion/aozame.motion3.json"},
+				{"File": "motion/circleeye.motion3.json"},
+				{"File": "motion/donbiki.motion3.json"},
+				{"File": "motion/jump.motion3.json"},
+				{"File": "motion/purupuru.motion3.json"},
+				{"File": "motion/tere.motion3.json"},
+				{"File": "motion/yamikage.motion3.json"},
+				{"File": "motion/yodaremouth.motion3.json"}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	]
+}
