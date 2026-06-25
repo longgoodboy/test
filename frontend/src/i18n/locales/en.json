@@ -590,6 +590,92 @@
     "question": "Question {{index}}. {{text}}",
     "submit": "Submit",
     "submitting": "Submitting...",
+    "actions": {
+      "backToLobby": "Back to lobby",
+      "flipCard": "Flip card",
+      "next": "Next",
+      "nextQuestion": "Next question",
+      "previous": "Previous",
+      "previousQuestion": "Previous question",
+      "reviewQuestion": "Review question"
+    },
+    "card": {
+      "back": "Back side",
+      "chooseCorrectAnswer": "Choose the correct answer",
+      "front": "Front side",
+      "index": "Card {{index}}",
+      "readingHint": "Read the passage nearby, then flip the card to choose an answer.",
+      "selected": "Selected",
+      "vietnameseMeaning": "Vietnamese meaning",
+      "vocabHint": "Tap the card to see the Vietnamese meaning."
+    },
+    "labels": {
+      "listeningCards": "Listening Cards",
+      "listeningPassage": "Listening Passage",
+      "listeningQuiz": "Listening Quiz",
+      "readingCards": "Reading Cards",
+      "readingPassage": "Reading Passage",
+      "readingQuiz": "Reading Quiz",
+      "vocabularyCards": "Vocabulary Cards"
+    },
+    "listening": {
+      "audioHint": "Listen to the audio, then answer the questions below. The transcript stays hidden during the quiz.",
+      "audioOnly": "Audio only",
+      "brokenDescription": "This Listening quiz is missing audio or multiple-choice answers, so the page will not render it as a vocabulary list.",
+      "brokenTitle": "Listening data is incomplete",
+      "listen": "Listen",
+      "pause": "Pause",
+      "recreate": "Regenerate Listening quiz",
+      "recreating": "Regenerating...",
+      "resume": "Resume",
+      "speed": "Speed {{speed}}x",
+      "status": "Status",
+      "statusPaused": "Paused",
+      "statusReady": "Ready",
+      "statusSpeaking": "Playing audio",
+      "stop": "Stop"
+    },
+    "lobby": {
+      "allTopics": "All topics",
+      "allTopicsHint": "The system will randomly choose from the full question bank.",
+      "allTopicsSelect": "All topics (Random)",
+      "autoLevel": "Auto",
+      "badge": "English practice",
+      "basedOnElo": "Based on Elo",
+      "cefrLabel": "1. Choose Level (CEFR Level)",
+      "creating": "Creating quiz...",
+      "description": "Use the question bank to improve your English level",
+      "goal": "Goal: Reach more than 70% accuracy",
+      "level": "Level",
+      "levels": {
+        "A1": "Beginner",
+        "A2": "Elementary",
+        "B1": "Intermediate",
+        "B2": "Upper intermediate"
+      },
+      "modeLabel": "2. Choose Practice Skill",
+      "modes": {
+        "listening": "Listen to a CEFR audio passage, then answer questions about main idea, details, inference, and purpose.",
+        "reading": "Read a CEFR passage and answer questions about main idea, details, inference, and vocabulary.",
+        "vocabulary": "Study curated vocabulary flashcards by CEFR level and topic."
+      },
+      "noTopics": "No matching topic found.",
+      "randomTopic": "Random",
+      "searchTopic": "Search topics...",
+      "start": "Start quiz",
+      "suggestedLevel": "Suggested: {{level}}",
+      "title": "Smart Quiz System",
+      "topicDescriptionFallback": "Practice questions about {{topic}}.",
+      "topicHint": "Pick a topic quickly, or leave it random for mixed practice.",
+      "topicLabel": "3. Choose Topic",
+      "topicsUnavailable": "Topics could not be loaded. You can still start in random mode."
+    },
+    "progress": {
+      "answered": "{{answered}}/{{total}} answered",
+      "cardCount": "Card {{current}}/{{total}}",
+      "seen": "Viewed {{answered}}/{{total}}",
+      "title": "Progress"
+    },
     "goalsTitle": "Goals for this round",
     "goals": {
       "complete": "Finish every question.",

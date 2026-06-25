@@ -2027,9 +2027,16 @@ class AppStore:
             ],
         }
 
-    def submit_attempt(self, user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None) -> dict[str, Any]:
+    def submit_attempt(
+        self,
+        user_id: str,
+        quiz_id: str,
+        answers: list[dict[str, str]],
+        submission_token: str | None = None,
+        background_tasks: Any | None = None,
+    ) -> dict[str, Any]:
         if self.use_postgres:
-            return self.submit_quiz_session_attempt(user_id, quiz_id, answers, submission_token)
+            return self.submit_quiz_session_attempt(user_id, quiz_id, answers, submission_token, background_tasks)
 
         quiz = next((quiz for quiz in QUIZZES if quiz["id"] == quiz_id), None)
         if not quiz:
@@ -2734,6 +2741,7 @@ class AppStore:
                     "correctAnswer": correct_option.get("text") or correct_option.get("optionText") or "",
                     "isCorrect": is_correct,
                     "explanation": question.get("explanation") or "",
+                    "skill": question.get("skill") or "",
                 }
             )
 
@@ -2750,8 +2758,198 @@ class AppStore:
             "total": total,
         }
 
-    def apply_quiz_rewards_safely(self, user_id: str, attempt_id: str, earned_xp: int, earned_coins: int, correct_count: int) -> dict[str, Any]:
+    def _quiz_proficiency_skills(self, details: list[dict[str, Any]]) -> list[str]:
+        raw_skills = {str(detail.get("skill") or "").strip().lower() for detail in details}
+        if not raw_skills:
+            raw_skills = {"vocabulary"}
+
+        skills: set[str] = set()
+        for skill in raw_skills:
+            if skill == "listening":
+                skills.add("reading")
+            elif skill in {"grammar", "reading", "vocabulary"}:
+                skills.add(skill)
+
+        return sorted(skills or {"vocabulary"})
+
+    def update_quiz_proficiency_safely(self, user_id: str, details: list[dict[str, Any]]) -> None:
+        if not self.use_postgres or not details:
+            return
+
         try:
+            from backend.proficiency.service import calculate_elo_update, elo_to_cefr
+
+            skills = self._quiz_proficiency_skills(details)
+            with postgres_db.connect() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        """
+                        select skill, elo_rating, total_answers, correct_answers
+                        from user_proficiency
+                        where user_id = %s::uuid and skill = any(%s)
+                        """,
+                        (user_id, skills),
+                    )
+                    rows_by_skill = {str(row["skill"]): row for row in cursor.fetchall()}
+                    updates = []
+                    for skill in skills:
+                        row = rows_by_skill.get(skill)
+                        elo = float(row["elo_rating"]) if row else 500.0
+                        total_answers = int(row["total_answers"]) if row else 0
+                        correct_answers = int(row["correct_answers"]) if row else 0
+
+                        for detail in details:
+                            is_correct = bool(detail["isCorrect"])
+                            elo = calculate_elo_update(elo, 500.0, is_correct, total_answers)
+                            total_answers += 1
+                            if is_correct:
+                                correct_answers += 1
+
+                        updates.append((user_id, skill, elo, elo_to_cefr(elo), total_answers, correct_answers))
+
+                    cursor.executemany(
+                        """
+                        insert into user_proficiency (user_id, skill, elo_rating, cefr_level, total_answers, correct_answers)
+                        values (%s::uuid, %s, %s, %s, %s, %s)
+                        on conflict (user_id, skill) do update set
+                        elo_rating = excluded.elo_rating,
+                        cefr_level = excluded.cefr_level,
+                        total_answers = excluded.total_answers,
+                        correct_answers = excluded.correct_answers,
+                        last_updated_at = now()
+                        """,
+                        updates,
+                    )
+                connection.commit()
+        except Exception as e:
+            logger.error(f"Failed to update proficiency: {e}")
+
+    def build_scored_attempt_payload(
+        self,
+        attempt_id: str,
+        quiz_id: str,
+        details: list[dict[str, Any]],
+        correct_count: int,
+        total: int,
+        earned_xp: int,
+        earned_coins: int,
+        percentage: int,
+    ) -> dict[str, Any]:
+        return {
+            "id": attempt_id,
+            "attemptId": attempt_id,
+            "quizId": quiz_id,
+            "score": correct_count,
+            "totalQuestions": total,
+            "correctAnswers": correct_count,
+            "earnedXp": earned_xp,
+            "earnedCoins": earned_coins,
+            "percentage": percentage,
+            "answers": details,
+            "createdAt": utc_now(),
+        }
+
+    def apply_quiz_rewards_safely(
+        self,
+        user_id: str,
+        attempt_id: str,
+        earned_xp: int,
+        earned_coins: int,
+        correct_count: int,
+        attempt_payload: dict[str, Any] | None = None,
+        background_tasks: Any | None = None,
+    ) -> dict[str, Any]:
+        try:
+            if self.use_postgres:
+                reference_dt = datetime.now(timezone.utc)
+                has_daily_columns = self.postgres_column_exists("user_stats", "streak_count")
+                has_streak_control_columns = self.postgres_column_exists("user_stats", "streak_goal")
+                has_streak_pricing_columns = self.postgres_column_exists("user_stats", "streak_freeze_purchase_count")
+                self._invalidate_user_caches(user_id)
+                with postgres_db.connect() as connection:
+                    with connection.cursor() as cursor:
+                        cursor.execute("select * from user_stats where user_id = %s::uuid for update", (user_id,))
+                        row = cursor.fetchone()
+                        if not row:
+                            self._ensure_user_defaults_postgres_cached(user_id, cursor)
+                            cursor.execute("select * from user_stats where user_id = %s::uuid for update", (user_id,))
+                            row = cursor.fetchone()
+                        if not row:
+                            raise HTTPException(status_code=404, detail="User stats not found")
+
+                        previous_stats = self.normalize_stats_row(dict(row))
+                        daily_result = (
+                            self._resolve_daily_check_in(previous_stats, reference_dt)
+                            if has_daily_columns
+                            else self._resolve_legacy_daily_check_in(previous_stats, reference_dt)
+                        )
+                        base_stats = self.normalize_stats_row(daily_result["stats"])
+                        updated_stats = self.normalize_stats_row(
+                            {
+                                **base_stats,
+                                "xp": base_stats["xp"] + earned_xp,
+                                "coins": base_stats["coins"] + earned_coins,
+                                "total_quizzes": base_stats.get("total_quizzes", 0) + 1,
+                                "total_correct_answers": base_stats.get("total_correct_answers", 0) + correct_count,
+                                "last_active_at": reference_dt.isoformat(),
+                            }
+                        )
+
+                        assignments = [
+                            "xp = %s",
+                            "coins = %s",
+                            "streak = %s",
+                            "total_quizzes = %s",
+                            "total_correct_answers = %s",
+                            "last_active_at = %s",
+                        ]
+                        params: list[Any] = [
+                            updated_stats["xp"],
+                            updated_stats["coins"],
+                            updated_stats["streak"],
+                            updated_stats.get("total_quizzes", 0),
+                            updated_stats.get("total_correct_answers", 0),
+                            updated_stats.get("last_active_at"),
+                        ]
+                        if has_daily_columns:
+                            assignments.extend(["streak_count = %s", "last_streak_date = %s", "last_login_reward_date = %s"])
+                            params.extend([
+                                updated_stats["streak_count"],
+                                updated_stats.get("last_streak_date"),
+                                updated_stats.get("last_login_reward_date"),
+                            ])
+                        if has_streak_control_columns:
+                            assignments.extend(["streak_goal = %s", "streak_freezes = %s", "streak_freeze_auto_apply = %s"])
+                            params.extend([
+                                updated_stats["streak_goal"],
+                                updated_stats["streak_freezes"],
+                                updated_stats["streak_freeze_auto_apply"],
+                            ])
+                        if has_streak_pricing_columns:
+                            assignments.append("streak_freeze_purchase_count = %s")
+                            params.append(updated_stats["streak_freeze_purchase_count"])
+                        cursor.execute(
+                            f"update user_stats set {', '.join(assignments)}, updated_at = now() where user_id = %s::uuid",
+                            (*params, user_id),
+                        )
+                    connection.commit()
+
+                if background_tasks is not None:
+                    background_tasks.add_task(self.increment_missions, user_id, "quiz_completed", 1)
+                    background_tasks.add_task(self.unlock_achievements, user_id)
+                else:
+                    try:
+                        self.increment_missions(user_id, "quiz_completed", 1)
+                        self.unlock_achievements(user_id)
+                    except Exception as mission_error:
+                        logger.warning("quiz_mission_update_failed", extra={"error": repr(mission_error), "user_id": user_id})
+
+                response = dict(attempt_payload) if attempt_payload is not None else self.format_attempt(attempt_id)
+                response["userStats"] = self.format_stats_for_ui(updated_stats)
+                response["levelUp"] = self.build_level_up_payload(previous_stats, updated_stats)
+                response["dailyCheckIn"] = daily_result["dailyCheckIn"]
+                return response
+
             previous_stats = self.get_stats(user_id)
             daily_result = self.apply_daily_check_in(user_id)
             base_stats = self.normalize_stats_row(daily_result["stats"])
@@ -2766,14 +2964,17 @@ class AppStore:
                 },
             )
             self.increment_missions(user_id, "quiz_completed", 1)
-            self.unlock_achievements(user_id)
-            return self.build_attempt_response(attempt_id, previous_stats, updated_stats, daily_check_in=daily_result["dailyCheckIn"])
+            response = dict(attempt_payload) if attempt_payload is not None else self.format_attempt(attempt_id)
+            response["userStats"] = self.format_stats_for_ui(updated_stats)
+            response["levelUp"] = self.build_level_up_payload(previous_stats, updated_stats)
+            response["dailyCheckIn"] = daily_result["dailyCheckIn"]
+            return response
         except Exception as exc:
             logger.warning(
                 "quiz_reward_update_failed",
                 extra={"attempt_id": attempt_id, "error": repr(exc), "user_id": user_id},
             )
-            return self.format_attempt(attempt_id)
+            return attempt_payload if attempt_payload is not None else self.format_attempt(attempt_id)
 
     def create_quiz_submission_token(self, user_id: str, quiz_id: str, questions: list[dict[str, Any]]) -> str:
         payload = {
@@ -2969,10 +3170,24 @@ class AppStore:
                     return choices
         return choices
 
-    def submit_generated_attempt(self, user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None) -> dict[str, Any]:
-        return self.submit_quiz_session_attempt(user_id, quiz_id, answers, submission_token)
+    def submit_generated_attempt(
+        self,
+        user_id: str,
+        quiz_id: str,
+        answers: list[dict[str, str]],
+        submission_token: str | None = None,
+        background_tasks: Any | None = None,
+    ) -> dict[str, Any]:
+        return self.submit_quiz_session_attempt(user_id, quiz_id, answers, submission_token, background_tasks)
 
-    def submit_quiz_session_attempt(self, user_id: str, quiz_id: str, answers: list[dict[str, str]], submission_token: str | None = None) -> dict[str, Any]:
+    def submit_quiz_session_attempt(
+        self,
+        user_id: str,
+        quiz_id: str,
+        answers: list[dict[str, str]],
+        submission_token: str | None = None,
+        background_tasks: Any | None = None,
+    ) -> dict[str, Any]:
         answer_map = {answer["questionId"]: answer["selectedOptionId"] for answer in answers}
         details = []
         correct_count = 0
@@ -3027,45 +3242,22 @@ class AppStore:
 
             self._generated_quiz_sessions.pop(str(quiz_id), None)
             
-            # Simple proficiency update (stub for MVP: update stats based on correct_count)
-            try:
-                from backend.proficiency.service import calculate_elo_update, elo_to_cefr
-                # Update vocabulary/grammar/reading equally for now as a fallback
-                with postgres_db.connect() as connection:
-                    with connection.cursor() as cursor:
-                        for skill in ["vocabulary", "grammar", "reading"]:
-                            cursor.execute("SELECT elo_rating, total_answers, correct_answers FROM user_proficiency WHERE user_id = %s::uuid AND skill = %s", (user_id, skill))
-                            row = cursor.fetchone()
-                            if row:
-                                elo, t_ans, c_ans = row["elo_rating"], row["total_answers"], row["correct_answers"]
-                            else:
-                                elo, t_ans, c_ans = 500.0, 0, 0
-                            
-                            new_elo = elo
-                            for detail in details:
-                                new_elo = calculate_elo_update(new_elo, 500.0, detail["isCorrect"], t_ans)
-                                t_ans += 1
-                                if detail["isCorrect"]: c_ans += 1
-                                
-                            new_cefr = elo_to_cefr(new_elo)
-                            cursor.execute(
-                                """
-                                INSERT INTO user_proficiency (user_id, skill, elo_rating, cefr_level, total_answers, correct_answers)
-                                VALUES (%s::uuid, %s, %s, %s, %s, %s)
-                                ON CONFLICT (user_id, skill) DO UPDATE SET
-                                elo_rating = EXCLUDED.elo_rating,
-                                cefr_level = EXCLUDED.cefr_level,
-                                total_answers = EXCLUDED.total_answers,
-                                correct_answers = EXCLUDED.correct_answers,
-                                last_updated_at = now()
-                                """,
-                                (user_id, skill, new_elo, new_cefr, t_ans, c_ans)
-                            )
-                        connection.commit()
-            except Exception as e:
-                logger.error(f"Failed to update proficiency: {e}")
+            if background_tasks is not None:
+                background_tasks.add_task(self.update_quiz_proficiency_safely, user_id, details)
+            else:
+                self.update_quiz_proficiency_safely(user_id, details)
 
-            return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count)
+            attempt_payload = self.build_scored_attempt_payload(
+                attempt_id,
+                quiz_id,
+                details,
+                correct_count,
+                total,
+                earned_xp,
+                earned_coins,
+                percentage,
+            )
+            return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count, attempt_payload, background_tasks)
 
         with postgres_db.connect() as connection:
             with connection.cursor() as cursor:
@@ -3096,6 +3288,7 @@ class AppStore:
                       o.id as option_id,
                       o.option_text,
                       o.is_correct,
+                      q.skill,
                       o.order_index as option_order_index
                     from quiz_session_questions q
                     join quiz_session_options o on o.session_question_id = q.id
@@ -3115,6 +3308,7 @@ class AppStore:
                             "question_text": row["question_text"],
                             "explanation": row.get("explanation") or "",
                             "order_index": row["order_index"],
+                            "skill": row.get("skill") or "",
                             "options": [],
                         },
                     )["options"].append(row)
@@ -3143,6 +3337,7 @@ class AppStore:
                             "correctAnswer": correct_option["option_text"],
                             "isCorrect": is_correct,
                             "explanation": question_row.get("explanation") or "",
+                            "skill": question_row.get("skill") or "",
                         }
                     )
 
@@ -3174,43 +3369,22 @@ class AppStore:
                     )
             connection.commit()
             
-            try:
-                from backend.proficiency.service import calculate_elo_update, elo_to_cefr
-                with postgres_db.connect() as connection:
-                    with connection.cursor() as cursor:
-                        for skill in ["vocabulary", "grammar", "reading"]:
-                            cursor.execute("SELECT elo_rating, total_answers, correct_answers FROM user_proficiency WHERE user_id = %s::uuid AND skill = %s", (user_id, skill))
-                            row = cursor.fetchone()
-                            if row:
-                                elo, t_ans, c_ans = row["elo_rating"], row["total_answers"], row["correct_answers"]
-                            else:
-                                elo, t_ans, c_ans = 500.0, 0, 0
-                            
-                            new_elo = elo
-                            for detail in details:
-                                new_elo = calculate_elo_update(new_elo, 500.0, detail["isCorrect"], t_ans)
-                                t_ans += 1
-                                if detail["isCorrect"]: c_ans += 1
-                                
-                            new_cefr = elo_to_cefr(new_elo)
-                            cursor.execute(
-                                """
-                                INSERT INTO user_proficiency (user_id, skill, elo_rating, cefr_level, total_answers, correct_answers)
-                                VALUES (%s::uuid, %s, %s, %s, %s, %s)
-                                ON CONFLICT (user_id, skill) DO UPDATE SET
-                                elo_rating = EXCLUDED.elo_rating,
-                                cefr_level = EXCLUDED.cefr_level,
-                                total_answers = EXCLUDED.total_answers,
-                                correct_answers = EXCLUDED.correct_answers,
-                                last_updated_at = now()
-                                """,
-                                (user_id, skill, new_elo, new_cefr, t_ans, c_ans)
-                            )
-                        connection.commit()
-            except Exception as e:
-                logger.error(f"Failed to update proficiency: {e}")
+            if background_tasks is not None:
+                background_tasks.add_task(self.update_quiz_proficiency_safely, user_id, details)
+            else:
+                self.update_quiz_proficiency_safely(user_id, details)
 
-        return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count)
+        attempt_payload = self.build_scored_attempt_payload(
+            attempt_id,
+            quiz_id,
+            details,
+            correct_count,
+            total,
+            earned_xp,
+            earned_coins,
+            percentage,
+        )
+        return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count, attempt_payload, background_tasks)
 
     def format_attempt(self, attempt_id: str) -> dict[str, Any]:
         if self.use_postgres:

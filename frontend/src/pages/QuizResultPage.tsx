@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2, Trophy, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Card, GradientCard } from "../components/Card";
 import { getQuizAttempt } from "../services/quizzesApi";
 import type { QuizAttempt } from "../services/types";
@@ -9,12 +9,20 @@ import type { QuizAttempt } from "../services/types";
 
 export function QuizResultPage() {
   const { t } = useTranslation();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const attemptId = searchParams.get("attemptId");
-  const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
+  const routeAttempt = (location.state as { attempt?: QuizAttempt } | null)?.attempt ?? null;
+  const [attempt, setAttempt] = useState<QuizAttempt | null>(routeAttempt);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (routeAttempt?.attemptId === attemptId || routeAttempt?.id === attemptId) {
+      setAttempt(routeAttempt);
+      setError("");
+      return;
+    }
+
     if (!attemptId) {
       setError(t("quizResult.errors.missingAttempt"));
       return;
@@ -32,7 +40,7 @@ export function QuizResultPage() {
     return () => {
       cancelled = true;
     };
-  }, [attemptId, t]);
+  }, [attemptId, routeAttempt, t]);
 
   if (error) {
     return (

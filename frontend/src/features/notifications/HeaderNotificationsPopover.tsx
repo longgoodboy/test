@@ -295,7 +295,7 @@ export function HeaderNotificationsPopover() {
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-slate-700/70 dark:bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.08),transparent_38%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(15,23,42,0.94))] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
+        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-border bg-card p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("notifications.title")}</p>
@@ -303,11 +303,11 @@ export function HeaderNotificationsPopover() {
             </div>
             <div className="flex items-center gap-2">
               {visibleNotifications.length >= 2 ? (
-                <button
-                  className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/20 hover:text-foreground"
-                  onClick={handleMarkAllRead}
-                  type="button"
-                >
+                  <button
+                    className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-foreground"
+                    onClick={handleMarkAllRead}
+                    type="button"
+                  >
                   {t("notifications.markAllRead")}
                 </button>
               ) : null}
@@ -328,8 +328,8 @@ export function HeaderNotificationsPopover() {
                   <button
                     className={`flex w-full items-start gap-3 rounded-[1.25rem] border p-3 text-left transition ${
                       isRead
-                        ? "border-border/70 bg-muted/35 opacity-90 hover:border-primary/20 hover:bg-muted/45"
-                        : "border-primary/15 bg-slate-50 hover:border-primary/30 hover:bg-slate-100 dark:bg-slate-900/92 dark:hover:bg-slate-900"
+                        ? "border-border/70 bg-muted/35 opacity-90 hover:border-primary/25 hover:bg-muted/50"
+                        : "border-primary/25 bg-card shadow-sm ring-1 ring-primary/10 hover:border-primary/40 hover:bg-muted/45"
                     }`}
                     key={notification.id}
                     onClick={() => {
