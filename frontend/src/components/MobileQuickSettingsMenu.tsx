@@ -60,7 +60,7 @@ export function MobileQuickSettingsMenu({
         aria-haspopup="menu"
         aria-label={t("common.settings")}
         className={`rounded-xl border border-border/80 bg-card/92 text-muted-foreground shadow-sm transition hover:border-primary/25 hover:bg-muted/70 hover:text-foreground ${
-          fullWidth ? "flex h-11 w-full items-center justify-center gap-2 px-4" : "grid h-10 w-10 place-items-center"
+          fullWidth ? "flex h-11 w-full items-center justify-center gap-2 px-4" : "grid h-10 w-10 place-items-center sm:h-12 sm:w-12"
         }`}
         onClick={() => setIsOpen((current) => !current)}
         type="button"

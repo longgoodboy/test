@@ -52,14 +52,22 @@ jobs:
 
   docker:
     runs-on: self-hosted
+    env:
+      MINIO_ROOT_USER: ${{ secrets.MINIO_ROOT_USER || 'ci-minio-user' }}
+      MINIO_ROOT_PASSWORD: ${{ secrets.MINIO_ROOT_PASSWORD || 'ci-minio-password-change-me' }}
+      STORAGE_PUBLIC_URL: ${{ vars.STORAGE_PUBLIC_URL || 'http://localhost:9000' }}
     steps:
       - uses: actions/checkout@v4
       - name: Validate backend compose files
         run: |
-          touch .env.production
-          docker compose -f docker-compose.backend.yml config --quiet
+          cat > .env.production <<EOF
+          MINIO_ROOT_USER=${MINIO_ROOT_USER}
+          MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+          STORAGE_PUBLIC_URL=${STORAGE_PUBLIC_URL}
+          EOF
+          docker compose --env-file .env.production -f docker-compose.backend.yml config --quiet
           BACKEND_IMAGE=ghcr.io/example/study-learn-backend \
           BACKEND_IMAGE_TAG=test-sha \
-          docker compose -f docker-compose.backend.prod.yml config --quiet
+          docker compose --env-file .env.production -f docker-compose.backend.prod.yml config --quiet
       - name: Build backend image
         run: docker build -f Dockerfile.backend -t study-learn-backend:test .

@@ -11,8 +11,8 @@ import { GuestAuthPromptModal } from "../components/GuestAuthPromptModal";
 import { ProgressBar } from "../components/ProgressBar";
 import { QuestCard } from "../components/QuestCard";
 import { TextClamp } from "../components/TextClamp";
-import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { useAuth } from "../auth/AuthContext";
+import { currentBuddy } from "../data/mockData";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { localizeMissionText } from "../i18n/contentLocalization";
 import { getCachedDashboard, getDashboard } from "../services/dashboardApi";
@@ -25,7 +25,6 @@ export function DashboardPage() {
   const { mode } = useAuth();
   const { stats } = useUserStats();
   const navigate = useNavigate();
-  const { activeBuddy } = useActiveBuddy();
   const [dashboard, setDashboard] = useState<DashboardData | null>(() => (mode === "guest" ? null : getCachedDashboard()));
   const [isLoading, setIsLoading] = useState(mode !== "guest" && !getCachedDashboard());
   const [showGuestBuddyPrompt, setShowGuestBuddyPrompt] = useState(false);
@@ -66,7 +65,7 @@ export function DashboardPage() {
     totalXp: stats?.totalXp ?? dashboard?.user?.totalXp ?? stats?.xp ?? 0,
   };
   const dailyQuests: Mission[] = dashboard?.dailyQuests ?? [];
-  const displayedBuddy = dashboard?.currentBuddy ?? activeBuddy;
+  const displayedBuddy = dashboard?.currentBuddy ?? currentBuddy;
 
   function localizeMissionTitle(mission: Mission) {
     if (mission.titleKey) {

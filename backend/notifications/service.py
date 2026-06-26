@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import logging
 from typing import Any
 from uuid import uuid4
 
@@ -12,6 +13,7 @@ from backend.notifications.constants import SHOP_UNLOCK_NOTIFICATION, SHOP_UNLOC
 from backend.notifications.schemas import StudyReminderCreateRequest, StudyReminderUpdateRequest
 
 _test_cooldowns: dict[str, datetime] = {}
+logger = logging.getLogger(__name__)
 
 
 def notification_test_endpoint_enabled() -> bool:
@@ -176,8 +178,18 @@ def list_reminders(user_id: str, repo: NotificationRepository = repository) -> l
 
 def list_recent_notifications(user_id: str, repo: NotificationRepository = repository) -> list[dict[str, Any]]:
     since = utc_now() - timedelta(days=15)
-    stored_rows = repo.list_user_notifications(user_id=user_id, limit=20)
-    reminder_rows = repo.list_recent_delivered_outbox(user_id=user_id, limit=20, since=since)
+    try:
+        stored_rows = repo.list_user_notifications(user_id=user_id, limit=20)
+    except Exception:
+        logger.exception("notifications_recent_stored_list_failed", extra={"user_id": user_id})
+        stored_rows = []
+
+    try:
+        reminder_rows = repo.list_recent_delivered_outbox(user_id=user_id, limit=20, since=since)
+    except Exception:
+        logger.exception("notifications_recent_outbox_list_failed", extra={"user_id": user_id})
+        reminder_rows = []
+
     rows = [format_recent_notification(row) for row in [*stored_rows, *reminder_rows]]
     rows.sort(
         key=lambda row: row.get("payload", {}).get("createdAt") or row.get("processedAt") or "",
