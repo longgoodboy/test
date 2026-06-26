@@ -428,7 +428,7 @@ export function ProfilePage() {
                   <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-100/72">{t("profile.studyProfile")}</p>
                     <h1 className="mt-2 break-words pr-2 text-[2rem] font-black leading-[1.05] tracking-tight text-white sm:text-[2.4rem] lg:text-[2.7rem]">{user.name}</h1>
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-4 py-2 text-sm font-black text-violet-50 shadow-[0_10px_30px_rgba(15,23,42,0.16)] backdrop-blur-md">
+                    <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-4 py-2 text-sm font-black text-violet-50 shadow-[0_10px_30px_rgba(15,23,42,0.16)] backdrop-blur-md" data-profile-role-badge="true">
                       <ShieldCheck size={16} />
                       {t(`roles.${user.role}`)}
                     </div>

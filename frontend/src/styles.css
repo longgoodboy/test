@@ -366,6 +366,46 @@
     pointer-events: none;
   }
 
+  html[data-resolved-theme="light"] .profile-hero-surface {
+    border-color: hsl(var(--border) / 0.9);
+    background:
+      radial-gradient(circle at 16% 24%, rgba(125, 211, 252, 0.16), transparent 22%),
+      radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.18), transparent 26%),
+      radial-gradient(circle at 76% 84%, rgba(59, 130, 246, 0.1), transparent 24%),
+      linear-gradient(135deg, rgba(248, 250, 252, 0.98) 0%, rgba(241, 245, 249, 0.98) 48%, rgba(238, 242, 255, 0.98) 100%);
+    box-shadow:
+      0 16px 38px rgba(148, 163, 184, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  html[data-resolved-theme="light"] .profile-hero-surface::before {
+    background:
+      radial-gradient(circle at 18% 58%, rgba(34, 211, 238, 0.08), transparent 22%),
+      radial-gradient(circle at 68% 28%, rgba(129, 140, 248, 0.1), transparent 26%),
+      radial-gradient(circle at 88% 68%, rgba(168, 85, 247, 0.08), transparent 22%);
+    opacity: 0.82;
+  }
+
+  html[data-resolved-theme="light"] .profile-hero-surface::after {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0.022)),
+      repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.04) 0, rgba(148, 163, 184, 0.04) 1px, transparent 1px, transparent 3px),
+      repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.03) 0, rgba(148, 163, 184, 0.03) 1px, transparent 1px, transparent 4px);
+    mix-blend-mode: normal;
+    opacity: 0.1;
+  }
+
+  html[data-resolved-theme="light"] .profile-hero-surface h1 {
+    color: rgb(15 23 42);
+  }
+
+  html[data-resolved-theme="light"] .profile-hero-surface [data-profile-role-badge="true"] {
+    border-color: rgba(148, 163, 184, 0.35);
+    background: rgba(255, 255, 255, 0.62);
+    color: rgb(30 41 59);
+    box-shadow: 0 10px 24px rgba(148, 163, 184, 0.16);
+  }
+
   .profile-avatar-shell {
     position: relative;
     overflow: hidden;
