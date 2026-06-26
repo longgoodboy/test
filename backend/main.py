@@ -4,12 +4,13 @@ from threading import Event, Thread
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from backend.achievements.router import router as achievements_router
 from backend.auth.router import router as auth_router
 from backend.buddies.router import router as buddies_router
 from backend.buddy_voice.router import router as buddy_voice_router
-from backend.core.config import settings
+from backend.core.config import ROOT_DIR, settings
 from backend.core.errors import install_error_handlers
 from backend.dashboard.router import router as dashboard_router
 from backend.missions.router import router as missions_router
@@ -26,16 +27,26 @@ from backend.users.router import router as users_router
 logger = logging.getLogger(__name__)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    stop_event: Event | None = None
-    worker_thread: Thread | None = None
+def seed_catalog_background() -> None:
     from backend.database.store import store
 
     try:
         store.ensure_catalog_seeded()
     except Exception:
         logger.exception("catalog_seed_failed_during_startup")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    stop_event: Event | None = None
+    worker_thread: Thread | None = None
+
+    seed_thread = Thread(
+        target=seed_catalog_background,
+        name="catalog-seed-background",
+        daemon=True,
+    )
+    seed_thread.start()
     if settings.notification_worker_embedded_enabled:
         stop_event = Event()
         worker_thread = Thread(
@@ -58,6 +69,8 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Buddy Study API", version="0.1.0", lifespan=lifespan)
+    media_root = ROOT_DIR / "backend" / "media"
+    media_root.mkdir(parents=True, exist_ok=True)
 
     app.add_middleware(
         CORSMiddleware,
@@ -68,6 +81,7 @@ def create_app() -> FastAPI:
         max_age=600,
     )
     install_error_handlers(app)
+    app.mount("/media", StaticFiles(directory=media_root), name="media")
 
     routers = [
         auth_router,

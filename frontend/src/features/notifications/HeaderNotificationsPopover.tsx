@@ -279,14 +279,14 @@ export function HeaderNotificationsPopover() {
   if (mode !== "authenticated") return null;
 
   return (
-    <div className="relative hidden sm:block" data-onboarding="notifications-entry" ref={containerRef}>
+    <div className="relative" data-onboarding="notifications-entry" ref={containerRef}>
       <button
-        className="relative grid h-12 w-12 place-items-center rounded-xl border border-border bg-card text-muted-foreground shadow-sm transition hover:-translate-y-0.5 hover:text-foreground"
+        className="relative grid h-10 w-10 place-items-center rounded-xl border border-border bg-card/92 text-muted-foreground shadow-sm transition hover:-translate-y-0.5 hover:text-foreground sm:h-12 sm:w-12"
         onClick={() => setIsOpen((current) => !current)}
         title={t("notifications.title")}
         type="button"
       >
-        <Bell size={20} />
+        <Bell size={18} />
         {unreadCount > 0 ? (
           <span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full border border-card bg-rose-500 px-1 text-[9px] font-black leading-none text-white shadow-sm">
             {Math.min(unreadCount, 9)}

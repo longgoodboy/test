@@ -532,10 +532,12 @@
       "upgradeOtpSent": "Mã OTP đã được gửi tới email của bạn. Nhập mã để hoàn tất nâng cấp.",
       "upgradeSuccess": "Nâng cấp tài khoản thành công.",
       "verifySuccess": "Nâng cấp tài khoản thành công. Hồ sơ học tập của bạn đã được kích hoạt.",
-      "resendSuccess": "Mã OTP mới đã được gửi. Hãy kiểm tra email của bạn."
+      "resendSuccess": "Mã OTP mới đã được gửi. Hãy kiểm tra email của bạn.",
+      "profileUpdated": "Đã cập nhật hồ sơ thành công."
     },
     "errors": {
-      "createAccountFailed": "Chưa tạo được tài khoản. Hãy thử lại sau."
+      "createAccountFailed": "Chưa tạo được tài khoản. Hãy thử lại sau.",
+      "displayNameLength": "Tên hiển thị cần dài từ 2 đến 32 ký tự."
     },
     "capabilities": {
       "admin": [
@@ -558,7 +560,21 @@
         "Thử giao diện",
         "Nâng cấp thành tài khoản"
       ]
-    }
+    },
+    "personalization": "Cá nhân hóa",
+    "editProfile": "Đổi tên và avatar",
+    "displayNameLabel": "Tên hiển thị",
+    "displayNamePlaceholder": "Nhập tên hiển thị",
+    "displayNameReady": "Bạn có thể đổi tên ngay lúc này.",
+    "nameCooldownHint": "Tên hiển thị chỉ được đổi 1 lần trong 7 ngày.",
+    "nextNameChange": "Bạn có thể đổi tên lại vào {{date}}.",
+    "nameLockedWhileCooldown": "Giữ nguyên tên hiện tại nếu bạn chỉ muốn lưu avatar ngay bây giờ.",
+    "avatarLabel": "Avatar",
+    "saveProfile": "Lưu hồ sơ",
+    "savingProfile": "Đang lưu...",
+    "uploadAvatar": "Tải ảnh lên",
+    "uploadingAvatar": "Đang tải...",
+    "avatarUploadHint": "Hỗ trợ PNG, JPG, WebP hoặc GIF. Tối đa 5MB."
   },
   "quiz": {
     "grammarMission": "Nhiệm vụ ngữ pháp",

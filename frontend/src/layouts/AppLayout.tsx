@@ -23,14 +23,13 @@ import { createPortal } from "react-dom";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
-import { BuddyAvatar } from "../components/BuddyAvatar";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { MobileQuickSettingsMenu } from "../components/MobileQuickSettingsMenu";
 import { StreakPopover } from "../components/StreakPopover";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
+import { UserAvatar } from "../components/UserAvatar";
 import { getQuizPomodoroSessionUserKey, QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
-import { useActiveBuddy } from "../components/buddy/useActiveBuddy";
 import { HeaderNotificationsPopover } from "../features/notifications/HeaderNotificationsPopover";
 import {
   ONBOARDING_CLOSE_MOBILE_MENU_EVENT,
@@ -67,8 +66,8 @@ function MetricCard({
     <div
       className={`hidden h-14 flex-1 items-center gap-2 rounded-xl border border-border/80 bg-card/88 px-2.5 text-card-foreground shadow-sm backdrop-blur xl:flex min-[1600px]:h-16 min-[1600px]:gap-3 min-[1600px]:px-3 2xl:px-4 ${
         wide
-          ? "basis-[210px] min-w-[190px] xl:basis-[228px] xl:min-w-[208px] min-[1600px]:basis-[280px] min-[1600px]:min-w-[240px] 2xl:basis-[390px] 2xl:min-w-[390px]"
-          : "basis-[96px] min-w-[88px] xl:basis-[104px] xl:min-w-[96px] min-[1600px]:basis-[132px] min-[1600px]:min-w-[120px] 2xl:basis-[160px] 2xl:min-w-[160px]"
+          ? "basis-[182px] min-w-[168px] xl:basis-[196px] xl:min-w-[176px] min-[1600px]:basis-[280px] min-[1600px]:min-w-[240px] 2xl:basis-[390px] 2xl:min-w-[390px]"
+          : "basis-[84px] min-w-[78px] xl:basis-[92px] xl:min-w-[84px] min-[1600px]:basis-[132px] min-[1600px]:min-w-[120px] 2xl:basis-[160px] 2xl:min-w-[160px]"
       } ${interactive ? "cursor-pointer transition hover:-translate-y-0.5 hover:border-primary/35" : ""} ${isActive ? "border-primary/35 ring-2 ring-primary/10" : ""}`}
       data-onboarding={dataOnboarding}
     >
@@ -126,10 +125,10 @@ export function AppLayout() {
   const { user, mode, logout } = useAuth();
   const { stats } = useUserStats();
   const { startReplayOnboarding } = useOnboarding();
-  const { activeBuddy } = useActiveBuddy();
   const navigate = useNavigate();
   const location = useLocation();
   const isGuest = mode === "guest";
+  const isProfilePage = location.pathname === "/profile";
   const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const navItems = useMemo(
     () => [
@@ -386,14 +385,14 @@ export function AppLayout() {
           to="/profile"
         >
           <div className="flex items-center gap-3">
-            <BuddyAvatar
-              emoji={activeBuddy.emoji}
-              fallbackImage={activeBuddy.fallbackImage}
-              size="sm"
-              variant={activeBuddy.id as any}
+            <UserAvatar
+              avatar={user?.avatar}
+              avatarUrl={user?.avatarUrl}
+              className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary text-sm font-black text-primary-foreground shadow-sm"
+              name={user?.name}
             />
             <div className="min-w-0">
-              <p className="truncate text-base font-black text-foreground">{activeBuddy.name}</p>
+              <p className="truncate text-base font-black text-foreground">{user?.name ?? t("common.appName")}</p>
               <p className="text-sm font-semibold text-muted-foreground">{isGuest ? t("layout.profileRoleGuest") : currentRole}</p>
             </div>
           </div>
@@ -440,18 +439,16 @@ export function AppLayout() {
 
         <div className="mt-6 rounded-xl border border-border/80 bg-card/88 p-4 shadow-sm backdrop-blur">
           <div className="flex items-center gap-3">
-            <BuddyAvatar
-              emoji={activeBuddy.emoji}
-              fallbackImage={activeBuddy.fallbackImage}
-              size="sm"
-              variant={activeBuddy.id as any}
+            <UserAvatar
+              avatar={user?.avatar}
+              avatarUrl={user?.avatarUrl}
+              className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary text-sm font-black text-primary-foreground shadow-sm"
+              name={user?.name}
             />
             <div className="min-w-0">
-              <p className="truncate font-black text-foreground">
-                {mode === "guest" ? t("layout.guestHeaderTitle") : t("layout.accountTitle")}
-              </p>
+              <p className="truncate font-black text-foreground">{user?.name ?? (mode === "guest" ? t("layout.guestHeaderTitle") : t("layout.accountTitle"))}</p>
               <p className="mt-0.5 line-clamp-2 text-sm leading-5 text-muted-foreground">
-                {mode === "guest" ? t("layout.guestHeaderDescription") : t("layout.accountDescription")}
+                {isGuest ? t("layout.profileRoleGuest") : currentRole}
               </p>
             </div>
           </div>
@@ -474,16 +471,18 @@ export function AppLayout() {
               <button
                 aria-label={t("layout.mobileMenu")}
                 data-onboarding="mobile-menu"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border/80 bg-card/92 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70 sm:h-11 sm:w-11"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border/80 bg-card/92 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted/70 sm:h-12 sm:w-12"
                 onClick={() => setIsMobileMenuOpen(true)}
                 type="button"
               >
-                <Menu size={21} />
+                <Menu size={18} />
               </button>
-              <div className="truncate pr-1 text-sm font-black text-foreground">{t("common.appName")}</div>
+              <Link className="truncate pr-1 text-sm font-black text-foreground" to="/dashboard">
+                {t("common.appName")}
+              </Link>
             </div>
 
-            <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
+            <div className="hidden min-w-0 flex-[1.1] flex-wrap items-center gap-1.5 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
               <MemoMetricCard
                 current={learningStats.xp}
                 icon={<Sparkles size={24} />}
@@ -540,8 +539,8 @@ export function AppLayout() {
                 aria-expanded={isGuest ? isGuestHeaderExpanded : undefined}
                 className={`group relative overflow-hidden rounded-xl border shadow-sm transition-[width,transform,border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 ${
                   isGuest
-                    ? `${isGuestHeaderExpanded ? "w-32 justify-start sm:w-36" : "w-11 justify-center sm:w-12"} flex h-11 items-center border-amber-300/45 bg-gradient-to-r from-amber-100/90 via-orange-100/82 to-rose-100/76 text-amber-950 shadow-[0_12px_30px_rgba(245,158,11,0.12)] dark:border-amber-300/18 dark:from-amber-500/16 dark:via-orange-500/12 dark:to-rose-500/14 dark:text-amber-50 dark:shadow-[0_14px_34px_rgba(15,23,42,0.22)] sm:h-12`
-                    : "flex h-11 min-w-0 max-w-[52px] items-center justify-center gap-2 border-border/80 bg-card/92 px-0 py-1.5 text-foreground shadow-[0_8px_24px_rgba(15,23,42,0.06)] min-[1600px]:max-w-[220px] min-[1600px]:justify-start min-[1600px]:px-3 dark:shadow-[0_10px_28px_rgba(2,6,23,0.2)] sm:h-12 sm:gap-3"
+                    ? `${isGuestHeaderExpanded ? "w-32 justify-start sm:w-36" : "w-10 justify-center sm:w-12"} flex h-10 items-center border-amber-300/45 bg-gradient-to-r from-amber-100/90 via-orange-100/82 to-rose-100/76 text-amber-950 shadow-[0_12px_30px_rgba(245,158,11,0.12)] dark:border-amber-300/18 dark:from-amber-500/16 dark:via-orange-500/12 dark:to-rose-500/14 dark:text-amber-50 dark:shadow-[0_14px_34px_rgba(15,23,42,0.22)] sm:h-12`
+                    : "flex h-10 min-w-0 max-w-[40px] items-center justify-center gap-2 border-border/80 bg-card/92 px-0 py-1.5 text-foreground shadow-[0_8px_24px_rgba(15,23,42,0.06)] min-[1600px]:max-w-[220px] min-[1600px]:justify-start min-[1600px]:px-3 dark:shadow-[0_10px_28px_rgba(2,6,23,0.2)] sm:h-12 sm:max-w-[52px] sm:gap-3"
                 }`}
                 onBlur={() => {
                   if (isGuest) setIsGuestHeaderExpanded(false);
@@ -568,15 +567,17 @@ export function AppLayout() {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-amber-400/8 via-transparent to-pink-400/10 dark:from-amber-300/10 dark:via-transparent dark:to-pink-300/10" />
                   </>
                 ) : null}
-                <div
-                  className={`relative z-10 grid shrink-0 place-items-center text-xs font-black ${
+                <UserAvatar
+                  avatar={user?.avatar}
+                  avatarUrl={user?.avatarUrl}
+                  className={`relative z-10 grid shrink-0 place-items-center overflow-hidden text-xs font-black ${
                     isGuest
-                      ? "h-11 w-11 rounded-xl border border-white/40 bg-white/42 text-amber-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/10 dark:bg-slate-950/18 dark:text-amber-50 sm:h-12 sm:w-12 sm:text-sm"
-                      : "h-8 w-8 rounded-lg bg-primary text-primary-foreground shadow-sm sm:h-10 sm:w-10 sm:text-sm"
+                      ? "h-10 w-10 rounded-xl border border-white/40 bg-white/42 text-amber-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-white/10 dark:bg-slate-950/18 dark:text-amber-50 sm:h-12 sm:w-12 sm:text-sm"
+                      : "h-10 w-10 rounded-xl bg-primary text-primary-foreground shadow-sm sm:h-10 sm:w-10 sm:text-sm"
                   }`}
-                >
-                  {user?.avatar ?? "SL"}
-                </div>
+                  name={user?.name}
+                  textClassName="leading-none"
+                />
                 {isGuest ? (
                   <motion.div
                     animate={isGuestHeaderExpanded ? { maxWidth: 92, opacity: 1 } : { maxWidth: 0, opacity: 0 }}
@@ -644,7 +645,7 @@ export function AppLayout() {
           </div>
         ) : null}
 
-        <main className="mx-auto min-h-[calc(100vh-5.75rem)] max-w-[1500px] min-w-0 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-7 lg:pt-8">
+        <main className={`mx-auto min-h-[calc(100vh-5.75rem)] min-w-0 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-7 ${isProfilePage ? "max-w-[1400px] lg:pt-6 lg:pb-5 xl:pt-7" : "max-w-[1500px] lg:pt-8"}`}>
           <Outlet />
         </main>
       </div>
