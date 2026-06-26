@@ -320,7 +320,7 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 xl:flex xl:min-h-[calc(100dvh-8.3rem)] xl:flex-col">
+    <div className="mx-auto max-w-[1320px] space-y-4 pb-4 lg:space-y-5 xl:flex xl:min-h-[calc(100dvh-8.3rem)] xl:flex-col">
       {toastMessage ? (
         <div className="pointer-events-none fixed right-4 top-20 z-50 rounded-2xl border border-emerald-300/60 bg-emerald-100/92 px-4 py-3 text-sm font-bold text-emerald-700 shadow-lg dark:border-emerald-500/30 dark:bg-emerald-500/18 dark:text-emerald-100">
           {toastMessage}
@@ -411,37 +411,37 @@ export function ProfilePage() {
       ) : null}
 
       {!isGuest ? (
-        <div className="space-y-5">
-          <section className="profile-hero-surface rounded-[1.6rem]">
-            <div className="relative min-h-[200px] overflow-hidden p-6 sm:p-7">
-              <div className="relative flex h-full flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                <div className="flex min-w-0 flex-col gap-5 min-[420px]:flex-row min-[420px]:items-center">
+        <div className="space-y-4 lg:space-y-5">
+          <section className="profile-hero-surface overflow-hidden rounded-[1.6rem]">
+            <div className="relative min-h-[184px] overflow-visible p-5 pt-6 sm:p-6 sm:pt-7 lg:p-7 lg:pt-8">
+              <div className="relative flex h-full flex-col justify-between gap-5 lg:flex-row lg:items-center lg:gap-6">
+                <div className="flex min-w-0 flex-col gap-4 min-[420px]:flex-row min-[420px]:items-center sm:gap-5">
                   <div className="relative shrink-0">
                     <UserAvatar
                       avatar={user.avatar}
                       avatarUrl={user.avatarUrl}
-                      className="profile-avatar-shell grid h-[104px] w-[104px] place-items-center rounded-[2rem] text-3xl font-black text-foreground sm:h-[116px] sm:w-[116px]"
+                      className="profile-avatar-shell grid h-[96px] w-[96px] place-items-center rounded-[2rem] text-3xl font-black text-foreground sm:h-[108px] sm:w-[108px] lg:h-[116px] lg:w-[116px]"
                       name={user.name}
                     />
                   </div>
 
                   <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-100/72">{t("profile.studyProfile")}</p>
-                    <h1 className="mt-2 break-words text-4xl font-black tracking-tight text-white sm:text-[2.7rem]">{user.name}</h1>
+                    <h1 className="mt-2 break-words pr-2 text-[2rem] font-black leading-[1.05] tracking-tight text-white sm:text-[2.4rem] lg:text-[2.7rem]">{user.name}</h1>
                     <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-4 py-2 text-sm font-black text-violet-50 shadow-[0_10px_30px_rgba(15,23,42,0.16)] backdrop-blur-md">
                       <ShieldCheck size={16} />
                       {t(`roles.${user.role}`)}
                     </div>
-                    <p className="mt-4 max-w-2xl text-sm font-semibold leading-6 text-slate-200/88 sm:text-[15px]">{t("profile.memberStatus")}</p>
+                    <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-slate-200/88 sm:text-[15px]">{t("profile.memberStatus")}</p>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
-          <div className="grid auto-rows-[minmax(min-content,auto)] gap-4 md:grid-cols-2 xl:grid-cols-12 xl:items-stretch">
-            <section className="app-card p-4 sm:p-5 md:col-span-1 xl:col-span-3 xl:col-start-1 xl:row-start-1">
-              <div className="flex h-full min-h-[208px] flex-col rounded-[1.6rem] bg-white/[0.035] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5">
+          <div className="grid auto-rows-[minmax(min-content,auto)] gap-4 xl:grid-cols-[minmax(300px,0.92fr)_minmax(460px,1.18fr)] 2xl:grid-cols-[minmax(260px,0.9fr)_minmax(480px,1.6fr)_minmax(340px,1.1fr)] 2xl:items-stretch">
+            <section className="min-w-0 w-full app-card p-4 sm:p-5 xl:col-start-1 xl:row-start-1">
+              <div className="profile-panel flex h-full min-h-[200px] flex-col rounded-[1.6rem] p-4 sm:p-5">
                 <div className="flex items-start gap-4">
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-500/12 text-emerald-400">
                     <GraduationCap size={20} />
@@ -452,21 +452,21 @@ export function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-3 text-sm font-semibold text-muted-foreground">
+                <div className="mt-4 space-y-3 text-sm font-semibold text-muted-foreground">
                   <div className="flex items-center gap-3">
-                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-foreground">
+                    <div className="profile-subpanel grid h-9 w-9 place-items-center rounded-xl text-foreground">
                       <Clock3 size={16} />
                     </div>
                     <span>{compactStudyTimeLabel}: {profileStats.studyTime}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-foreground">
+                    <div className="profile-subpanel grid h-9 w-9 place-items-center rounded-xl text-foreground">
                       <BookOpen size={16} />
                     </div>
                     <span>{quizLabel}: {profileStats.quizCompleted}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-foreground">
+                    <div className="profile-subpanel grid h-9 w-9 place-items-center rounded-xl text-foreground">
                       <RefreshCcw size={16} />
                     </div>
                     <span>{compactAccuracyLabel}: {profileStats.accuracy}%</span>
@@ -482,34 +482,34 @@ export function ProfilePage() {
               </div>
             </section>
 
-            <form className="app-card p-4 sm:p-5 md:col-span-1 xl:col-span-5 xl:col-start-4 xl:row-start-1" onSubmit={handleSaveProfile}>
-              <div className="h-full min-h-[208px] rounded-[1.6rem] bg-white/[0.035] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5">
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+            <form className="min-w-0 w-full app-card p-4 sm:p-5 xl:col-start-2 xl:row-span-2 2xl:row-span-1" onSubmit={handleSaveProfile}>
+              <div className="profile-panel h-full min-h-[200px] rounded-[1.6rem] p-4 sm:p-5">
+                <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_auto] 2xl:items-start">
                   <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">{t("profile.personalization")}</p>
-                    <h2 className="mt-2 text-2xl font-black text-foreground">{profileEditTitle}</h2>
+                    <h2 className="mt-2 text-xl font-black text-foreground sm:text-2xl">{profileEditTitle}</h2>
                     <p className="mt-2 text-sm font-semibold text-muted-foreground">{profileEditHint}</p>
                   </div>
 
-                  <div className="flex items-center gap-3 rounded-[1.2rem] bg-white/[0.045] px-3 py-2.5">
+                  <div className="profile-subpanel flex w-full flex-col items-start gap-3 rounded-[1.2rem] px-3 py-2.5 sm:flex-row sm:items-center 2xl:w-auto">
                     <UserAvatar
                       avatar={user.avatar}
                       avatarUrl={user.avatarUrl}
-                      className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[1.15rem] bg-card text-2xl font-black text-foreground ring-1 ring-white/10"
+                      className="grid h-[68px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-[1.15rem] bg-card text-2xl font-black text-foreground ring-1 ring-white/10 sm:h-[72px] sm:w-[72px]"
                       name={normalizedDisplayName || user.name}
                     />
-                    <div className="min-w-0">
+                    <div className="min-w-0 w-full flex-1 sm:w-auto 2xl:w-[172px]">
                       <label className="secondary-button inline-flex h-10 cursor-pointer justify-center px-4 py-0 text-sm">
                         <Upload size={18} />
                         {isUploadingAvatar ? t("profile.uploadingAvatar") : t("profile.uploadAvatar")}
                         <input accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" disabled={isUploadingAvatar} onChange={handleAvatarFileChange} type="file" />
                       </label>
-                      <p className="mt-2 max-w-[160px] text-xs font-semibold leading-5 text-muted-foreground">{t("profile.avatarUploadHint")}</p>
+                      <p className="mt-2 text-xs font-semibold leading-5 text-muted-foreground">{t("profile.avatarUploadHint")}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-2">
+                <div className="mt-4 space-y-2">
                   <label className="text-xs font-black uppercase tracking-[0.16em] text-muted-foreground" htmlFor="profile-display-name">
                     {t("profile.displayNameLabel")}
                   </label>
@@ -544,7 +544,7 @@ export function ProfilePage() {
                   )}
                 </div>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <button className="primary-button h-10 justify-center px-4 py-0 text-sm" disabled={!canSaveProfile} type="submit">
                     {isSavingProfile ? t("profile.savingProfile") : t("profile.saveProfile")}
                   </button>
@@ -552,16 +552,16 @@ export function ProfilePage() {
               </div>
             </form>
 
-            <section className="app-card p-4 sm:p-5 md:col-span-2 xl:col-span-4 xl:col-start-9 xl:row-start-1">
-              <div className="h-full min-h-[208px] rounded-[1.6rem] bg-white/[0.035] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5">
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_180px] lg:items-start">
+            <section className="min-w-0 w-full app-card p-4 sm:p-5 xl:col-start-1 xl:row-start-2 2xl:col-start-3 2xl:row-start-1">
+              <div className="profile-panel h-full min-h-[200px] rounded-[1.6rem] p-4 sm:p-5">
+                <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_172px] 2xl:items-start">
                   <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">{t("profile.streak.title")}</p>
                     <h2 className="mt-2 text-[1.7rem] font-black leading-tight text-foreground sm:text-[1.9rem]">{compactStreakTitle}</h2>
                     <p className="mt-2 text-sm font-semibold text-muted-foreground">{compactStreakSubtitle}</p>
                   </div>
 
-                  <div className="rounded-[1.2rem] bg-white/[0.045] px-3 py-3">
+                  <div className="profile-subpanel rounded-[1.2rem] px-3 py-3">
                     <label className="text-[11px] font-black uppercase tracking-[0.16em] text-muted-foreground" htmlFor="profile-streak-goal">
                       {i18n.language.startsWith("en") ? "Milestone" : "Mốc chuỗi"}
                     </label>
@@ -581,8 +581,8 @@ export function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-[1.4rem] bg-white/[0.045] p-4">
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="profile-subpanel rounded-[1.4rem] p-4">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{shieldLabel}</p>
                     <p className="mt-2 text-2xl font-black text-foreground">{streakFreezes}</p>
                     <p className="mt-1 text-sm font-semibold text-muted-foreground">{shieldHint}</p>
@@ -591,7 +591,7 @@ export function ProfilePage() {
                     </button>
                   </div>
 
-                  <div className="rounded-[1.4rem] bg-white/[0.045] p-4">
+                  <div className="profile-subpanel rounded-[1.4rem] p-4">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{autoProtectLabel}</p>
                     <p className="mt-2 text-lg font-black text-foreground sm:text-xl">{streakFreezeAutoApply ? t("profile.streak.enabled") : t("profile.streak.disabled")}</p>
                     <p className="mt-1 text-sm font-semibold text-muted-foreground">{autoProtectHint}</p>
@@ -602,25 +602,27 @@ export function ProfilePage() {
                 </div>
               </div>
             </section>
+          </div>
 
-            <section className="app-card p-5 sm:p-6 md:col-span-2 xl:col-span-7 xl:col-start-1 xl:row-start-2">
-              <div className="h-full min-h-[212px] rounded-[1.6rem] bg-white/[0.035] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
-                <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="grid auto-rows-[minmax(min-content,auto)] gap-4 md:grid-cols-2 2xl:grid-cols-12 2xl:items-stretch">
+            <section className="min-w-0 app-card p-5 sm:p-6 md:col-span-2 2xl:col-span-7">
+              <div className="profile-panel h-full min-h-[212px] rounded-[1.6rem] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">{t("profile.permissions")}</p>
                     <h2 className="mt-2 text-2xl font-black text-foreground">{t("profile.currentPermissions")}</h2>
                   </div>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.055] px-3 py-1 text-sm font-black text-primary shadow-sm dark:bg-slate-900/72">
+                  <div className="profile-subpanel inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-black text-primary shadow-sm dark:bg-slate-900/72">
                     <ShieldCheck size={16} />
                     {t(`roles.${user.role}`)}
                   </div>
                 </div>
 
-                <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {capabilities.map((capability, index) => {
                     const Icon = index === 0 ? GraduationCap : index === 1 ? Sparkles : Crown;
                     return (
-                      <div className="rounded-[1.35rem] bg-white/[0.045] p-4" key={capability}>
+                      <div className="profile-subpanel profile-permission-card rounded-[1.35rem] p-4" key={capability}>
                         <div className="flex items-start justify-between gap-3">
                           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-500/14 text-violet-400">
                             <Icon size={20} />
@@ -637,8 +639,8 @@ export function ProfilePage() {
               </div>
             </section>
 
-            <section className="app-card p-5 sm:p-6 md:col-span-2 xl:col-span-5 xl:col-start-8 xl:row-start-2" data-onboarding="profile-settings">
-              <div className="flex h-full min-h-[212px] flex-col gap-4 rounded-[1.6rem] bg-white/[0.035] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+            <section className="min-w-0 app-card p-5 sm:p-6 md:col-span-2 2xl:col-span-5" data-onboarding="profile-settings">
+              <div className="profile-panel flex h-full min-h-[212px] flex-col gap-4 rounded-[1.6rem] p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">{t("profile.sessionStatus")}</p>
@@ -653,7 +655,7 @@ export function ProfilePage() {
 
                 <p className="text-sm font-semibold leading-6 text-muted-foreground">{t("profile.memberStatus")}</p>
 
-                <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <div className="mt-auto grid gap-3 sm:grid-cols-2">
                   <button className="secondary-button justify-center px-4 py-2.5 text-sm" onClick={startReplayOnboarding} type="button">
                     <Sparkles size={18} />
                     {t("common.viewGuideAgain")}

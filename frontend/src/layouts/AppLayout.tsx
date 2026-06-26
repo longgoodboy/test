@@ -66,8 +66,8 @@ function MetricCard({
     <div
       className={`hidden h-14 flex-1 items-center gap-2 rounded-xl border border-border/80 bg-card/88 px-2.5 text-card-foreground shadow-sm backdrop-blur xl:flex min-[1600px]:h-16 min-[1600px]:gap-3 min-[1600px]:px-3 2xl:px-4 ${
         wide
-          ? "basis-[210px] min-w-[190px] xl:basis-[228px] xl:min-w-[208px] min-[1600px]:basis-[280px] min-[1600px]:min-w-[240px] 2xl:basis-[390px] 2xl:min-w-[390px]"
-          : "basis-[96px] min-w-[88px] xl:basis-[104px] xl:min-w-[96px] min-[1600px]:basis-[132px] min-[1600px]:min-w-[120px] 2xl:basis-[160px] 2xl:min-w-[160px]"
+          ? "basis-[182px] min-w-[168px] xl:basis-[196px] xl:min-w-[176px] min-[1600px]:basis-[280px] min-[1600px]:min-w-[240px] 2xl:basis-[390px] 2xl:min-w-[390px]"
+          : "basis-[84px] min-w-[78px] xl:basis-[92px] xl:min-w-[84px] min-[1600px]:basis-[132px] min-[1600px]:min-w-[120px] 2xl:basis-[160px] 2xl:min-w-[160px]"
       } ${interactive ? "cursor-pointer transition hover:-translate-y-0.5 hover:border-primary/35" : ""} ${isActive ? "border-primary/35 ring-2 ring-primary/10" : ""}`}
       data-onboarding={dataOnboarding}
     >
@@ -482,7 +482,7 @@ export function AppLayout() {
               </Link>
             </div>
 
-            <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
+            <div className="hidden min-w-0 flex-[1.1] flex-wrap items-center gap-1.5 xl:flex 2xl:flex-nowrap 2xl:gap-3" data-onboarding="header-progress">
               <MemoMetricCard
                 current={learningStats.xp}
                 icon={<Sparkles size={24} />}
@@ -645,7 +645,7 @@ export function AppLayout() {
           </div>
         ) : null}
 
-        <main className={`mx-auto min-h-[calc(100vh-5.75rem)] min-w-0 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-7 ${isProfilePage ? "max-w-[1400px] lg:pt-5 lg:pb-5" : "max-w-[1500px] lg:pt-8"}`}>
+        <main className={`mx-auto min-h-[calc(100vh-5.75rem)] min-w-0 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-7 ${isProfilePage ? "max-w-[1400px] lg:pt-6 lg:pb-5 xl:pt-7" : "max-w-[1500px] lg:pt-8"}`}>
           <Outlet />
         </main>
       </div>
