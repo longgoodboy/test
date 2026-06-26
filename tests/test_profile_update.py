@@ -43,8 +43,8 @@ def test_second_display_name_change_is_blocked_within_seven_days(monkeypatch):
         app_store.update_profile(user["id"], {"displayName": "Second Name"})
 
     assert error.value.status_code == 429
-    assert error.value.detail["message"] == "You can change your display name once every 7 days."
-    assert error.value.detail["nextAllowedAt"]
+    assert error.value.detail["message"] == "Bạn chỉ có thể đổi tên 1 lần trong 7 ngày."
+    assert error.value.detail["nextDisplayNameChangeAt"]
 
 
 def test_avatar_url_can_still_change_while_display_name_is_on_cooldown(monkeypatch):

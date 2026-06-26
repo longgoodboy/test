@@ -43,7 +43,7 @@ def test_second_display_name_change_within_cooldown_is_blocked(memory_store: App
     with pytest.raises(HTTPException) as error:
         memory_store.update_profile(user_id, {"displayName": "New Name"})
 
-    assert error.value.status_code == 403
+    assert error.value.status_code == 429
     assert error.value.detail["message"] == "Bạn chỉ có thể đổi tên 1 lần trong 7 ngày."
     assert error.value.detail["nextDisplayNameChangeAt"]
     assert error.value.detail["displayNameCooldownDaysRemaining"] >= 1

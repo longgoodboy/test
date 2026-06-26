@@ -925,7 +925,7 @@ class AppStore:
                         cooldown_seconds_remaining = max(1, int((next_allowed_at - datetime.now(timezone.utc)).total_seconds()))
                         cooldown_days_remaining = max(1, int(((next_allowed_at - datetime.now(timezone.utc)).total_seconds() + 86399) // 86400))
                         raise HTTPException(
-                            status_code=status.HTTP_403_FORBIDDEN,
+                            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                             detail={
                                 "message": "Bạn chỉ có thể đổi tên 1 lần trong 7 ngày.",
                                 "nextDisplayNameChangeAt": next_allowed_at.isoformat(),
