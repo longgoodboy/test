@@ -283,7 +283,7 @@ export function Live2DBuddyCanvas({
 
       hostElement.innerHTML = "";
     };
-  }, [enableMotion, expressionId, layout, modelUrl, motionIndex]);
+  }, [layout, modelUrl]);
 
   useEffect(() => {
     if (status !== "ready" || !modelRef.current) return;
