@@ -58,3 +58,22 @@ def test_passage_shapes_vary_by_topic_and_variant():
     assert "lunch special" in food_passage["content"]
     assert family_passage["content"] != food_passage["content"]
     assert family_passage["source_references"]["graded_reading_formats"]
+
+
+def test_reading_templates_are_stable_and_present():
+    first_passage = build_passage(TOPIC, "B1", 2, WORDS)
+    second_passage = build_passage(TOPIC, "B1", 2, WORDS)
+
+    first_templates = {
+        item["subtype"]: item.get("template_id")
+        for item in first_passage["questions"]
+        if item["subtype"] in {"main_idea", "vocabulary_scan", "inference", "reference", "supported_statement"}
+    }
+    second_templates = {
+        item["subtype"]: item.get("template_id")
+        for item in second_passage["questions"]
+        if item["subtype"] in {"main_idea", "vocabulary_scan", "inference", "reference", "supported_statement"}
+    }
+
+    assert first_templates == second_templates
+    assert all(template_id for template_id in first_templates.values())

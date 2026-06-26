@@ -3,7 +3,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+UTC = timezone.utc
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -204,6 +205,199 @@ def rotate_options(correct: str, distractors: list[str], offset: int) -> list[di
     ]
 
 
+READING_TEMPLATES: dict[str, dict[str, list[tuple[str, str]]]] = {
+    "A1": {
+        "main_idea": [
+            ("What is the passage mainly about?", "The passage focuses on the stated situation and topic."),
+            ("What is the main topic of this short text?", "The text is written to introduce this main topic."),
+            ("What is the primary focus of the message?", "The message primarily discusses this central idea."),
+            ("Which of these best describes the main idea?", "The text spends most of its content on this main point.")
+        ],
+        "vocabulary_scan": [
+            ("Which word is mentioned in the passage?", "The word '{focus_word}' appears directly in the passage."),
+            ("Which word can you find in the text?", "The word '{focus_word}' is directly written in the text."),
+            ("Which word is used in this passage?", "The word '{focus_word}' is explicitly mentioned in the text."),
+            ("Which of these words is in the passage?", "You can read the word '{focus_word}' in the text.")
+        ],
+        "inference": [
+            ("What is probably true about the situation?", "This follows from the simple facts described in the text."),
+            ("What can we guess from the short text?", "We can conclude this based on what the characters do."),
+            ("Based on the message, what is likely true?", "The message implies this outcome or situation."),
+            ("What does the writer suggest about the task?", "This idea is supported by the characters' actions.")
+        ],
+        "reference": [
+            ("What does '{reference_phrase}' refer to in the passage?", "The phrase '{reference_phrase}' points back to information in the same passage."),
+            ("What does the word '{reference_phrase}' mean here?", "In context, the word '{reference_phrase}' refers to this object or group."),
+            ("In the text, '{reference_phrase}' refers to:", "The reference '{reference_phrase}' links back to this element in the text."),
+            ("What does '{reference_phrase}' mean in this sentence?", "The term '{reference_phrase}' refers back to this idea or item.")
+        ],
+        "supported_statement": [
+            ("Which statement is best supported by the passage?", "This statement is explicitly supported by the passage."),
+            ("Which of the following is true according to the text?", "The passage contains direct evidence for this statement."),
+            ("Based on the text, which sentence is correct?", "This fact is clearly stated in the passage."),
+            ("Which of these claims is true about the text?", "The text has details that support this claim.")
+        ]
+    },
+    "A2": {
+        "main_idea": [
+            ("What is the passage mainly about?", "The passage focuses on the stated situation and topic."),
+            ("What is the main theme of this passage?", "The passage is organized around explaining this theme."),
+            ("What is the primary focus of the text?", "The text primarily details this main topic."),
+            ("Which option best summarizes the text?", "The text is written to convey this main summary.")
+        ],
+        "vocabulary_scan": [
+            ("Which word is mentioned in the passage?", "The word '{focus_word}' appears directly in the passage."),
+            ("Which word is explicitly used in the text?", "The text includes the word '{focus_word}' directly."),
+            ("Which word from the text can be found here?", "The word '{focus_word}' is stated in the passage."),
+            ("Which word is part of the vocabulary here?", "The word '{focus_word}' is used in the context.")
+        ],
+        "inference": [
+            ("What can be inferred from the passage?", "This answer follows from the actions and aims described in the passage."),
+            ("What does the passage suggest about the topic?", "The details in the text suggest this conclusion."),
+            ("Which of these can be concluded from the text?", "The passage provides evidence for this conclusion."),
+            ("What is implied about the character or task?", "The writer implies this based on the situation.")
+        ],
+        "reference": [
+            ("What does '{reference_phrase}' refer to in the passage?", "The phrase '{reference_phrase}' points back to information in the same passage."),
+            ("What does the word '{reference_phrase}' represent?", "The reference '{reference_phrase}' refers back to this element."),
+            ("In this passage, '{reference_phrase}' refers to:", "The term '{reference_phrase}' is used to refer back to this context."),
+            ("What does the writer mean by '{reference_phrase}'?", "The writer uses '{reference_phrase}' to mean this.")
+        ],
+        "supported_statement": [
+            ("Which statement is best supported by the passage?", "This statement is explicitly supported by the passage."),
+            ("Which of the following is true based on the text?", "The text explicitly states this fact."),
+            ("Which claim is supported by details in the text?", "The details in the text directly support this claim."),
+            ("According to the text, which statement is correct?", "This statement matches the evidence in the passage.")
+        ]
+    },
+    "B1": {
+        "main_idea": [
+            ("What is the passage mainly about?", "The passage focuses on the stated situation and topic."),
+            ("What is the main idea of this report?", "The report focuses on presenting this main idea."),
+            ("What is the primary topic of the text?", "The text is written to analyze this primary topic."),
+            ("Which of the following is the main focus?", "The author spends the most detail discussing this main focus.")
+        ],
+        "vocabulary_scan": [
+            ("Which word is mentioned in the passage?", "The word '{focus_word}' appears directly in the passage."),
+            ("Which word can be found in the passage?", "The word '{focus_word}' is directly mentioned in the text."),
+            ("Which word is used by the writer in the text?", "The writer explicitly uses the word '{focus_word}' in the passage."),
+            ("Which word from the options is present in the text?", "The text contains the word '{focus_word}' directly.")
+        ],
+        "inference": [
+            ("What can be inferred from the passage?", "This answer follows from the actions and aims described in the passage."),
+            ("What does the author suggest in this text?", "The author suggests this based on the evidence presented."),
+            ("Which conclusion is supported by the passage?", "The facts and details lead to this logical conclusion."),
+            ("What is implied by the author in the text?", "The author implies this about the situation.")
+        ],
+        "reference": [
+            ("What does '{reference_phrase}' refer to in the passage?", "The phrase '{reference_phrase}' points back to information in the same passage."),
+            ("What does the phrase '{reference_phrase}' represent?", "In context, the phrase '{reference_phrase}' refers to this point."),
+            ("In the text, '{reference_phrase}' refers to:", "The term '{reference_phrase}' refers back to this element."),
+            ("What is the referent of '{reference_phrase}' in the text?", "The referent of '{reference_phrase}' is this idea or item.")
+        ],
+        "supported_statement": [
+            ("Which statement is best supported by the passage?", "This statement is explicitly supported by the passage."),
+            ("Which of the following is true according to the passage?", "The text provides clear support for this statement."),
+            ("Which of these statements is correct based on the text?", "The passage contains evidence that supports this statement."),
+            ("Which claim is backed by the details in the text?", "The details in the text directly back this claim.")
+        ]
+    },
+    "B2": {
+        "main_idea": [
+            ("What is the passage mainly about?", "The passage focuses on the stated situation and topic."),
+            ("What is the primary concern of the passage?", "The passage is primarily concerned with this topic."),
+            ("Which of the following best describes the main thesis?", "The thesis of the text is built around this central theme."),
+            ("What is the main focus of this analysis?", "The analysis is focused on this core topic.")
+        ],
+        "vocabulary_scan": [
+            ("Which word is mentioned in the passage?", "The word '{focus_word}' appears directly in the passage."),
+            ("Which of these words is explicitly mentioned?", "The text contains the word '{focus_word}' directly."),
+            ("Which word is used in the author's analysis?", "The author uses the word '{focus_word}' in the text."),
+            ("Which word from the choices is present in the text?", "The text explicitly contains the word '{focus_word}'.")
+        ],
+        "inference": [
+            ("What can be inferred from the passage?", "This answer follows from the actions and aims described in the passage."),
+            ("What is implied by the discussion in the text?", "The arguments in the text imply this conclusion."),
+            ("What does the passage suggest about the issue?", "The passage suggests this based on the analysis of evidence."),
+            ("Which of the following is a reasonable inference?", "This inference is supported by the author's reasoning.")
+        ],
+        "reference": [
+            ("What does '{reference_phrase}' refer to in the passage?", "The phrase '{reference_phrase}' points back to information in the same passage."),
+            ("In the passage, '{reference_phrase}' refers to:", "The phrase '{reference_phrase}' refers back to this concept in context."),
+            ("What is the phrase '{reference_phrase}' used to refer to?", "The phrase '{reference_phrase}' is used to refer back to this element."),
+            ("What does the author refer to by '{reference_phrase}'?", "The term '{reference_phrase}' points to this in the text.")
+        ],
+        "supported_statement": [
+            ("Which statement is best supported by the passage?", "This statement is explicitly supported by the passage."),
+            ("Which of the following is true according to the passage?", "The text provides clear evidence to support this statement."),
+            ("Which claim is best supported by the details in the text?", "The details in the text directly support this claim."),
+            ("Based on the text, which statement is correct?", "This statement is supported by the facts in the passage.")
+        ]
+    }
+}
+
+
+def pick_template(
+    templates: dict[str, Any],
+    level: str,
+    subtype: str,
+    variant: int,
+    topic_slug: str,
+    **kwargs: Any,
+) -> tuple[str, str, str]:
+    level_templates = templates.get(level, {})
+    subtype_templates = level_templates.get(subtype, [])
+
+    if not subtype_templates:
+        for fallback_level in ("A1", "A2", "B1", "B2"):
+            subtype_templates = templates.get(fallback_level, {}).get(subtype, [])
+            if subtype_templates:
+                break
+
+    if not subtype_templates:
+        raise RuntimeError(f"Missing reading templates for level={level} subtype={subtype}")
+
+    seed_str = f"{topic_slug}:{level}:{subtype}:{variant}"
+    ranked_templates: list[tuple[str, tuple[str, str]]] = []
+    for index, template in enumerate(subtype_templates, start=1):
+        q_text_raw, q_expl_raw = template
+        template_key = f"{subtype}:{level}:{index}:{q_text_raw}:{q_expl_raw}"
+        score = hashlib.sha256(f"{seed_str}|{template_key}".encode("utf-8")).hexdigest()
+        ranked_templates.append((score, template))
+    _, (q_text, q_expl) = max(ranked_templates, key=lambda item: item[0])
+
+    template_hash = hashlib.sha1(f"{subtype}|{level}|{q_text}|{q_expl}".encode("utf-8")).hexdigest()[:10]
+    template_id = f"{subtype}_{level.lower()}_{template_hash}"
+
+    try:
+        q_text = q_text.format(**kwargs)
+    except KeyError:
+        pass
+    try:
+        q_expl = q_expl.format(**kwargs)
+    except KeyError:
+        pass
+
+    return template_id, q_text, q_expl
+
+
+def pick_distractors(
+    pool: list[str],
+    count: int,
+    level: str,
+    subtype: str,
+    variant: int,
+    topic_slug: str,
+) -> list[str]:
+    seed_str = f"{topic_slug}:{level}:{subtype}:{variant}"
+    ranked: list[tuple[str, str]] = []
+    for item in pool:
+        score = hashlib.sha256(f"{seed_str}|{item}".encode("utf-8")).hexdigest()
+        ranked.append((score, item))
+    ranked.sort(key=lambda x: x[0])
+    return [item for _, item in ranked[:count]]
+
+
 def question(
     subtype: str,
     text: str,
@@ -211,14 +405,18 @@ def question(
     distractors: list[str],
     explanation: str,
     offset: int,
+    template_id: str | None = None,
 ) -> dict[str, Any]:
-    return {
+    res = {
         "subtype": subtype,
         "question_text": text,
         "correct": correct,
         "explanation": explanation,
         "options": rotate_options(correct, distractors, offset),
     }
+    if template_id:
+        res["template_id"] = template_id
+    return res
 
 
 def pick_words(words: list[str], start: int, count: int) -> list[str]:
@@ -606,40 +804,66 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
 
     main_idea = facts["main_idea"]
     reference_phrase = facts["reference_phrase"]
+
+    mi_id, mi_text, mi_expl = pick_template(READING_TEMPLATES, level, "main_idea", variant, topic_slug, reference_phrase=reference_phrase, focus_word=focus_word)
+    vs_id, vs_text, vs_expl = pick_template(READING_TEMPLATES, level, "vocabulary_scan", variant, topic_slug, reference_phrase=reference_phrase, focus_word=focus_word)
+    inf_id, inf_text, inf_expl = pick_template(READING_TEMPLATES, level, "inference", variant, topic_slug, reference_phrase=reference_phrase, focus_word=focus_word)
+    ref_id, ref_text, ref_expl = pick_template(READING_TEMPLATES, level, "reference", variant, topic_slug, reference_phrase=reference_phrase, focus_word=focus_word)
+    ss_id, ss_text, ss_expl = pick_template(READING_TEMPLATES, level, "supported_statement", variant, topic_slug, reference_phrase=reference_phrase, focus_word=focus_word)
+
     questions = [
         question(
             "main_idea",
-            "What is the passage mainly about?",
+            mi_text,
             main_idea,
-            [
+            pick_distractors([
                 f"an unrelated story with no link to {topic_lower}",
                 "a list of grammar rules only",
                 "a travel advert for another city",
-            ],
-            "The passage focuses on the stated situation and topic.",
+                "a dictionary page explaining word origins",
+                f"a general complaint about {topic_lower} problems",
+                "an online product catalog with prices",
+                "a collection of poetry and short songs",
+                "a list of frequently asked questions only",
+            ], 3, level, "main_idea", variant, topic_slug),
+            mi_expl,
             variant,
+            template_id=mi_id,
         ),
         question(
             "detail",
             facts["detail_question"],
             facts["detail_answer"],
-            ["at a train station", "in a shop only", "on a sports field"],
+            pick_distractors([
+                "at a train station", "in a shop only", "on a sports field",
+                "inside a restaurant", "at the local library", "on a busy street",
+                "at a doctor's clinic", "in a quiet office"
+            ], 3, level, "detail", variant, topic_slug),
             "This detail is stated directly in the passage.",
             variant + 1,
         ),
         question(
             "vocabulary_scan",
-            "Which word is mentioned in the passage?",
+            vs_text,
             focus_word,
-            [f"{focus_word}ing", "unrelated", "yesterday"],
-            f"The word '{focus_word}' appears directly in the passage.",
+            pick_distractors([
+                f"{focus_word}ing", "unrelated", "yesterday", "tomorrow",
+                f"{focus_word}ed", "always", "something", "nothing",
+                "sometimes", "everyone"
+            ], 3, level, "vocabulary_scan", variant, topic_slug),
+            vs_expl,
             variant + 2,
+            template_id=vs_id,
         ),
         question(
             "detail_action",
             facts["action_question"],
             facts["action_answer"],
-            ["copy answers without reading", "leave before the task starts", "ignore the text completely"],
+            pick_distractors([
+                "copy answers without reading", "leave before the task starts", "ignore the text completely",
+                "delete the file without saving", "ask someone else to do it", "write a long letter instead",
+                "forget the instructions", "close the book immediately"
+            ], 3, level, "detail_action", variant, topic_slug),
             "The passage states this action or task.",
             variant + 3,
         ),
@@ -647,41 +871,62 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "purpose",
             facts["purpose_question"],
             facts["purpose_answer"],
-            ["to avoid using evidence", "to make the topic unrelated", "to finish without checking details"],
+            pick_distractors([
+                "to avoid using evidence", "to make the topic unrelated", "to finish without checking details",
+                "to waste time during the session", "to show that no one is right", "to ignore the main question",
+                "to draw a picture instead", "to practice speaking only"
+            ], 3, level, "purpose", variant, topic_slug),
             "The purpose follows from the task described in the passage.",
             variant,
         ),
         question(
             "inference",
-            "What can be inferred from the passage?",
+            inf_text,
             inference,
-            [
+            pick_distractors([
                 "the text asks readers to guess without evidence",
                 "the topic is not connected to real life",
                 "the activity has no clear reason",
-            ],
-            "This answer follows from the actions and aims described in the passage.",
+                "no one should follow the advice",
+                "the writer wants readers to stop practising",
+                "the characters dislike the whole activity",
+                "there is no benefit to checking details",
+                "the reader is expected to ignore all instructions"
+            ], 3, level, "inference", variant, topic_slug),
+            inf_expl,
             variant + 1,
+            template_id=inf_id,
         ),
         question(
             "reference",
-            f"What does '{reference_phrase}' refer to in the passage?",
+            ref_text,
             facts["reference_answer"],
-            ["a word from another passage", "people outside the text", "an answer not mentioned in the passage"],
-            f"The phrase '{reference_phrase}' points back to information in the same passage.",
+            pick_distractors([
+                "a word from another passage", "people outside the text", "an answer not mentioned in the passage",
+                "a completely different topic or idea", "the title of the next chapter", "something the reader already knows",
+                "a random note on the blackboard", "a dictionary meaning of a focus word"
+            ], 3, level, "reference", variant, topic_slug),
+            ref_expl,
             variant + 2,
+            template_id=ref_id,
         ),
         question(
             "supported_statement",
-            "Which statement is best supported by the passage?",
+            ss_text,
             key_detail,
-            [
+            pick_distractors([
                 "The passage says every answer is a guess.",
                 "The activity has no connection to the topic.",
                 "The reader is told to ignore details.",
-            ],
-            "This statement is explicitly supported by the passage.",
+                "Everyone has already completed the task.",
+                "The characters refuse to do any work.",
+                "No one is allowed to use a dictionary.",
+                "The teacher plans to cancel the next class.",
+                "The setting has been changed to a new city."
+            ], 3, level, "supported_statement", variant, topic_slug),
+            ss_expl,
             variant + 3,
+            template_id=ss_id,
         ),
     ]
 
@@ -849,6 +1094,7 @@ def insert_dataset(cur: Any, topics: list[dict[str, str]], vocab: dict[tuple[str
                                     "passageExternalId": external_id,
                                     "questionNumber": question_index,
                                     "questionType": item["subtype"],
+                                    **({"templateId": item["template_id"]} if "template_id" in item else {}),
                                 },
                                 ensure_ascii=False,
                             ),
@@ -938,7 +1184,7 @@ def main() -> None:
     if not settings.supabase_db_url:
         raise RuntimeError("SUPABASE_DB_URL is not configured")
 
-    with psycopg.connect(settings.supabase_db_url, row_factory=dict_row, connect_timeout=15) as conn:
+    with psycopg.connect(settings.supabase_db_url, row_factory=dict_row, connect_timeout=15, prepare_threshold=None) as conn:
         with conn.cursor() as cur:
             topics = load_topics(cur)
             vocab = load_vocab_by_topic_level(cur)

@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
@@ -2768,6 +2768,9 @@ class AppStore:
                 raise HTTPException(status_code=400, detail="Dictionary is empty. Please import dictionary data first.")
             passage_title = None
             passage_content = None
+
+        if cefr_level and mode in {"reading", "listening"}:
+            random.shuffle(questions)
 
         session_id = str(uuid4())
         expires_at = self.quiz_session_expires_at()

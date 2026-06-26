@@ -3,7 +3,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+UTC = timezone.utc
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -141,6 +142,23 @@ def question(
         "explanation": explanation,
         "options": rotate_options(correct, distractors, offset),
     }
+
+
+def pick_distractors(
+    pool: list[str],
+    count: int,
+    level: str,
+    subtype: str,
+    variant: int,
+    topic_slug: str,
+) -> list[str]:
+    seed_str = f"{topic_slug}:{level}:{subtype}:{variant}"
+    ranked: list[tuple[str, str]] = []
+    for item in pool:
+        score = hashlib.sha256(f"{seed_str}|{item}".encode("utf-8")).hexdigest()
+        ranked.append((score, item))
+    ranked.sort(key=lambda x: x[0])
+    return [item for _, item in ranked[:count]]
 
 
 def build_passage(topic: dict[str, str], level: str, variant: int, words: list[str]) -> dict[str, Any]:
@@ -385,7 +403,14 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "main_idea",
             MAIN_IDEA_QUESTIONS[question_offset],
             main_idea,
-            ["a weather report", "a sports result", "a shopping discount"],
+            pick_distractors([
+                "a weather report",
+                "a sports result",
+                "a shopping discount",
+                "a train timetable",
+                "a doctor's advice",
+                "a restaurant review",
+            ], 3, level, "main_idea", variant, topic["slug"]),
             "The speakers focus on a listening or study activity connected with the topic.",
             variant,
         ),
@@ -393,7 +418,14 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "detail_place",
             PLACE_QUESTIONS[(question_offset + 1) % 4],
             place_answer,
-            ["at a train station", "in a restaurant", "inside a museum"],
+            pick_distractors([
+                "at a train station",
+                "in a restaurant",
+                "inside a museum",
+                "at a library",
+                "in a shopping mall",
+                "at the airport",
+            ], 3, level, "detail_place", variant, topic["slug"]),
             "The place is stated directly in the recording.",
             variant + 1,
         ),
@@ -401,7 +433,14 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "detail_time",
             TIME_QUESTIONS[(question_offset + 2) % 4],
             time_answer,
-            ["at midnight", "next summer", "before sunrise"],
+            pick_distractors([
+                "at midnight",
+                "next summer",
+                "before sunrise",
+                "on Monday morning",
+                "at lunch time",
+                "late in the evening",
+            ], 3, level, "detail_time", variant, topic["slug"]),
             "The time expression is mentioned in the conversation.",
             variant + 2,
         ),
@@ -409,7 +448,14 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "specific_word",
             WORD_QUESTIONS[(question_offset + 3) % 4],
             key_word,
-            [f"{key_word}ing", "unrelated", "yesterday"],
+            pick_distractors([
+                f"{key_word}ing",
+                "unrelated",
+                "yesterday",
+                "tomorrow",
+                "something",
+                "always",
+            ], 3, level, "specific_word", variant, topic["slug"]),
             f"The word '{key_word}' is heard in the recording.",
             variant + 3,
         ),
@@ -417,7 +463,14 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "purpose",
             PURPOSE_QUESTIONS[question_offset],
             purpose,
-            ["to avoid listening", "to copy a finished answer", "to make the lesson shorter"],
+            pick_distractors([
+                "to avoid listening",
+                "to copy a finished answer",
+                "to make the lesson shorter",
+                "to skip the final test",
+                "to ignore the speakers",
+                "to save energy",
+            ], 3, level, "purpose", variant, topic["slug"]),
             "The final task is connected with using what students hear.",
             variant,
         ),
@@ -425,7 +478,14 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "next_action",
             NEXT_ACTION_QUESTIONS[(question_offset + 2) % 4],
             next_action,
-            ["cancel the meeting", "buy a ticket", "ignore the audio"],
+            pick_distractors([
+                "cancel the meeting",
+                "buy a ticket",
+                "ignore the audio",
+                "write a new email",
+                "call a friend",
+                "go home immediately",
+            ], 3, level, "next_action", variant, topic["slug"]),
             "The speakers describe the action planned after listening.",
             variant + 2,
         ),
@@ -433,7 +493,35 @@ def build_passage(topic: dict[str, str], level: str, variant: int, words: list[s
             "attitude" if level == "B2" else "inference",
             ATTITUDE_QUESTIONS[(question_offset + 1) % 4] if level == "B2" else INFERENCE_QUESTIONS[(question_offset + 1) % 4],
             attitude if level == "B2" else inference,
-            ["angry and confused", "bored and careless", "certain that no evidence is needed"] if level == "B2" else ["the activity has been cancelled", "the speakers dislike the lesson", "no one needs to listen carefully"],
+            pick_distractors(
+                [
+                    "angry and confused",
+                    "bored and careless",
+                    "certain that no evidence is needed",
+                    "very tired and unhappy",
+                    "disinterested",
+                    "worried about the cost",
+                ],
+                3,
+                level,
+                "attitude",
+                variant,
+                topic["slug"],
+            ) if level == "B2" else pick_distractors(
+                [
+                    "the activity has been cancelled",
+                    "the speakers dislike the lesson",
+                    "no one needs to listen carefully",
+                    "the task is too simple",
+                    "students should guess",
+                    "the teacher is late",
+                ],
+                3,
+                level,
+                "inference",
+                variant,
+                topic["slug"],
+            ),
             "This follows from the speaker's tone and comments." if level == "B2" else "This follows from the speakers' plans and comments.",
             variant + 1,
         ),
@@ -690,7 +778,7 @@ def main() -> None:
     if not settings.supabase_db_url:
         raise RuntimeError("SUPABASE_DB_URL is not configured")
 
-    with psycopg.connect(settings.supabase_db_url, row_factory=dict_row, connect_timeout=15) as conn:
+    with psycopg.connect(settings.supabase_db_url, row_factory=dict_row, connect_timeout=15, prepare_threshold=None) as conn:
         with conn.cursor() as cur:
             topics = load_topics(cur)
             vocab = load_vocab_by_topic_level(cur)
