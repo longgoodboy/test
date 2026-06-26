@@ -88,9 +88,12 @@ jobs:
           VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          MINIO_ROOT_USER: ${{ secrets.MINIO_ROOT_USER }}
+          MINIO_ROOT_PASSWORD: ${{ secrets.MINIO_ROOT_PASSWORD }}
+          STORAGE_PUBLIC_URL: ${{ vars.STORAGE_PUBLIC_URL }}
         run: |
           missing=()
-          for name in VPS_HOST VPS_USER VPS_SSH_PRIVATE_KEY SUPABASE_DB_URL JWT_SECRET; do
+          for name in VPS_HOST VPS_USER VPS_SSH_PRIVATE_KEY SUPABASE_DB_URL JWT_SECRET MINIO_ROOT_USER MINIO_ROOT_PASSWORD STORAGE_PUBLIC_URL; do
             if [ -z "${!name}" ]; then
               missing+=("$name")
             fi
@@ -145,6 +148,9 @@ jobs:
             echo "BACKEND_IMAGE=${BACKEND_IMAGE}"
             echo "BACKEND_IMAGE_TAG=${BACKEND_IMAGE_TAG}"
             echo "BACKEND_NGINX_PORT=${BACKEND_NGINX_PORT}"
+            echo "MINIO_ROOT_USER=${{ secrets.MINIO_ROOT_USER }}"
+            echo "MINIO_ROOT_PASSWORD=${{ secrets.MINIO_ROOT_PASSWORD }}"
+            echo "STORAGE_PUBLIC_URL=${{ vars.STORAGE_PUBLIC_URL }}"
           } > .deploy.env.generated
 
       - name: Copy backend deploy files
