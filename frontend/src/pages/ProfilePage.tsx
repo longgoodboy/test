@@ -19,6 +19,13 @@ function maskEmail(email: string) {
   return `${local.slice(0, 2)}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
 }
 
+function normalizeAccuracyPercent(value: number | null | undefined) {
+  if (!Number.isFinite(value)) return 0;
+  const safeValue = Number(value);
+  const percentValue = safeValue > 0 && safeValue <= 1 ? safeValue * 100 : safeValue;
+  return Math.max(0, Math.min(100, Math.round(percentValue)));
+}
+
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { user, mode, register, verifyEmail, updateProfile, uploadAvatar, logout } = useAuth();
@@ -222,6 +229,7 @@ export function ProfilePage() {
     streakFreezeNextCost: 200,
     streakFreezeAutoApply: true,
   };
+  const profileAccuracy = normalizeAccuracyPercent(profileStats.accuracy);
   const streakGoal = profileStats.streakGoal ?? 7;
   const streakFreezes = profileStats.streakFreezes ?? 0;
   const streakFreezeNextCost = profileStats.streakFreezeNextCost ?? 200;
@@ -469,7 +477,7 @@ export function ProfilePage() {
                     <div className="profile-subpanel grid h-9 w-9 place-items-center rounded-xl text-foreground">
                       <RefreshCcw size={16} />
                     </div>
-                    <span>{compactAccuracyLabel}: {profileStats.accuracy}%</span>
+                    <span>{compactAccuracyLabel}: {profileAccuracy}%</span>
                   </div>
                 </div>
 
