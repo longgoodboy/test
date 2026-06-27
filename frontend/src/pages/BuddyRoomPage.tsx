@@ -49,6 +49,7 @@ import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
 import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
 import { recordQuestProgressEvent } from "../services/missionsApi";
+import { resumeQuizTimer } from "../services/quizzesApi";
 import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
 import type { ApiUser, BreakQuest, BreakQuestResult, Quiz } from "../services/types";
 
