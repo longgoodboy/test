@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     storage_secret_key: str = ""
     storage_bucket: str = "buddy-study-assets"
     storage_secure: bool = False
+    storage_region: str = "us-east-1"
     storage_max_upload_mb: int = 5
     newsfeed_allowed_hosts: str = "feeds.bbci.co.uk,feeds.npr.org"
     newsfeed_cache_max_items: int = 24
