@@ -7,11 +7,9 @@ import {
   Laugh,
   Palette,
   RotateCw,
-  ShoppingBag,
   Sparkles,
   Stars,
   Trophy,
-  Users,
   X,
   Zap,
   Expand,
@@ -354,6 +352,17 @@ const roomThemeLabels: Record<BuddyRoomBackgroundId, { chip: string; label: stri
   space: { chip: "Dream", label: "Space" },
 };
 
+function scaleLive2DRoomLayout(
+  layout: { scale: number; x: number; y: number },
+  options: { scaleMultiplier: number; yOffset: number },
+) {
+  return {
+    ...layout,
+    scale: Number((layout.scale * options.scaleMultiplier).toFixed(4)),
+    y: Math.min(0.84, Number((layout.y + options.yOffset).toFixed(3))),
+  };
+}
+
 const MOTIVATIONAL_LINE_INTERVAL_MS = 18000;
 
 function normalizeMotivationalLines(lines: string[]): string[] {
@@ -405,9 +414,6 @@ export function BuddyRoomPage() {
   const { activeBuddy } = useActiveBuddy();
   const {
     activeEquippedModel,
-    disableBuddy3D,
-    enableBuddy3D,
-    equippedModel,
     selectedBackground,
   } = useCompanionModelStore();
   const { preferences, setBackgroundId, setChasamSkinId } = useBuddyRoomPreferences();
@@ -480,10 +486,10 @@ export function BuddyRoomPage() {
 
   const activeMotion = chasamMotions.find((motion) => motion.id === activeMotionId) ?? chasamMotions[0];
 
-  const isUsingBuddy3D = Boolean(activeEquippedModel) && activeBuddy.id === "chasam";
+  const isUsingBuddy3D = Boolean(activeEquippedModel);
   const selectedModelType: "2d" | "3d" = isUsingBuddy3D ? "3d" : "2d";
   const isChasam2D = activeBuddy.id === owner2PrimaryBuddy2DContract.buddyId && selectedModelType === "2d";
-  const hasSavedBuddy3D = Boolean(equippedModel);
+  const activeRoomRenderKey = selectedModelType === "3d" ? `3d:${activeEquippedModel?.id ?? "none"}` : `2d:${activeBuddy.id}`;
 
   const live2dModelUrl = useMemo(() => {
     const buddyId = activeBuddy.id.toLowerCase();
@@ -500,6 +506,14 @@ export function BuddyRoomPage() {
   const isLive2DBuddy = selectedModelType === "2d" && live2dModelUrl !== undefined;
   const roomBackgroundImage = selectedBackground?.imageUrl ?? "";
   const chasamRoomTheme = chasamRoomThemes[preferences.backgroundId] ?? chasamRoomThemes.cozy;
+  const inlineLive2DLayout = useMemo(
+    () => scaleLive2DRoomLayout(chasamRoomTheme.layout, { scaleMultiplier: 1.42, yOffset: 0.038 }),
+    [chasamRoomTheme.layout],
+  );
+  const fullscreenLive2DLayout = useMemo(
+    () => scaleLive2DRoomLayout(chasamRoomTheme.layout, { scaleMultiplier: 1.72, yOffset: 0.054 }),
+    [chasamRoomTheme.layout],
+  );
   const contractState = owner2PrimaryBuddy2DContract.states[isLive2DBuddy ? derived2DStateKey : owner2Experience.resolvedStateKey];
   const rewardAnimation = useMemo(() => resolveBuddyReactionAnimation(rewardBurst?.action), [rewardBurst?.action]);
   const buddy3DReactionCue = useMemo(
@@ -553,7 +567,7 @@ export function BuddyRoomPage() {
     >
       <div className="flex items-center justify-between gap-3 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-300">
         <span className="inline-flex items-center gap-2">
-          <Sparkles size={12} /> buddy voice
+          <Sparkles size={12} /> {t("buddy.room.voiceLabel")}
         </span>
         <span className="inline-flex items-center rounded-full bg-slate-900/8 px-2 py-1 text-slate-500 dark:bg-white/10 dark:text-slate-300">
           <GripHorizontal size={12} />
@@ -565,7 +579,7 @@ export function BuddyRoomPage() {
           {buddyVoiceSource}
         </span>
         <span className="rounded-full bg-slate-900/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600 dark:bg-white/10 dark:text-slate-200">
-          joy: {demoStats.motivation}
+          {t("buddy.room.joyLabel", { value: demoStats.motivation })}
         </span>
       </div>
     </div>
@@ -631,43 +645,6 @@ export function BuddyRoomPage() {
       >
         <Expand size={16} />
       </button>
-      <Link
-        aria-label={t("buddy.room.changeBuddy")}
-        className={`${sceneActionButtonClass} w-10 px-0`}
-        title={t("buddy.room.changeBuddy")}
-        to="/buddies"
-      >
-        <Users size={16} />
-      </Link>
-      <Link
-        aria-label={t("buddy.room.openStore")}
-        className={`${sceneActionButtonClass} w-10 px-0`}
-        title={t("buddy.room.openStore")}
-        to="/buddy-3d"
-      >
-        <ShoppingBag size={16} />
-      </Link>
-      {isUsingBuddy3D ? (
-        <button
-          aria-label={t("buddy.room.turnOff3d")}
-          className={`${sceneActionButtonClass} w-10 px-0`}
-          onClick={disableBuddy3D}
-          title={t("buddy.room.turnOff3d")}
-          type="button"
-        >
-          <RotateCw size={16} />
-        </button>
-      ) : hasSavedBuddy3D ? (
-        <button
-          aria-label={t("buddy.room.turnOn3d")}
-          className={`${sceneActionButtonClass} w-10 px-0`}
-          onClick={enableBuddy3D}
-          title={t("buddy.room.turnOn3d")}
-          type="button"
-        >
-          <Sparkles size={16} />
-        </button>
-      ) : null}
       {isLive2DBuddy ? (
         <button
           aria-label={t("buddy.room.skinButton")}
@@ -779,8 +756,8 @@ export function BuddyRoomPage() {
     lastShownMotivationalLineRef.current = consumed.nextLine;
     syncMotivationalQueue(consumed.nextQueue);
     setCompanionLine({
-      cta: currentLanguage === "en" ? "LLM note" : "Gợi ý từ LLM",
-      source: "motivation",
+      cta: t("buddy.room.llmNote"),
+      source: t("buddy.room.motivationSource"),
       text: consumed.nextLine,
       tone: "focus",
     });
@@ -815,9 +792,9 @@ export function BuddyRoomPage() {
   const nudgeQuizLock = () => {
     markCompanionInteraction();
     setCompanionLine({
-      cta: "Bật Pomodoro break",
-      source: "Quiz in progress",
-      text: "Bạn đang làm quiz. Bật Pomodoro break trong trang quiz để vào đây chơi với Buddy nhé.",
+      cta: t("buddy.room.lockNudgeCta"),
+      source: t("buddy.room.lockNudgeSource"),
+      text: t("buddy.room.lockNudgeText"),
       tone: "care",
     });
   };
@@ -1241,6 +1218,7 @@ export function BuddyRoomPage() {
               className="!h-full !w-full !rounded-none !border-none"
               currentAction="idle"
               equippedModel={activeEquippedModel}
+              key={activeRoomRenderKey}
               modelId={activeBuddy.id}
               onActionFinished={() => {}}
               onReady={() => {}}
@@ -1333,7 +1311,8 @@ export function BuddyRoomPage() {
               enableMotion={activeBuddy.id === "chasam"}
               expressionId={activeExpressionId}
               fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
-              layout={chasamRoomTheme.layout}
+              key={activeRoomRenderKey}
+              layout={fullscreenLive2DLayout}
               modelLabel={activeBuddy.name}
               modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
               motionIndex={activeMotion.index}
@@ -1435,7 +1414,7 @@ export function BuddyRoomPage() {
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               {selectedModelType === "2d" && (
                 <div className="min-w-0">
-                  <p className="soft-chip">AI Mentor</p>
+                  <p className="soft-chip">{t("buddy.room.aiMentorChip")}</p>
                   <h1 className="mt-3 text-3xl font-black text-foreground md:text-4xl">
                     {activeBuddy.name}
                   </h1>
@@ -1457,6 +1436,7 @@ export function BuddyRoomPage() {
                       buddy={activeBuddy}
                       equippedModel={activeEquippedModel}
                       externalAction={buddy3DReactionCue as any}
+                      key={activeRoomRenderKey}
                       sceneControls={null}
                       showStatusPanel={false}
                       topOverlay={renderBuddySceneTopOverlay(buddyVoiceSide) as any}
@@ -1482,7 +1462,7 @@ export function BuddyRoomPage() {
             <div className="space-y-4">
               <div className={`relative overflow-hidden rounded-[1.95rem] border border-border/70 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ${chasamRoomTheme.backgroundClass}`}>
                 {chasamRoomTheme.image ? (
-                  <img alt="Chasam room background" className="absolute inset-0 h-full w-full object-cover" src={chasamRoomTheme.image} />
+                  <img alt={t("buddy.room.backgroundAlt", { name: activeBuddy.name })} className="absolute inset-0 h-full w-full object-cover" src={chasamRoomTheme.image} />
                 ) : null}
                 <div className={`absolute inset-0 ${chasamRoomTheme.overlayClass}`} />
                 <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
@@ -1514,7 +1494,8 @@ export function BuddyRoomPage() {
                         enableMotion={activeBuddy.id === "chasam"}
                         expressionId={activeExpressionId}
                         fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
-                        layout={chasamRoomTheme.layout}
+                        key={activeRoomRenderKey}
+                        layout={inlineLive2DLayout}
                         modelLabel={activeBuddy.name}
                         modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
                         motionIndex={activeMotion.index}
@@ -1534,7 +1515,7 @@ export function BuddyRoomPage() {
                         transition={{ duration: 0.36 }}
                       >
                         <div className="absolute left-1/2 top-[23%] -translate-x-1/2 rounded-full border border-white/70 bg-white/90 px-4 py-2 text-sm font-black text-slate-900 shadow-[0_18px_45px_rgba(15,23,42,0.18)]">
-                          {rewardBurst.label} unlocked
+                          {t("buddy.room.rewardUnlocked", { label: rewardBurst.label })}
                         </div>
                         {Array.from({ length: rewardBurst.action === "stars" ? 24 : 16 }).map((_, index) => (
                           <motion.span

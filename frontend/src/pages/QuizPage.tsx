@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
+import { ArrowRight, BadgeCheck, Brain, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -11,12 +11,15 @@ import {
   writeActiveQuizPomodoroSession,
 } from "../components/buddy/quizPomodoroBridge";
 import { Card } from "../components/Card";
+import { VirtualTutorWidget } from "../components/tutor/VirtualTutorWidget";
+import type { TutorEvent } from "../components/tutor/tutorTypes";
 import { QuizSpeechButton } from "../features/quiz/QuizSpeechButton";
 import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
 import { getProficiencyMe } from "../services/proficiencyApi";
+import { stopSpeaking as stopTutorSpeaking } from "../services/speechService";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz, UserProficiency } from "../services/types";
 
@@ -144,6 +147,8 @@ export function QuizPage() {
   const [topics, setTopics] = useState<QuizTopic[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>("");
   const [topicSearch, setTopicSearch] = useState("");
+  const [tutorEvent, setTutorEvent] = useState<TutorEvent | undefined>(undefined);
+  const [tutorEventNonce, setTutorEventNonce] = useState(0);
   const quizSessionUserKey = useMemo(() => getQuizPomodoroSessionUserKey(user?.id, mode), [mode, user?.id]);
 
   useEffect(() => {
@@ -352,6 +357,12 @@ export function QuizPage() {
   const quizSecondsLeft = Number.isFinite(quizExpiresAtMs) ? Math.ceil((quizExpiresAtMs - quizNow) / 1000) : null;
   const isQuizExpired = quizSecondsLeft !== null && quizSecondsLeft <= 0;
   const quizTimeLeftLabel = quizSecondsLeft === null ? null : formatQuizTimeLeft(quizSecondsLeft);
+  const tutorInterruptKey = `${quiz?.id ?? "lobby"}:${showLobby ? "lobby" : "active"}:${activeQuestionIndex}`;
+
+  function showTutorEvent(nextEvent: TutorEvent) {
+    setTutorEvent(nextEvent);
+    setTutorEventNonce((current) => current + 1);
+  }
 
   function resetListeningSpeechQueue() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -444,6 +455,7 @@ export function QuizPage() {
     setError("");
     setIsSubmitting(true);
     handleStopListeningPassage();
+    stopTutorSpeaking();
     try {
       const data = await generateQuiz({
         cefrLevel: selectedCefr,
@@ -458,6 +470,7 @@ export function QuizPage() {
       setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
+      showTutorEvent("quiz_intro");
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
         breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -484,6 +497,7 @@ export function QuizPage() {
 
   async function loadFreshQuiz() {
     handleStopListeningPassage();
+    stopTutorSpeaking();
     const data = await generateQuiz({
       cefrLevel: selectedCefr,
       count: selectedQuizCount,
@@ -496,6 +510,7 @@ export function QuizPage() {
     setIsCardFlipped(false);
     setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
     setReviewedVocabularyCardIds([]);
+    showTutorEvent("quiz_intro");
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
       breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -519,6 +534,7 @@ export function QuizPage() {
     setError("");
     setIsSubmitting(true);
     handleStopListeningPassage();
+    stopTutorSpeaking();
     try {
       const data = await generateQuiz({
         cefrLevel: (quiz?.cefrLevel as "A1" | "A2" | "B1" | "B2" | undefined) ?? selectedCefr,
@@ -533,6 +549,7 @@ export function QuizPage() {
       setVocabularyPhase("test");
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
+      showTutorEvent("quiz_intro");
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
         breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -555,13 +572,21 @@ export function QuizPage() {
   }
 
   function handleSelectAnswer(questionId: string, optionId: string) {
+    const selectedQuestion = questions.find((question) => question.id === questionId);
+    const selectedOption = selectedQuestion?.options.find((option) => option.id === optionId);
     setSelectedAnswers((current) => ({ ...current, [questionId]: optionId }));
+    if (selectedOption?.isCorrect === true) {
+      showTutorEvent("correct_answer");
+    } else if (selectedOption?.isCorrect === false) {
+      showTutorEvent("wrong_answer");
+    }
     const animations = ["clapping", "pose", "peace", "lookAround"];
     const randomAnim = animations[Math.floor(Math.random() * animations.length)];
     triggerBuddyAction(randomAnim, t("quiz.buddyPrompts.answerSelected"));
     const nextIndex = activeQuestionIndex + 1;
     if (nextIndex < questions.length) {
       window.setTimeout(() => {
+        stopTutorSpeaking();
         setActiveQuestionIndex(nextIndex);
         setIsCardFlipped(false);
       }, 650);
@@ -589,6 +614,7 @@ export function QuizPage() {
   function goToQuestion(nextIndex: number) {
     const safeIndex = Math.max(0, Math.min(questions.length - 1, nextIndex));
     if (safeIndex === activeQuestionIndex) return;
+    stopTutorSpeaking();
     setActiveQuestionIndex(safeIndex);
     const nextCardNumber = safeIndex + 1;
     if (safeIndex > activeQuestionIndex && nextCardNumber % 5 === 0) {
@@ -675,6 +701,8 @@ export function QuizPage() {
 
     setError("");
     setIsSubmitting(true);
+    stopTutorSpeaking();
+    showTutorEvent("quiz_completed");
     try {
       const attempt = await submitQuizAttempt(
         quiz.quizId ?? quiz.id,
@@ -702,6 +730,7 @@ export function QuizPage() {
     if (!quiz || hasUsedPomodoroBreak) return;
 
     handleStopListeningPassage();
+    stopTutorSpeaking();
     setHasUsedPomodoroBreak(true);
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -978,7 +1007,12 @@ export function QuizPage() {
             </button>
           </div>
         </Card>
-
+        <VirtualTutorWidget
+          event={tutorEvent}
+          eventKey={tutorEventNonce}
+          interruptKey={tutorInterruptKey}
+          mode="quiz"
+        />
       </div>
     );
   }
@@ -1009,30 +1043,39 @@ export function QuizPage() {
 
   if (isBrokenListeningQuiz) {
     return (
-      <Card className="p-6 md:p-8" data-onboarding="quiz-page">
-        <span className="soft-chip">{t("quiz.labels.listeningQuiz")}</span>
-        <h1 className="mt-3 text-2xl font-black text-foreground">{t("quiz.listening.brokenTitle")}</h1>
-        <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">
-          {t("quiz.listening.brokenDescription")}
-        </p>
-        {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button className="primary-button disabled:opacity-55" disabled={isSubmitting} onClick={() => void reloadListeningQuiz()} type="button">
-            {isSubmitting ? t("quiz.listening.recreating") : t("quiz.listening.recreate")}
-          </button>
-          <button
-            className="secondary-button"
-            onClick={() => {
-              setShowLobby(true);
-              setQuiz(null);
-              clearActiveQuizPomodoroSession(quizSessionUserKey);
-            }}
-            type="button"
-          >
-            {t("quiz.actions.backToLobby")}
-          </button>
-        </div>
-      </Card>
+      <>
+        <Card className="p-6 md:p-8" data-onboarding="quiz-page">
+          <span className="soft-chip">{t("quiz.labels.listeningQuiz")}</span>
+          <h1 className="mt-3 text-2xl font-black text-foreground">{t("quiz.listening.brokenTitle")}</h1>
+          <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">
+            {t("quiz.listening.brokenDescription")}
+          </p>
+          {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button className="primary-button disabled:opacity-55" disabled={isSubmitting} onClick={() => void reloadListeningQuiz()} type="button">
+              {isSubmitting ? t("quiz.listening.recreating") : t("quiz.listening.recreate")}
+            </button>
+            <button
+              className="secondary-button"
+              onClick={() => {
+                stopTutorSpeaking();
+                setShowLobby(true);
+                setQuiz(null);
+                clearActiveQuizPomodoroSession(quizSessionUserKey);
+              }}
+              type="button"
+            >
+              {t("quiz.actions.backToLobby")}
+            </button>
+          </div>
+        </Card>
+        <VirtualTutorWidget
+          event={tutorEvent}
+          eventKey={tutorEventNonce}
+          interruptKey={tutorInterruptKey}
+          mode="quiz"
+        />
+      </>
     );
   }
 
@@ -1042,6 +1085,7 @@ export function QuizPage() {
 
   if (isReadingMode || isListeningMode || isVocabularyTestPhase) {
     return (
+      <>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
         <Card className="border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
           <div className="border-b border-border/60 px-6 py-5 md:px-8">
@@ -1053,7 +1097,15 @@ export function QuizPage() {
                 </span>
                 <h1 className="mt-3 text-3xl font-black leading-tight text-foreground">{quiz.title}</h1>
                 <p className="mt-1 text-sm font-bold text-muted-foreground">
-                  {selectedTopicDisplay?.name ?? quiz.topic ?? (isListeningMode ? "Listening" : isReadingMode ? "Reading" : "Vocabulary")} · {t("quiz.progress.answered", { answered: answeredCount, total: questions.length })}
+                  {(selectedTopicDisplay?.name ??
+                    quiz.topic ??
+                    (isListeningMode
+                      ? t("quiz.labels.listeningTopicFallback")
+                      : isReadingMode
+                        ? t("quiz.labels.readingTopicFallback")
+                        : t("quiz.labels.vocabularyTopicFallback"))) +
+                    " · " +
+                    t("quiz.progress.answered", { answered: answeredCount, total: questions.length })}
                 </p>
                 {isVocabularyTestPhase ? (
                   <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">
@@ -1065,7 +1117,7 @@ export function QuizPage() {
                 {quizTimerBadge}
                 <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
                   <p>+{quiz.rewardXp} XP</p>
-                  <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+                  <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} {t("common.coins")}</p>
                 </div>
               </div>
             </div>
@@ -1172,6 +1224,16 @@ export function QuizPage() {
 
           <section className="px-6 py-6 md:px-8">
             <div className="mx-auto max-w-5xl space-y-4">
+              <div className="flex justify-end">
+                <button
+                  className="secondary-button h-10 px-4 py-0"
+                  onClick={() => showTutorEvent("hint")}
+                  type="button"
+                >
+                  <Brain size={16} />
+                  {t("quiz.actions.hint")}
+                </button>
+              </div>
               {(quiz.questions ?? []).map((question, index) => {
                 const questionText = question.questionText ?? question.question ?? "";
                 const selectedOptionId = selectedAnswers[question.id];
@@ -1240,6 +1302,7 @@ export function QuizPage() {
                 ) : null}
                 <button
                   onClick={() => {
+                    stopTutorSpeaking();
                     setShowLobby(true);
                     setQuiz(null);
                     clearActiveQuizPomodoroSession(quizSessionUserKey);
@@ -1273,10 +1336,18 @@ export function QuizPage() {
           />
         </aside>
       </div>
+      <VirtualTutorWidget
+        event={tutorEvent}
+        eventKey={tutorEventNonce}
+        interruptKey={tutorInterruptKey}
+        mode="quiz"
+      />
+      </>
     );
   }
 
   return (
+    <>
     <div className={`grid gap-5 ${isReadingMode ? "xl:grid-cols-[minmax(0,1fr)_430px]" : "xl:grid-cols-[minmax(0,1fr)_330px]"}`}>
       <Card className="overflow-hidden border border-border/70 bg-card/95 p-0 xl:min-h-[calc(100vh-9rem)]" data-onboarding="quiz-page">
         <div className="flex h-full min-h-[560px] flex-col md:min-h-[620px]">
@@ -1289,14 +1360,16 @@ export function QuizPage() {
                 </span>
                 <h1 className="mt-3 text-3xl font-black leading-tight text-foreground">{quiz.title}</h1>
                 <p className="mt-1 text-sm font-bold text-muted-foreground">
-                  {selectedTopicDisplay?.name ?? quiz.topic ?? "Vocabulary"} · {t("quiz.progress.cardCount", { current: activeQuestionIndex + 1, total: questions.length })}
+                  {(selectedTopicDisplay?.name ?? quiz.topic ?? t("quiz.labels.vocabularyTopicFallback")) +
+                    " · " +
+                    t("quiz.progress.cardCount", { current: activeQuestionIndex + 1, total: questions.length })}
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-3">
                 {quizTimerBadge}
                 <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
                   <p>+{quiz.rewardXp} XP</p>
-                  <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+                  <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} {t("common.coins")}</p>
                 </div>
               </div>
             </div>
@@ -1498,7 +1571,16 @@ export function QuizPage() {
             </p>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <button
+              className="secondary-button"
+              onClick={() => showTutorEvent("hint")}
+              type="button"
+            >
+              <Brain size={16} />
+              {t("quiz.actions.hint")}
+            </button>
+            <button
               onClick={() => {
+                stopTutorSpeaking();
                 setShowLobby(true);
                 setQuiz(null);
                 clearActiveQuizPomodoroSession(quizSessionUserKey);
@@ -1535,7 +1617,7 @@ export function QuizPage() {
         {isReadingMode && quiz.passageContent ? (
           <Card className="max-h-[calc(100vh-8rem)] overflow-hidden p-0">
             <div className="border-b border-border/60 p-5">
-              <span className="soft-chip">READING PASSAGE</span>
+              <span className="soft-chip">{t("quiz.labels.readingPassage")}</span>
               <h2 className="mt-3 text-xl font-black leading-tight text-foreground">{quiz.passageTitle}</h2>
               <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 CEFR {quiz.difficulty} - {quiz.topic}
@@ -1557,6 +1639,13 @@ export function QuizPage() {
         ) : null}
       </aside>
     </div>
+    <VirtualTutorWidget
+      event={tutorEvent}
+      eventKey={tutorEventNonce}
+      interruptKey={tutorInterruptKey}
+      mode="quiz"
+    />
+    </>
   );
 
   /*
@@ -1584,7 +1673,7 @@ export function QuizPage() {
             </div>
             <div className="primary-soft rounded-2xl px-4 py-3 text-right text-sm font-bold text-brand-700 dark:text-violet-200">
               <p>+{quiz.rewardXp} XP</p>
-              <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} coin</p>
+              <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} {t("common.coins")}</p>
             </div>
           </div>
 

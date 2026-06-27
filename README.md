@@ -192,6 +192,14 @@ There is only one README in the project root. Detailed docs live in `docs/`:
 - [Setup and Run](./docs/setup-and-run.md)
 - [Notifications](./docs/notifications.md)
 
+## Virtual Tutor Avatar Notice
+
+This project uses a demo Live2D avatar asset from Open-LLM-VTuber for MVP/lab purposes.
+
+Open-LLM-VTuber source code is licensed separately from the Live2D sample models. The Live2D sample models/assets are licensed under Live2D Inc.'s Free Material License Agreement and Terms of Use for Live2D Cubism Sample Data.
+
+If this project is used publicly or commercially, please verify the license terms for the specific model and keep the required copyright notices.
+
 ## Current Gaps
 
 - Focus/Pomodoro sessions are not persisted yet.

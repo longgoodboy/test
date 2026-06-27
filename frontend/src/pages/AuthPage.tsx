@@ -1,5 +1,5 @@
 import { isAxiosError } from "axios";
-import { ArrowRight, BadgeCheck, Cloud, Flame, LockKeyhole, Mail, ShieldCheck, Sparkles, Ticket, UserRound } from "lucide-react";
+import { ArrowRight, Cloud, Flame, LockKeyhole, Mail, ShieldCheck, Sparkles, Ticket, UserRound } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -60,9 +60,9 @@ export function AuthPage() {
       tone: "streak",
     },
     {
-      description: "Lưu kết quả từ lịch sử quiz.",
-      icon: BadgeCheck,
-      title: "Lịch sử Quiz",
+      description: "Tương tác cùng Buddy sau mỗi phiên học.",
+      icon: Sparkles,
+      title: "Chơi với Buddy",
       tone: "quiz",
     },
   ];

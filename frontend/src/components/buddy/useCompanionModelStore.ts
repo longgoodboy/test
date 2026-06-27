@@ -274,6 +274,9 @@ export function useCompanionModelStore() {
   const disableBuddy3D = useCallback(() => {
     hasLocalModelOverrideRef.current = true;
     setIsBuddy3DEnabled(false);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(ENABLED_STORAGE_KEY, "false");
+    }
   }, []);
 
   const enableBuddy3D = useCallback(() => {
@@ -287,6 +290,24 @@ export function useCompanionModelStore() {
     hasLocalModelOverrideRef.current = true;
     setEquippedModelId(null);
     setIsBuddy3DEnabled(false);
+    hasPersistedLocalModelRef.current = false;
+    hasPersistedLocalEnabledRef.current = false;
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(MODEL_STORAGE_KEY);
+      window.localStorage.setItem(ENABLED_STORAGE_KEY, "false");
+      const cachedSettingsSnapshot = readCachedJson<{ buddy_3d_enabled?: boolean; equipped_model_id?: string | null; room_background_id?: string | null }>(API_SETTINGS_CACHE_KEY);
+      if (cachedSettingsSnapshot) {
+        window.localStorage.setItem(
+          API_SETTINGS_CACHE_KEY,
+          JSON.stringify({
+            ...cachedSettingsSnapshot,
+            buddy_3d_enabled: false,
+            equipped_model_id: null,
+          }),
+        );
+        emitStoreCacheUpdated();
+      }
+    }
   }, []);
 
   const selectBackground = useCallback((id: string) => {

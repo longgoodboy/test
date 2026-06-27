@@ -116,7 +116,7 @@ export type DashboardData = {
   aiSuggestion: { title: string; text: string };
 };
 
-export type QuizOption = { id: string; text: string; optionText?: string };
+export type QuizOption = { id: string; text: string; optionText?: string; isCorrect?: boolean };
 export type QuizQuestion = {
   id: string;
   dictionaryWordId?: string;
