@@ -60,9 +60,9 @@ def test_vocabulary_flashcard_question_can_ask_word_meaning_pair(monkeypatch):
     assert question["type"] == "vocabulary_pair_match"
     assert question["questionText"] == "Which word-meaning pair is correct?"
     assert question["correctAnswerText"] == "adapt = thich nghi"
-    assert {option["text"] for option in question["options"]} == {
-        "adapt = thich nghi",
-        "brief = ngan gon",
-        "create = tao ra",
-        "depend = phu thuoc",
-    }
+    assert len(question["options"]) == 4
+    assert sum(1 for option in question["options"] if option["isCorrect"]) == 1
+    actual_pairs = {f'{word["word"]} = {word["meaning"]}' for word in words}
+    incorrect_options = [option["text"] for option in question["options"] if not option["isCorrect"]]
+    assert question["correctAnswerText"] in actual_pairs
+    assert all(option not in actual_pairs for option in incorrect_options)
