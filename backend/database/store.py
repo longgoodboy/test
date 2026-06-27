@@ -335,7 +335,34 @@ class AppStore:
         return postgres_db is not None
 
     def quiz_session_expires_at(self) -> datetime:
-        return datetime.now(timezone.utc) + timedelta(hours=2)
+        return datetime.now(timezone.utc) + timedelta(minutes=15)
+
+    def resume_quiz_timer(self, user_id: str, quiz_id: str, remaining_seconds: int) -> dict[str, Any]:
+        safe_remaining_seconds = max(0, min(int(remaining_seconds), 24 * 60 * 60))
+        expires_at = datetime.now(timezone.utc) + timedelta(seconds=safe_remaining_seconds)
+        session_snapshot = self._generated_quiz_sessions.get(str(quiz_id))
+        if session_snapshot and str(session_snapshot.get("user_id")) == str(user_id):
+            session_snapshot["expiresAt"] = expires_at.isoformat()
+
+        if self.use_postgres:
+            updated_row = postgres_db.execute_returning(
+                """
+                update quiz_sessions
+                set expires_at = %s
+                where id = %s::uuid and user_id = %s::uuid
+                returning id
+                """,
+                (expires_at, quiz_id, user_id),
+            )
+            if not updated_row and not session_snapshot:
+                raise HTTPException(status_code=404, detail="Quiz session not found")
+        elif not session_snapshot:
+            raise HTTPException(status_code=404, detail="Quiz session not found")
+
+        return {
+            "quizId": quiz_id,
+            "expiresAt": expires_at.isoformat(),
+        }
 
     @property
     def use_supabase(self) -> bool:

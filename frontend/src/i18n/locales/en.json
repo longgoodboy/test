@@ -817,6 +817,12 @@
     "timer": {
       "expired": "Saved quiz time expired",
       "remaining": "{{time}} left"
+    },
+    "timeExpiredModal": {
+      "badge": "Time up",
+      "title": "Quiz time is over",
+      "description": "Your quiz time has ended. You will return to the lobby to create a new quiz.",
+      "close": "Close"
     }
   },
   "quizResult": {

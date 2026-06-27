@@ -128,6 +128,7 @@ export function QuizPage() {
 
   // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
   const [showLobby, setShowLobby] = useState(true);
+  const [showQuizExpiredModal, setShowQuizExpiredModal] = useState(false);
   const [selectedCefr, setSelectedCefr] = useState<"A1" | "A2" | "B1" | "B2" | "">("");
   const [userProficiency, setUserProficiency] = useState<UserProficiency | null>(null);
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
@@ -361,6 +362,13 @@ export function QuizPage() {
   const quizTimeLeftLabel = quizSecondsLeft === null ? null : formatQuizTimeLeft(quizSecondsLeft);
   const tutorInterruptKey = `${quiz?.id ?? "lobby"}:${showLobby ? "lobby" : "active"}:${activeQuestionIndex}`;
 
+  useEffect(() => {
+    if (!quiz || showLobby || !isQuizExpired) return;
+    handleStopListeningPassage();
+    stopTutorSpeaking();
+    setShowQuizExpiredModal(true);
+  }, [isQuizExpired, quiz, showLobby]);
+
   function showTutorEvent(nextEvent: TutorEvent) {
     setTutorEvent(nextEvent);
     setTutorEventNonce((current) => current + 1);
@@ -455,6 +463,7 @@ export function QuizPage() {
 
   async function handleStartQuiz() {
     setError("");
+    setShowQuizExpiredModal(false);
     setIsSubmitting(true);
     handleStopListeningPassage();
     stopTutorSpeaking();
@@ -498,6 +507,7 @@ export function QuizPage() {
   }
 
   async function loadFreshQuiz() {
+    setShowQuizExpiredModal(false);
     handleStopListeningPassage();
     stopTutorSpeaking();
     const data = await generateQuiz({
@@ -534,6 +544,7 @@ export function QuizPage() {
 
   async function reloadListeningQuiz() {
     setError("");
+    setShowQuizExpiredModal(false);
     setIsSubmitting(true);
     handleStopListeningPassage();
     stopTutorSpeaking();
@@ -728,12 +739,26 @@ export function QuizPage() {
     }
   }
 
+  function handleCloseQuizExpiredModal() {
+    stopTutorSpeaking();
+    handleStopListeningPassage();
+    setShowQuizExpiredModal(false);
+    setShowLobby(true);
+    setQuiz(null);
+    setSelectedAnswers({});
+    setActiveQuestionIndex(0);
+    setIsCardFlipped(false);
+    setError("");
+    clearActiveQuizPomodoroSession(quizSessionUserKey);
+  }
+
   function handleStartBreak() {
     if (!quiz || hasUsedPomodoroBreak) return;
 
     handleStopListeningPassage();
     stopTutorSpeaking();
     setHasUsedPomodoroBreak(true);
+    const safeQuizRemainingSeconds = Math.max(0, quizSecondsLeft ?? 0);
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
       breakEndsAt: new Date(Date.now() + pomodoroBreakDurationSeconds * 1000).toISOString(),
@@ -743,6 +768,7 @@ export function QuizPage() {
       isBreakPaused: false,
       isOnBreak: true,
       quiz,
+      quizRemainingSeconds: safeQuizRemainingSeconds,
       reviewedVocabularyCardIds,
       returnTo: "/quiz",
       selectedAnswers,
@@ -1042,10 +1068,32 @@ export function QuizPage() {
       {isQuizExpired ? t("quiz.timer.expired") : t("quiz.timer.remaining", { time: quizTimeLeftLabel })}
     </div>
   ) : null;
+  const quizExpiredModal = showQuizExpiredModal ? (
+    <div aria-modal="true" className="fixed inset-0 z-[100000] grid place-items-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm" role="dialog">
+      <div className="w-full max-w-md rounded-[1.25rem] border border-border bg-card p-6 text-card-foreground shadow-[0_24px_80px_rgba(15,23,42,0.35)]">
+        <div className="flex items-start gap-4">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-rose-300/50 bg-rose-100 text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-200">
+            <Clock3 size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-rose-600 dark:text-rose-300">{t("quiz.timeExpiredModal.badge")}</p>
+            <h2 className="mt-2 text-2xl font-black leading-tight text-foreground">{t("quiz.timeExpiredModal.title")}</h2>
+            <p className="mt-3 text-sm font-semibold leading-6 text-muted-foreground">{t("quiz.timeExpiredModal.description")}</p>
+          </div>
+        </div>
+        <div className="mt-6 flex justify-end">
+          <button className="primary-button h-12 px-6 py-0" onClick={handleCloseQuizExpiredModal} type="button">
+            {t("quiz.timeExpiredModal.close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   if (isBrokenListeningQuiz) {
     return (
       <>
+        {quizExpiredModal}
         <Card className="p-6 md:p-8" data-onboarding="quiz-page">
           <span className="soft-chip">{t("quiz.labels.listeningQuiz")}</span>
           <h1 className="mt-3 text-2xl font-black text-foreground">{t("quiz.listening.brokenTitle")}</h1>
@@ -1082,12 +1130,18 @@ export function QuizPage() {
   }
 
   if (!activeQuestion) {
-    return <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>;
+    return (
+      <>
+        {quizExpiredModal}
+        <Card className="p-6 text-center font-black text-foreground" data-onboarding="quiz-page">{t("quiz.loading")}</Card>
+      </>
+    );
   }
 
   if (isReadingMode || isListeningMode || isVocabularyTestPhase) {
     return (
       <>
+      {quizExpiredModal}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
         <Card className="border border-border/70 bg-card/95 p-0" data-onboarding="quiz-page">
           <div className="border-b border-border/60 px-6 py-5 md:px-8">
@@ -1350,6 +1404,7 @@ export function QuizPage() {
 
   return (
     <>
+    {quizExpiredModal}
     <div className={`grid gap-5 ${isReadingMode ? "xl:grid-cols-[minmax(0,1fr)_430px]" : "xl:grid-cols-[minmax(0,1fr)_330px]"}`}>
       <Card className="overflow-hidden border border-border/70 bg-card/95 p-0 xl:min-h-[calc(100vh-9rem)]" data-onboarding="quiz-page">
         <div className="flex h-full min-h-[560px] flex-col md:min-h-[620px]">

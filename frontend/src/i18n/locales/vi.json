@@ -764,6 +764,12 @@
     "timer": {
       "expired": "\u0110\u00e3 h\u1ebft th\u1eddi gian l\u01b0u b\u00e0i",
       "remaining": "C\u00f2n {{time}}"
+    },
+    "timeExpiredModal": {
+      "badge": "H\u1ebft gi\u1edd",
+      "title": "\u0110\u00e3 h\u1ebft gi\u1edd l\u00e0m b\u00e0i",
+      "description": "Th\u1eddi gian l\u00e0m quiz \u0111\u00e3 k\u1ebft th\u00fac. B\u1ea1n s\u1ebd quay v\u1ec1 s\u1ea3nh \u0111\u1ec3 t\u1ea1o b\u00e0i m\u1edbi.",
+      "close": "\u0110\u00f3ng"
     }
   },
   "quizResult": {
