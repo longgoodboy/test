@@ -623,6 +623,7 @@
     "expiredReloaded": "Quiz \u0111\u00e3 h\u1ebft h\u1ea1n.",
     "expiredFailed": "Quiz đã hết hạn và chưa tạo được quiz mới. Hãy thử lại sau.",
     "submitFailed": "Không nộp được quiz. Hãy thử lại sau.",
+    "generateFailed": "Không tạo được quiz cho lựa chọn này. Hãy chọn chủ đề khác hoặc thử lại sau.",
     "guestMessage": "Đăng nhập để làm quiz thật và lưu XP/coin.",
     "loading": "Đang tải quiz...",
     "question": "Câu {{index}}. {{text}}",
