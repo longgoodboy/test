@@ -550,6 +550,19 @@ class AppStore:
             return
         if self._postgres_progress_catalog_seeded:
             return
+        try:
+            existing = postgres_db.fetch_one(
+                """
+                select
+                  exists(select 1 from missions limit 1) as missions_ready,
+                  exists(select 1 from achievements limit 1) as achievements_ready
+                """
+            )
+            if existing and bool(existing.get("missions_ready")) and bool(existing.get("achievements_ready")):
+                self._postgres_progress_catalog_seeded = True
+                return
+        except UndefinedTable:
+            pass
         with postgres_db.connect() as connection:
             with connection.cursor() as cursor:
                 self._upsert_mission_definitions_postgres(cursor, self._mission_definitions())
@@ -1382,7 +1395,6 @@ class AppStore:
         return self.normalize_stats_row(self._stats[user_id])
 
     def _ensure_user_defaults_postgres(self, user_id: str, cursor: Any) -> None:
-        self._seed_progress_catalog_postgres()
         cursor.execute(
             """
             insert into user_stats (user_id, level, xp, coins, streak, total_quizzes, total_correct_answers, total_study_minutes, last_active_at, updated_at)
@@ -1859,17 +1871,21 @@ class AppStore:
         cached = self._missions_cache.get(mission_cache_key)
         if cached and monotonic() - float(cached.get("created_at", 0.0)) < FAST_RESPONSE_CACHE_TTL_SECONDS:
             return deepcopy(cached["value"])
-        self.ensure_mission_rows(user_id)
-        self.sync_stat_based_missions(user_id)
-        definitions = [mission for mission in self._mission_definitions(user_id, include_dynamic=True) if not mission_type or mission["type"] == mission_type]
-        user_rows = self._mission_rows(user_id)
-        value = [
-            self.format_mission(
-                mission,
-                next((row for row in user_rows if row["mission_id"] == mission["id"] and self._row_matches_scope(row, mission["type"])), None),
-            )
-            for mission in definitions
-        ]
+        try:
+            self.ensure_mission_rows(user_id)
+            self.sync_stat_based_missions(user_id)
+            definitions = [mission for mission in self._mission_definitions(user_id, include_dynamic=True) if not mission_type or mission["type"] == mission_type]
+            user_rows = self._mission_rows(user_id)
+            value = [
+                self.format_mission(
+                    mission,
+                    next((row for row in user_rows if row["mission_id"] == mission["id"] and self._row_matches_scope(row, mission["type"])), None),
+                )
+                for mission in definitions
+            ]
+        except Exception:
+            logger.exception("list_missions_failed", extra={"user_id": user_id, "mission_type": mission_type})
+            return []
         self._missions_cache[mission_cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
         return value
 
@@ -1886,30 +1902,29 @@ class AppStore:
             return
         definitions = self._mission_definitions(user_id, include_dynamic=True)
         if self.use_postgres:
-            self._seed_progress_catalog_postgres()
             with postgres_db.connect() as connection:
                 with connection.cursor() as cursor:
-                    self._upsert_mission_definitions_postgres(cursor, definitions)
+                    cursor.execute("select mission_id, date_scope from user_missions where user_id = %s::uuid", (user_id,))
+                    existing = cursor.fetchall()
+                    existing_keys = {(row["mission_id"], row.get("date_scope")) for row in existing}
+                    rows_to_insert = []
+                    for mission in definitions:
+                        date_scope = mission_scope_for_type(mission["type"])
+                        if (mission["id"], date_scope) in existing_keys:
+                            continue
+                        rows_to_insert.append((str(uuid4()), user_id, mission["id"], date_scope))
+                    if rows_to_insert:
+                        values_sql = ", ".join(["(%s::uuid, %s::uuid, %s, 0, false, false, %s, now(), now())"] * len(rows_to_insert))
+                        params = tuple(value for row in rows_to_insert for value in row)
+                        cursor.execute(
+                            f"""
+                            insert into user_missions (id, user_id, mission_id, progress, is_completed, is_claimed, date_scope, created_at, updated_at)
+                            values {values_sql}
+                            on conflict (user_id, mission_id, date_scope) do nothing
+                            """,
+                            params,
+                        )
                 connection.commit()
-            existing = postgres_db.fetch_all("select mission_id, date_scope from user_missions where user_id = %s::uuid", (user_id,))
-            existing_keys = {(row["mission_id"], row.get("date_scope")) for row in existing}
-            rows_to_insert = []
-            for mission in definitions:
-                date_scope = mission_scope_for_type(mission["type"])
-                if (mission["id"], date_scope) in existing_keys:
-                    continue
-                rows_to_insert.append((str(uuid4()), user_id, mission["id"], date_scope))
-            if rows_to_insert:
-                values_sql = ", ".join(["(%s::uuid, %s::uuid, %s, 0, false, false, %s, now(), now())"] * len(rows_to_insert))
-                params = tuple(value for row in rows_to_insert for value in row)
-                postgres_db.execute(
-                    f"""
-                    insert into user_missions (id, user_id, mission_id, progress, is_completed, is_claimed, date_scope, created_at, updated_at)
-                    values {values_sql}
-                    on conflict (user_id, mission_id, date_scope) do nothing
-                    """,
-                    params,
-                )
             self._ensured_mission_rows_keys.add(ensure_key)
             return
 
@@ -3712,8 +3727,6 @@ class AppStore:
         return self._user_achievements.setdefault(user_id, [])
 
     def unlock_achievements(self, user_id: str) -> None:
-        if self.use_postgres:
-            self._seed_progress_catalog_postgres()
         stats = self.get_stats(user_id)
         unlocked = self._achievement_rows(user_id)
         unlocked_ids = {row["achievement_id"] for row in unlocked}
@@ -4487,7 +4500,11 @@ class AppStore:
                 "updated_at": row.get("stats_updated_at"),
             }
             progress_summary = self.progress_summary_from_stats(stats, user_id)
-            daily_quests = self.list_missions(user_id, "daily")
+            try:
+                daily_quests = self.list_missions(user_id, "daily")
+            except Exception:
+                logger.exception("dashboard_daily_quests_failed", extra={"user_id": user_id})
+                daily_quests = []
             settings = {
                 "active_buddy_id": row["active_buddy_id"],
                 "equipped_model_id": row.get("equipped_model_id"),
@@ -4539,6 +4556,11 @@ class AppStore:
         user = public_user(self.get_user(user_id))
         stats = self.get_stats(user_id)
         progress_summary = self.progress_summary_from_stats(stats, user_id)
+        try:
+            daily_quests = self.list_missions(user_id, "daily")
+        except Exception:
+            logger.exception("dashboard_daily_quests_failed", extra={"user_id": user_id})
+            daily_quests = []
         value = {
             "user": {**user, **self.format_stats_for_ui(stats, progress_summary)},
             "statsCards": [
@@ -4546,7 +4568,7 @@ class AppStore:
                 {"label": "Tổng XP", "value": f"{stats['xp']:,}", "tone": "blue", "icon": "Sparkles"},
                 {"label": "Streak", "value": f"{stats['streak']} ngày", "tone": "orange", "icon": "Flame"},
             ],
-            "dailyQuests": self.list_missions(user_id, "daily"),
+            "dailyQuests": daily_quests,
             "progressSummary": progress_summary,
             "currentBuddy": self.active_buddy(user_id),
             "aiSuggestion": {
@@ -4646,49 +4668,7 @@ class AppStore:
             )
         if skip_missions:
             return
-        for mission in self._mission_definitions():
-            postgres_db.execute(
-                """
-                insert into missions (id, title, description, type, target_type, target_value, reward_xp, reward_coins, is_active)
-                values (%s, %s, %s, %s, %s, %s, %s, %s, true)
-                on conflict (id) do nothing
-                """,
-                (
-                    mission["id"],
-                    mission["title"],
-                    mission["description"],
-                    mission["type"],
-                    mission["target_type"],
-                    mission["target_value"],
-                    mission["reward_xp"],
-                    mission["reward_coins"],
-                ),
-            )
-        for achievement in self._achievement_definitions():
-            postgres_db.execute(
-                """
-                insert into achievements (id, title, description, icon, condition_type, condition_value, reward_xp, reward_coins, created_at)
-                values (%s, %s, %s, %s, %s, %s, %s, %s, now())
-                on conflict (id) do update set
-                  title = excluded.title,
-                  description = excluded.description,
-                  icon = excluded.icon,
-                  condition_type = excluded.condition_type,
-                  condition_value = excluded.condition_value,
-                  reward_xp = excluded.reward_xp,
-                  reward_coins = excluded.reward_coins
-                """,
-                (
-                    achievement["id"],
-                    achievement["title"],
-                    achievement["description"],
-                    achievement["icon"],
-                    achievement["condition_type"],
-                    achievement["condition_value"],
-                    achievement["reward_xp"],
-                    achievement["reward_coins"],
-                ),
-            )
+        self._seed_progress_catalog_postgres()
 
 
 store = AppStore()
