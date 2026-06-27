@@ -452,7 +452,8 @@ class AppStore:
         topic_progress = self.build_topic_progress(user_id)
         weak_topics = [item["topic"] for item in topic_progress if item["score"] < 60][:2]
         strong_topics = [item["topic"] for item in topic_progress if item["score"] >= 80][:2]
-        roadmap = self.build_ai_roadmap(stats, xp7days, topic_progress, weak_topics)
+        accuracy_metrics = self.resolve_quiz_accuracy_metrics(stats, user_id)
+        roadmap = self.build_ai_roadmap(stats, xp7days, topic_progress, weak_topics, accuracy_metrics["accuracy"])
         total_weekly_xp = sum(xp7days)
         total_quizzes = int(stats.get("total_quizzes", 0) or 0)
         streak = int(stats.get("streak", 0) or 0)
@@ -4344,14 +4345,60 @@ class AppStore:
 
         return topic_progress
 
+    def resolve_quiz_accuracy_metrics(self, stats: dict[str, Any], user_id: str | None = None) -> dict[str, int]:
+        correct_answers = int(stats.get("total_correct_answers", 0) or 0)
+
+        if self.use_postgres and user_id:
+            row = postgres_db.fetch_one(
+                """
+                select
+                  coalesce(sum(total_questions), 0) as total_questions,
+                  coalesce(sum(correct_answers), 0) as correct_answers
+                from quiz_attempts
+                where user_id = %s::uuid
+                """,
+                (user_id,),
+            )
+            total_questions = int((row or {}).get("total_questions", 0) or 0)
+            resolved_correct_answers = int((row or {}).get("correct_answers", correct_answers) or 0)
+            accuracy = round((resolved_correct_answers / total_questions) * 100) if total_questions > 0 else 0
+            return {
+                "accuracy": accuracy,
+                "correct_answers": resolved_correct_answers,
+                "total_questions": total_questions,
+            }
+
+        if user_id:
+            attempts = [
+                attempt
+                for attempt in self._attempts.values()
+                if str(attempt.get("user_id")) == str(user_id)
+            ]
+            if attempts:
+                total_questions = sum(int(attempt.get("total_questions", 0) or 0) for attempt in attempts)
+                resolved_correct_answers = sum(int(attempt.get("correct_answers", 0) or 0) for attempt in attempts)
+                accuracy = round((resolved_correct_answers / total_questions) * 100) if total_questions > 0 else 0
+                return {
+                    "accuracy": accuracy,
+                    "correct_answers": resolved_correct_answers,
+                    "total_questions": total_questions,
+                }
+
+        fallback_total_questions = max(1, int(stats.get("total_quizzes", 0) or 0) * 3)
+        return {
+            "accuracy": round((correct_answers / fallback_total_questions) * 100) if fallback_total_questions > 0 else 0,
+            "correct_answers": correct_answers,
+            "total_questions": fallback_total_questions,
+        }
+
     def build_ai_roadmap(
         self,
         stats: dict[str, Any],
         xp7days: list[int],
         topic_progress: list[dict[str, Any]],
         weak_topics: list[str],
+        accuracy: int,
     ) -> list[str]:
-        accuracy = round((stats.get("total_correct_answers", 0) / max(1, stats.get("total_quizzes", 0) * 3)) * 100)
         total_study_minutes = int(stats.get("total_study_minutes", 0) or 0)
         current_streak = int(stats.get("streak", 0) or 0)
         roadmap: list[str] = []
@@ -4395,12 +4442,12 @@ class AppStore:
             if cached and cached.get("fingerprint") == fingerprint and monotonic() - float(cached.get("created_at", 0.0)) < PROGRESS_SUMMARY_CACHE_TTL_SECONDS:
                 return deepcopy(cached["value"])
         total_quizzes = stats.get("total_quizzes", 0)
-        total_questions = max(1, total_quizzes * 3)
+        accuracy_metrics = self.resolve_quiz_accuracy_metrics(stats, user_id)
         xp7days, xp7day_labels = self.build_weekly_xp_activity(user_id) if user_id else ([0] * 7, ["T2", "T3", "T4", "T5", "T6", "T7", "CN"])
         topic_progress = self.build_topic_progress(user_id) if user_id else []
         strong_topics = [item["topic"] for item in sorted(topic_progress, key=lambda topic: (-topic["score"], -topic["totalAnswers"], topic["topic"]))[:3]]
         weak_topics = [item["topic"] for item in sorted(topic_progress, key=lambda topic: (topic["score"], -topic["totalAnswers"], topic["topic"]))[:3]]
-        ai_roadmap = self.build_ai_roadmap(stats, xp7days, topic_progress, weak_topics)
+        ai_roadmap = self.build_ai_roadmap(stats, xp7days, topic_progress, weak_topics, accuracy_metrics["accuracy"])
         summary = {
             "level": stats["level"],
             "xp": resolve_level_progress(stats["xp"])["xp_into_level"],
@@ -4408,7 +4455,7 @@ class AppStore:
             "streak": stats["streak"],
             "totalQuizzes": total_quizzes,
             "quizCompleted": total_quizzes,
-            "accuracy": round((stats.get("total_correct_answers", 0) / total_questions) * 100),
+            "accuracy": accuracy_metrics["accuracy"],
             "studyTime": f"{stats.get('total_study_minutes', 0) // 60}h {stats.get('total_study_minutes', 0) % 60}m",
             "weeklyActivity": xp7days,
             "xp7Days": xp7days,
@@ -4579,10 +4626,10 @@ class AppStore:
         self._dashboard_cache[cache_key] = {"created_at": monotonic(), "value": deepcopy(value)}
         return value
 
-    def format_stats_for_ui(self, stats: dict[str, Any], progress_summary: dict[str, Any] | None = None) -> dict[str, Any]:
+    def format_stats_for_ui(self, stats: dict[str, Any], progress_summary: dict[str, Any] | None = None, user_id: str | None = None) -> dict[str, Any]:
         stats = self.normalize_stats_row(stats)
         level_progress = resolve_level_progress(stats["xp"])
-        progress_summary = progress_summary or self.progress_summary_from_stats(stats)
+        progress_summary = progress_summary or self.progress_summary_from_stats(stats, user_id)
         return {
             "level": stats["level"],
             "xp": level_progress["xp_into_level"],

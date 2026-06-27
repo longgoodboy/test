@@ -295,16 +295,16 @@ export function HeaderNotificationsPopover() {
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-50 mt-3 w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-[1.6rem] border border-slate-200/85 bg-white p-4 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] dark:border-slate-700/70 dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.08),transparent_38%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(17,24,39,0.96))] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+        <div className="fixed left-3 right-3 top-16 z-50 overflow-hidden rounded-[1.35rem] border border-slate-200/85 bg-white p-3.5 text-card-foreground shadow-[0_22px_60px_rgba(15,23,42,0.24)] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[min(26rem,calc(100vw-2rem))] sm:rounded-[1.6rem] sm:p-4 dark:border-slate-700/70 dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.08),transparent_38%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(17,24,39,0.96))] dark:shadow-[0_22px_60px_rgba(2,6,23,0.48)]">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{t("notifications.title")}</p>
-              <h3 className="mt-1 text-lg font-black text-foreground">{t("notifications.recentUpdates")}</h3>
+              <h3 className="mt-1 text-base font-black text-foreground sm:text-lg">{t("notifications.recentUpdates")}</h3>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
               {visibleNotifications.length >= 2 ? (
                   <button
-                    className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-foreground"
+                    className="min-w-0 rounded-full border border-border/70 bg-muted px-3 py-1 text-xs font-black text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-foreground"
                     onClick={handleMarkAllRead}
                     type="button"
                   >
@@ -315,7 +315,7 @@ export function HeaderNotificationsPopover() {
             </div>
           </div>
 
-          <div className="mt-4 max-h-[26rem] space-y-3 overflow-y-auto pr-1">
+          <div className="mt-4 max-h-[calc(100dvh-7rem)] space-y-3 overflow-y-auto pr-1 sm:max-h-[26rem]">
             {visibleNotifications.length === 0 ? (
               <div className="rounded-[1.2rem] border border-dashed border-border bg-muted/40 px-4 py-6 text-center">
                 <p className="text-sm font-semibold text-muted-foreground">{t("notifications.empty")}</p>
@@ -326,7 +326,7 @@ export function HeaderNotificationsPopover() {
 
                 return (
                   <button
-                    className={`flex w-full items-start gap-3 rounded-[1.25rem] border p-3 text-left transition ${
+                    className={`flex w-full min-w-0 items-start gap-3 rounded-[1.25rem] border p-3 text-left transition ${
                       isRead
                         ? "border-border/70 bg-muted/35 opacity-90 hover:border-primary/20 hover:bg-muted/45 dark:border-slate-700/70 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]"
                         : "border-primary/15 bg-slate-50 hover:border-primary/30 hover:bg-slate-100 dark:border-violet-400/20 dark:bg-[linear-gradient(180deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96))] dark:hover:border-violet-300/30 dark:hover:bg-[linear-gradient(180deg,rgba(37,51,74,0.96),rgba(15,23,42,0.98))]"
@@ -342,10 +342,10 @@ export function HeaderNotificationsPopover() {
                   >
                     <NotificationIcon type={notification.payload.type} />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm font-black text-foreground">{notification.payload.title}</p>
+                            <p className="min-w-0 text-sm font-black text-foreground">{notification.payload.title}</p>
                             {!isRead ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" /> : null}
                           </div>
                         </div>
