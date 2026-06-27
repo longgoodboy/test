@@ -3,6 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime, time, timedelta, timezone
 import json
+import logging
 from threading import Lock
 from typing import Any
 from uuid import uuid4
@@ -26,6 +27,8 @@ from backend.notifications.constants import (
     USER_NOTIFICATION_STORED,
 )
 from backend.notifications.reminder_time import calculate_next_run, parse_reminder_time
+
+logger = logging.getLogger(__name__)
 
 
 def utc_now() -> datetime:
@@ -761,6 +764,9 @@ class NotificationRepository:
                 return deleted_count
             except UndefinedTable:
                 return 0
+            except Exception:
+                logger.exception("notifications_purge_expired_failed", extra={"user_id": user_id})
+                return 0
 
         expired_ids = [
             notification_id
@@ -824,23 +830,39 @@ class NotificationRepository:
 
     def list_user_notifications(self, *, user_id: str, limit: int = 20, now_utc: datetime | None = None) -> list[dict[str, Any]]:
         now = as_utc(now_utc or utc_now())
-        self.purge_expired_user_notifications(user_id=user_id, now_utc=now)
         if self.use_postgres:
             try:
-                rows = postgres_db.fetch_all(
-                    """
-                    select *
-                    from user_notifications
-                    where user_id = %s::uuid
-                      and expires_at > %s
-                    order by created_at desc
-                    limit %s
-                    """,
-                    (user_id, now, limit),
-                )
+                with postgres_db.connect() as connection:
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            """
+                            delete from user_notifications
+                            where user_id = %s::uuid
+                              and expires_at <= %s
+                            """,
+                            (user_id, now),
+                        )
+                        cursor.execute(
+                            """
+                            select *
+                            from user_notifications
+                            where user_id = %s::uuid
+                              and expires_at > %s
+                            order by created_at desc
+                            limit %s
+                            """,
+                            (user_id, now, limit),
+                        )
+                        rows = list(cursor.fetchall())
+                    connection.commit()
                 return [normalize_row(row) or {} for row in rows]
             except UndefinedTable:
                 return []
+            except Exception:
+                logger.exception("notifications_list_user_notifications_failed", extra={"user_id": user_id, "limit": limit})
+                return []
+
+        self.purge_expired_user_notifications(user_id=user_id, now_utc=now)
 
         rows = [
             deepcopy(row)

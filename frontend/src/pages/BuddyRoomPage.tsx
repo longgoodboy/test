@@ -7,12 +7,13 @@ import {
   Laugh,
   Palette,
   RotateCw,
+  ShoppingBag,
   Sparkles,
   Stars,
   Trophy,
+  Users,
   X,
   Zap,
-  ArrowRight,
   Expand,
   Shrink,
 } from "lucide-react";
@@ -616,16 +617,70 @@ export function BuddyRoomPage() {
     </div>
   );
 
-  const renderSceneExpandButton = () => (
-    <button
-      aria-label={t("buddy.room.expand")}
-      className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--room-control)] text-[var(--room-panel-foreground)] transition hover:bg-[var(--room-control-hover)]"
-      onClick={() => setIsFullScreen(true)}
-      title={t("buddy.room.expand")}
-      type="button"
-    >
-      <Expand size={16} />
-    </button>
+  const sceneActionButtonClass =
+    "pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/15 bg-slate-950/55 px-3 text-white shadow-[0_12px_32px_rgba(15,23,42,0.18)] backdrop-blur transition hover:bg-slate-900/70";
+
+  const renderSceneActionTray = () => (
+    <div className="pointer-events-auto flex max-w-full flex-wrap justify-end gap-2">
+      <button
+        aria-label={t("buddy.room.expand")}
+        className={`${sceneActionButtonClass} w-10 px-0`}
+        onClick={() => setIsFullScreen(true)}
+        title={t("buddy.room.expand")}
+        type="button"
+      >
+        <Expand size={16} />
+      </button>
+      <Link
+        aria-label={t("buddy.room.changeBuddy")}
+        className={`${sceneActionButtonClass} w-10 px-0`}
+        title={t("buddy.room.changeBuddy")}
+        to="/buddies"
+      >
+        <Users size={16} />
+      </Link>
+      <Link
+        aria-label={t("buddy.room.openStore")}
+        className={`${sceneActionButtonClass} w-10 px-0`}
+        title={t("buddy.room.openStore")}
+        to="/buddy-3d"
+      >
+        <ShoppingBag size={16} />
+      </Link>
+      {isUsingBuddy3D ? (
+        <button
+          aria-label={t("buddy.room.turnOff3d")}
+          className={`${sceneActionButtonClass} w-10 px-0`}
+          onClick={disableBuddy3D}
+          title={t("buddy.room.turnOff3d")}
+          type="button"
+        >
+          <RotateCw size={16} />
+        </button>
+      ) : hasSavedBuddy3D ? (
+        <button
+          aria-label={t("buddy.room.turnOn3d")}
+          className={`${sceneActionButtonClass} w-10 px-0`}
+          onClick={enableBuddy3D}
+          title={t("buddy.room.turnOn3d")}
+          type="button"
+        >
+          <Sparkles size={16} />
+        </button>
+      ) : null}
+      {isLive2DBuddy ? (
+        <button
+          aria-label={t("buddy.room.skinButton")}
+          className={`${sceneActionButtonClass} w-10 px-0`}
+          disabled={isQuizLocked}
+          onClick={() => setIsSkinTrayOpen((current) => !current)}
+          title={t("buddy.room.skinButton")}
+          type="button"
+        >
+          <Palette size={16} />
+        </button>
+      ) : null}
+    </div>
   );
 
   const renderBuddySceneTopOverlay = (side: "left" | "right" = "left") => (
@@ -633,7 +688,7 @@ export function BuddyRoomPage() {
       <div className={`flex ${side === "right" ? "justify-end pr-14" : "justify-start pr-14"}`}>
         {renderDraggableBuddyVoiceCard("scene-desktop", "w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
       </div>
-      {renderSceneExpandButton()}
+      <div className="absolute right-0 top-0">{renderSceneActionTray()}</div>
     </div>
   );
 
@@ -1275,9 +1330,11 @@ export function BuddyRoomPage() {
           >
             <Live2DBuddyCanvas
               className="h-[400px] w-full md:h-[600px] lg:h-[800px]"
+              enableMotion={activeBuddy.id === "chasam"}
               expressionId={activeExpressionId}
               fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
               layout={chasamRoomTheme.layout}
+              modelLabel={activeBuddy.name}
               modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
               motionIndex={activeMotion.index}
               motionNonce={motionNonce}
@@ -1387,45 +1444,6 @@ export function BuddyRoomPage() {
                   </TextClamp>
                 </div>
               )}
-
-              <div className="flex flex-wrap gap-3">
-                <button
-                  className="inline-flex items-center gap-2 rounded-xl bg-card p-2 text-muted-foreground shadow-sm transition hover:bg-muted hover:text-foreground md:px-3"
-                  onClick={() => setIsFullScreen(true)}
-                  type="button"
-                >
-                  <Expand size={16} />
-                  <span className="hidden text-sm font-black md:inline">{t("buddy.room.expand")}</span>
-                </button>
-                <Link className="secondary-button" to="/buddies">
-                  {t("buddy.room.changeBuddy")}
-                </Link>
-                <Link className="secondary-button" to="/buddy-3d">
-                  {t("buddy.room.openStore")}
-                  <ArrowRight size={16} />
-                </Link>
-                {isUsingBuddy3D ? (
-                  <button className="primary-button" onClick={disableBuddy3D} type="button">
-                    {t("buddy.room.turnOff3d")}
-                  </button>
-                ) : hasSavedBuddy3D ? (
-                  <button className="primary-button" onClick={enableBuddy3D} type="button">
-                    {t("buddy.room.turnOn3d")}
-                  </button>
-                ) : null}
-                {isLive2DBuddy ? (
-                  <>
-                    <button
-                      className="secondary-button disabled:opacity-55"
-                      disabled={isQuizLocked}
-                      onClick={() => setIsSkinTrayOpen((current) => !current)}
-                      type="button"
-                    >
-                      <Palette size={16} /> {t("buddy.room.skinButton")}
-                    </button>
-                  </>
-                ) : null}
-              </div>
             </div>
 
             {selectedModelType === "3d" ? (
@@ -1439,7 +1457,7 @@ export function BuddyRoomPage() {
                       buddy={activeBuddy}
                       equippedModel={activeEquippedModel}
                       externalAction={buddy3DReactionCue as any}
-                      sceneControls={renderSceneExpandButton()}
+                      sceneControls={null}
                       showStatusPanel={false}
                       topOverlay={renderBuddySceneTopOverlay(buddyVoiceSide) as any}
                       userProgress={{
@@ -1472,6 +1490,7 @@ export function BuddyRoomPage() {
 
                 <div className="relative z-10 flex min-h-[460px] flex-col px-4 pb-4 pt-4 md:min-h-[620px] md:px-6 md:pb-5 md:pt-5">
                   {renderBuddyVoiceInset(buddyVoiceSide, "mb-3")}
+                  <div className="absolute right-5 top-5 z-20">{renderSceneActionTray()}</div>
                   <div className="mt-auto">
                     {renderBuddyVoiceBubble(buddyVoiceSide)}
 
@@ -1492,9 +1511,11 @@ export function BuddyRoomPage() {
                     >
                       <Live2DBuddyCanvas
                         className="h-[340px] w-full md:h-[500px]"
+                        enableMotion={activeBuddy.id === "chasam"}
                         expressionId={activeExpressionId}
                         fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
                         layout={chasamRoomTheme.layout}
+                        modelLabel={activeBuddy.name}
                         modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
                         motionIndex={activeMotion.index}
                         motionNonce={motionNonce}
@@ -1550,16 +1571,6 @@ export function BuddyRoomPage() {
                       })}
                     </div>
                   ) : null}
-
-                  <button
-                    aria-label={t("buddy.room.expand")}
-                    className="absolute left-5 top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-slate-950/55 text-white shadow-[0_12px_32px_rgba(15,23,42,0.18)] backdrop-blur transition hover:bg-slate-900/70"
-                    onClick={() => setIsFullScreen(true)}
-                    title={t("buddy.room.expand")}
-                    type="button"
-                  >
-                    <Expand size={16} />
-                  </button>
                 </div>
 
                 {isSkinTrayOpen ? (
@@ -1610,6 +1621,7 @@ export function BuddyRoomPage() {
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(15,23,42,0.08))]" />
                 <div className="relative z-10 flex min-h-[460px] flex-col">
                   {renderBuddyVoiceInset(buddyVoiceSide, "px-1 pb-3")}
+                  <div className="absolute right-5 top-5 z-20">{renderSceneActionTray()}</div>
                   <div className="mt-auto">
                     {renderBuddyVoiceBubble(buddyVoiceSide, "top-4 md:top-6")}
                     <Buddy3DStage
@@ -1625,15 +1637,6 @@ export function BuddyRoomPage() {
                     />
                   </div>
                 </div>
-                <button
-                  aria-label={t("buddy.room.expand")}
-                  className="absolute left-5 top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-slate-950/55 text-white shadow-lg backdrop-blur transition hover:bg-slate-900/70"
-                  onClick={() => setIsFullScreen(true)}
-                  title={t("buddy.room.expand")}
-                  type="button"
-                >
-                  <Expand size={16} />
-                </button>
               </div>
             </div>
           )}
