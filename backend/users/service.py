@@ -3,7 +3,7 @@ from backend.storage.service import upload_user_avatar
 
 
 def stats(user_id: str) -> dict[str, object]:
-    return {"id": user_id, **store.format_stats_for_ui(store.get_stats(user_id))}
+    return {"id": user_id, **store.format_stats_for_ui(store.get_stats(user_id), user_id=user_id)}
 
 
 def update_streak_settings(user_id: str, goal_days: int | None = None, auto_apply: bool | None = None) -> dict[str, object]:
