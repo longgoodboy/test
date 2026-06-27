@@ -681,6 +681,29 @@ export function QuizPage() {
     void handleSubmit();
   }
 
+  function handleBackToQuizLobby() {
+    stopTutorSpeaking();
+    handleStopListeningPassage();
+    if (quiz) {
+      writeActiveQuizPomodoroSession({
+        breakDurationSeconds: pomodoroBreakDurationSeconds,
+        breakRemainingSeconds: pomodoroBreakDurationSeconds,
+        currentQuestionIndex: activeQuestionIndex,
+        hasUsedPomodoroBreak,
+        isBreakPaused: false,
+        isOnBreak: false,
+        quiz,
+        reviewedVocabularyCardIds,
+        returnTo: "/quiz",
+        selectedAnswers,
+        updatedAt: new Date().toISOString(),
+        vocabularyPhase,
+      }, quizSessionUserKey);
+    }
+    setShowLobby(true);
+    setQuiz(null);
+  }
+
   function handleTypeAnswer(questionId: string, text: string, options: any[]) {
     setTypedAnswers((current) => ({ ...current, [questionId]: text }));
     
@@ -1107,12 +1130,7 @@ export function QuizPage() {
             </button>
             <button
               className="secondary-button"
-              onClick={() => {
-                stopTutorSpeaking();
-                setShowLobby(true);
-                setQuiz(null);
-                clearActiveQuizPomodoroSession(quizSessionUserKey);
-              }}
+              onClick={handleBackToQuizLobby}
               type="button"
             >
               {t("quiz.actions.backToLobby")}
@@ -1357,12 +1375,7 @@ export function QuizPage() {
                   </button>
                 ) : null}
                 <button
-                  onClick={() => {
-                    stopTutorSpeaking();
-                    setShowLobby(true);
-                    setQuiz(null);
-                    clearActiveQuizPomodoroSession(quizSessionUserKey);
-                  }}
+                  onClick={handleBackToQuizLobby}
                   className="secondary-button h-12 px-5 py-0"
                   type="button"
                 >
@@ -1636,12 +1649,7 @@ export function QuizPage() {
               {t("quiz.actions.hint")}
             </button>
             <button
-              onClick={() => {
-                stopTutorSpeaking();
-                setShowLobby(true);
-                setQuiz(null);
-                clearActiveQuizPomodoroSession(quizSessionUserKey);
-              }}
+              onClick={handleBackToQuizLobby}
               className="secondary-button"
               type="button"
             >
