@@ -48,8 +48,9 @@ import { StudyReminderSettings } from "../features/notifications/StudyReminderSe
 import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
 import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
+import { resumeQuizTimer } from "../services/quizzesApi";
 import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
-import type { ApiUser, BreakQuest, BreakQuestResult } from "../services/types";
+import type { ApiUser, BreakQuest, BreakQuestResult, Quiz } from "../services/types";
 
 import { BreakQuestJourneyPanel } from "../components/buddy/BreakQuestJourneyPanel";
 import { fetchMotivationalLines, type ApiNewsfeedItem } from "../services/newsfeedApi";
@@ -799,14 +800,40 @@ export function BuddyRoomPage() {
     });
   };
 
-  const returnToQuiz = () => {
+  const returnToQuiz = async () => {
+    const currentSession = readActiveQuizPomodoroSession(quizSessionUserKey) ?? activeQuizSession;
+    const quizRemainingSeconds = Math.max(0, currentSession?.quizRemainingSeconds ?? 0);
+    let resumedQuiz: Quiz | undefined = currentSession?.quiz;
+    if (resumedQuiz && quizRemainingSeconds > 0) {
+      resumedQuiz = {
+        ...resumedQuiz,
+        expiresAt: new Date(Date.now() + quizRemainingSeconds * 1000).toISOString(),
+      };
+    }
+
     const nextSession = patchActiveQuizPomodoroSession({
       breakEndsAt: undefined,
       breakRemainingSeconds: 0,
       isBreakPaused: false,
       isOnBreak: false,
+      quiz: resumedQuiz,
     }, quizSessionUserKey);
     setActiveQuizSession(nextSession);
+
+    const quizId = resumedQuiz?.quizId ?? resumedQuiz?.id;
+    if (resumedQuiz && quizId && quizRemainingSeconds > 0) {
+      try {
+        const resumedTimer = await resumeQuizTimer(quizId, quizRemainingSeconds);
+        const syncedQuiz = {
+          ...resumedQuiz,
+          expiresAt: resumedTimer.expiresAt,
+        };
+        patchActiveQuizPomodoroSession({ quiz: syncedQuiz }, quizSessionUserKey);
+      } catch {
+        // Keep the local timer resume even if the lightweight sync is unavailable.
+      }
+    }
+
     navigate(routeState?.returnTo ?? nextSession?.returnTo ?? "/quiz", {
       state: { restoreQuizSession: true },
     });
