@@ -2,6 +2,7 @@ import { ArrowRight, Brain, CheckCircle2, Loader2, AlertCircle } from "lucide-re
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "../components/Card";
+import { VirtualTutorWidget } from "../components/tutor/VirtualTutorWidget";
 import { useAuth } from "../auth/AuthContext";
 import {
   getPlacementStatus,
@@ -137,6 +138,7 @@ export function PlacementTestPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
+      <VirtualTutorWidget initialEvent="placement_intro" mode="placement" />
       <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center border-b bg-white px-4 md:px-8">
         <div className="flex flex-1 items-center gap-3">
           <Brain className="h-6 w-6 text-primary" />
