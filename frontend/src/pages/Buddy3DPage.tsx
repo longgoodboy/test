@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
 import { CompactSectionHeader } from "../components/CompactSectionHeader";
-import { TextClamp } from "../components/TextClamp";
 import { getQuizPomodoroSessionUserKey, QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
 import { useCompanionModelStore } from "../components/buddy/useCompanionModelStore";
 import { UnlockCelebrationModal } from "../features/notifications/UnlockCelebrationModal";
@@ -191,20 +190,6 @@ export function Buddy3DPage() {
         targetUrl={celebration?.targetUrl ?? "/buddies"}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-black text-foreground">{t("store.title")}</h1>
-          <TextClamp className="mt-2 text-sm font-semibold leading-6 text-muted-foreground" lines={1} title={t("store.description")}>
-            {t("store.description")}
-          </TextClamp>
-        </div>
-
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-500/12 px-4 py-2 text-sm font-black text-amber-800 dark:border-amber-400/20 dark:text-amber-200">
-          <Coins size={16} />
-          {(stats?.coins ?? 0).toLocaleString(locale)} {t("buddySelection.coins").toLowerCase()}
-        </div>
-      </div>
-
       {shopToast ? (
         <div
           className={`rounded-[1.2rem] border px-4 py-3 text-sm font-semibold shadow-soft ${
@@ -217,15 +202,6 @@ export function Buddy3DPage() {
           {shopToast.text}
         </div>
       ) : null}
-
-      <div className="flex flex-wrap gap-3">
-        <Link className="secondary-button" to="/buddy-room">
-          {t("store.goBuddyRoom")}
-        </Link>
-        <Link className="secondary-button" to="/buddies">
-          {t("store.viewCollection")}
-        </Link>
-      </div>
 
       <section className="space-y-4">
         <CompactSectionHeader action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />} title={t("store.models")} />

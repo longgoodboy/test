@@ -91,9 +91,9 @@ export function Buddy3DStage({
     : `${gradient} dark:from-slate-950 dark:via-slate-900 dark:to-slate-800`;
   const theme = accentTheme[safeAccent];
   const sparkleCount = safeMood === "levelUp" ? 18 : safeMood === "happy" ? 12 : safeMood === "thinking" ? 7 : safeMood === "focus" ? 8 : 5;
-  const imageSize = isRoom ? "h-[360px] w-[280px] md:h-[410px] md:w-[310px]" : "h-[160px] w-[160px]";
-  const wrapperHeight = isRoom ? "h-[540px]" : "h-[194px]";
-  const portraitShell = isRoom ? "rounded-[2.4rem] p-5" : "rounded-[2rem] p-3";
+  const imageSize = isRoom ? "h-[260px] w-[200px] sm:h-[320px] sm:w-[240px] xl:h-[360px] xl:w-[280px]" : "h-[160px] w-[160px]";
+  const wrapperHeight = isRoom ? "h-[380px] sm:h-[460px] xl:h-[540px]" : "h-[194px]";
+  const portraitShell = isRoom ? "rounded-[2rem] p-4 xl:rounded-[2.4rem] xl:p-5" : "rounded-[2rem] p-3";
   const emojiSize = isRoom ? "text-[9rem]" : "text-[4.5rem]";
   const uplift = selected ? -6 : isHovered ? -4 : 0;
   const showStageEffects = isRoom;

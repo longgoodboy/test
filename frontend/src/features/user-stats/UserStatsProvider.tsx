@@ -170,7 +170,7 @@ export function UserStatsProvider({ children }: { children: ReactNode }) {
     const isManual = options?.trigger === "manual";
     const currentStats = statsRef.current;
     const hasFreshStats = currentStats && Date.now() - lastFetchedAtRef.current < USER_STATS_REFRESH_COOLDOWN_MS;
-    if (!isManual && hasFreshStats) {
+    if (!isManual && options?.trigger !== "event" && hasFreshStats) {
       return currentStats;
     }
     if (inFlightRefreshRef.current) {

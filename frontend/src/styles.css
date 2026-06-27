@@ -326,6 +326,102 @@
     background-image: linear-gradient(135deg, var(--hero-surface-start), var(--hero-surface-mid), var(--hero-surface-end));
   }
 
+  .dashboard-journey-card {
+    border: 1px solid hsl(var(--border) / 0.82);
+    background:
+      radial-gradient(circle at top right, hsl(var(--primary) / 0.08), transparent 44%),
+      linear-gradient(155deg, hsl(var(--card) / 0.98), hsl(var(--muted) / 0.8));
+    box-shadow:
+      0 18px 46px rgba(148, 163, 184, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .dashboard-journey-icon {
+    background: hsl(var(--card) / 0.84);
+    box-shadow: 0 12px 25px hsl(var(--primary) / 0.14);
+  }
+
+  .dashboard-journey-button {
+    background: hsl(var(--card) / 0.9);
+  }
+
+  .dashboard-goal-card {
+    border: 1px solid hsl(var(--border) / 0.82);
+    background:
+      radial-gradient(circle at top right, hsl(var(--primary) / 0.08), transparent 46%),
+      linear-gradient(145deg, hsl(var(--card) / 0.98), hsl(var(--muted) / 0.8));
+    box-shadow:
+      0 18px 40px rgba(148, 163, 184, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .dashboard-goal-icon {
+    background: hsl(var(--primary) / 0.12);
+  }
+
+  .dashboard-goal-progress {
+    border: 3px solid hsl(var(--primary) / 0.22);
+    background: hsl(var(--card) / 0.92);
+    box-shadow: inset 0 0 0 6px hsl(var(--background) / 0.92);
+  }
+
+  .proficiency-header {
+    background:
+      radial-gradient(circle at top right, hsl(var(--primary) / 0.08), transparent 40%),
+      linear-gradient(160deg, hsl(var(--card) / 0.96), hsl(var(--muted) / 0.78));
+  }
+
+  .proficiency-header-icon {
+    background: hsl(var(--card) / 0.92);
+    box-shadow: 0 10px 22px hsl(var(--primary) / 0.12);
+  }
+
+  .proficiency-level-badge {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  .proficiency-skill-badge {
+    background: hsl(var(--muted));
+    color: hsl(var(--foreground) / 0.82);
+  }
+
+  .proficiency-track {
+    background: hsl(var(--muted));
+  }
+
+  .proficiency-helper {
+    background: linear-gradient(145deg, hsl(var(--card) / 0.98), hsl(var(--muted) / 0.82));
+    color: rgb(37 99 235);
+    border: 1px solid hsl(var(--border) / 0.85);
+  }
+
+  html[data-resolved-theme="dark"] .dashboard-journey-card,
+  html[data-resolved-theme="dark"] .dashboard-goal-card,
+  html[data-resolved-theme="dark"] .proficiency-header {
+    box-shadow:
+      0 18px 38px rgba(2, 6, 23, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  html[data-resolved-theme="dark"] .dashboard-journey-icon,
+  html[data-resolved-theme="dark"] .proficiency-header-icon {
+    background: hsl(var(--card) / 0.78);
+  }
+
+  html[data-resolved-theme="dark"] .dashboard-journey-button {
+    background: hsl(var(--card) / 0.72);
+  }
+
+  html[data-resolved-theme="dark"] .dashboard-goal-progress {
+    background: hsl(var(--card) / 0.72);
+    box-shadow: inset 0 0 0 6px rgba(15, 23, 42, 0.86);
+  }
+
+  html[data-resolved-theme="dark"] .proficiency-helper {
+    color: rgb(147 197 253);
+  }
+
   .profile-hero-surface {
     position: relative;
     overflow: hidden;

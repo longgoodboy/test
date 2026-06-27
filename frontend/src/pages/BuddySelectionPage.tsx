@@ -101,7 +101,7 @@ export function BuddySelectionPage() {
 
   const heroShellClassName = `bg-gradient-to-br ${activeBuddy.gradient} shadow-[0_26px_80px_rgba(15,23,42,0.10)] dark:bg-none`;
   const heroPanelClassName =
-    "border-white/85 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(249,250,255,0.80))] shadow-[0_18px_48px_rgba(15,23,42,0.10)] backdrop-blur-md dark:!border-white/10 dark:!bg-[linear-gradient(135deg,rgba(30,41,59,0.92),rgba(15,23,42,0.94))] dark:text-slate-100 dark:shadow-[0_18px_44px_rgba(2,6,23,0.24)]";
+    "border-slate-200/90 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(244,247,252,0.92))] shadow-[0_18px_48px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-md dark:!border-white/10 dark:!bg-[linear-gradient(135deg,rgba(30,41,59,0.92),rgba(15,23,42,0.94))] dark:text-slate-100 dark:shadow-[0_18px_44px_rgba(2,6,23,0.24)]";
   const chipClassName =
     "border-white/85 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(247,248,255,0.84))] text-slate-700 shadow-sm dark:!border-white/10 dark:!bg-[linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.92))] dark:!text-slate-100";
   const actionButtonClassName =
@@ -151,14 +151,6 @@ export function BuddySelectionPage() {
     navigate("/buddy-room");
   }
 
-  function handleProtectedAction(feature: string, path: string) {
-    if (isGuest) {
-      showGuestPrompt(feature);
-      return;
-    }
-    navigate(path);
-  }
-
   const displayUserStats = {
     coins: userStats?.coins ?? 0,
     level: userStats?.level ?? activeBuddy.level,
@@ -167,23 +159,23 @@ export function BuddySelectionPage() {
   };
 
   return (
-    <div className="space-y-6 pt-6 lg:pt-10">
+    <div className="min-w-0 space-y-6 overflow-x-hidden pt-6 lg:pt-10">
       {guestPrompt ? <GuestAuthPromptModal feature={guestPrompt} onClose={() => setGuestPrompt("")} /> : null}
 
-      <div className={`hero-surface relative overflow-hidden rounded-[2rem] p-4 md:p-6 ${heroShellClassName}`}>
+      <div className={`hero-surface relative min-w-0 overflow-hidden rounded-[2rem] p-4 md:p-6 ${heroShellClassName}`}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.75),transparent_58%)] dark:hidden" />
         <div className="pointer-events-none absolute -left-14 top-10 h-44 w-44 rounded-full bg-rose-200/35 blur-3xl dark:hidden" />
         <div className="pointer-events-none absolute bottom-2 right-[24%] h-52 w-52 rounded-full bg-cyan-200/28 blur-3xl dark:hidden" />
 
-        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-center">
-          <div className="relative">
+        <div className="relative grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,34%)] xl:items-center">
+          <div className="relative min-w-0">
             <p className="soft-chip dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.92))] dark:text-slate-100">
               {t("buddySelection.heroChip")}
             </p>
             <h1 className="mt-3 text-3xl font-black text-foreground dark:text-slate-50 md:text-4xl">{t("buddySelection.title")}</h1>
             <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground dark:text-slate-300 md:text-lg">{t("buddySelection.description")}</p>
 
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex min-w-0 flex-wrap gap-2">
               {(Array.isArray(activeBuddy.tags) ? activeBuddy.tags : []).slice(0, 4).map((tag, index) => (
                 <span className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.12em] ${chipClassName}`} key={`${activeBuddy.id}-${tag}-${index}`}>
                   {tag}
@@ -191,50 +183,32 @@ export function BuddySelectionPage() {
               ))}
             </div>
 
-            <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,220px)_repeat(3,minmax(0,1fr))]">
-              <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
+            <div className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1.25fr)_repeat(3,minmax(0,1fr))]">
+              <div className={`min-w-0 rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
                 <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.activeBuddy")}</p>
-                <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">{activeBuddy.name}</p>
+                <p className="mt-1 truncate text-xl font-black text-foreground dark:text-slate-50">{activeBuddy.name}</p>
               </div>
-              <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
+              <div className={`min-w-0 rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
                 <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.userLevel")}</p>
-                <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">Lv. {displayUserStats.level}</p>
+                <p className="mt-1 whitespace-nowrap text-xl font-black text-foreground dark:text-slate-50">Lv. {displayUserStats.level}</p>
               </div>
-              <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
+              <div className={`min-w-0 rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
                 <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.userXp")}</p>
-                <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">
+                <p className="mt-1 whitespace-nowrap text-lg font-black text-foreground dark:text-slate-50 sm:text-xl">
                   {displayUserStats.xp}/{displayUserStats.nextLevelXp}
                 </p>
               </div>
-              <div className={`rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
+              <div className={`min-w-0 rounded-2xl border px-4 py-3 ${heroPanelClassName}`}>
                 <p className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground dark:text-slate-300">{t("buddySelection.coins")}</p>
-                <p className="mt-1 text-xl font-black text-foreground dark:text-slate-50">{displayUserStats.coins.toLocaleString(locale)}</p>
+                <p className="mt-1 whitespace-nowrap text-xl font-black text-foreground dark:text-slate-50">{displayUserStats.coins.toLocaleString(locale)}</p>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button className="secondary-button" onClick={() => navigate("/buddy-room")} type="button">
-                {t("buddySelection.goBuddyRoom")}
-              </button>
-              <button
-                className={`${actionButtonClassName} bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(242,249,255,0.88))] text-slate-900 dark:text-slate-50`}
-                onClick={() => handleProtectedAction(t("buddySelection.guestFeature.open3d"), "/buddy-3d")}
-                type="button"
-              >
-                {t("buddySelection.open3d")}
-              </button>
-              <button
-                className={`${actionButtonClassName} bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(246,244,255,0.9))] text-slate-900 dark:text-slate-50`}
-                onClick={() => handleProtectedAction(t("buddySelection.guestFeature.viewAchievements"), "/achievements")}
-                type="button"
-              >
-                {t("buddySelection.viewAchievements")}
-              </button>
-            </div>
           </div>
 
-          <div className={`rounded-[1.75rem] border p-3 backdrop-blur ${heroPanelClassName}`}>
+          <div className={`min-w-0 overflow-hidden rounded-[1.75rem] border p-3 backdrop-blur xl:justify-self-end xl:w-full xl:max-w-[400px] ${heroPanelClassName}`}>
             <Buddy3DStage
+              className="mx-auto max-w-full"
               accent={activeBuddy.accent}
               fallbackEmoji={activeBuddy.emoji}
               fallbackImage={activeBuddy.fallbackImage}
@@ -258,9 +232,9 @@ export function BuddySelectionPage() {
         />
 
         {allCollectionModels.length ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.6rem] border border-border/80 bg-card/75 p-3 shadow-soft backdrop-blur dark:border-white/10 dark:bg-slate-900/70">
-              <div className="flex flex-wrap gap-2">
+          <div className="min-w-0 space-y-4">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[1.6rem] border border-border/80 bg-card/75 p-3 shadow-soft backdrop-blur dark:border-white/10 dark:bg-slate-900/70">
+              <div className="flex min-w-0 flex-wrap gap-2">
                 {collectionFilters.map((filter) => {
                   const active = collectionFilter === filter.key;
                   return (
@@ -285,7 +259,7 @@ export function BuddySelectionPage() {
             </div>
 
             {filteredCollectionModels.length ? (
-              <div className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid min-w-0 auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {filteredCollectionModels.map((model) => {
                   const isLocked = !model.isUnlocked;
                   const isUsing = model.isActive;
@@ -294,7 +268,7 @@ export function BuddySelectionPage() {
 
                   return (
                     <div
-                      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.8rem] border bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,250,252,0.92))] p-4 text-left shadow-[0_20px_50px_rgba(15,23,42,0.08)] transition hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(17,24,39,0.98))] ${
+                      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.8rem] border bg-[linear-gradient(180deg,rgba(255,255,255,0.99),rgba(244,247,252,0.95))] p-4 text-left shadow-[0_20px_50px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.75)] transition hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(15,23,42,0.14)] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(17,24,39,0.98))] ${
                         cardShellClassName[model.rarity]
                       } ${selectedCollectionModelId === model.id ? "ring-2 ring-primary/35 dark:ring-violet-300/35" : ""}`}
                       key={model.id}
@@ -318,10 +292,10 @@ export function BuddySelectionPage() {
                       role="button"
                       tabIndex={0}
                     >
-                      <div className="absolute inset-x-10 top-4 h-16 rounded-full bg-white/80 blur-3xl dark:bg-violet-400/10" />
+                      <div className="absolute inset-x-12 top-5 h-12 rounded-full bg-white/48 blur-3xl dark:bg-violet-400/10" />
 
-                      <div className="relative rounded-[1.45rem] border border-white/70 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.92),transparent_45%),linear-gradient(180deg,rgba(241,245,249,0.96),rgba(255,255,255,0.84))] px-4 py-4 dark:border-white/8 dark:bg-[radial-gradient(circle_at_top,rgba(148,163,184,0.16),transparent_45%),linear-gradient(180deg,rgba(17,24,39,0.98),rgba(15,23,42,0.98))]">
-                        <div className="flex flex-col gap-3">
+                      <div className="relative rounded-[1.45rem] border border-slate-200/95 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.72),transparent_42%),linear-gradient(180deg,rgba(248,250,252,0.98),rgba(255,255,255,0.96))] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.78)] dark:border-white/8 dark:bg-[radial-gradient(circle_at_top,rgba(148,163,184,0.16),transparent_45%),linear-gradient(180deg,rgba(17,24,39,0.98),rgba(15,23,42,0.98))]">
+                        <div className="flex flex-col gap-3 rounded-[1rem] border border-black/5 bg-white/36 p-3 dark:border-white/6 dark:bg-white/[0.02]">
                           <div className="min-w-0">
                             <h3 className="truncate text-xl font-black text-foreground dark:text-slate-50">{model.name}</h3>
                             <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{rarityLabel}</p>
@@ -340,7 +314,7 @@ export function BuddySelectionPage() {
                         </div>
                         </div>
 
-                      <div className="relative mt-4 flex flex-1 flex-col px-1 pb-1">
+                      <div className="relative mt-4 flex flex-1 flex-col rounded-[1.2rem] border border-black/5 bg-white/42 px-3 pb-3 pt-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_10px_24px_rgba(148,163,184,0.08)] dark:border-white/6 dark:bg-white/[0.02]">
                         <div className="mt-auto pt-2">
                           {isLocked ? (
                             <button
@@ -407,7 +381,7 @@ export function BuddySelectionPage() {
         />
 
         {ownedBackgrounds.length ? (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
             {ownedBackgrounds.map((background) => {
               const isSelected = selectedBackgroundId === background.id;
 

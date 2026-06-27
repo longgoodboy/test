@@ -182,6 +182,16 @@ const roadmapTranslations: Array<{ en: string; vi: string }> = [
   },
 ];
 
+const topicLabelTranslations: Array<{ en: string; vi: string }> = [
+  { en: "Grammar", vi: "Ngữ pháp" },
+  { en: "Vocabulary", vi: "Từ vựng" },
+  { en: "Reading", vi: "Đọc hiểu" },
+  { en: "Listening", vi: "Nghe hiểu" },
+  { en: "Pronunciation", vi: "Phát âm" },
+  { en: "Adverb", vi: "Trạng từ" },
+  { en: "General", vi: "Chung" },
+];
+
 function fallbackNormalize(value: string) {
   return value
     .normalize("NFD")
@@ -254,4 +264,8 @@ export function localizeRoadmapText(value: string, language: string) {
 
 export function localizeMissionText(value: string, language: string) {
   return localizeMappedText(value, language, missionTranslations);
+}
+
+export function localizeTopicLabel(value: string, language: string) {
+  return localizeMappedText(value, language, topicLabelTranslations);
 }
