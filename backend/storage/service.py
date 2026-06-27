@@ -3,6 +3,7 @@ from __future__ import annotations
 from io import BytesIO
 import json
 from pathlib import Path
+from urllib.parse import urlparse
 from uuid import uuid4
 
 from fastapi import HTTPException, status
@@ -48,6 +49,48 @@ def _storage_client() -> Minio:
     return _client
 
 
+def _storage_endpoint_url() -> str:
+    endpoint = settings.storage_endpoint.strip().rstrip("/")
+    parsed = urlparse(endpoint)
+    if parsed.scheme:
+        return endpoint
+    scheme = "https" if settings.storage_secure else "http"
+    return f"{scheme}://{endpoint}"
+
+
+def _storage_endpoint_has_path() -> bool:
+    return bool(urlparse(_storage_endpoint_url()).path.strip("/"))
+
+
+def _put_object_with_boto3(object_name: str, content: bytes, content_type: str) -> None:
+    import boto3
+    from botocore.client import Config
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    try:
+        client = boto3.client(
+            "s3",
+            endpoint_url=_storage_endpoint_url(),
+            aws_access_key_id=settings.storage_access_key,
+            aws_secret_access_key=settings.storage_secret_key,
+            region_name=settings.storage_region,
+            config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+        )
+        client.put_object(
+            Bucket=settings.storage_bucket,
+            Key=object_name,
+            Body=content,
+            ContentType=content_type,
+        )
+    except ClientError as exc:
+        error = exc.response.get("Error", {})
+        code = str(error.get("Code") or "storage_upload_failed")
+        message = str(error.get("Message") or "Could not upload avatar image.")
+        raise _storage_unavailable(message, code) from exc
+    except BotoCoreError as exc:
+        raise _storage_unavailable("Could not upload avatar image.") from exc
+
+
 def _ensure_bucket() -> None:
     global _bucket_ready
     if _bucket_ready:
@@ -85,7 +128,7 @@ def _public_object_url(object_name: str) -> str:
 
 def _local_public_object_url(object_name: str) -> str:
     public_base = settings.backend_public_url.rstrip("/")
-    return f"{public_base}/media/{object_name.replace(Path.sep, '/')}"
+    return f"{public_base}/media/{object_name.replace('\\', '/')}"
 
 
 def _upload_user_avatar_local(user_id: str, content: bytes, extension: str) -> str:
@@ -118,8 +161,12 @@ def upload_user_avatar(user_id: str, content: bytes, content_type: str | None) -
         return _upload_user_avatar_local(user_id, content, extension)
 
     try:
-        _ensure_bucket()
         object_name = f"users/{user_id}/avatar/{uuid4().hex}{extension}"
+        if _storage_endpoint_has_path():
+            _put_object_with_boto3(object_name, content, resolved_content_type)
+            return _public_object_url(object_name)
+
+        _ensure_bucket()
         _storage_client().put_object(
             settings.storage_bucket,
             object_name,
