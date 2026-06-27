@@ -132,6 +132,10 @@ function safeDestroyApp(app: Live2DAppInstance | null) {
     }
     app.destroy(true, { children: true });
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("reading 'destroy'")) {
+      return;
+    }
     console.warn("Failed to destroy Live2D app:", error);
   }
 }
@@ -275,11 +279,8 @@ export function Live2DBuddyCanvas({
       appRef.current = null;
       modelRef.current = null;
 
-      if (app) {
-        safeDestroyApp(app);
-      } else {
-        safeDestroyModel(model);
-      }
+      safeDestroyModel(model);
+      safeDestroyApp(app);
 
       hostElement.innerHTML = "";
     };

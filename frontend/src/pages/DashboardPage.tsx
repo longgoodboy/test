@@ -1,23 +1,21 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Brain, CheckCircle2, ClipboardList, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Brain, CheckCircle2, ClipboardList, Sparkles, Target } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { AiSuggestionCard } from "../components/AiSuggestionCard";
 import { BuddyAvatar } from "../components/BuddyAvatar";
 import { Card } from "../components/Card";
 import { CompactSectionHeader } from "../components/CompactSectionHeader";
 import { GuestAuthPromptModal } from "../components/GuestAuthPromptModal";
 import { ProgressBar } from "../components/ProgressBar";
-import { QuestCard } from "../components/QuestCard";
 import { TextClamp } from "../components/TextClamp";
+import { VirtualTutorWidget } from "../components/tutor/VirtualTutorWidget";
 import { useAuth } from "../auth/AuthContext";
 import { currentBuddy } from "../data/mockData";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { localizeMissionText } from "../i18n/contentLocalization";
 import { getCachedDashboard, getDashboard } from "../services/dashboardApi";
 import type { DashboardData, Mission } from "../services/types";
-import { repairMojibake } from "../utils/repairMojibake";
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
@@ -74,56 +72,62 @@ export function DashboardPage() {
     return localizeMissionText(mission.title, i18n.language);
   }
 
-  function localizeMissionDescription(mission: Mission) {
-    if (mission.descriptionKey) {
-      return t(mission.descriptionKey, { ...(mission.descriptionParams ?? {}), defaultValue: localizeMissionText(mission.description, i18n.language) });
-    }
-    return localizeMissionText(mission.description, i18n.language);
-  }
-
-  const compactSuggestions = useMemo(() => {
-    const firstQuest = dailyQuests[0];
-    return [
-      firstQuest ? localizeMissionTitle(firstQuest) : t("dashboard.startQuiz"),
-      t("dashboard.enterBuddyRoom"),
-      t("dashboard.viewAllMissions"),
-    ].slice(0, 3);
-  }, [dailyQuests, i18n.language, t]);
-
-  const aiSummary = (repairMojibake(dashboard?.aiSuggestion?.text) ?? t("dashboard.encouragementText")).trim().slice(0, 120);
+  const primaryGoal = dailyQuests[0];
+  const primaryGoalTitle = primaryGoal ? localizeMissionTitle(primaryGoal) : t("dashboard.todayGoalTask");
+  const primaryGoalProgress = primaryGoal ? `${Math.min(primaryGoal.progress, primaryGoal.target)}/${primaryGoal.target}` : "1/1";
+  const primaryGoalReward = primaryGoal?.rewardXp ?? 10;
+  const journeyCards = [
+    {
+      accent: "from-violet-100 via-fuchsia-50 to-white",
+      cta: t("dashboard.ctaStart"),
+      description: t("dashboard.dailyQuizAvailable"),
+      icon: ClipboardList,
+      title: t("dashboard.dailyQuiz"),
+      to: "/quiz",
+    },
+    {
+      accent: "from-sky-100 via-indigo-50 to-white",
+      cta: t("dashboard.ctaView"),
+      description: t("dashboard.doubleQuizAvailable"),
+      icon: BookOpenCheck,
+      title: t("dashboard.doubleQuizDay"),
+      to: "/missions",
+    },
+  ];
 
   if (isLoading) {
     return <Card className="p-6 text-center font-black text-foreground">{t("dashboard.loading")}</Card>;
   }
 
   return (
-    <div className="grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
+    <main className="grid min-w-0 gap-6 overflow-x-hidden 2xl:grid-cols-[minmax(0,1fr)_340px]">
       {showGuestBuddyPrompt ? <GuestAuthPromptModal description={t("dashboard.guestPrompt")} onClose={() => setShowGuestBuddyPrompt(false)} /> : null}
+      <VirtualTutorWidget initialMessage={t("dashboard.tutorMessage")} mode="onboarding" />
 
       <div className="min-w-0 space-y-6">
         <motion.section
           animate={{ opacity: 1, y: 0 }}
-          className="hero-surface relative overflow-hidden rounded-[2rem] p-5 sm:p-7"
+          className="hero-surface relative overflow-hidden rounded-[2rem] p-6 sm:p-7 xl:p-8"
           initial={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
-          <div className="absolute bottom-0 right-12 hidden h-56 w-56 rounded-full bg-brand-200/40 blur-3xl lg:block" />
-          <div className="absolute right-12 top-8 hidden text-amber-400 lg:block">
+          <div className="absolute bottom-0 right-16 hidden h-64 w-64 rounded-full bg-brand-200/40 blur-3xl lg:block" />
+          <div className="absolute right-12 top-10 hidden text-amber-400 lg:block">
             <Sparkles size={28} />
           </div>
-          <div className="relative grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center 2xl:grid-cols-[minmax(0,1fr)_330px]">
+          <div className="relative grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-center 2xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
               <span className="soft-chip">
                 <Brain size={16} />
                 {t("dashboard.heroChip")}
               </span>
-              <h1 className="mt-4 max-w-3xl text-2xl font-black leading-[1.08] tracking-tight text-foreground sm:text-4xl md:text-5xl xl:text-6xl">
+              <h1 className="mt-5 max-w-4xl text-[2.6rem] font-black leading-[0.98] tracking-tight text-foreground sm:text-[3.5rem] xl:text-[4.5rem]">
                 {t("dashboard.heroTitlePrefix")} <span className="text-brand-700">{t("dashboard.heroTitleAccent")}</span>
               </h1>
-              <TextClamp className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base" lines={2} title={t("dashboard.heroDescription")}>
+              <TextClamp className="mt-5 max-w-xl text-base leading-8 text-slate-500 sm:text-[1.05rem]" lines={2} title={t("dashboard.heroDescription")}>
                 {t("dashboard.heroDescription")}
               </TextClamp>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link className="primary-button justify-center" data-onboarding="home-start-quiz" to="/quiz">
                   {t("dashboard.startQuiz")}
                   <ArrowRight size={18} />
@@ -139,8 +143,8 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <div className="relative mx-auto">
-              <div className="absolute inset-x-5 bottom-0 h-14 rounded-full bg-brand-300/25 blur-2xl" />
+            <div className="relative mx-auto flex w-full justify-center">
+              <div className="absolute inset-x-8 bottom-3 h-16 rounded-full bg-brand-300/25 blur-2xl" />
               <BuddyAvatar
                 emoji={displayedBuddy.emoji}
                 fallbackImage={displayedBuddy.fallbackImage}
@@ -152,27 +156,32 @@ export function DashboardPage() {
           </div>
         </motion.section>
 
-        <Card className="p-6">
-          <CompactSectionHeader description={t("dashboard.loopTitle")} title={t("dashboard.dailyMissions")} />
-          <div className="mt-5 grid gap-4 lg:grid-cols-2">
-            {dailyQuests.slice(0, 2).map((quest) => (
-              <QuestCard
-                {...quest}
-                description={localizeMissionDescription(quest)}
-                icon={ClipboardList}
-                key={quest.id}
-                title={localizeMissionTitle(quest)}
-              />
-            ))}
+        <section className="space-y-5">
+          <CompactSectionHeader description={t("dashboard.loopTitle")} title={t("dashboard.continueJourney")} />
+          <div className="grid gap-4 xl:grid-cols-2">
+            {journeyCards.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div className={`rounded-[1.7rem] border border-white/70 bg-gradient-to-br ${item.accent} p-4 shadow-[0_18px_50px_rgba(148,163,184,0.10)]`} key={item.title}>
+                  <div className="flex h-full flex-col">
+                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/80 text-brand-700 shadow-[0_12px_25px_rgba(167,139,250,0.16)]">
+                      <Icon size={22} />
+                    </div>
+                    <h3 className="mt-4 text-xl font-black text-foreground">{item.title}</h3>
+                    <p className="mt-1 text-sm font-semibold text-slate-500">{item.description}</p>
+                    <Link className="secondary-button mt-6 justify-center bg-white/90" to={item.to}>
+                      {item.cta}
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <Link className="secondary-button mt-5 w-full justify-center sm:w-auto" to="/missions">
-            {t("dashboard.viewAllMissions")}
-          </Link>
-        </Card>
+        </section>
       </div>
 
       <aside className="min-w-0 space-y-6 2xl:w-[340px]">
-        <Card className="p-6">
+        <Card className="rounded-[1.8rem] p-6">
           <CompactSectionHeader
             action={<CheckCircle2 className="text-emerald-500" size={24} />}
             description={t("dashboard.refreshAfter", { time: "10:15:30" })}
@@ -195,31 +204,25 @@ export function DashboardPage() {
             </div>
             <ProgressBar className="mt-2" max={dashboardUser.nextLevelXp ?? 1000} value={dashboardUser.xp ?? 0} />
           </div>
-        </Card>
-
-        <AiSuggestionCard suggestions={compactSuggestions} summary={aiSummary} title={t("dashboard.encouragementTitle")} />
-
-        <Card className="p-5" data-onboarding="dashboard-progress">
-          <div className="flex items-center gap-3">
-            <BuddyAvatar
-              emoji={displayedBuddy.emoji}
-              fallbackImage={displayedBuddy.fallbackImage}
-              gradient={displayedBuddy.gradient}
-              size="sm"
-              variant={displayedBuddy.id as any}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-black text-foreground">{displayedBuddy.name}</p>
-              <TextClamp className="mt-1 text-sm font-semibold text-muted-foreground" lines={1} title={t("dashboard.viewDetails")}>
-                {t("dashboard.viewDetails")}
-              </TextClamp>
+          <div className="mt-6 rounded-[1.55rem] border border-brand-100/70 bg-gradient-to-br from-white via-white to-brand-50/60 p-4">
+            <div className="flex items-center gap-3">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-100 text-brand-700">
+                <Target size={22} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[1.05rem] font-black text-foreground">{t("dashboard.todaysGoal")}</p>
+                <TextClamp className="mt-1 text-sm font-semibold leading-6 text-slate-500" lines={2} title={primaryGoalTitle}>
+                  {primaryGoalTitle}
+                </TextClamp>
+                <p className="mt-1 text-sm font-black text-brand-700">+{primaryGoalReward} XP</p>
+              </div>
+              <div className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-brand-400/30 text-sm font-black text-brand-700 shadow-[inset_0_0_0_6px_rgba(255,255,255,0.95)]">
+                {primaryGoalProgress}
+              </div>
             </div>
-            <Link className="secondary-button justify-center px-4 py-2 text-sm" to="/progress">
-              {t("dashboard.viewDetails")}
-            </Link>
           </div>
         </Card>
       </aside>
-    </div>
+    </main>
   );
 }

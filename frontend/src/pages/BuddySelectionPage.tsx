@@ -45,7 +45,7 @@ export function BuddySelectionPage() {
   const { mode } = useAuth();
   const { stats: userStats } = useUserStats();
   const { activeBuddy, activeBuddyId, allBuddies, selectBuddy } = useActiveBuddy();
-  const { disableBuddy3D, equipModel, equippedModelId, isBuddy3DEnabled, roomBackgrounds, selectBackground, selectedBackgroundId, storeCompanionModels } =
+  const { clearEquippedModel, equipModel, equippedModelId, isBuddy3DEnabled, roomBackgrounds, selectBackground, selectedBackgroundId, storeCompanionModels } =
     useCompanionModelStore();
   const navigate = useNavigate();
   const [guestPrompt, setGuestPrompt] = useState("");
@@ -136,7 +136,18 @@ export function BuddySelectionPage() {
       return;
     }
     selectBuddy(id);
-    disableBuddy3D();
+    clearEquippedModel();
+    navigate("/buddy-room");
+  }
+
+  function handleSelectCollectionModel(modelId: string) {
+    if (isGuest) {
+      showGuestPrompt(t("buddySelection.guestFeature.open3d"));
+      return;
+    }
+
+    equipModel(modelId as Parameters<typeof equipModel>[0]);
+    setSelectedCollectionModelId(modelId);
     navigate("/buddy-room");
   }
 
@@ -287,11 +298,21 @@ export function BuddySelectionPage() {
                         cardShellClassName[model.rarity]
                       } ${selectedCollectionModelId === model.id ? "ring-2 ring-primary/35 dark:ring-violet-300/35" : ""}`}
                       key={model.id}
-                      onClick={() => setSelectedCollectionModelId(model.id)}
+                      onClick={() => {
+                        if (isLocked) {
+                          setSelectedCollectionModelId(model.id);
+                          return;
+                        }
+                        handleSelectCollectionModel(model.id);
+                      }}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" || event.key === " ") {
                           event.preventDefault();
-                          setSelectedCollectionModelId(model.id);
+                          if (isLocked) {
+                            setSelectedCollectionModelId(model.id);
+                            return;
+                          }
+                          handleSelectCollectionModel(model.id);
                         }
                       }}
                       role="button"
@@ -342,12 +363,7 @@ export function BuddySelectionPage() {
                                 if (isUsing) {
                                   return;
                                 }
-                                if (isGuest) {
-                                  showGuestPrompt(t("buddySelection.guestFeature.open3d"));
-                                  return;
-                                }
-                                equipModel(model.id);
-                                setSelectedCollectionModelId(model.id);
+                                handleSelectCollectionModel(model.id);
                               }}
                               type="button"
                             >
