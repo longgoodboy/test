@@ -142,7 +142,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
       <div className="border-b border-white/10 px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <button className="min-w-0 flex-1 text-left" onClick={() => setIsCollapsed((current) => !current)} type="button">
-            <div className="flex items-center gap-2 text-white/60">
+            <div className="flex items-center gap-2 text-white/72">
               <Newspaper size={15} />
               <span className="text-[11px] font-black uppercase tracking-[0.14em]">{t("newsfeed.title")}</span>
               {statusLabel ? (
@@ -152,7 +152,7 @@ export function BuddyNewsfeedPanel({ feedItems, feedState, maxItems, note, onQue
               ) : null}
             </div>
             <h2 className="mt-1 truncate text-lg font-black text-white">{isCollapsed ? activeItem?.title ?? t("newsfeed.forYou") : t("newsfeed.forYou")}</h2>
-            {!isCollapsed ? <p className="mt-1 line-clamp-1 max-w-[34ch] text-xs leading-5 text-white/50">{t("newsfeed.note")}</p> : null}
+            {!isCollapsed ? <p className="mt-1 line-clamp-1 max-w-[34ch] text-xs leading-5 text-white/62">{t("newsfeed.note")}</p> : null}
           </button>
 
           <div className="flex shrink-0 items-center gap-1.5">

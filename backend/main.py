@@ -22,6 +22,7 @@ from backend.notifications.service import notification_test_endpoint_enabled
 from backend.notifications.worker import get_worker_status, run_forever as run_notification_worker
 from backend.progress.router import router as progress_router
 from backend.proficiency.router import router as proficiency_router
+from backend.quests.router import router as quests_router
 from backend.quizzes.router import router as quizzes_router
 from backend.rewards.router import router as rewards_router
 from backend.users.router import router as users_router
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
         users_router,
         dashboard_router,
         missions_router,
+        quests_router,
         newsfeed_router,
         notifications_router,
         quizzes_router,

@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import logging
 import os
 from typing import Any
 
@@ -12,6 +13,7 @@ from backend.core.config import settings
 
 bearer_scheme = HTTPBearer(auto_error=False)
 PASSWORD_ITERATIONS = 210_000
+logger = logging.getLogger(__name__)
 
 
 def hash_password(password: str) -> str:
@@ -54,4 +56,15 @@ def get_current_user_id(credentials: HTTPAuthorizationCredentials | None = Depen
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token subject")
+    try:
+        from backend.database.store import store
+
+        store.ensure_profile_from_claims(
+            str(user_id),
+            email=payload.get("email"),
+            role=payload.get("role"),
+            display_name=payload.get("display_name") or payload.get("name"),
+        )
+    except Exception:
+        logger.exception("ensure_profile_from_claims_failed", extra={"user_id": str(user_id)})
     return str(user_id)

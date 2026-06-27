@@ -23,11 +23,14 @@ type Props = {
 export function BuddyQuickActions(props: Props) {
   const { t } = useTranslation();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const orderedSlots = props.quickActionSlots.includes("pose")
+    ? ["pose", ...props.quickActionSlots.filter((actionId) => actionId !== "pose")]
+    : props.quickActionSlots;
 
   return (
     <div className="mt-4">
       <div className="grid grid-cols-5 gap-2" data-onboarding="buddy-room-action">
-        {props.quickActionSlots.map((actionId) => {
+        {orderedSlots.map((actionId) => {
           const definition = BUDDY_ACTION_BY_ID.get(actionId) ?? BUDDY_ACTION_BY_ID.get("pose")!;
           const Icon = icons[definition.icon] ?? Sparkles;
           const active = props.currentAction === definition.animationClip;
@@ -47,7 +50,15 @@ export function BuddyQuickActions(props: Props) {
             </button>
           );
         })}
-        <button aria-label={t("buddy.actions.openSettings")} className="grid min-h-[62px] place-items-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60" disabled={props.actionLocked} onClick={() => setSettingsOpen(true)} title={t("buddy.actions.openSettings")} type="button"><Settings2 size={20} /></button>
+        <button
+          aria-label={t("buddy.actions.openSettings")}
+          className="grid min-h-[62px] place-items-center rounded-lg border border-border bg-card text-foreground transition hover:bg-muted"
+          onClick={() => setSettingsOpen(true)}
+          title={t("buddy.actions.openSettings")}
+          type="button"
+        >
+          <Settings2 size={20} />
+        </button>
       </div>
 
       {settingsOpen ? (

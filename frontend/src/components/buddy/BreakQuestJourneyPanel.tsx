@@ -55,10 +55,10 @@ export function BreakQuestJourneyPanel({
     <section>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">Break Quest</p>
-          <h2 className="mt-1 text-lg font-black text-foreground">{t("breakQuest.title")}</h2>
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-violet-700">Break Quest</p>
+          <h2 className="mt-1 text-lg font-extrabold text-slate-950">{t("breakQuest.title")}</h2>
           {activeStage === "idle" ? (
-            <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
+            <p className="mt-2 text-sm font-semibold leading-6 text-slate-800">
               {t("breakQuest.description")}
             </p>
           ) : null}
@@ -96,36 +96,39 @@ export function BreakQuestJourneyPanel({
       {quest && (activeStage === "news" || activeStage === "vocab" || activeStage === "quiz" || activeStage === "result") ? (
         <div className="mt-5 space-y-4">
           {(activeStage === "news" || activeStage === "vocab" || activeStage === "quiz" || activeStage === "result") && activeArticle ? (
-            <article className="overflow-hidden rounded-[1.45rem] border border-border/70 bg-muted/20">
+            <article className="overflow-hidden rounded-[1.45rem] border border-amber-200/90 bg-[linear-gradient(180deg,rgba(255,251,235,0.98),rgba(255,255,255,0.96))] shadow-[0_18px_36px_rgba(148,163,184,0.12)]">
               {activeArticle.imageUrl ? (
-                <img
-                  alt={activeArticle.imageAlt ?? activeArticle.title}
-                  className="h-44 w-full object-cover"
-                  src={activeArticle.imageUrl}
-                />
+                <div className="relative overflow-hidden">
+                  <img
+                    alt={activeArticle.imageAlt ?? activeArticle.title}
+                    className="h-48 w-full object-cover"
+                    src={activeArticle.imageUrl}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(15,23,42,0.08))]" />
+                </div>
               ) : (
                 <div className="grid h-44 place-items-center bg-gradient-to-br from-primary/15 via-accent/10 to-secondary/10 text-primary">
                   <Newspaper size={28} />
                 </div>
               )}
 
-              <div className="space-y-3 p-4">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground">
-                  <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">{activeArticle.source}</span>
-                  <span>{activeArticle.publishedAt}</span>
-                  <span className="rounded-full bg-muted px-2.5 py-1">{renderSourceLabel(quest.source, t)}</span>
+              <div className="space-y-4 p-5">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-slate-700">
+                  <span className="rounded-full border border-violet-200 bg-violet-100/80 px-2.5 py-1 text-violet-700">{activeArticle.source}</span>
+                  <span className="text-slate-600">{activeArticle.publishedAt}</span>
+                  <span className="rounded-full border border-slate-200 bg-white/72 px-2.5 py-1 text-slate-700">{renderSourceLabel(quest.source, t)}</span>
                 </div>
-                <h3 className="text-lg font-black text-foreground">{quest.title}</h3>
+                <h3 className="line-clamp-2 text-xl font-extrabold leading-8 text-slate-950">{quest.title}</h3>
                 
                 {quest.englishPassage && (
-                  <div className="rounded-xl bg-background/50 p-4 text-[15px] leading-relaxed text-foreground shadow-sm border border-border/50">
+                  <div className="rounded-xl border border-slate-200/90 bg-white/82 p-4 text-[15px] leading-relaxed text-slate-900 shadow-sm">
                     {quest.englishPassage}
                   </div>
                 )}
 
-                <div className="mt-2 rounded-lg border-l-2 border-primary/40 bg-primary/5 p-3">
-                  <p className="text-xs font-black uppercase tracking-wider text-primary">{t("breakQuest.summary_title")}</p>
-                  <p className="mt-1 text-sm font-semibold leading-6 text-muted-foreground">{quest.summaryVi}</p>
+                <div className="mt-2 rounded-lg border border-primary/14 border-l-[3px] border-l-primary/45 bg-white/68 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+                  <p className="text-xs font-black uppercase tracking-wider text-violet-700">{t("breakQuest.summary_title")}</p>
+                  <p className="mt-1 line-clamp-4 text-sm font-semibold leading-6 text-slate-800">{quest.summaryVi}</p>
                 </div>
 
                 {activeStage === "news" ? (

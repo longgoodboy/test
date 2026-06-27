@@ -51,7 +51,7 @@ type EquippedModel = {
 
 type BuddyTextCue = {
   actionIntent?: BuddyActionIntent;
-  nonce: number;
+  nonce: number | string;
   text?: string;
 };
 
@@ -82,27 +82,45 @@ type BuddyRoomProps = {
   vrmUrl?: string;
 };
 
+type BuddyRoomInteractiveSceneProps = {
+  backgroundImage?: string;
+  buddy: BuddyRoomBuddy;
+  buddyTextCue?: BuddyTextCue | null;
+  cameraOffsetLeft?: boolean;
+  equippedModel?: EquippedModel | null;
+  externalAction?: ExternalAction | null;
+  sceneClassName?: string;
+  sceneControls?: React.ReactNode;
+  sceneKey?: React.Key;
+  showQuickActions?: boolean;
+  topOverlay?: React.ReactNode;
+  userProgress?: BuddyUnlockProgress;
+  vrmUrl?: string;
+};
+
 function getRandomDelay(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min));
 }
 
-export function BuddyRoom({
+export function BuddyRoomInteractiveScene({
   backgroundImage = "",
   buddy,
   buddyTextCue = null,
+  cameraOffsetLeft = false,
   equippedModel,
   externalAction = null,
+  sceneClassName = "",
   sceneControls = null,
-  showStatusPanel = true,
+  sceneKey,
+  showQuickActions = true,
   topOverlay = null,
   userProgress = EMPTY_PROGRESS,
   vrmUrl = "/vrm-models/vita.vrm",
-}: BuddyRoomProps) {
+}: BuddyRoomInteractiveSceneProps) {
   const { t } = useTranslation();
   const isBuddy3DActive = Boolean(equippedModel);
   const activeModelId = equippedModel?.id ?? buddy.id;
   const activeVrmUrl = resolveCanonicalVRMUrl(equippedModel?.vrmUrl ?? vrmUrl, equippedModel?.id);
-  const displayName = equippedModel?.name ?? buddy.name;
   const hasEntranceAction = !equippedModel?.actions?.length || equippedModel.actions.includes(ENTRANCE_ACTION);
   const previousSelectionRef = useRef<string | null>(null);
   const actionLockRef = useRef(false);
@@ -355,7 +373,6 @@ export function BuddyRoom({
     setMood(nextMood);
   };
 
-
   const handleAction = (actionId: string) => {
     if (!isBuddy3DActive) {
       return;
@@ -517,71 +534,107 @@ export function BuddyRoom({
   }, [availableAnimationClips, currentAction, isBuddy3DActive, isModelReady, triggerBuddyReaction, unlockedActions]);
 
   return (
+    <>
+      {isBuddy3DActive ? (
+        <Suspense fallback={sceneFallback}>
+          <BuddyScene
+            actionNonce={actionNonce}
+            autoEnterOnMount={AUTO_START_ENTRANCE && hasEntranceAction}
+            backgroundImage={backgroundImage}
+            buddy={buddy}
+            cameraOffsetLeft={cameraOffsetLeft}
+            className={sceneClassName}
+            currentAction={currentAction}
+            currentExpression={currentExpression}
+            entranceSequenceId={entranceSequenceId}
+            equippedModel={equippedModel}
+            key={sceneKey ?? activeModelId}
+            modelId={activeModelId}
+            onActionFinished={handleActionFinished}
+            onBuddyInteraction={handleBuddyInteraction}
+            onReady={() => setIsModelReady(true)}
+            sceneControls={sceneControls}
+            topOverlay={topOverlay}
+            vrmUrl={activeVrmUrl}
+          />
+        </Suspense>
+      ) : (
+        <div
+          className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-[radial-gradient(circle_at_top,rgba(248,250,252,0.96),rgba(241,245,249,0.88)_44%,rgba(255,255,255,0.98)_100%)]"
+          style={backgroundImage ? { backgroundImage: `linear-gradient(rgba(15,23,42,0.18), rgba(15,23,42,0.32)), url(${backgroundImage})`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}
+        >
+          <Buddy3DStage
+            accent={buddy.accent}
+            className="min-h-[540px]"
+            fallbackEmoji={buddy.emoji}
+            fallbackImage={buddy.fallbackImage}
+            gradient={buddy.gradient}
+            mood={buddy.mood}
+            selected
+            stageVariant="room"
+            variant={buddy.id as BuddyVariant}
+          />
+        </div>
+      )}
+
+      {isBuddy3DActive && showQuickActions ? (
+        <BuddyQuickActions
+          actionLocked={isActionLocked}
+          availableAnimationClips={availableAnimationClips}
+          currentAction={currentAction}
+          currentModelId={activeModelId}
+          onActionSelect={handleAction}
+          onSlotsChange={(slots) => {
+            setQuickActionSlots(slots);
+            saveBuddyQuickActionSlots(slots);
+          }}
+          progress={unlockProgress}
+          quickActionSlots={quickActionSlots}
+          unlockedActionIds={unlockedActions}
+        />
+      ) : null}
+
+      {unlockToastActionId ? (
+        <div className="fixed bottom-5 right-5 z-[170] max-w-sm rounded-lg border border-emerald-300/50 bg-card px-4 py-3 text-sm font-bold text-foreground shadow-xl" role="status">
+          {t("buddy.actions.unlockedToast", { action: t(BUDDY_ACTION_BY_ID.get(unlockToastActionId)?.labelKey ?? "buddy.actions.names.pose") })}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+export function BuddyRoom({
+  backgroundImage = "",
+  buddy,
+  buddyTextCue = null,
+  equippedModel,
+  externalAction = null,
+  sceneControls = null,
+  showStatusPanel = true,
+  topOverlay = null,
+  userProgress = EMPTY_PROGRESS,
+  vrmUrl = "/vrm-models/vita.vrm",
+}: BuddyRoomProps) {
+  const activeModelId = equippedModel?.id ?? buddy.id;
+  const displayName = equippedModel?.name ?? buddy.name;
+  const [mood, setMood] = useState(buddy.mood ?? "idle");
+
+  return (
     <section className={`mx-auto grid w-full max-w-screen-2xl gap-6 ${showStatusPanel ? "xl:grid-cols-[minmax(0,1fr)_390px]" : ""}`}>
       <div className="min-w-0 space-y-5">
         <section className="overflow-hidden rounded-[2rem] border border-border/80 bg-card/72 p-4 text-card-foreground shadow-[0_28px_90px_rgba(15,23,42,0.12)] backdrop-blur md:p-6">
-          {isBuddy3DActive ? (
-            <Suspense fallback={sceneFallback}>
-              <BuddyScene
-                actionNonce={actionNonce}
-                autoEnterOnMount={AUTO_START_ENTRANCE && hasEntranceAction}
-                backgroundImage={backgroundImage}
-                buddy={buddy}
-                currentAction={currentAction}
-                currentExpression={currentExpression}
-                entranceSequenceId={entranceSequenceId}
-                equippedModel={equippedModel}
-                key={activeModelId}
-                modelId={activeModelId}
-                onActionFinished={handleActionFinished}
-                onBuddyInteraction={handleBuddyInteraction}
-                onReady={() => setIsModelReady(true)}
-                sceneControls={sceneControls}
-                vrmUrl={activeVrmUrl}
-                topOverlay={topOverlay}
-              />
-            </Suspense>
-          ) : (
-            <div
-              className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-[radial-gradient(circle_at_top,rgba(248,250,252,0.96),rgba(241,245,249,0.88)_44%,rgba(255,255,255,0.98)_100%)]"
-              style={backgroundImage ? { backgroundImage: `linear-gradient(rgba(15,23,42,0.18), rgba(15,23,42,0.32)), url(${backgroundImage})`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}
-            >
-              <Buddy3DStage
-                accent={buddy.accent}
-                className="min-h-[540px]"
-                fallbackEmoji={buddy.emoji}
-                fallbackImage={buddy.fallbackImage}
-                gradient={buddy.gradient}
-                mood={buddy.mood}
-                selected
-                stageVariant="room"
-                variant={buddy.id as BuddyVariant}
-              />
-            </div>
-          )}
-
-          {isBuddy3DActive ? (
-            <BuddyQuickActions
-              actionLocked={isActionLocked}
-              availableAnimationClips={availableAnimationClips}
-              currentAction={currentAction}
-              currentModelId={activeModelId}
-              onActionSelect={handleAction}
-              onSlotsChange={(slots) => {
-                setQuickActionSlots(slots);
-                saveBuddyQuickActionSlots(slots);
-              }}
-              progress={unlockProgress}
-              quickActionSlots={quickActionSlots}
-              unlockedActionIds={unlockedActions}
-            />
-          ) : null}
-
-          {unlockToastActionId ? (
-            <div className="fixed bottom-5 right-5 z-[170] max-w-sm rounded-lg border border-emerald-300/50 bg-card px-4 py-3 text-sm font-bold text-foreground shadow-xl" role="status">
-              {t("buddy.actions.unlockedToast", { action: t(BUDDY_ACTION_BY_ID.get(unlockToastActionId)?.labelKey ?? "buddy.actions.names.pose") })}
-            </div>
-          ) : null}
+          <BuddyRoomInteractiveScene
+            backgroundImage={backgroundImage}
+            buddy={buddy}
+            buddyTextCue={buddyTextCue}
+            equippedModel={equippedModel}
+            externalAction={externalAction}
+            sceneControls={sceneControls}
+            sceneKey={activeModelId}
+            topOverlay={topOverlay}
+            userProgress={userProgress}
+            vrmUrl={vrmUrl}
+          />
         </section>
       </div>
 
