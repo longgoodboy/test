@@ -676,6 +676,7 @@
     "expiredReloaded": "This quiz expired.",
     "expiredFailed": "This quiz expired and a new one could not be created yet. Please try again later.",
     "submitFailed": "Could not submit the quiz. Please try again later.",
+    "generateFailed": "Could not create a quiz for this selection. Please choose another topic or try again later.",
     "guestMessage": "Sign in to take real quizzes and save XP/coins.",
     "loading": "Loading quiz...",
     "question": "Question {{index}}. {{text}}",

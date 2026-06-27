@@ -104,6 +104,10 @@ function formatQuizTimeLeft(seconds: number) {
   return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
+function hasQuizQuestions(quiz: Quiz | null | undefined): quiz is Quiz {
+  return Boolean(quiz?.questions?.length);
+}
+
 
 export function QuizPage() {
   const { i18n, t } = useTranslation();
@@ -198,7 +202,7 @@ export function QuizPage() {
     if (mode === "guest") return;
 
     const storedSession = readActiveQuizPomodoroSession(quizSessionUserKey);
-    if (storedSession?.quiz) {
+    if (hasQuizQuestions(storedSession?.quiz)) {
       setQuiz(storedSession.quiz);
       setSelectedAnswers(storedSession.selectedAnswers);
       setActiveQuestionIndex(storedSession.currentQuestionIndex);
@@ -217,6 +221,9 @@ export function QuizPage() {
       return;
     }
 
+    if (storedSession) {
+      clearActiveQuizPomodoroSession(quizSessionUserKey);
+    }
     setShowLobby(true);
   }, [mode, quizSessionUserKey]);
 
@@ -286,7 +293,16 @@ export function QuizPage() {
     if (!state?.restoreQuizSession) return;
 
     const storedSession = readActiveQuizPomodoroSession(quizSessionUserKey);
-    if (!storedSession) return;
+    if (!hasQuizQuestions(storedSession?.quiz)) {
+      if (storedSession) {
+        clearActiveQuizPomodoroSession(quizSessionUserKey);
+      }
+      setQuiz(null);
+      setShowLobby(true);
+      setError(t("quiz.generateFailed"));
+      navigate(location.pathname, { replace: true, state: null });
+      return;
+    }
 
     setQuiz(storedSession.quiz);
     setSelectedAnswers(storedSession.selectedAnswers);
@@ -368,6 +384,13 @@ export function QuizPage() {
     stopTutorSpeaking();
     setShowQuizExpiredModal(true);
   }, [isQuizExpired, quiz, showLobby]);
+
+  useEffect(() => {
+    if (showLobby || !quiz || hasQuizQuestions(quiz)) return;
+    setQuiz(null);
+    setShowLobby(true);
+    setError(t("quiz.generateFailed"));
+  }, [quiz, showLobby, t]);
 
   function showTutorEvent(nextEvent: TutorEvent) {
     setTutorEvent(nextEvent);
@@ -467,6 +490,7 @@ export function QuizPage() {
     setIsSubmitting(true);
     handleStopListeningPassage();
     stopTutorSpeaking();
+    clearActiveQuizPomodoroSession(quizSessionUserKey);
     try {
       const data = await generateQuiz({
         cefrLevel: selectedCefr,
@@ -474,6 +498,12 @@ export function QuizPage() {
         mode: selectedMode,
         topicId: selectedTopic || undefined,
       });
+      if (!hasQuizQuestions(data)) {
+        setShowLobby(true);
+        setQuiz(null);
+        setError(t("quiz.generateFailed"));
+        return;
+      }
       setQuiz(data);
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
@@ -500,7 +530,9 @@ export function QuizPage() {
         triggerBuddyAction("greeting", t("quiz.buddyPrompts.ready"));
       }, 500);
     } catch (e) {
-      setError(t("quiz.submitFailed"));
+      setShowLobby(true);
+      setQuiz(null);
+      setError(t("quiz.generateFailed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -516,6 +548,12 @@ export function QuizPage() {
       mode: selectedMode,
       topicId: selectedTopic || undefined,
     });
+    if (!hasQuizQuestions(data)) {
+      setShowLobby(true);
+      setQuiz(null);
+      setError(t("quiz.generateFailed"));
+      return;
+    }
     setQuiz(data);
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
@@ -555,6 +593,12 @@ export function QuizPage() {
         mode: "listening",
         topicId: selectedTopic || undefined,
       });
+      if (!hasQuizQuestions(data)) {
+        setShowLobby(true);
+        setQuiz(null);
+        setError(t("quiz.generateFailed"));
+        return;
+      }
       setQuiz(data);
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
