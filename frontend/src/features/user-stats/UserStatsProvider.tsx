@@ -66,21 +66,21 @@ function LevelUpModal({
       {open && state ? (
         <motion.div
           animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[100002] grid place-items-center bg-slate-100/62 px-4 backdrop-blur-sm dark:bg-slate-950/55"
+          className="fixed inset-0 z-[100002] grid place-items-center bg-slate-950/18 px-4 backdrop-blur-md dark:bg-slate-950/55"
           exit={{ opacity: 0 }}
           initial={{ opacity: 0 }}
         >
           <motion.div
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[1.9rem] border border-white/85 bg-white/96 p-6 text-slate-950 shadow-[0_28px_80px_rgba(59,130,246,0.18)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-950/88 dark:text-slate-50 dark:shadow-[0_28px_80px_rgba(2,6,23,0.5)]"
+            className="relative w-full max-w-md overflow-hidden rounded-[1.9rem] border border-slate-300/80 bg-white p-6 text-slate-950 shadow-[0_30px_90px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/10 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-950/88 dark:text-slate-50 dark:shadow-[0_28px_80px_rgba(2,6,23,0.5)] dark:ring-0"
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             initial={{ opacity: 0, scale: 0.94, y: 18 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.16),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(45,212,191,0.16),transparent_36%)] dark:bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.22),transparent_40%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_36%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.2),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(45,212,191,0.2),transparent_36%)] dark:bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.22),transparent_40%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_36%)]" />
             <button
               aria-label={t("levelUp.close")}
-              className="absolute right-4 top-4 z-20 grid h-9 w-9 place-items-center rounded-xl border border-slate-200/90 bg-white/80 text-slate-500 shadow-sm transition hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-slate-900/82 dark:text-slate-300 dark:hover:text-white"
+              className="absolute right-4 top-4 z-20 grid h-9 w-9 place-items-center rounded-xl border border-slate-300/95 bg-white text-slate-600 shadow-md transition hover:border-slate-400 hover:text-slate-950 dark:border-white/10 dark:bg-slate-900/82 dark:text-slate-300 dark:hover:text-white"
               onClick={onClose}
               type="button"
             >
@@ -96,11 +96,11 @@ function LevelUpModal({
               <p className="mt-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">{t("levelUp.description")}</p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-[1.3rem] border border-slate-200/90 bg-white/78 p-4 text-left shadow-sm dark:border-white/10 dark:bg-white/8">
+                <div className="rounded-[1.3rem] border border-slate-300/90 bg-white/92 p-4 text-left shadow-[0_12px_28px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/8">
                   <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">{t("common.currentLevel")}</p>
                   <p className="mt-2 text-2xl font-black text-slate-950 dark:text-white">Lv. {state.level}</p>
                 </div>
-                <div className="rounded-[1.3rem] border border-slate-200/90 bg-white/78 p-4 text-left shadow-sm dark:border-white/10 dark:bg-white/8">
+                <div className="rounded-[1.3rem] border border-slate-300/90 bg-white/92 p-4 text-left shadow-[0_12px_28px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/8">
                   <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">{t("levelUp.currentXp")}</p>
                   <p className="mt-2 text-2xl font-black text-slate-950 dark:text-white">
                     {state.xp}/{state.nextLevelXp}

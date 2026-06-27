@@ -2359,7 +2359,14 @@ class AppStore:
             if distractor_field == "word_meaning_pair":
                 candidate_word = str(item.get("word") or "").strip()
                 candidate_meaning = str(item.get("meaning") or "").strip()
-                candidate = f"{candidate_word} = {candidate_meaning}" if candidate_word and candidate_meaning else ""
+                wrong_meanings = [
+                    str(other.get("meaning") or "").strip()
+                    for other in shuffled_words
+                    if str(other.get("meaning") or "").strip()
+                    and str(other.get("meaning") or "").strip() != candidate_meaning
+                ]
+                random.shuffle(wrong_meanings)
+                candidate = f"{candidate_word} = {wrong_meanings[0]}" if candidate_word and wrong_meanings else ""
             else:
                 candidate = str(item.get(distractor_field) or "").strip()
             if not candidate or candidate == correct_text or candidate in distractors:
