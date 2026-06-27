@@ -262,6 +262,8 @@ export function QuizPage() {
 
   useEffect(() => {
     if (!quiz) return;
+    const currentPomodoroSession = readActiveQuizPomodoroSession(quizSessionUserKey);
+    if (currentPomodoroSession?.isOnBreak) return;
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
       breakRemainingSeconds: pomodoroBreakDurationSeconds,
