@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - development
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   workflow_dispatch:
 
 concurrency:
@@ -22,6 +25,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Free runner cache space
+        run: |
+          echo "Disk usage before cleanup:"
+          df -h
+          rm -rf node_modules frontend/node_modules frontend/dist
+          npm cache clean --force || true
+          docker builder prune -af || true
+          docker image prune -af || true
+          docker container prune -f || true
+          echo "Disk usage after cleanup:"
+          df -h
 
       - name: Setup Node
         uses: actions/setup-node@v4
