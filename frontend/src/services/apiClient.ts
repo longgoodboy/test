@@ -29,17 +29,28 @@ apiClient.interceptors.response.use(
       const responseUser = response.data as { id?: string | number; user?: { id?: string | number } } | undefined;
       const userId = String(responseUser?.user?.id ?? responseUser?.id ?? "current-user");
       const isFreezeNotice = Boolean(dailyCheckIn.streakFreezeUsed);
+      const isEnglish = window.localStorage.getItem("buddy-study-language") === "en";
       const detail = {
         awarded: dailyCheckIn.awarded,
         body: isFreezeNotice
-          ? `Streak ${dailyCheckIn.streakCount} ngay da duoc bao ve thanh cong.`
-          : `Ban da giu streak ${dailyCheckIn.streakCount} ngay va nhan +${dailyCheckIn.reward} xu!`,
+          ? isEnglish
+            ? `Your ${dailyCheckIn.streakCount}-day streak was protected successfully.`
+            : `Streak ${dailyCheckIn.streakCount} ngày đã được bảo vệ thành công.`
+          : isEnglish
+            ? `You kept a ${dailyCheckIn.streakCount}-day streak and earned +${dailyCheckIn.reward} coins!`
+            : `Bạn đã giữ streak ${dailyCheckIn.streakCount} ngày và nhận +${dailyCheckIn.reward} xu!`,
         createdAt: new Date().toISOString(),
         id: `daily-streak:${userId}:${dailyCheckIn.checkedInDate}:${isFreezeNotice ? "freeze" : "reward"}`,
         reward: dailyCheckIn.reward,
         streakCount: dailyCheckIn.streakCount,
         targetUrl: "/dashboard",
-        title: isFreezeNotice ? "Bao ve streak thanh cong" : "Thuong streak hang ngay",
+        title: isFreezeNotice
+          ? isEnglish
+            ? "Streak protected"
+            : "Bảo vệ streak thành công"
+          : isEnglish
+            ? "Daily streak reward"
+            : "Thưởng streak hằng ngày",
         type: isFreezeNotice ? ("streak_freeze_used" as const) : ("daily_streak_reward" as const),
         userId,
       };

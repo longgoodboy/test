@@ -86,6 +86,7 @@ export function DashboardPage() {
   const primaryGoalReward = primaryGoal?.rewardXp ?? 10;
   const journeyCards = [
     {
+      accent: "from-violet-50 via-fuchsia-50 to-white",
       cta: t("dashboard.ctaStart"),
       description: t("dashboard.dailyQuizAvailable"),
       icon: ClipboardList,
@@ -93,6 +94,7 @@ export function DashboardPage() {
       to: "/quiz",
     },
     {
+      accent: "from-sky-50 via-blue-50 to-white",
       cta: t("dashboard.ctaView"),
       description: t("dashboard.doubleQuizAvailable"),
       icon: BookOpenCheck,
@@ -117,20 +119,20 @@ export function DashboardPage() {
           initial={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
-          <div className="absolute bottom-0 right-16 hidden h-64 w-64 rounded-full bg-brand-200/40 blur-3xl lg:block" />
-          <div className="absolute right-12 top-10 hidden text-amber-400 lg:block">
+          <div className="absolute bottom-0 right-16 hidden h-64 w-64 rounded-full bg-brand-200/40 blur-3xl dark:bg-violet-500/18 lg:block" />
+          <div className="absolute right-12 top-10 hidden text-amber-400/90 dark:text-amber-300/70 lg:block">
             <Sparkles size={28} />
           </div>
           <div className="relative grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-center 2xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
-              <span className="soft-chip">
+              <span className="soft-chip dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-100">
                 <Brain size={16} />
                 {t("dashboard.heroChip")}
               </span>
-              <h1 className="mt-5 max-w-4xl text-[2.6rem] font-black leading-[0.98] tracking-tight text-foreground sm:text-[3.5rem] xl:text-[4.5rem]">
-                {t("dashboard.heroTitlePrefix")} <span className="text-brand-700">{t("dashboard.heroTitleAccent")}</span>
+              <h1 className="mt-5 max-w-4xl text-[2.6rem] font-black leading-[0.98] tracking-tight text-foreground dark:text-slate-50 sm:text-[3.5rem] xl:text-[4.5rem]">
+                {t("dashboard.heroTitlePrefix")} <span className="text-brand-700 dark:text-violet-400">{t("dashboard.heroTitleAccent")}</span>
               </h1>
-              <TextClamp className="mt-5 max-w-xl text-base leading-8 text-slate-500 sm:text-[1.05rem]" lines={2} title={t("dashboard.heroDescription")}>
+              <TextClamp className="mt-5 max-w-xl text-base leading-8 text-slate-500 dark:text-slate-300 sm:text-[1.05rem]" lines={2} title={t("dashboard.heroDescription")}>
                 {t("dashboard.heroDescription")}
               </TextClamp>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -168,14 +170,17 @@ export function DashboardPage() {
             {journeyCards.map((item) => {
               const Icon = item.icon;
               return (
-                <div className="dashboard-journey-card rounded-[1.7rem] p-4" key={item.title}>
+                <div
+                  className={`rounded-[1.7rem] border border-white/70 bg-gradient-to-br ${item.accent} p-4 shadow-[0_18px_50px_rgba(148,163,184,0.10)] dark:border-white/10 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 dark:shadow-[0_22px_48px_rgba(2,6,23,0.28)]`}
+                  key={item.title}
+                >
                   <div className="flex h-full flex-col">
-                    <div className="dashboard-journey-icon grid h-12 w-12 place-items-center rounded-2xl text-brand-700">
+                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/80 text-brand-700 shadow-[0_12px_25px_rgba(167,139,250,0.16)] dark:bg-violet-500/10 dark:text-violet-300 dark:shadow-none">
                       <Icon size={22} />
                     </div>
-                    <h3 className="mt-4 text-xl font-black text-foreground">{item.title}</h3>
-                    <p className="mt-1 text-sm font-semibold text-muted-foreground">{item.description}</p>
-                    <Link className="dashboard-journey-button secondary-button mt-6 justify-center" to={item.to}>
+                    <h3 className="mt-4 text-xl font-black text-foreground dark:text-slate-50">{item.title}</h3>
+                    <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-300">{item.description}</p>
+                    <Link className="secondary-button mt-6 justify-center bg-white/90 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100 dark:hover:bg-white/[0.06]" to={item.to}>
                       {item.cta}
                     </Link>
                   </div>
@@ -194,11 +199,11 @@ export function DashboardPage() {
             title={t("dashboard.yourProgress")}
           />
           <div className="mt-5 grid gap-3 min-[360px]:grid-cols-2">
-            <div className="rounded-2xl bg-muted p-4">
+            <div className="rounded-2xl bg-muted p-4 dark:border dark:border-white/8 dark:bg-white/[0.035]">
               <p className="text-sm font-bold text-muted-foreground">{t("common.totalXp")}</p>
               <p className="mt-1 whitespace-nowrap text-3xl font-black tabular-nums text-foreground">{(dashboardUser.totalXp ?? dashboardUser.xp ?? 0).toLocaleString(locale)}</p>
             </div>
-            <div className="rounded-2xl bg-muted p-4">
+            <div className="rounded-2xl bg-muted p-4 dark:border dark:border-white/8 dark:bg-white/[0.035]">
               <p className="text-sm font-bold text-muted-foreground">{t("common.currentLevel")}</p>
               <p className="mt-1 whitespace-nowrap text-3xl font-black tabular-nums text-foreground">Lv. {dashboardUser.level}</p>
             </div>
@@ -210,19 +215,19 @@ export function DashboardPage() {
             </div>
             <ProgressBar className="mt-2" max={dashboardUser.nextLevelXp ?? 1000} value={dashboardUser.xp ?? 0} />
           </div>
-          <div className="dashboard-goal-card mt-6 rounded-[1.55rem] p-4">
+          <div className="mt-6 rounded-[1.55rem] border border-brand-100/70 bg-gradient-to-br from-white via-white to-brand-50/60 p-4 dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(20,28,45,0.98),rgba(15,23,42,0.98))]">
             <div className="flex items-center gap-3">
-              <div className="dashboard-goal-icon grid h-11 w-11 place-items-center rounded-2xl text-brand-700">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-violet-500/12 dark:text-violet-300">
                 <Target size={22} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[1.05rem] font-black text-foreground">{t("dashboard.todaysGoal")}</p>
-                <TextClamp className="mt-1 text-sm font-semibold leading-6 text-muted-foreground" lines={2} title={primaryGoalTitle}>
+                <p className="text-[1.05rem] font-black text-foreground dark:text-slate-50">{t("dashboard.todaysGoal")}</p>
+                <TextClamp className="mt-1 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-300" lines={2} title={primaryGoalTitle}>
                   {primaryGoalTitle}
                 </TextClamp>
-                <p className="mt-1 text-sm font-black text-brand-700">+{primaryGoalReward} XP</p>
+                <p className="mt-1 text-sm font-black text-brand-700 dark:text-violet-300">+{primaryGoalReward} XP</p>
               </div>
-              <div className="dashboard-goal-progress grid h-14 w-14 place-items-center rounded-full text-sm font-black text-brand-700">
+              <div className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-brand-400/30 text-sm font-black text-brand-700 shadow-[inset_0_0_0_6px_rgba(255,255,255,0.95)] dark:border-violet-300/22 dark:text-violet-300 dark:shadow-[inset_0_0_0_6px_rgba(15,23,42,0.92)]">
                 {primaryGoalProgress}
               </div>
             </div>

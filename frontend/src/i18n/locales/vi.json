@@ -318,9 +318,61 @@
         "title": "Tập trung 7 ngày",
         "description": "Đạt chuỗi học tập liên tiếp 7 ngày."
       },
+      "streak-3": {
+        "title": "Nhịp học 3 ngày",
+        "description": "Đạt chuỗi học tập liên tiếp 3 ngày."
+      },
+      "streak-14": {
+        "title": "Hai tuần bền bỉ",
+        "description": "Đạt chuỗi học tập liên tiếp 14 ngày."
+      },
+      "streak-30": {
+        "title": "Một tháng đều đặn",
+        "description": "Đạt chuỗi học tập liên tiếp 30 ngày."
+      },
       "grammar": {
         "title": "Nhà khám phá ngữ pháp",
         "description": "Hoàn thành 3 bài trắc nghiệm ngữ pháp."
+      },
+      "quiz-spark-3": {
+        "title": "Bật nhịp quiz",
+        "description": "Hoàn thành 3 quiz."
+      },
+      "quiz-runner-10": {
+        "title": "Nước rút 10 quiz",
+        "description": "Hoàn thành 10 quiz."
+      },
+      "quiz-marathon-25": {
+        "title": "Marathon quiz",
+        "description": "Hoàn thành 25 quiz."
+      },
+      "quiz-legend-50": {
+        "title": "Huyền thoại quiz",
+        "description": "Hoàn thành 50 quiz."
+      },
+      "xp-100": {
+        "title": "Khởi động XP",
+        "description": "Tích lũy 100 XP."
+      },
+      "xp-500": {
+        "title": "Xây nền XP",
+        "description": "Tích lũy 500 XP."
+      },
+      "xp-1000": {
+        "title": "Làm chủ XP",
+        "description": "Tích lũy 1000 XP."
+      },
+      "level-3": {
+        "title": "Leo tới level 3",
+        "description": "Đạt level 3."
+      },
+      "level-5": {
+        "title": "Tiên phong level 5",
+        "description": "Đạt level 5."
+      },
+      "level-10": {
+        "title": "Anh hùng level 10",
+        "description": "Đạt level 10."
       }
     }
   },
@@ -454,6 +506,7 @@
     },
     "modelStatus": {
       "using": "Đang dùng",
+      "selected": "Đã chọn",
       "unlocked": "Đã mở khóa",
       "locked": "Chưa mở khóa",
       "new": "Mới"
@@ -477,52 +530,65 @@
     }
   },
   "onboarding": {
-    "welcomeTitle": "Chào mừng đến Buddy Study",
-    "welcomeMessage": "Chào bạn! Mình sẽ hướng dẫn vòng học chính: Quiz -> Pomodoro -> Xu -> Cửa hàng -> Buddy Room -> Mini quiz -> Thống kê.",
-    "quizTitle": "Ấn vào Làm quiz ngay",
-    "quizMessage": "Bắt đầu từ Dashboard bằng nút này. Đây là lối vào nhanh nhất để vào quiz và mở vòng học đầu tiên.",
-    "quizNavTitle": "Nút Quiz ở menu",
-    "quizNavMessage": "Đây là nút Quiz trong menu bên trái. Khi cần quay lại nhiệm vụ học chính, bạn có thể vào từ đây ở mọi trang.",
-    "pomodoroTitle": "Giữ nhịp bằng Pomodoro",
-    "pomodoroMessage": "Ngay trong trang Quiz, Pomodoro giúp bạn nghỉ ngắn đúng lúc với Buddy rồi quay lại đúng bài đang làm dở.",
-    "coinsTitle": "Nhận xu sau khi học",
-    "coinsMessage": "Sau khi học, bạn nhận xu. Xu là phần thưởng kiểu game để dùng cho Buddy và các vật phẩm mở khóa.",
-    "shopTitle": "Dùng xu ở Cửa hàng",
-    "shopMessage": "Cửa hàng là nơi dùng xu để mở khóa hoặc trang bị model, background và phần thưởng cho Buddy.",
-    "buddyRoomTitle": "Vào Buddy Room",
-    "buddyRoomMessage": "Buddy Room là nơi tương tác với companion, nghỉ ngắn và nhận phản hồi. Đây là không gian thưởng sau khi học.",
-    "progressTitle": "Xem tiến độ ở Thống kê",
-    "progressMessage": "Cuối vòng học, vào Thống kê để xem XP, streak, độ chính xác và gợi ý học tiếp theo.",
-    "profileTitle": "Xem lại hướng dẫn khi cần",
-    "profileMessage": "Trong hồ sơ, bạn có thể xem trạng thái tài khoản và bấm Xem lại hướng dẫn bất cứ lúc nào.",
-    "mobileMenuTitle": "Menu trên điện thoại",
-    "mobileMenuMessage": "Trên điện thoại, dùng nút menu này để mở điều hướng tới Quiz, Cửa hàng, Buddy Room và Thống kê.",
-    "missionTitle": "Nhiệm vụ đầu tiên",
-    "missionMessage": "Vòng đầu tiên của bạn đã rõ: Quiz -> Pomodoro -> Xu -> Cửa hàng -> Buddy Room -> Mini quiz -> Thống kê.",
-    "missionGoal": "Hoàn thành quiz đầu tiên",
+    "welcomeTitle": "Hướng dẫn sử dụng",
+    "welcomeMessage": "Mình sẽ đồng hành cùng bạn một vòng ngắn để làm quen Quiz, Pomodoro, phần thưởng và Buddy Room.",
+    "quizTitle": "Làm quiz",
+    "quizMessage": "Bắt đầu hành trình học từ nút này. Đây là lối vào nhanh nhất để chọn chủ đề và tích lũy XP.",
+    "quizScreenTitle": "Màn hình quiz",
+    "quizScreenMessage": "Đây là nơi bạn chọn trình độ, kỹ năng và chủ đề trước khi bắt đầu phiên học thật.",
+    "quizSessionTitle": "Bắt đầu phiên quiz",
+    "quizSessionMessage": "Sau khi chọn nội dung học, hãy bấm nút này để tạo phiên quiz. Khi vào phiên thật, Pomodoro sẽ xuất hiện để bạn nghỉ ngắn.",
+    "pomodoroTitle": "Nghỉ cùng Buddy",
+    "pomodoroMessage": "Trong lúc làm quiz, bạn có thể bật Pomodoro để nghỉ ngắn đúng lúc rồi quay lại học mà không bị ngắt mạch.",
+    "coinsTitle": "Nhận xu và thưởng",
+    "coinsMessage": "Hoàn thành quiz và nhiệm vụ để nhận xu. Xu dùng để mở khóa vật phẩm, background và các phần thưởng thú vị.",
+    "storeBuddyRoomTitle": "Cửa hàng và Buddy Room",
+    "storeBuddyRoomMessage": "Dùng xu ở Cửa hàng để cá nhân hóa trải nghiệm, rồi vào Buddy Room để gặp buddy của bạn trong không gian học tập.",
+    "tutorTitle": "Tutor luôn ở đây",
+    "tutorMessage": "Khi cần gợi ý hoặc muốn xem lại cách dùng app, cứ gọi mình. Mình sẽ ở bên để hỗ trợ suốt quá trình học.",
     "guestWelcomeTitle": "Chào mừng Guest Pass",
-    "guestWelcomeMessage": "Chào bạn! Mình sẽ dẫn nhanh một vòng Guest Pass: xem tổng quan, mở menu, ghé Cửa hàng, xem Buddy Room và vào Hồ sơ khi muốn lưu tiến độ.",
+    "guestWelcomeMessage": "Mình sẽ dẫn bạn xem nhanh các khu vực chính để cảm nhận Buddy Study trước khi tạo tài khoản.",
     "guestDashboardTitle": "Bắt đầu từ Tổng quan",
-    "guestDashboardMessage": "Dashboard là nơi xem trước vòng học chính và cảm giác gamification của Buddy Study trước khi tạo tài khoản.",
-    "guestShopNavTitle": "Ghé Cửa hàng",
-    "guestShopNavMessage": "Cửa hàng là nơi xem các model Buddy 3D và background có thể dùng để cá nhân hóa trải nghiệm.",
-    "guestShopPreviewTitle": "Xem mẫu trang trí Buddy",
-    "guestShopPreviewMessage": "Tại đây bạn có thể xem trước danh sách model và background để hình dung cách Buddy Room được cá nhân hóa.",
-    "guestBuddyRoomNavTitle": "Vào Buddy Room",
-    "guestBuddyRoomNavMessage": "Buddy Room là không gian xem Buddy, đổi trạng thái phòng và cảm nhận phần companion trong app.",
-    "guestBuddyRoomTitle": "Trải nghiệm Buddy",
-    "guestBuddyRoomMessage": "Ở Buddy Room, bạn có thể xem Buddy tương tác trong không gian học tập và thử cảm giác nghỉ ngắn cùng companion.",
-    "guestProfileTitle": "Quản lý Guest Pass",
-    "guestProfileMessage": "Trong Hồ sơ, bạn có thể xem trạng thái Guest Pass, nâng cấp tài khoản và dùng nút Xem lại hướng dẫn bất cứ lúc nào.",
-    "guestFinishTitle": "Sẵn sàng khám phá",
-    "guestFinishMessage": "Bạn đã nắm các khu vực xem trước chính của Guest Pass. Khi muốn lưu tiến độ học, hãy vào Hồ sơ để tạo tài khoản.",
-    "tutorialLabel": "Buddy Tutorial",
+    "guestDashboardMessage": "Tại đây bạn nhìn thấy vòng học chính, tiến độ và những lối vào nhanh để bắt đầu học.",
+    "guestQuizTitle": "Thử khu vực quiz",
+    "guestQuizMessage": "Quiz là nơi bạn chọn nội dung học, bắt đầu phiên làm bài và nhận tiến độ rõ ràng theo từng lượt.",
+    "guestStoreRoomTitle": "Khám phá không gian buddy",
+    "guestStoreRoomMessage": "Bạn có thể ghé Buddy Room và khu cá nhân hóa để hình dung cách companion đồng hành trong app.",
+    "guestCoinsTitle": "Xem phần thưởng",
+    "guestCoinsMessage": "Hệ thống xu và phần thưởng giúp trải nghiệm học có nhịp vui hơn và tạo thêm động lực quay lại mỗi ngày.",
+    "guestProfileTitle": "Quản lý tài khoản",
+    "guestProfileMessage": "Trong Hồ sơ, bạn có thể nâng cấp tài khoản thật và mở lại phần hướng dẫn bất cứ lúc nào.",
+    "guestTutorTitle": "Mình sẽ hỗ trợ bạn",
+    "guestTutorMessage": "Tutor luôn sẵn sàng hướng dẫn, nhắc việc và giải thích nhanh khi bạn cần.",
+    "tutorialLabel": "Hướng dẫn Buddy",
     "close": "Đóng hướng dẫn",
-    "loadingTarget": "Đang tải vùng hướng dẫn...",
+    "loadingTarget": "Đang tải khu vực hướng dẫn...",
+    "fallbackMessage": "Mình chưa tìm thấy đúng khu vực cần làm nổi bật, nhưng bạn vẫn có thể tiếp tục xem hướng dẫn ở bước này.",
+    "highlightMessage": "Khu vực đang sáng lên phía sau chính là nơi bạn sẽ bấm ở bước này.",
+    "previewLabel": "Lộ trình hướng dẫn",
+    "previewDescription": "Nhấn vào từng thẻ để xem nhanh các bước.",
+    "panelHighlights": "Bạn sẽ làm quen với",
+    "featureQuiz": "Làm quiz để học tốt hơn",
+    "featureRewards": "Nhận xu và phần thưởng hấp dẫn",
+    "featureBuddy": "Kết bạn và học cùng Buddy",
+    "featureProgress": "Theo dõi tiến độ mỗi ngày",
+    "nowShowing": "Đang xem",
+    "hintWelcome": "Hãy bấm Bắt đầu hướng dẫn để mình dẫn bạn đi từng bước.",
+    "hintQuiz": "Hãy bấm nút đang sáng để bắt đầu làm quiz nhé.",
+    "hintQuizScreen": "Ở đây bạn chọn trình độ, kỹ năng và chủ đề trước khi làm bài.",
+    "hintQuizSession": "Hãy bấm nút đang sáng để tạo phiên quiz trước nhé.",
+    "hintPomodoro": "Trong quiz, bạn có thể bấm khu vực này để mở Pomodoro và nghỉ ngắn.",
+    "hintCoins": "Đây là nơi xem số xu bạn đang có sau mỗi phiên học.",
+    "hintStoreBuddy": "Hãy bấm vào khu vực này để vào Buddy Room và khám phá cách dùng xu.",
+    "hintTutor": "Khi cần giúp, cứ gọi tutor để xem gợi ý nhanh.",
     "stepLabel": "Bước {{index}}: {{title}}",
-    "previous": "Bước trước",
-    "next": "Bước tiếp theo",
-    "finish": "Hoàn thành hướng dẫn"
+    "stepCount": "Bước {{current}} / {{total}}",
+    "stepCountCompact": "Bước {{current}}/{{total}}",
+    "previous": "Quay lại",
+    "next": "Tiếp theo",
+    "start": "Bắt đầu hướng dẫn",
+    "skip": "Bỏ qua",
+    "finish": "Hoàn tất"
   },
   "profile": {
     "guestActive": "Guest Pass đang bật",
@@ -845,6 +911,36 @@
         "title": "AI gợi ý: nhịp học tuần này",
         "description": "Hoàn thành {{count}} quiz trong tuần để giữ nhịp tiến bộ đều."
       }
+    },
+    "catalog": {
+      "daily-quiz-1": {
+        "title": "Quiz hằng ngày",
+        "description": "Hoàn thành 1 quiz hôm nay."
+      },
+      "daily-quiz-2": {
+        "title": "Ngày làm đôi quiz",
+        "description": "Hoàn thành 2 quiz trong cùng một ngày."
+      },
+      "weekly-quiz-3": {
+        "title": "Khởi động tuần học",
+        "description": "Hoàn thành 3 quiz trong tuần này."
+      },
+      "weekly-quiz-5": {
+        "title": "Giữ đà cả tuần",
+        "description": "Hoàn thành 5 quiz trong tuần này."
+      },
+      "weekly-streak-3": {
+        "title": "Quay lại guồng học",
+        "description": "Giữ chuỗi học 3 ngày liên tiếp."
+      },
+      "weekly-streak-5": {
+        "title": "Người học đều đặn",
+        "description": "Đạt chuỗi học 5 ngày liên tiếp."
+      },
+      "achievement-first": {
+        "title": "Quiz đầu tiên",
+        "description": "Hoàn thành quiz đầu tiên của bạn."
+      }
     }
   },
   "missionsCatalog": {
@@ -1010,6 +1106,10 @@
       "reset": "Đặt lại timer",
       "returnToQuiz": "Quay lại quiz",
       "footer": "Hết giờ break thì social lock sẽ tắt theo phiên hiện tại, và Buddy sẽ nhắc bạn quay lại focus."
+    },
+    "live2d": {
+      "loading": "Đang tải {{model}} Live2D...",
+      "fallback": "Không tải được Live2D. Đang dùng ảnh dự phòng để bạn tiếp tục test room."
     },
     "room": {
       "loadingScene": "Đang tải model và scene...",

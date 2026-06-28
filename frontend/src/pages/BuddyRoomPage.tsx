@@ -354,6 +354,29 @@ const roomThemeLabels: Record<BuddyRoomBackgroundId, { chip: string; label: stri
   space: { chip: "Dream", label: "Space" },
 };
 
+const themeBackgroundFallbackIds: Record<BuddyRoomBackgroundId, string> = {
+  cozy: "study-room-sunlit",
+  plant: "forest-path-bright",
+  night: "cozy-night",
+  space: "neon-tech",
+};
+
+const buddy2DLayoutOverrides: Array<{
+  match: string;
+  layout: { scale: number; x: number; y: number };
+}> = [
+  { match: "/buddies/skinchasam/140maneki/", layout: { scale: 0.073, x: 0.5, y: 0.734 } },
+  { match: "/buddies/skinchasam/045mega/", layout: { scale: 0.071, x: 0.5, y: 0.728 } },
+  { match: "/buddies/skinchasam/050tenshi/", layout: { scale: 0.069, x: 0.5, y: 0.724 } },
+  { match: "/buddies/skinchasam/059devil/", layout: { scale: 0.07, x: 0.5, y: 0.726 } },
+  { match: "/buddies/kanisan/", layout: { scale: 0.071, x: 0.5, y: 0.726 } },
+  { match: "/buddies/C-01/", layout: { scale: 0.069, x: 0.502, y: 0.722 } },
+  { match: "/buddies/Pichu/", layout: { scale: 0.064, x: 0.5, y: 0.742 } },
+  { match: "/buddies/hamster/", layout: { scale: 0.068, x: 0.5, y: 0.734 } },
+  { match: "/buddies/purin/", layout: { scale: 0.067, x: 0.5, y: 0.736 } },
+  { match: "/buddies/kemo/", layout: { scale: 0.066, x: 0.502, y: 0.728 } },
+];
+
 function scaleLive2DRoomLayout(
   layout: { scale: number; x: number; y: number },
   options: { scaleMultiplier: number; yOffset: number },
@@ -363,6 +386,35 @@ function scaleLive2DRoomLayout(
     scale: Number((layout.scale * options.scaleMultiplier).toFixed(4)),
     y: Math.min(0.84, Number((layout.y + options.yOffset).toFixed(3))),
   };
+}
+
+function resolveBuddy2DRoomBaseLayout(
+  modelUrl: string | undefined,
+  fallbackLayout: { scale: number; x: number; y: number },
+) {
+  if (!modelUrl) return fallbackLayout;
+
+  const matchedLayout = buddy2DLayoutOverrides.find((entry) => modelUrl.includes(entry.match))?.layout;
+  return matchedLayout ?? fallbackLayout;
+}
+
+function resolveSharedRoomThemeId(
+  selectedBackgroundId: string | undefined,
+  fallbackThemeId: BuddyRoomBackgroundId,
+): BuddyRoomBackgroundId {
+  if (!selectedBackgroundId) return fallbackThemeId;
+
+  const normalizedId = selectedBackgroundId.toLowerCase();
+
+  if (normalizedId.includes("night")) return "night";
+  if (normalizedId.includes("forest") || normalizedId.includes("lake") || normalizedId.includes("meadow") || normalizedId.includes("plant")) {
+    return "plant";
+  }
+  if (normalizedId.includes("space") || normalizedId.includes("neon") || normalizedId.includes("pastel") || normalizedId.includes("tech")) {
+    return "space";
+  }
+
+  return "cozy";
 }
 
 const MOTIVATIONAL_LINE_INTERVAL_MS = 18000;
@@ -416,6 +468,7 @@ export function BuddyRoomPage() {
   const { activeBuddy } = useActiveBuddy();
   const {
     activeEquippedModel,
+    selectBackground,
     selectedBackground,
   } = useCompanionModelStore();
   const { preferences, setBackgroundId, setChasamSkinId } = useBuddyRoomPreferences();
@@ -507,15 +560,23 @@ export function BuddyRoomPage() {
   }, [activeBuddy.id, activeChasamSkin.modelUrl]);
 
   const isLive2DBuddy = selectedModelType === "2d" && live2dModelUrl !== undefined;
-  const roomBackgroundImage = selectedBackground?.imageUrl ?? "";
-  const chasamRoomTheme = chasamRoomThemes[preferences.backgroundId] ?? chasamRoomThemes.cozy;
+  const sharedRoomThemeId = useMemo(
+    () => resolveSharedRoomThemeId(selectedBackground?.id, preferences.backgroundId),
+    [preferences.backgroundId, selectedBackground?.id],
+  );
+  const chasamRoomTheme = chasamRoomThemes[sharedRoomThemeId] ?? chasamRoomThemes.cozy;
+  const roomBackgroundImage = selectedBackground?.imageUrl ?? chasamRoomTheme.image ?? "";
+  const buddy2DRoomBaseLayout = useMemo(
+    () => resolveBuddy2DRoomBaseLayout(live2dModelUrl, chasamRoomTheme.layout),
+    [chasamRoomTheme.layout, live2dModelUrl],
+  );
   const inlineLive2DLayout = useMemo(
-    () => scaleLive2DRoomLayout(chasamRoomTheme.layout, { scaleMultiplier: 1.42, yOffset: 0.038 }),
-    [chasamRoomTheme.layout],
+    () => scaleLive2DRoomLayout(buddy2DRoomBaseLayout, { scaleMultiplier: 1.42, yOffset: 0.038 }),
+    [buddy2DRoomBaseLayout],
   );
   const fullscreenLive2DLayout = useMemo(
-    () => scaleLive2DRoomLayout(chasamRoomTheme.layout, { scaleMultiplier: 1.72, yOffset: 0.054 }),
-    [chasamRoomTheme.layout],
+    () => scaleLive2DRoomLayout(buddy2DRoomBaseLayout, { scaleMultiplier: 1.72, yOffset: 0.054 }),
+    [buddy2DRoomBaseLayout],
   );
   const contractState = owner2PrimaryBuddy2DContract.states[isLive2DBuddy ? derived2DStateKey : owner2Experience.resolvedStateKey];
   const activeExpressionId = interactionExpressionId ?? contractState.expressionId;
@@ -619,9 +680,9 @@ export function BuddyRoomPage() {
     <>
       {options?.inlineOnMobile !== false ? (
         <div
-          className={`pointer-events-none mb-3 flex md:hidden ${
+          className={`pointer-events-none absolute inset-x-3 top-3 z-20 flex md:hidden sm:inset-x-4 sm:top-4 ${
             side === "right" ? "justify-end" : "justify-start"
-          } ${options?.mobileClassName ?? ""}`}
+          } ${className} ${options?.mobileClassName ?? ""}`}
         >
           {renderDraggableBuddyVoiceCard("scene-mobile", "w-[min(74vw,220px)] px-3 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.18)]")}
         </div>
@@ -630,7 +691,11 @@ export function BuddyRoomPage() {
   );
 
   const renderBuddyVoiceInset = (side: "left" | "right" = "left", className = "") => (
-    <div className={`pointer-events-none hidden md:flex ${side === "right" ? "justify-end" : "justify-start"} ${className}`}>
+    <div
+      className={`pointer-events-none absolute inset-x-4 top-4 z-20 hidden md:flex lg:inset-x-6 lg:top-5 ${
+        side === "right" ? "justify-end" : "justify-start"
+      } ${className}`}
+    >
       {renderDraggableBuddyVoiceCard("scene-desktop", "w-[min(34vw,300px)] lg:w-[min(28vw,280px)] xl:w-[270px]")}
     </div>
   );
@@ -1339,8 +1404,8 @@ export function BuddyRoomPage() {
           <Shrink size={20} />
         </button>
 
-        {chasamRoomTheme.image ? (
-          <img alt="Chasam room background" className="absolute inset-0 h-full w-full object-cover" src={chasamRoomTheme.image} />
+        {roomBackgroundImage ? (
+          <img alt="Buddy room background" className="absolute inset-0 h-full w-full object-cover" src={roomBackgroundImage} />
         ) : null}
         <div className={`absolute inset-0 ${chasamRoomTheme.overlayClass}`} />
         <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
@@ -1511,8 +1576,8 @@ export function BuddyRoomPage() {
           ) : isLive2DBuddy ? (
             <div className="space-y-4">
               <div className={`relative overflow-hidden rounded-[1.95rem] border border-border/70 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ${chasamRoomTheme.backgroundClass}`}>
-                {chasamRoomTheme.image ? (
-                  <img alt={t("buddy.room.backgroundAlt", { name: activeBuddy.name })} className="absolute inset-0 h-full w-full object-cover" src={chasamRoomTheme.image} />
+                {roomBackgroundImage ? (
+                  <img alt={t("buddy.room.backgroundAlt", { name: activeBuddy.name })} className="absolute inset-0 h-full w-full object-cover" src={roomBackgroundImage} />
                 ) : null}
                 <div className={`absolute inset-0 ${chasamRoomTheme.overlayClass}`} />
                 <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
@@ -1695,7 +1760,7 @@ export function BuddyRoomPage() {
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(chasamRoomThemes) as BuddyRoomBackgroundId[]).map((backgroundId) => {
                   const option = roomThemeLabels[backgroundId];
-                  const active = preferences.backgroundId === backgroundId;
+                  const active = sharedRoomThemeId === backgroundId;
                   return (
                     <button
                       className={`rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
@@ -1704,7 +1769,10 @@ export function BuddyRoomPage() {
                           : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
                       }`}
                       key={backgroundId}
-                      onClick={() => setBackgroundId(backgroundId)}
+                      onClick={() => {
+                        setBackgroundId(backgroundId);
+                        selectBackground(themeBackgroundFallbackIds[backgroundId]);
+                      }}
                       type="button"
                     >
                       {option.label}

@@ -259,7 +259,7 @@ export const buddies: Buddy[] = [
     nextLevelXp: 500,
     skills: ["Hướng dẫn tận tình"],
     tags: ["Mature", "Reliable", "Chill"],
-  }
+  },
 ];
 
 export const currentBuddy: CurrentBuddy = {
@@ -646,6 +646,42 @@ export const roomBackgrounds: RoomBackground[] = [
     description: "Không gian thư giãn với ghế lười và đèn bàn.",
     imageUrl: "/backgrounds/cozy-lounge.png",
     accent: "amber",
+    unlocked: true,
+    price: 1,
+  },
+  {
+    id: "cozy-2d-room",
+    name: "Cozy 2D Room",
+    description: "A soft and warm study room tuned for 2D buddies.",
+    imageUrl: "/2d_backgrounds/cozy_study_room.png",
+    accent: "amber",
+    unlocked: true,
+    price: 1,
+  },
+  {
+    id: "plant-2d-room",
+    name: "Plant 2D Room",
+    description: "A bright pastel study room with plants for a fresh mood.",
+    imageUrl: "/2d_backgrounds/bright plant-themed study room.png",
+    accent: "emerald",
+    unlocked: true,
+    price: 1,
+  },
+  {
+    id: "night-2d-room",
+    name: "Night 2D Room",
+    description: "A dreamy moonlit room for calm late-night study.",
+    imageUrl: "/2d_backgrounds/calm night study room.png",
+    accent: "indigo",
+    unlocked: true,
+    price: 1,
+  },
+  {
+    id: "space-2d-room",
+    name: "Space 2D Room",
+    description: "A floating cosmic study room with a soft dreamy glow.",
+    imageUrl: "/2d_backgrounds/a dreamy space-themed study room.png",
+    accent: "violet",
     unlocked: true,
     price: 1,
   },
