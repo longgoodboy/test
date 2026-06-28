@@ -408,6 +408,7 @@ export function BuddySelectionPage() {
                         return;
                       }
                       selectBackground(background.id);
+                      navigate("/buddy-room");
                     }}
                     type="button"
                   >

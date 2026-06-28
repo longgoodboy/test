@@ -55,15 +55,17 @@ export function TutorAvatar({
       }}
       className={`relative overflow-visible ${
         collapsed
-          ? "h-[88px] w-[88px]"
+          ? isCompact
+            ? "h-[76px] w-[76px]"
+            : "h-[88px] w-[88px]"
           : isCompact
-            ? "h-[112px] w-[96px] sm:h-[138px] sm:w-[118px] lg:h-[154px] lg:w-[132px]"
+            ? "h-[82px] w-[70px] sm:h-[124px] sm:w-[106px] lg:h-[154px] lg:w-[132px]"
             : "h-[116px] w-[98px] sm:h-[156px] sm:w-[134px] lg:h-[176px] lg:w-[148px]"
       }`}
       transition={{ duration: 2.4, ease: "easeInOut", repeat: Number.POSITIVE_INFINITY }}
     >
-      <div className="pointer-events-none absolute inset-x-2 bottom-3 top-5 rounded-full bg-[radial-gradient(circle,rgba(168,139,250,0.20),rgba(196,181,253,0.10)_42%,transparent_72%)] blur-2xl" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[78%] w-[82%] rounded-[2rem] bg-[linear-gradient(180deg,rgba(255,255,255,0.42),rgba(244,238,255,0.14)_55%,transparent)]" />
+      <div className="pointer-events-none absolute inset-x-2 bottom-3 top-5 rounded-full bg-[radial-gradient(circle,rgba(168,139,250,0.20),rgba(196,181,253,0.10)_42%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(139,92,246,0.22),rgba(76,29,149,0.08)_46%,transparent_74%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[78%] w-[82%] rounded-[2rem] bg-[linear-gradient(180deg,rgba(255,255,255,0.42),rgba(244,238,255,0.14)_55%,transparent)] dark:bg-[linear-gradient(180deg,rgba(148,163,184,0.08),rgba(15,23,42,0.02)_55%,transparent)]" />
       {!collapsed ? (
         <Live2DBuddyCanvas
           className="relative z-10 h-full w-full"

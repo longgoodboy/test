@@ -12,6 +12,7 @@ import {
 } from "./onboardingStorage";
 
 type OnboardingRunMode = "first-time" | "replay";
+const PLACEMENT_PROMPT_STORAGE_KEY = "study-buddy:placement-prompt-pending";
 
 export type OnboardingContextValue = {
   closeOnboarding: () => void;
@@ -33,6 +34,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [runMode, setRunMode] = useState<OnboardingRunMode>("first-time");
   const [pendingOpenMode, setPendingOpenMode] = useState<OnboardingRunMode | null>(null);
   const [showPlacementPrompt, setShowPlacementPrompt] = useState(false);
+  const [hasDismissedAutoOpen, setHasDismissedAutoOpen] = useState(false);
   const onboardingSteps = useMemo(() => getOnboardingSteps(mode === "guest" ? "guest" : "authenticated"), [mode]);
   const autoOpenTimerRef = useRef<number | null>(null);
   const openTimerRef = useRef<number | null>(null);
@@ -49,6 +51,11 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     openTimerRef.current = null;
   }, []);
 
+  const clearPlacementPromptFlag = useCallback(() => {
+    if (typeof window === "undefined") return;
+    window.sessionStorage.removeItem(PLACEMENT_PROMPT_STORAGE_KEY);
+  }, []);
+
   const getOnboardingKey = useCallback(() => {
     if (mode === "guest") {
       return "guest";
@@ -60,16 +67,17 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     (nextMode: OnboardingRunMode) => {
       clearAutoOpenTimer();
       clearOpenTimer();
-      if (nextMode === "first-time") {
-        markOnboardingSeen(getOnboardingKey());
-      }
       setShowPlacementPrompt(false);
+      clearPlacementPromptFlag();
+      if (nextMode === "replay") {
+        setHasDismissedAutoOpen(true);
+      }
       setIsTourOpen(false);
       setRunMode(nextMode);
       setPendingOpenMode(nextMode);
       navigate(HOME_ROUTE, { replace: true });
     },
-    [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, navigate],
+    [clearAutoOpenTimer, clearOpenTimer, clearPlacementPromptFlag, navigate],
   );
 
   const startOnboarding = useCallback(() => {
@@ -83,21 +91,32 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const closeOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
+    if (runMode === "first-time") {
+      setHasDismissedAutoOpen(true);
+    }
     setPendingOpenMode(null);
     setIsTourOpen(false);
-  }, [clearAutoOpenTimer, clearOpenTimer]);
+  }, [clearAutoOpenTimer, clearOpenTimer, runMode]);
 
   const completeOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
+    markOnboardingSeen(getOnboardingKey());
+    setHasDismissedAutoOpen(false);
     setPendingOpenMode(null);
     setIsTourOpen(false);
-    setShowPlacementPrompt(true);
-  }, [clearAutoOpenTimer, clearOpenTimer]);
+    const shouldShowPlacementPrompt = mode === "authenticated";
+    if (shouldShowPlacementPrompt && typeof window !== "undefined") {
+      window.sessionStorage.setItem(PLACEMENT_PROMPT_STORAGE_KEY, "true");
+      navigate(HOME_ROUTE, { replace: true });
+    }
+    setShowPlacementPrompt(shouldShowPlacementPrompt);
+  }, [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, mode, navigate]);
 
   const resetOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
+    setHasDismissedAutoOpen(false);
     resetOnboardingSeen(getOnboardingKey());
     startOnboarding();
   }, [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, startOnboarding]);
@@ -113,13 +132,13 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       return undefined;
     }
 
-    if (hasSeenOnboarding(getOnboardingKey())) {
+    if (hasDismissedAutoOpen || hasSeenOnboarding(getOnboardingKey())) {
       return undefined;
     }
 
     autoOpenTimerRef.current = window.setTimeout(startOnboarding, 700);
     return clearAutoOpenTimer;
-  }, [clearAutoOpenTimer, getOnboardingKey, isTourOpen, location.pathname, mode, startOnboarding]);
+  }, [clearAutoOpenTimer, getOnboardingKey, hasDismissedAutoOpen, isTourOpen, location.pathname, mode, startOnboarding]);
 
   useEffect(() => {
     if (pendingOpenMode === null || isTourOpen) {
@@ -147,6 +166,13 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       clearOpenTimer();
     };
   }, [clearAutoOpenTimer, clearOpenTimer]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.sessionStorage.getItem(PLACEMENT_PROMPT_STORAGE_KEY) === "true") {
+      setShowPlacementPrompt(true);
+    }
+  }, []);
 
   useEffect(() => {
     const handleReplay = () => startReplayOnboarding();
@@ -195,6 +221,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
             <div className="flex flex-col gap-3">
               <button
                 onClick={() => {
+                  clearPlacementPromptFlag();
                   setShowPlacementPrompt(false);
                   navigate("/placement-test");
                 }}
@@ -203,7 +230,10 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
                 {"B\u1eaft \u0111\u1ea7u ki\u1ec3m tra"}
               </button>
               <button
-                onClick={() => setShowPlacementPrompt(false)}
+                onClick={() => {
+                  clearPlacementPromptFlag();
+                  setShowPlacementPrompt(false);
+                }}
                 className="secondary-button w-full justify-center"
               >
                 {"\u0110\u1ec3 sau"}

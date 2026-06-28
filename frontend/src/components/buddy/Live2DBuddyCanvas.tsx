@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const LIVE2D_CORE_URL = "/live2d/live2dcubismcore.min.js";
 
@@ -163,6 +164,7 @@ export function Live2DBuddyCanvas({
   motionIndex = 1,
   motionNonce = 0,
 }: Live2DBuddyCanvasProps) {
+  const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const appRef = useRef<Live2DAppInstance | null>(null);
   const modelRef = useRef<Live2DModelInstance | null>(null);
@@ -306,15 +308,15 @@ export function Live2DBuddyCanvas({
     <div className={`relative ${className}`}>
       <div className="h-full w-full" ref={hostRef} />
       {status === "loading" && (
-        <div className="absolute inset-0 grid place-items-center rounded-[inherit] bg-white/35 text-sm font-bold text-slate-500 backdrop-blur-[1px]">
-          {`Dang tai ${modelLabel} Live2D...`}
+        <div className="absolute inset-0 grid place-items-center rounded-[inherit] bg-white/35 text-sm font-bold text-slate-500 backdrop-blur-[1px] dark:bg-slate-950/25 dark:text-slate-200">
+          {t("buddy.live2d.loading", { model: modelLabel })}
         </div>
       )}
       {status === "error" && fallbackImage && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-4">
           <img alt="Fallback buddy" className={`h-full w-full object-contain ${className}`} src={fallbackImage} />
           <div className="absolute bottom-6 w-full max-w-sm rounded-2xl bg-white/95 p-4 text-center text-sm font-medium text-slate-700 shadow-xl backdrop-blur-sm dark:bg-slate-800/95 dark:text-slate-200">
-            Khong tai duoc Live2D. Dang dung fallback image de ban tiep tuc test room.
+            {t("buddy.live2d.fallback")}
             <div className="mt-2 break-all text-xs text-red-500">{errorMessage}</div>
           </div>
         </div>

@@ -100,6 +100,16 @@ export function useCompanionModelStore() {
   });
   const [apiBackgrounds, setApiBackgrounds] = useState<RoomBackground[]>(() => (hasAuthSession ? readCachedJson<RoomBackground[]>(API_BACKGROUNDS_CACHE_KEY) ?? [] : []));
   const [isInitialLoading, setIsInitialLoading] = useState(hasAuthSession);
+  const mergedRoomBackgrounds = useMemo(() => {
+    const seenIds = new Set<string>();
+    return [...apiBackgrounds, ...roomBackgrounds].filter((background) => {
+      if (seenIds.has(background.id)) {
+        return false;
+      }
+      seenIds.add(background.id);
+      return true;
+    });
+  }, [apiBackgrounds]);
 
   const persistStoreSnapshot = useCallback((
     models: CompanionModel[],
@@ -247,8 +257,8 @@ export function useCompanionModelStore() {
   }, [equippedModel, isBuddy3DEnabled]);
 
   const selectedBackground = useMemo(
-    () => (apiBackgrounds.length ? apiBackgrounds : roomBackgrounds).find((background) => background.id === selectedBackgroundId) ?? roomBackgrounds[0] ?? null,
-    [apiBackgrounds, selectedBackgroundId],
+    () => mergedRoomBackgrounds.find((background) => background.id === selectedBackgroundId) ?? mergedRoomBackgrounds[0] ?? null,
+    [mergedRoomBackgrounds, selectedBackgroundId],
   );
 
   const equipModel = useCallback((id: CompanionModelId) => {
@@ -331,10 +341,10 @@ export function useCompanionModelStore() {
         : (apiModels.length ? apiModels : mergedStoreCompanionModels);
     const nextBackgrounds =
       kind === "background"
-        ? (apiBackgrounds.length ? apiBackgrounds : roomBackgrounds).map((background) =>
+        ? mergedRoomBackgrounds.map((background) =>
             background.id === itemId ? { ...background, unlocked: true } : background,
           )
-        : (apiBackgrounds.length ? apiBackgrounds : roomBackgrounds);
+        : mergedRoomBackgrounds;
 
     setApiModels(nextModels);
     setApiBackgrounds(nextBackgrounds);
@@ -349,7 +359,7 @@ export function useCompanionModelStore() {
     if (!hasLocalBackgroundOverrideRef.current) {
       setSelectedBackgroundId(settings.room_background_id ?? nextBackgrounds[0]?.id ?? "");
     }
-  }, [apiBackgrounds, apiModels, mergedStoreCompanionModels, persistStoreSnapshot]);
+  }, [apiModels, mergedRoomBackgrounds, mergedStoreCompanionModels, persistStoreSnapshot]);
 
   return {
     activeEquippedModel,
@@ -364,7 +374,7 @@ export function useCompanionModelStore() {
     equipModel,
     isInitialLoading,
     isBuddy3DEnabled,
-    roomBackgrounds: apiBackgrounds.length ? apiBackgrounds : roomBackgrounds,
+    roomBackgrounds: mergedRoomBackgrounds,
     refreshStore,
     selectBackground,
     selectedBackground,

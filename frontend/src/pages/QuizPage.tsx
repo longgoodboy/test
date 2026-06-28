@@ -16,6 +16,7 @@ import type { TutorEvent } from "../components/tutor/tutorTypes";
 import { QuizSpeechButton } from "../features/quiz/QuizSpeechButton";
 import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
+import { ONBOARDING_START_QUIZ_SESSION_EVENT } from "../features/onboarding/onboardingStorage";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
 import { getProficiencyMe } from "../services/proficiencyApi";
@@ -128,6 +129,7 @@ export function QuizPage() {
   const [listeningVoices, setListeningVoices] = useState<SpeechSynthesisVoice[]>([]);
   const listeningPlaybackRequestRef = useRef(0);
   const listeningSegmentIndexRef = useRef(0);
+  const onboardingAutoStartRef = useRef(false);
   const listeningAudioText = quiz?.passageAudioText || quiz?.passageContent || "";
 
   // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
@@ -650,6 +652,24 @@ export function QuizPage() {
     }
   }
 
+  useEffect(() => {
+    if (!showLobby) {
+      onboardingAutoStartRef.current = false;
+      return undefined;
+    }
+
+    function handleOnboardingStartQuizSession() {
+      if (onboardingAutoStartRef.current || isSubmitting) return;
+      onboardingAutoStartRef.current = true;
+      void handleStartQuiz();
+    }
+
+    window.addEventListener(ONBOARDING_START_QUIZ_SESSION_EVENT, handleOnboardingStartQuizSession);
+    return () => {
+      window.removeEventListener(ONBOARDING_START_QUIZ_SESSION_EVENT, handleOnboardingStartQuizSession);
+    };
+  }, [isSubmitting, showLobby]);
+
   function handleFlipCard() {
     if (isActiveVocabularyCard && activeQuestion) {
       if (!isCardFlipped) {
@@ -1092,6 +1112,7 @@ export function QuizPage() {
 
           <div className="mt-8 flex justify-end gap-3 border-t border-border/60 pt-6">
             <button
+              data-onboarding="quiz-action"
               onClick={() => void handleStartQuiz()}
               disabled={isSubmitting}
               className="primary-button font-black text-base px-8 py-3.5 rounded-2xl shadow-lg disabled:opacity-55"
