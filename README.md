@@ -1,6 +1,6 @@
-# Study Learn
+# Buddy Study 
 
-Study Learn is a full-stack learning companion app. It helps learners build a daily study habit through Buddy 2D/3D, quizzes, missions, progress tracking, rewards, a Buddy Room and a lightweight newsfeed learning layer.
+Buddy Study is a full-stack learning companion app. It helps learners build a daily study habit through Buddy 2D/3D, quizzes, missions, progress tracking, rewards, a Buddy Room and a lightweight newsfeed learning layer.
 
 ## Current Stack
 
