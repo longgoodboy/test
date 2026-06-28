@@ -1,8 +1,9 @@
-import { AlertCircle, ArrowRight, Brain, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { Card } from "../components/Card";
+import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
 import { VirtualTutorWidget } from "../components/tutor/VirtualTutorWidget";
 import { getPlacementStatus, startPlacementTest, submitPlacementAnswer } from "../services/proficiencyApi";
 import type { PlacementQuestion } from "../services/types";
@@ -138,9 +139,7 @@ export function PlacementTestPage() {
 
       <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center border-b border-slate-200/90 bg-white/92 px-4 backdrop-blur md:px-8 dark:border-slate-800 dark:bg-slate-950/92">
         <div className="flex flex-1 items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-2xl bg-violet-100 text-violet-700 shadow-sm dark:bg-violet-500/12 dark:text-violet-200">
-            <Brain className="h-5 w-5" />
-          </div>
+          <StudyBuddyLogo compact className="[&>div]:h-10 [&>div]:w-10 [&>div]:rounded-2xl [&>div]:shadow-[0_10px_24px_rgba(124,58,237,0.18)]" />
           <h1 className="font-bold text-slate-950 dark:text-slate-50">Bài kiểm tra đầu vào</h1>
         </div>
         <div className="text-sm font-semibold text-slate-700 dark:text-slate-300">

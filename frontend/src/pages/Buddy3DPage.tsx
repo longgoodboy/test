@@ -204,7 +204,10 @@ export function Buddy3DPage() {
       ) : null}
 
       <section className="space-y-4">
-        <CompactSectionHeader action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />} title={t("store.models")} />
+        <CompactSectionHeader
+          action={<Bot className="text-brand-700 dark:text-violet-200" size={22} />}
+          title={t("store.models")}
+        />
 
         {lockedModels.length ? (
           <div className="grid gap-5 md:grid-cols-2">

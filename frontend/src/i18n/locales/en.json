@@ -890,6 +890,10 @@
         "title": "AI focus: keep momentum",
         "description": "Complete {{count}} quizzes to keep your weekly XP chart moving."
       },
+      "dailyMomentumRead": {
+        "title": "AI focus: add input today",
+        "description": "Open {{count}} short news items to keep English exposure active today."
+      },
       "weeklyConsistency": {
         "title": "AI focus: weekly rhythm",
         "description": "Complete {{count}} quizzes this week to keep a steady learning pace."
