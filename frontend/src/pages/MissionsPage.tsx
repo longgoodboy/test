@@ -184,12 +184,7 @@ export function MissionsPage() {
         </div>
       ) : null}
 
-      <CompactSectionHeader
-        action={refreshAction}
-        description={isRefreshing ? t("missions.refreshLoading") : t("missions.description")}
-        eyebrow={t("missions.title")}
-        title={tabs.find((tab) => tab.id === activeTab)?.label ?? t("missions.title")}
-      />
+      <CompactSectionHeader action={refreshAction} description={isRefreshing ? t("missions.refreshLoading") : t("missions.description")} title={t("missions.title")} />
 
       <div className="grid w-full grid-cols-1 rounded-2xl border border-border bg-card p-1 shadow-sm min-[360px]:inline-flex min-[360px]:w-auto min-[360px]:grid-cols-none">
         {tabs.map((tab) => (

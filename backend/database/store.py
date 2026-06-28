@@ -601,9 +601,9 @@ class AppStore:
         streak = int(stats.get("streak", 0) or 0)
         daily_focus_reward_xp = 24 if weak_topics else 20
         daily_focus_reward_coins = 6 if weak_topics else 5
-        daily_momentum_target = 2 if total_weekly_xp > 0 or total_quizzes >= 1 else 1
-        daily_momentum_reward_xp = 36 if daily_momentum_target == 2 else 22
-        daily_momentum_reward_coins = 9 if daily_momentum_target == 2 else 6
+        daily_momentum_target = 2 if total_weekly_xp >= 60 or total_quizzes >= 4 else 1
+        daily_momentum_reward_xp = 28 if daily_momentum_target == 2 else 18
+        daily_momentum_reward_coins = 7 if daily_momentum_target == 2 else 4
         weekly_consistency_target = 5 if streak >= 3 or total_weekly_xp >= 40 else 3
         weekly_consistency_reward_xp = 88 if weekly_consistency_target >= 5 else 62
         weekly_consistency_reward_coins = 18 if weekly_consistency_target >= 5 else 12
@@ -638,13 +638,13 @@ class AppStore:
             {
                 "id": AI_MISSION_IDS["daily_momentum"],
                 "type": "daily",
-                "target_type": "quiz_completed",
+                "target_type": "news_read",
                 "target_value": daily_momentum_target,
                 "title": "AI momentum mission",
-                "title_key": "missions.generated.dailyMomentum.title",
+                "title_key": "missions.generated.dailyMomentumRead.title",
                 "title_params": {"count": daily_momentum_target},
                 "description": momentum_hint,
-                "description_key": "missions.generated.dailyMomentum.description",
+                "description_key": "missions.generated.dailyMomentumRead.description",
                 "description_params": {"count": daily_momentum_target},
                 "reward_xp": daily_momentum_reward_xp,
                 "reward_coins": daily_momentum_reward_coins,

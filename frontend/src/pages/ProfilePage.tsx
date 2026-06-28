@@ -590,12 +590,12 @@ export function ProfilePage() {
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:items-stretch">
-                  <div className="profile-subpanel flex h-full flex-col overflow-hidden rounded-[1.4rem] p-4">
+                  <div className="profile-subpanel relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] p-4">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{shieldLabel}</p>
                     <p className="mt-2 text-2xl font-black text-foreground">{streakFreezes}</p>
                     <p className="mt-1 text-sm font-semibold text-muted-foreground">{shieldHint}</p>
                     <button
-                      className="secondary-button relative z-10 mt-4 h-10 justify-center self-start overflow-hidden px-4 py-0 text-sm focus:outline-none focus-visible:outline-none focus-visible:ring-0 sm:mt-auto"
+                      className="secondary-button relative z-10 mt-4 h-10 justify-center self-start overflow-hidden px-4 py-0 text-sm [transform:translateZ(0)] focus:outline-none focus-visible:outline-none focus-visible:ring-0 sm:mt-auto"
                       disabled={isUpdatingStreak || streakFreezes >= 2}
                       onClick={() => void handleBuyFreeze()}
                       type="button"
@@ -604,12 +604,12 @@ export function ProfilePage() {
                     </button>
                   </div>
 
-                  <div className="profile-subpanel flex h-full flex-col overflow-hidden rounded-[1.4rem] p-4">
+                  <div className="profile-subpanel relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] p-4">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{autoProtectLabel}</p>
                     <p className="mt-2 text-lg font-black text-foreground sm:text-xl">{streakFreezeAutoApply ? t("profile.streak.enabled") : t("profile.streak.disabled")}</p>
                     <p className="mt-1 text-sm font-semibold text-muted-foreground">{autoProtectHint}</p>
                     <button
-                      className="secondary-button relative z-10 mt-4 h-10 justify-center self-start overflow-hidden px-4 py-0 text-sm focus:outline-none focus-visible:outline-none focus-visible:ring-0 sm:mt-auto"
+                      className="secondary-button relative z-10 mt-4 h-10 justify-center self-start overflow-hidden px-4 py-0 text-sm [transform:translateZ(0)] focus:outline-none focus-visible:outline-none focus-visible:ring-0 sm:mt-auto"
                       disabled={isUpdatingStreak}
                       onClick={() => void handleToggleFreezeAutoApply()}
                       type="button"

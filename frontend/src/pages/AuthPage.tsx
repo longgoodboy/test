@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { AuthInteractiveBackdrop } from "../components/AuthInteractiveBackdrop";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { saveVerificationSession } from "./VerifyEmailPage";
@@ -48,21 +49,21 @@ export function AuthPage() {
   ];
   const authHighlights = [
     {
-      description: "Lưu XP thật theo từng phiên học.",
+      description: t("auth.highlights.syncXp.description", { defaultValue: "Lưu XP thật theo từng phiên học." }),
       icon: Cloud,
-      title: "Đồng bộ XP",
+      title: t("auth.highlights.syncXp.title", { defaultValue: "Đồng bộ XP" }),
       tone: "xp",
     },
     {
-      description: "Theo dõi nhịp học liên tục.",
+      description: t("auth.highlights.keepStreak.description", { defaultValue: "Theo dõi nhịp học liên tục." }),
       icon: Flame,
-      title: "Chuỗi Streak",
+      title: t("auth.highlights.keepStreak.title", { defaultValue: "Giữ streak" }),
       tone: "streak",
     },
     {
-      description: "Tương tác cùng Buddy sau mỗi phiên học.",
+      description: t("auth.highlights.playWithBuddy.description", { defaultValue: "Tương tác cùng Buddy sau mỗi phiên học." }),
       icon: Sparkles,
-      title: "Chơi với Buddy",
+      title: t("auth.highlights.playWithBuddy.title", { defaultValue: "Chơi với Buddy" }),
       tone: "quiz",
     },
   ];
@@ -110,7 +111,8 @@ export function AuthPage() {
 
   return (
     <main className="auth-shell min-h-screen px-4 py-6 text-foreground sm:px-6 lg:px-10">
-      <div className="mx-auto grid min-h-[calc(100vh-3rem)] max-w-6xl items-center gap-8 lg:grid-cols-[0.9fr_1fr]">
+      <AuthInteractiveBackdrop />
+      <div className="relative z-[1] mx-auto grid min-h-[calc(100vh-3rem)] max-w-6xl items-center gap-8 lg:grid-cols-[0.9fr_1fr]">
         <section className="hidden lg:block">
           <div className="auth-story-panel">
             <div className="flex items-center justify-between gap-4">

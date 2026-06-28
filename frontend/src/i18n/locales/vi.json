@@ -837,6 +837,10 @@
         "title": "AI gợi ý: giữ đà hôm nay",
         "description": "Hoàn thành {{count}} quiz để biểu đồ XP tuần tiếp tục tăng."
       },
+      "dailyMomentumRead": {
+        "title": "AI gợi ý: nạp input hôm nay",
+        "description": "Mở {{count}} bản tin ngắn để giữ nhịp tiếp xúc tiếng Anh hôm nay."
+      },
       "weeklyConsistency": {
         "title": "AI gợi ý: nhịp học tuần này",
         "description": "Hoàn thành {{count}} quiz trong tuần để giữ nhịp tiến bộ đều."
