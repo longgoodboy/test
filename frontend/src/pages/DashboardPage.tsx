@@ -13,9 +13,17 @@ import { VirtualTutorWidget } from "../components/tutor/VirtualTutorWidget";
 import { useAuth } from "../auth/AuthContext";
 import { currentBuddy } from "../data/mockData";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
-import { localizeMissionText } from "../i18n/contentLocalization";
+import { localizeMissionText, localizeTopicLabel } from "../i18n/contentLocalization";
 import { getCachedDashboard, getDashboard } from "../services/dashboardApi";
 import type { DashboardData, Mission } from "../services/types";
+
+function localizeMissionParams(language: string, params?: Record<string, unknown> | null) {
+  if (!params) return params;
+  return {
+    ...params,
+    ...(typeof params.topic === "string" ? { topic: localizeTopicLabel(params.topic, language) } : {}),
+  };
+}
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
@@ -67,7 +75,7 @@ export function DashboardPage() {
 
   function localizeMissionTitle(mission: Mission) {
     if (mission.titleKey) {
-      return t(mission.titleKey, { ...(mission.titleParams ?? {}), defaultValue: localizeMissionText(mission.title, i18n.language) });
+      return t(mission.titleKey, { ...localizeMissionParams(i18n.language, mission.titleParams), defaultValue: localizeMissionText(mission.title, i18n.language) });
     }
     return localizeMissionText(mission.title, i18n.language);
   }
@@ -78,7 +86,6 @@ export function DashboardPage() {
   const primaryGoalReward = primaryGoal?.rewardXp ?? 10;
   const journeyCards = [
     {
-      accent: "from-violet-100 via-fuchsia-50 to-white",
       cta: t("dashboard.ctaStart"),
       description: t("dashboard.dailyQuizAvailable"),
       icon: ClipboardList,
@@ -86,7 +93,6 @@ export function DashboardPage() {
       to: "/quiz",
     },
     {
-      accent: "from-sky-100 via-indigo-50 to-white",
       cta: t("dashboard.ctaView"),
       description: t("dashboard.doubleQuizAvailable"),
       icon: BookOpenCheck,
@@ -162,14 +168,14 @@ export function DashboardPage() {
             {journeyCards.map((item) => {
               const Icon = item.icon;
               return (
-                <div className={`rounded-[1.7rem] border border-white/70 bg-gradient-to-br ${item.accent} p-4 shadow-[0_18px_50px_rgba(148,163,184,0.10)]`} key={item.title}>
+                <div className="dashboard-journey-card rounded-[1.7rem] p-4" key={item.title}>
                   <div className="flex h-full flex-col">
-                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/80 text-brand-700 shadow-[0_12px_25px_rgba(167,139,250,0.16)]">
+                    <div className="dashboard-journey-icon grid h-12 w-12 place-items-center rounded-2xl text-brand-700">
                       <Icon size={22} />
                     </div>
                     <h3 className="mt-4 text-xl font-black text-foreground">{item.title}</h3>
-                    <p className="mt-1 text-sm font-semibold text-slate-500">{item.description}</p>
-                    <Link className="secondary-button mt-6 justify-center bg-white/90" to={item.to}>
+                    <p className="mt-1 text-sm font-semibold text-muted-foreground">{item.description}</p>
+                    <Link className="dashboard-journey-button secondary-button mt-6 justify-center" to={item.to}>
                       {item.cta}
                     </Link>
                   </div>
@@ -204,19 +210,19 @@ export function DashboardPage() {
             </div>
             <ProgressBar className="mt-2" max={dashboardUser.nextLevelXp ?? 1000} value={dashboardUser.xp ?? 0} />
           </div>
-          <div className="mt-6 rounded-[1.55rem] border border-brand-100/70 bg-gradient-to-br from-white via-white to-brand-50/60 p-4">
+          <div className="dashboard-goal-card mt-6 rounded-[1.55rem] p-4">
             <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-100 text-brand-700">
+              <div className="dashboard-goal-icon grid h-11 w-11 place-items-center rounded-2xl text-brand-700">
                 <Target size={22} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[1.05rem] font-black text-foreground">{t("dashboard.todaysGoal")}</p>
-                <TextClamp className="mt-1 text-sm font-semibold leading-6 text-slate-500" lines={2} title={primaryGoalTitle}>
+                <TextClamp className="mt-1 text-sm font-semibold leading-6 text-muted-foreground" lines={2} title={primaryGoalTitle}>
                   {primaryGoalTitle}
                 </TextClamp>
                 <p className="mt-1 text-sm font-black text-brand-700">+{primaryGoalReward} XP</p>
               </div>
-              <div className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-brand-400/30 text-sm font-black text-brand-700 shadow-[inset_0_0_0_6px_rgba(255,255,255,0.95)]">
+              <div className="dashboard-goal-progress grid h-14 w-14 place-items-center rounded-full text-sm font-black text-brand-700">
                 {primaryGoalProgress}
               </div>
             </div>

@@ -48,19 +48,19 @@ export function ProficiencyCard() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="border-b bg-primary/5 p-4 md:p-6">
+      <div className="proficiency-header border-b p-4 md:p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-white p-2 text-primary shadow-sm">
+            <div className="proficiency-header-icon rounded-xl p-2 text-primary">
               <Brain className="h-6 w-6" />
             </div>
             <div>
               <h3 className="font-bold">{t("progress.proficiency.title")}</h3>
-              <p className="text-sm text-slate-500">{t("progress.proficiency.subtitle")}</p>
+              <p className="text-sm text-muted-foreground">{t("progress.proficiency.subtitle")}</p>
             </div>
           </div>
           <div className="flex flex-col items-end">
-            <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-white">{data.overallCefr}</span>
+            <span className="proficiency-level-badge rounded-full px-3 py-1 text-sm font-bold">{data.overallCefr}</span>
           </div>
         </div>
       </div>
@@ -79,13 +79,13 @@ export function ProficiencyCard() {
             return (
               <div className="space-y-2" key={skill.skill}>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-700">{label}</span>
+                  <span className="font-medium text-foreground">{label}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500">{t("progress.proficiency.elo", { value: Math.round(skill.eloRating) })}</span>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">{skill.cefrLevel}</span>
+                    <span className="text-muted-foreground">{t("progress.proficiency.elo", { value: Math.round(skill.eloRating) })}</span>
+                    <span className="proficiency-skill-badge rounded px-2 py-0.5 font-semibold">{skill.cefrLevel}</span>
                   </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="proficiency-track h-2 w-full overflow-hidden rounded-full">
                   <div className="h-full bg-primary transition-all duration-1000 ease-in-out" style={{ width: `${progress}%` }} />
                 </div>
               </div>
@@ -93,7 +93,7 @@ export function ProficiencyCard() {
           })}
         </div>
 
-        <div className="mt-6 flex items-center gap-2 rounded-xl bg-blue-50 p-4 text-sm text-blue-700">
+        <div className="proficiency-helper mt-6 flex items-center gap-2 rounded-xl p-4 text-sm">
           <TrendingUp className="h-5 w-5" />
           <p>{t("progress.proficiency.helper")}</p>
         </div>

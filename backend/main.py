@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 import logging
+import os
+from pathlib import Path
 from threading import Event, Thread
 
 from fastapi import FastAPI
@@ -20,11 +22,18 @@ from backend.notifications.service import notification_test_endpoint_enabled
 from backend.notifications.worker import get_worker_status, run_forever as run_notification_worker
 from backend.progress.router import router as progress_router
 from backend.proficiency.router import router as proficiency_router
+from backend.quests.router import router as quests_router
 from backend.quizzes.router import router as quizzes_router
 from backend.rewards.router import router as rewards_router
 from backend.users.router import router as users_router
 
 logger = logging.getLogger(__name__)
+
+
+def resolve_media_root() -> Path:
+    if os.getenv("VERCEL"):
+        return Path("/tmp") / "buddy-study-media"
+    return ROOT_DIR / "backend" / "media"
 
 
 def seed_catalog_background() -> None:
@@ -69,7 +78,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Buddy Study API", version="0.1.0", lifespan=lifespan)
-    media_root = ROOT_DIR / "backend" / "media"
+    media_root = resolve_media_root()
     media_root.mkdir(parents=True, exist_ok=True)
 
     app.add_middleware(
@@ -88,6 +97,7 @@ def create_app() -> FastAPI:
         users_router,
         dashboard_router,
         missions_router,
+        quests_router,
         newsfeed_router,
         notifications_router,
         quizzes_router,

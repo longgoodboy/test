@@ -26,8 +26,15 @@ Current files:
 | `004_notification_email_deliveries.sql` | Email delivery tracking for notification outbox jobs. |
 | `004_shop_unlocks_reset.sql` | Purchased/unlocked 3D models and room backgrounds. |
 | `005_email_verification_otps.sql` | Email verification columns and OTP session table. |
+| `005_study_reminders_language.sql` | Language preference setting (`language` column) for study reminders. |
 | `006_reset_buddy_progress_and_streaks.sql` | Buddy/stat reset adjustments. |
-| `007_user_notifications.sql` | User-facing recent notification feed. |
+| `007_streak_daily_login_rewards.sql` | Expanded streak tracking: streak_count, last_streak_date, last_login_reward_date. |
+| `007_user_notifications.sql` | User-facing recent notification feed (`user_notifications` table). |
+| `008_proficiency_tracking.sql` | Elo-based adaptive skill tracking (`user_proficiency`, `placement_tests`, etc.). |
+| `008_streak_controls.sql` | Streak config settings: streak_goal, streak_freezes, streak_freeze_auto_apply. |
+| `009_streak_freeze_pricing.sql` | Streak freeze purchase counts tracking. |
+| `010_profile_customization.sql` | Adds display_name_updated_at column to profiles. |
+| `011_ai_quest_refresh.sql` | Quest refresh logs and AI-generated quest metadata extensions. |
 
 Apply migrations in filename order for a fresh database.
 
@@ -37,15 +44,16 @@ Apply migrations in filename order for a fresh database.
 
 | Table | Notes |
 | --- | --- |
-| `profiles` | User email, display name, role, password hash, email verification fields. |
+| `profiles` | User email, display name, role, password hash, email verification fields, `placement_completed` flag, `display_name_updated_at` timestamp. |
 | `email_verification_otps` | OTP session, hash, expiry, attempts, lock/used timestamps. |
 
-### Stats and Progress
+### Stats, Streaks and Adaptive Learning
 
 | Table | Notes |
 | --- | --- |
-| `user_stats` | Level, XP, coins, streak, quiz totals, study minutes. |
-| `progress` data | Mostly derived from `user_stats` and quiz activity. |
+| `user_stats` | Level, XP, coins, streak, quiz totals, study minutes, streak goal, streak freezes, auto-apply freeze preference, streak freeze purchase count, last active date, last active streak dates. |
+| `user_proficiency` | Elo-based adaptive rating and CEFR level tracking per user per skill (vocabulary, grammar, reading). |
+| `placement_tests` | Records history of placement tests taken by users (started/completed at, initial Elo/CEFR, question metrics). |
 
 ### Buddy and Customization
 
@@ -60,12 +68,22 @@ Apply migrations in filename order for a fresh database.
 | `user_unlocked_companion_models` | Purchased/unlocked 3D model IDs. |
 | `user_unlocked_room_backgrounds` | Purchased/unlocked room background IDs. |
 
-### Learning
+### Learning Bank and Content
 
 | Table | Notes |
 | --- | --- |
-| `missions` | Mission catalog. |
-| `user_missions` | User mission progress and claim state. |
+| `quiz_topics` | Catalog of study topics with display ordering, slugs and metadata. |
+| `reading_passages` | Seeded reading passages classified by CEFR level and topic, including word count, audio text, status and metadata. |
+| `quiz_bank_questions` | Master bank of adaptive/seeded quiz questions (vocabulary, reading, listening skills) with difficulty, difficulty_elo, payloads and content hashes. |
+| `quiz_bank_options` | Available options/choices mapped to quiz bank questions. |
+
+### Learning & Generated Quizzes
+
+| Table | Notes |
+| --- | --- |
+| `missions` | Mission catalog, including AI refreshed quest metadata fields (`owner_user_id`, `generated_by`, `generated_reason`, `refresh_cost`, `period_key`, `difficulty`, etc.). |
+| `user_missions` | User mission progress, claim state and `is_visible` flag. |
+| `quest_refresh_logs` | Logs user quest refresh events, tracking costs, status and indices. |
 | `quizzes` | Legacy quiz catalog. |
 | `quiz_questions` | Legacy quiz questions. |
 | `quiz_options` | Legacy quiz options. |
@@ -73,7 +91,7 @@ Apply migrations in filename order for a fresh database.
 | `quiz_attempt_answers` | Answers for submitted attempts. |
 | `dictionary_words` | Source vocabulary for generated quizzes. |
 | `quiz_sessions` | Generated quiz session metadata. |
-| `quiz_session_questions` | Generated quiz questions. |
+| `quiz_session_questions` | Generated quiz questions, mapping back to quiz bank questions or dictionary words. |
 | `quiz_session_options` | Generated quiz options. |
 
 ### Achievements and Rewards
@@ -89,7 +107,7 @@ Apply migrations in filename order for a fresh database.
 | Table | Notes |
 | --- | --- |
 | `web_push_subscriptions` | Browser push endpoint and keys per user installation. |
-| `study_reminders` | Reminder schedule, days, time, timezone, next run. |
+| `study_reminders` | Reminder schedule, days, time, timezone, next run, and language preference (`language` column). |
 | `notification_outbox` | Due notification jobs claimed by worker. |
 | `notification_deliveries` | Web Push delivery attempts/results. |
 | `notification_email_deliveries` | SMTP delivery attempts/results. |
@@ -108,6 +126,9 @@ erDiagram
   profiles ||--o{ web_push_subscriptions : registers
   profiles ||--o{ study_reminders : schedules
   profiles ||--o{ user_notifications : receives
+  profiles ||--o{ user_proficiency : has
+  profiles ||--o{ placement_tests : takes
+  profiles ||--o{ quest_refresh_logs : logs
 
   buddies ||--o{ user_buddies : catalog
   buddies ||--o{ user_buddy_states : state
@@ -115,6 +136,12 @@ erDiagram
   quizzes ||--o{ quiz_questions : contains
   quiz_questions ||--o{ quiz_options : contains
   quiz_attempts ||--o{ quiz_attempt_answers : records
+
+  quiz_topics ||--o{ reading_passages : classifies
+  quiz_topics ||--o{ quiz_bank_questions : classifies
+  reading_passages ||--o{ quiz_bank_questions : contains
+  quiz_bank_questions ||--o{ quiz_bank_options : contains
+  quiz_bank_questions ||--o{ quiz_session_questions : source
 
   study_reminders ||--o{ notification_outbox : enqueues
   notification_outbox ||--o{ notification_deliveries : push

@@ -33,7 +33,7 @@ import {
   patchActiveQuizPomodoroSession,
   readActiveQuizPomodoroSession,
 } from "../components/buddy/quizPomodoroBridge";
-import { BuddyRoom } from "../components/buddy/BuddyRoom";
+import { BuddyRoom, BuddyRoomInteractiveScene } from "../components/buddy/BuddyRoom";
 import { analyzeBuddyText } from "../components/buddy/actions/buddyActionResolver";
 import { Live2DBuddyCanvas } from "../components/buddy/Live2DBuddyCanvas";
 import { owner2PrimaryBuddy2DContract } from "../components/buddy/owner2Buddy2DContract";
@@ -48,8 +48,10 @@ import { StudyReminderSettings } from "../features/notifications/StudyReminderSe
 import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
 import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
+import { recordQuestProgressEvent } from "../services/missionsApi";
+import { resumeQuizTimer } from "../services/quizzesApi";
 import { USER_STATS_UPDATED_EVENT } from "../services/userStatsEvents";
-import type { ApiUser, BreakQuest, BreakQuestResult } from "../services/types";
+import type { ApiUser, BreakQuest, BreakQuestResult, Quiz } from "../services/types";
 
 import { BreakQuestJourneyPanel } from "../components/buddy/BreakQuestJourneyPanel";
 import { fetchMotivationalLines, type ApiNewsfeedItem } from "../services/newsfeedApi";
@@ -417,8 +419,8 @@ export function BuddyRoomPage() {
     selectedBackground,
   } = useCompanionModelStore();
   const { preferences, setBackgroundId, setChasamSkinId } = useBuddyRoomPreferences();
-  const [activeExpressionId, setActiveExpressionId] = useState("regoff");
   const [activeMotionId, setActiveMotionId] = useState<(typeof chasamMotions)[number]["id"]>("taiki");
+  const [interactionExpressionId, setInteractionExpressionId] = useState<string | null>(null);
   const [motionNonce, setMotionNonce] = useState(0);
   const [isSkinTrayOpen, setIsSkinTrayOpen] = useState(false);
   const [demoStats, setDemoStats] = useState<DemoBuddyStats>({
@@ -458,6 +460,7 @@ export function BuddyRoomPage() {
   const motivationalQueueRef = useRef<string[]>([]);
   const lastShownMotivationalLineRef = useRef<string | null>(null);
   const motivationalLinesRequestInFlightRef = useRef(false);
+  const interactionExpressionTimeoutRef = useRef<number | null>(null);
 
   const chasamSkinsLocalized = useMemo(
     () =>
@@ -515,6 +518,7 @@ export function BuddyRoomPage() {
     [chasamRoomTheme.layout],
   );
   const contractState = owner2PrimaryBuddy2DContract.states[isLive2DBuddy ? derived2DStateKey : owner2Experience.resolvedStateKey];
+  const activeExpressionId = interactionExpressionId ?? contractState.expressionId;
   const rewardAnimation = useMemo(() => resolveBuddyReactionAnimation(rewardBurst?.action), [rewardBurst?.action]);
   const buddy3DReactionCue = useMemo(
     () => resolveBuddy3DReactionCue(rewardBurst?.action, rewardBurst?.id),
@@ -711,6 +715,17 @@ export function BuddyRoomPage() {
     setBreakReturnHintShown(false);
   };
 
+  const triggerModelInteractionExpression = (expressionId = "niyari", durationMs = 1600) => {
+    if (interactionExpressionTimeoutRef.current) {
+      window.clearTimeout(interactionExpressionTimeoutRef.current);
+    }
+    setInteractionExpressionId(expressionId);
+    interactionExpressionTimeoutRef.current = window.setTimeout(() => {
+      setInteractionExpressionId(null);
+      interactionExpressionTimeoutRef.current = null;
+    }, durationMs);
+  };
+
   const syncMotivationalQueue = (nextQueue: string[]) => {
     motivationalQueueRef.current = nextQueue;
     setMotivationalQueue(nextQueue);
@@ -768,7 +783,6 @@ export function BuddyRoomPage() {
     const rewardId = Date.now() + rewardSequenceRef.current;
     rewardSequenceRef.current += 1;
 
-    setActiveExpressionId(rewardMeta.expressionId);
     setActiveMotionId(rewardMeta.motionId);
     setMotionNonce((value) => value + 1);
     setRewardBurst({
@@ -799,14 +813,40 @@ export function BuddyRoomPage() {
     });
   };
 
-  const returnToQuiz = () => {
+  const returnToQuiz = async () => {
+    const currentSession = readActiveQuizPomodoroSession(quizSessionUserKey) ?? activeQuizSession;
+    const quizRemainingSeconds = Math.max(0, currentSession?.quizRemainingSeconds ?? 0);
+    let resumedQuiz: Quiz | undefined = currentSession?.quiz;
+    if (resumedQuiz && quizRemainingSeconds > 0) {
+      resumedQuiz = {
+        ...resumedQuiz,
+        expiresAt: new Date(Date.now() + quizRemainingSeconds * 1000).toISOString(),
+      };
+    }
+
     const nextSession = patchActiveQuizPomodoroSession({
       breakEndsAt: undefined,
       breakRemainingSeconds: 0,
       isBreakPaused: false,
       isOnBreak: false,
+      quiz: resumedQuiz,
     }, quizSessionUserKey);
     setActiveQuizSession(nextSession);
+
+    const quizId = resumedQuiz?.quizId ?? resumedQuiz?.id;
+    if (resumedQuiz && quizId && quizRemainingSeconds > 0) {
+      try {
+        const resumedTimer = await resumeQuizTimer(quizId, quizRemainingSeconds);
+        const syncedQuiz = {
+          ...resumedQuiz,
+          expiresAt: resumedTimer.expiresAt,
+        };
+        patchActiveQuizPomodoroSession({ quiz: syncedQuiz }, quizSessionUserKey);
+      } catch {
+        // Keep the local timer resume even if the lightweight sync is unavailable.
+      }
+    }
+
     navigate(routeState?.returnTo ?? nextSession?.returnTo ?? "/quiz", {
       state: { restoreQuizSession: true },
     });
@@ -891,6 +931,7 @@ export function BuddyRoomPage() {
     setBreakFlowStage("news");
     setIsBreakQuestLoading(true);
     setLastCompanionInteractionAt(Date.now());
+    void recordQuestProgressEvent("READ_NEWS").catch(() => {});
     
     setCompanionLine({
       cta: "Đang tạo Break Quest...",
@@ -972,14 +1013,16 @@ export function BuddyRoomPage() {
       nudgeQuizLock();
       return;
     }
+    markCompanionInteraction();
     setCompanionLine({
       cta: "Buddy tapped",
       source: "interaction",
       text: "Bạn chạm mình rồi đó. Hãy mở Full Screen để nhận Break Quest nhé!",
       tone: "gentle",
     });
-    setActiveExpressionId("niyari");
+    triggerModelInteractionExpression();
     setMotionNonce((value) => value + 1);
+    void recordQuestProgressEvent("INTERACT_BUDDY").catch(() => {});
   };
 
   const handleSkinSelect = (skin: (typeof chasamSkinsLocalized)[number]) => {
@@ -1028,10 +1071,9 @@ export function BuddyRoomPage() {
   useEffect(() => {
     if (!isLive2DBuddy) return;
     const celebratory = ["praise", "celebrate", "surprised", "wave"].includes(buddyTextActionCue.actionIntent);
-    setActiveExpressionId(celebratory ? "niyari" : contractState.expressionId);
     setActiveMotionId(celebratory ? "gsku" : contractState.motionId as (typeof chasamMotions)[number]["id"]);
     setMotionNonce((value) => value + 1);
-  }, [buddyTextActionCue.actionIntent, buddyTextActionCue.nonce, contractState.expressionId, contractState.motionId, isLive2DBuddy, preferences.chasamSkinId]);
+  }, [buddyTextActionCue.actionIntent, buddyTextActionCue.nonce, contractState.motionId, isLive2DBuddy, preferences.chasamSkinId]);
 
   useEffect(() => {
     if (!isLive2DBuddy) return;
@@ -1046,6 +1088,20 @@ export function BuddyRoomPage() {
 
     return () => window.clearTimeout(timeoutId);
   }, [buddyTextActionCue.nonce, derived2DStateKey, isLive2DBuddy, motionNonce]);
+
+  useEffect(() => {
+    setInteractionExpressionId(null);
+    if (interactionExpressionTimeoutRef.current) {
+      window.clearTimeout(interactionExpressionTimeoutRef.current);
+      interactionExpressionTimeoutRef.current = null;
+    }
+  }, [activeBuddy.id, preferences.chasamSkinId, selectedModelType]);
+
+  useEffect(() => () => {
+    if (interactionExpressionTimeoutRef.current) {
+      window.clearTimeout(interactionExpressionTimeoutRef.current);
+    }
+  }, []);
 
   useEffect(() => {
     if (!rewardBurst) return undefined;
@@ -1206,26 +1262,20 @@ export function BuddyRoomPage() {
           <div className={`pointer-events-none absolute top-4 z-20 w-[min(62vw,230px)] sm:w-[min(52vw,260px)] md:w-[min(88%,390px)] transition-all duration-300 ease-out ${buddyVoiceSide === "right" ? "right-3 sm:right-4 md:left-6 md:right-auto" : "left-3 sm:left-4 md:left-6"} ${!isFullScreenNewsHidden ? "md:max-w-[calc(68%-40px)]" : ""}`}>
             <div className="relative">
               {renderDraggableBuddyVoiceCard("fullscreen", "w-full")}
-              <div className={`absolute top-full h-4 w-4 -translate-y-2 rotate-45 border-b border-r border-white/65 bg-white/86 dark:border-white/12 dark:bg-[rgba(10,18,34,0.96)] ${buddyVoiceSide === "right" ? "right-8" : "left-8"}`} />
             </div>
           </div>
-          <Suspense fallback={buddyRoomFallback}>
-            <BuddyScene
-              actionNonce={0}
-              backgroundImage={roomBackgroundImage}
-              buddy={activeBuddy}
-              cameraOffsetLeft={!isFullScreenNewsHidden}
-              className="!h-full !w-full !rounded-none !border-none"
-              currentAction="idle"
-              equippedModel={activeEquippedModel}
-              key={activeRoomRenderKey}
-              modelId={activeBuddy.id}
-              onActionFinished={() => {}}
-              onReady={() => {}}
-              onStateChange={() => {}}
-              vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
-            />
-          </Suspense>
+          <BuddyRoomInteractiveScene
+            backgroundImage={roomBackgroundImage}
+            buddy={activeBuddy}
+            buddyTextCue={buddyTextActionCue}
+            cameraOffsetLeft={!isFullScreenNewsHidden}
+            equippedModel={activeEquippedModel}
+            externalAction={buddy3DReactionCue as any}
+            sceneClassName="!h-full !w-full !rounded-none !border-none"
+            sceneKey={activeRoomRenderKey}
+            showQuickActions={false}
+            vrmUrl={activeEquippedModel?.vrmUrl ?? "/vrm-models/vita.vrm"}
+          />
           </div>
 
           {isFullScreenNewsHidden ? (

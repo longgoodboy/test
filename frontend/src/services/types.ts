@@ -64,6 +64,37 @@ export type Mission = {
   isClaimed?: boolean;
   rewardXp?: number;
   rewardCoins?: number;
+  generatedBy?: string | null;
+  generatedReason?: string;
+  refreshCost?: number;
+  refreshIndex?: number;
+  questScope?: "daily" | "weekly" | "achievement" | string;
+  periodKey?: string | null;
+  difficulty?: "easy" | "medium" | "stretch" | string | null;
+  buddyReward?: string | null;
+  aiGenerated?: boolean;
+};
+
+export type QuestRefreshStatus = {
+  questScope: "daily" | "weekly";
+  periodKey: string;
+  refreshCount: number;
+  nextRefreshIndex: number;
+  nextCost: number | null;
+  canRefresh: boolean;
+  hasIncomplete: boolean;
+  remainingRefreshes: number;
+  remainingPaidRefreshes: number;
+};
+
+export type QuestRefreshResponse = {
+  questScope: "daily" | "weekly";
+  periodKey: string;
+  refreshIndex: number;
+  refreshCost: number;
+  missions: Mission[];
+  status: QuestRefreshStatus;
+  generatedBy: string;
 };
 
 export type Buddy = {

@@ -62,6 +62,5 @@ export const BUDDY_ACTIONS_REGISTRY: BuddyActionDefinition[] = [
 ];
 
 export const BUDDY_ACTION_BY_ID = new Map(BUDDY_ACTIONS_REGISTRY.map((item) => [item.id, item]));
-export const DEFAULT_QUICK_ACTION_SLOTS = ["wave", "thinking", "pose", "sad"];
+export const DEFAULT_QUICK_ACTION_SLOTS = ["pose", "wave", "thinking", "sad"];
 export const SAFE_IDLE_ACTIONS = ["lookAround", "relax", "pose", "shy"];
-

@@ -6,6 +6,9 @@ on:
     branches:
       - main
       - development
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
 
 jobs:
   workflow-lint:
@@ -15,9 +18,10 @@ jobs:
       - name: Install actionlint
         run: |
           version="1.7.12"
+          mkdir -p "${RUNNER_TEMP}/bin"
           curl -sSL "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_linux_amd64.tar.gz" \
-            | tar -xz actionlint
-          sudo mv actionlint /usr/local/bin/actionlint
+            | tar -xz -C "${RUNNER_TEMP}/bin" actionlint
+          echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
       - name: Lint GitHub Actions workflows
         run: actionlint
 
@@ -43,6 +47,17 @@ jobs:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
+      - name: Free runner cache space
+        run: |
+          echo "Disk usage before cleanup:"
+          df -h
+          rm -rf node_modules frontend/node_modules frontend/dist
+          npm cache clean --force || true
+          docker builder prune -af || true
+          docker image prune -af || true
+          docker container prune -f || true
+          echo "Disk usage after cleanup:"
+          df -h
       - name: Install frontend
         working-directory: frontend
         run: npm ci

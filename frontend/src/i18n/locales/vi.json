@@ -623,6 +623,7 @@
     "expiredReloaded": "Quiz \u0111\u00e3 h\u1ebft h\u1ea1n.",
     "expiredFailed": "Quiz đã hết hạn và chưa tạo được quiz mới. Hãy thử lại sau.",
     "submitFailed": "Không nộp được quiz. Hãy thử lại sau.",
+    "generateFailed": "Không tạo được quiz cho lựa chọn này. Hãy chọn chủ đề khác hoặc thử lại sau.",
     "guestMessage": "Đăng nhập để làm quiz thật và lưu XP/coin.",
     "loading": "Đang tải quiz...",
     "question": "Câu {{index}}. {{text}}",
@@ -764,6 +765,12 @@
     "timer": {
       "expired": "\u0110\u00e3 h\u1ebft th\u1eddi gian l\u01b0u b\u00e0i",
       "remaining": "C\u00f2n {{time}}"
+    },
+    "timeExpiredModal": {
+      "badge": "H\u1ebft gi\u1edd",
+      "title": "\u0110\u00e3 h\u1ebft gi\u1edd l\u00e0m b\u00e0i",
+      "description": "Th\u1eddi gian l\u00e0m quiz \u0111\u00e3 k\u1ebft th\u00fac. B\u1ea1n s\u1ebd quay v\u1ec1 s\u1ea3nh \u0111\u1ec3 t\u1ea1o b\u00e0i m\u1edbi.",
+      "close": "\u0110\u00f3ng"
     }
   },
   "quizResult": {
@@ -799,6 +806,19 @@
     "loadErrorDescription": "Kết nối tới dữ liệu nhiệm vụ mất quá nhiều thời gian hoặc đang tạm gián đoạn.",
     "empty": "Guest Pass đang xem bản demo. Đăng nhập để lưu nhiệm vụ thật.",
     "claimReward": "Nhận thưởng",
+    "refreshTooltip": "Làm mới nhiệm vụ",
+    "refreshLoading": "Buddy đang tạo nhiệm vụ mới phù hợp...",
+    "refreshSuccess": "Đã làm mới nhiệm vụ.",
+    "refreshExhausted": "Bạn đã dùng hết lượt làm mới trong chu kỳ này.",
+    "refreshInsufficientCoins": "Bạn không đủ xu để làm mới nhiệm vụ.",
+    "refreshConfirmTitle": "Làm mới nhiệm vụ bằng AI",
+    "refreshConfirmIncomplete": "Bạn vẫn còn nhiệm vụ chưa hoàn thành. Bạn chắc chắn muốn làm mới nhiệm vụ không?",
+    "refreshConfirmComplete": "Bạn xác nhận làm mới nhiệm vụ?",
+    "refreshCost": "Chi phí làm mới hiện tại",
+    "refreshCancel": "Hủy",
+    "refreshConfirm": "Làm mới",
+    "refreshing": "Đang làm mới...",
+    "refreshFree": "Miễn phí",
     "tabs": {
       "daily": "Hằng ngày",
       "weekly": "Hằng tuần",
@@ -816,6 +836,10 @@
       "dailyMomentum": {
         "title": "AI gợi ý: giữ đà hôm nay",
         "description": "Hoàn thành {{count}} quiz để biểu đồ XP tuần tiếp tục tăng."
+      },
+      "dailyMomentumRead": {
+        "title": "AI gợi ý: nạp input hôm nay",
+        "description": "Mở {{count}} bản tin ngắn để giữ nhịp tiếp xúc tiếng Anh hôm nay."
       },
       "weeklyConsistency": {
         "title": "AI gợi ý: nhịp học tuần này",

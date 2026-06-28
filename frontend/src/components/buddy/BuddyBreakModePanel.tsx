@@ -1,4 +1,4 @@
-import { Coffee, Pause, Play, RotateCcw } from "lucide-react";
+import { Coffee } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatPomodoroTime, usePomodoroSession } from "./usePomodoroSession";
 
@@ -18,10 +18,7 @@ export function BuddyBreakModePanel({
   initialSecondsLeft,
   isPaused = false,
   onBreakComplete,
-  onPauseBreak,
-  onResetBreak,
   onReturnNow,
-  onResumeBreak,
 }: BuddyBreakModePanelProps) {
   const { t } = useTranslation();
   const session = usePomodoroSession({
@@ -47,34 +44,8 @@ export function BuddyBreakModePanel({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        {session.mode === "break" ? (
-          <button className="secondary-button h-12 justify-center rounded-[1rem]" onClick={() => {
-            session.pauseBreak();
-            onPauseBreak?.(session.secondsLeft);
-          }} type="button">
-            <Pause size={16} />
-            {t("buddy.breakMode.pause")}
-          </button>
-        ) : session.mode === "paused" ? (
-          <button className="primary-button h-12 justify-center rounded-[1rem]" onClick={() => {
-            session.resumeBreak();
-            onResumeBreak?.(session.secondsLeft);
-          }} type="button">
-            <Play size={16} />
-            {t("buddy.breakMode.resume")}
-          </button>
-        ) : null}
-
-        <button className="secondary-button h-12 justify-center rounded-[1rem]" onClick={() => {
-          session.reset();
-          onResetBreak?.(breakDurationSeconds);
-        }} type="button">
-          <RotateCcw size={16} />
-          {t("buddy.breakMode.reset")}
-        </button>
-
-        <button className="primary-button h-12 justify-center rounded-[1rem]" onClick={onReturnNow} type="button">
+      <div className="mt-4 flex">
+        <button className="primary-button h-12 justify-center rounded-[1rem] px-7" onClick={onReturnNow} type="button">
           {t("buddy.breakMode.returnToQuiz")}
         </button>
       </div>
