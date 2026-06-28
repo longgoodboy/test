@@ -53,33 +53,33 @@ const accentButton: Record<BuddyAccent, string> = {
 };
 
 const accentFrame: Record<BuddyAccent, string> = {
-  amber: "border-amber-200/65 bg-white/44 dark:border-amber-200/14 dark:bg-slate-900/84",
-  cyan: "border-cyan-200/65 bg-white/44 dark:border-cyan-200/14 dark:bg-slate-900/84",
-  emerald: "border-emerald-200/65 bg-white/44 dark:border-emerald-200/14 dark:bg-slate-900/84",
-  indigo: "border-indigo-200/65 bg-white/44 dark:border-indigo-200/14 dark:bg-slate-900/84",
-  rose: "border-rose-200/65 bg-white/44 dark:border-rose-200/14 dark:bg-slate-900/84",
-  violet: "border-violet-200/65 bg-white/44 dark:border-violet-200/14 dark:bg-slate-900/84",
-  yellow: "border-yellow-200/65 bg-white/44 dark:border-yellow-200/14 dark:bg-slate-900/84",
-  stone: "border-stone-200/65 bg-white/44 dark:border-stone-200/14 dark:bg-slate-900/84",
+  amber: "border-amber-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-amber-200/18 dark:bg-slate-900/88",
+  cyan: "border-cyan-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-cyan-200/18 dark:bg-slate-900/88",
+  emerald: "border-emerald-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-emerald-200/18 dark:bg-slate-900/88",
+  indigo: "border-indigo-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-indigo-200/18 dark:bg-slate-900/88",
+  rose: "border-rose-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-rose-200/18 dark:bg-slate-900/88",
+  violet: "border-violet-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-violet-200/18 dark:bg-slate-900/88",
+  yellow: "border-yellow-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-yellow-200/18 dark:bg-slate-900/88",
+  stone: "border-stone-300/75 bg-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-stone-200/18 dark:bg-slate-900/88",
 };
 
 const accentPanel: Record<BuddyAccent, string> = {
   amber:
-    "border-amber-200/65 bg-[linear-gradient(180deg,rgba(255,251,235,0.96),rgba(255,255,255,0.94))] dark:border-amber-200/12 dark:bg-[linear-gradient(180deg,rgba(20,25,37,0.96),rgba(15,20,32,0.98))]",
+    "border-amber-300/75 bg-[linear-gradient(180deg,rgba(255,251,235,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-amber-200/16 dark:bg-[linear-gradient(180deg,rgba(20,25,37,0.97),rgba(15,20,32,0.99))]",
   cyan:
-    "border-cyan-200/65 bg-[linear-gradient(180deg,rgba(236,254,255,0.96),rgba(255,255,255,0.94))] dark:border-cyan-200/12 dark:bg-[linear-gradient(180deg,rgba(18,27,38,0.96),rgba(14,20,32,0.98))]",
+    "border-cyan-300/75 bg-[linear-gradient(180deg,rgba(236,254,255,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-cyan-200/16 dark:bg-[linear-gradient(180deg,rgba(18,27,38,0.97),rgba(14,20,32,0.99))]",
   emerald:
-    "border-emerald-200/65 bg-[linear-gradient(180deg,rgba(236,253,245,0.96),rgba(255,255,255,0.94))] dark:border-emerald-200/12 dark:bg-[linear-gradient(180deg,rgba(18,28,34,0.96),rgba(14,20,28,0.98))]",
+    "border-emerald-300/75 bg-[linear-gradient(180deg,rgba(236,253,245,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-emerald-200/16 dark:bg-[linear-gradient(180deg,rgba(18,28,34,0.97),rgba(14,20,28,0.99))]",
   indigo:
-    "border-indigo-200/65 bg-[linear-gradient(180deg,rgba(238,242,255,0.96),rgba(255,255,255,0.94))] dark:border-indigo-200/12 dark:bg-[linear-gradient(180deg,rgba(19,24,38,0.96),rgba(14,20,32,0.98))]",
+    "border-indigo-300/75 bg-[linear-gradient(180deg,rgba(238,242,255,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-indigo-200/16 dark:bg-[linear-gradient(180deg,rgba(19,24,38,0.97),rgba(14,20,32,0.99))]",
   rose:
-    "border-rose-200/65 bg-[linear-gradient(180deg,rgba(255,241,242,0.96),rgba(255,255,255,0.94))] dark:border-rose-200/12 dark:bg-[linear-gradient(180deg,rgba(28,21,33,0.96),rgba(18,20,32,0.98))]",
+    "border-rose-300/75 bg-[linear-gradient(180deg,rgba(255,241,242,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-rose-200/16 dark:bg-[linear-gradient(180deg,rgba(28,21,33,0.97),rgba(18,20,32,0.99))]",
   violet:
-    "border-violet-200/65 bg-[linear-gradient(180deg,rgba(245,243,255,0.96),rgba(255,255,255,0.94))] dark:border-violet-200/12 dark:bg-[linear-gradient(180deg,rgba(23,22,38,0.96),rgba(16,20,34,0.98))]",
+    "border-violet-300/75 bg-[linear-gradient(180deg,rgba(245,243,255,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-violet-200/16 dark:bg-[linear-gradient(180deg,rgba(23,22,38,0.97),rgba(16,20,34,0.99))]",
   yellow:
-    "border-yellow-200/65 bg-[linear-gradient(180deg,rgba(254,252,232,0.96),rgba(255,255,255,0.94))] dark:border-yellow-200/12 dark:bg-[linear-gradient(180deg,rgba(28,26,20,0.96),rgba(20,18,14,0.98))]",
+    "border-yellow-300/75 bg-[linear-gradient(180deg,rgba(254,252,232,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-yellow-200/16 dark:bg-[linear-gradient(180deg,rgba(28,26,20,0.97),rgba(20,18,14,0.99))]",
   stone:
-    "border-stone-200/65 bg-[linear-gradient(180deg,rgba(245,245,244,0.96),rgba(255,255,255,0.94))] dark:border-stone-200/12 dark:bg-[linear-gradient(180deg,rgba(28,28,28,0.96),rgba(20,20,20,0.98))]",
+    "border-stone-300/75 bg-[linear-gradient(180deg,rgba(245,245,244,0.98),rgba(255,255,255,0.96))] shadow-[0_16px_34px_rgba(148,163,184,0.12),inset_0_1px_0_rgba(255,255,255,0.82)] dark:border-stone-200/16 dark:bg-[linear-gradient(180deg,rgba(28,28,28,0.97),rgba(20,20,20,0.99))]",
 };
 
 const accentStatCard: Record<BuddyAccent, string> = {
@@ -153,8 +153,8 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
     <motion.article
       className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-[2rem] border bg-gradient-to-br ${gradient} p-3 shadow-soft transition dark:!border-white/10 dark:!bg-none dark:!bg-slate-950 ${
         selected
-          ? "border-primary/24 ring-1 ring-primary/14 shadow-[0_18px_45px_rgba(99,102,241,0.12)] dark:border-white/14 dark:ring-white/6"
-          : "border-border/65 hover:border-border/85 hover:shadow-xl dark:border-white/10 dark:hover:border-white/14"
+          ? "border-primary/40 ring-1 ring-primary/16 shadow-[0_22px_54px_rgba(99,102,241,0.14)] dark:border-white/16 dark:ring-white/7"
+          : "border-border/90 shadow-[0_18px_46px_rgba(148,163,184,0.12)] hover:border-border hover:shadow-[0_22px_54px_rgba(148,163,184,0.18)] dark:border-white/12 dark:hover:border-white/16"
       }`}
       onHoverEnd={() => setIsHovered(false)}
       onHoverStart={() => setIsHovered(true)}
@@ -185,61 +185,65 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
         />
       </div>
 
-      <div className={`relative z-10 mt-3 flex flex-1 flex-col rounded-[1.4rem] border p-4 text-card-foreground shadow-sm backdrop-blur ${accentPanelClass}`}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap gap-1.5">
-              {tags.slice(0, 3).map((tag) => (
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ring-1 ${accentPillClass}`}
-                  key={`${buddy.id}-tag-${tag}`}
-                >
-                  {tag}
-                </span>
-              ))}
+      <div className={`relative z-10 mt-3 flex flex-1 flex-col rounded-[1.4rem] border p-4 text-card-foreground backdrop-blur ${accentPanelClass}`}>
+        <div className="rounded-[1.1rem] border border-white/70 bg-white/56 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:border-white/8 dark:bg-white/[0.03]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap gap-1.5">
+                {tags.slice(0, 3).map((tag) => (
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ring-1 ${accentPillClass}`}
+                    key={`${buddy.id}-tag-${tag}`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <h2 className="mt-3 text-[30px] font-black leading-none text-foreground dark:text-slate-50">{buddy.name}</h2>
+              <p className="mt-1 text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">{buddy.type}</p>
             </div>
-            <h2 className="mt-3 text-[30px] font-black leading-none text-foreground dark:text-slate-50">{buddy.name}</h2>
-            <p className="mt-1 text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">{buddy.type}</p>
-          </div>
-          <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-sm ${accentIconShellClass}`}>
-            <Sparkles size={17} />
-          </div>
-        </div>
-
-        <p className="mt-3 line-clamp-2 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
-          {shortLine(buddy.personality ?? buddy.description)}
-        </p>
-
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {compareStats.map(({ icon: Icon, label }) => (
-            <div className={`rounded-2xl px-3 py-2 text-center ${accentStatCardClass}`} key={`${buddy.id}-stat-${label}`}>
-              <Icon className="mx-auto text-slate-500 dark:text-slate-300" size={14} />
-              <p className="mt-1 text-[11px] font-black uppercase tracking-[0.08em] text-slate-500 dark:text-slate-300">{label}</p>
+            <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl shadow-sm ${accentIconShellClass}`}>
+              <Sparkles size={17} />
             </div>
-          ))}
-        </div>
-
-        <div className={`mt-4 rounded-2xl p-3 ${accentStatCardClass}`}>
-          <div className="flex items-center justify-between text-xs font-black text-slate-500 dark:text-slate-300">
-            <span>{t("buddySelection.compatibility")}</span>
-            <span>
-              {xp}/{nextLevelXp} XP
-            </span>
-          </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/8">
-            <div className={`h-full rounded-full bg-gradient-to-r ${accentButtonGradientClass}`} style={{ width: `${progressPercent}%` }} />
           </div>
         </div>
 
-        {!selected ? (
-          <button
-            className={`mt-auto inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r px-5 text-sm font-black text-white shadow-soft transition ${accentButtonClass}`}
-            onClick={() => onSelect(buddy.id)}
-            type="button"
-          >
-            {t("buddySelection.selectModel")}
-          </button>
-        ) : null}
+        <div className="mt-3 flex flex-1 flex-col rounded-[1.1rem] border border-black/5 bg-white/48 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_10px_26px_rgba(148,163,184,0.10)] dark:border-white/6 dark:bg-slate-950/22 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+          <p className="line-clamp-2 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
+            {shortLine(buddy.personality ?? buddy.description)}
+          </p>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {compareStats.map(({ icon: Icon, label }) => (
+              <div className={`rounded-2xl border border-black/5 px-3 py-2 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.62)] ${accentStatCardClass}`} key={`${buddy.id}-stat-${label}`}>
+                <Icon className="mx-auto text-slate-500 dark:text-slate-300" size={14} />
+                <p className="mt-1 text-[11px] font-black uppercase tracking-[0.08em] text-slate-500 dark:text-slate-300">{label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className={`mt-4 rounded-2xl border border-black/5 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.62)] ${accentStatCardClass}`}>
+            <div className="flex items-center justify-between text-xs font-black text-slate-500 dark:text-slate-300">
+              <span>{t("buddySelection.compatibility")}</span>
+              <span>
+                {xp}/{nextLevelXp} XP
+              </span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/8">
+              <div className={`h-full rounded-full bg-gradient-to-r ${accentButtonGradientClass}`} style={{ width: `${progressPercent}%` }} />
+            </div>
+          </div>
+
+          {!selected ? (
+            <button
+              className={`mt-auto inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r px-5 text-sm font-black text-white shadow-soft transition ${accentButtonClass}`}
+              onClick={() => onSelect(buddy.id)}
+              type="button"
+            >
+              {t("buddySelection.selectModel")}
+            </button>
+          ) : null}
+        </div>
       </div>
     </motion.article>
   );

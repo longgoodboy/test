@@ -19,6 +19,13 @@ function maskEmail(email: string) {
   return `${local.slice(0, 2)}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
 }
 
+function normalizeAccuracyPercent(value: number | null | undefined) {
+  if (!Number.isFinite(value)) return 0;
+  const safeValue = Number(value);
+  const percentValue = safeValue > 0 && safeValue <= 1 ? safeValue * 100 : safeValue;
+  return Math.max(0, Math.min(100, Math.round(percentValue)));
+}
+
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { user, mode, register, verifyEmail, updateProfile, uploadAvatar, logout } = useAuth();
@@ -222,6 +229,7 @@ export function ProfilePage() {
     streakFreezeNextCost: 200,
     streakFreezeAutoApply: true,
   };
+  const profileAccuracy = normalizeAccuracyPercent(profileStats.accuracy);
   const streakGoal = profileStats.streakGoal ?? 7;
   const streakFreezes = profileStats.streakFreezes ?? 0;
   const streakFreezeNextCost = profileStats.streakFreezeNextCost ?? 200;
@@ -469,7 +477,7 @@ export function ProfilePage() {
                     <div className="profile-subpanel grid h-9 w-9 place-items-center rounded-xl text-foreground">
                       <RefreshCcw size={16} />
                     </div>
-                    <span>{compactAccuracyLabel}: {profileStats.accuracy}%</span>
+                    <span>{compactAccuracyLabel}: {profileAccuracy}%</span>
                   </div>
                 </div>
 
@@ -581,21 +589,31 @@ export function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="profile-subpanel rounded-[1.4rem] p-4">
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:items-stretch">
+                  <div className="profile-subpanel relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] p-4">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{shieldLabel}</p>
                     <p className="mt-2 text-2xl font-black text-foreground">{streakFreezes}</p>
                     <p className="mt-1 text-sm font-semibold text-muted-foreground">{shieldHint}</p>
-                    <button className="secondary-button mt-4 h-10 justify-center px-4 py-0 text-sm" disabled={isUpdatingStreak || streakFreezes >= 2} onClick={() => void handleBuyFreeze()} type="button">
+                    <button
+                      className="secondary-button relative z-10 mt-4 h-10 justify-center self-start overflow-hidden px-4 py-0 text-sm [transform:translateZ(0)] focus:outline-none focus-visible:outline-none focus-visible:ring-0 sm:mt-auto"
+                      disabled={isUpdatingStreak || streakFreezes >= 2}
+                      onClick={() => void handleBuyFreeze()}
+                      type="button"
+                    >
                       {buyShieldLabel}
                     </button>
                   </div>
 
-                  <div className="profile-subpanel rounded-[1.4rem] p-4">
+                  <div className="profile-subpanel relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] p-4">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">{autoProtectLabel}</p>
                     <p className="mt-2 text-lg font-black text-foreground sm:text-xl">{streakFreezeAutoApply ? t("profile.streak.enabled") : t("profile.streak.disabled")}</p>
                     <p className="mt-1 text-sm font-semibold text-muted-foreground">{autoProtectHint}</p>
-                    <button className="secondary-button mt-4 h-10 justify-center px-4 py-0 text-sm" disabled={isUpdatingStreak} onClick={() => void handleToggleFreezeAutoApply()} type="button">
+                    <button
+                      className="secondary-button relative z-10 mt-4 h-10 justify-center self-start overflow-hidden px-4 py-0 text-sm [transform:translateZ(0)] focus:outline-none focus-visible:outline-none focus-visible:ring-0 sm:mt-auto"
+                      disabled={isUpdatingStreak}
+                      onClick={() => void handleToggleFreezeAutoApply()}
+                      type="button"
+                    >
                       {streakFreezeAutoApply ? turnOffAutoLabel : t("profile.streak.turnOn")}
                     </button>
                   </div>

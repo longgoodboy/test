@@ -676,6 +676,7 @@
     "expiredReloaded": "This quiz expired.",
     "expiredFailed": "This quiz expired and a new one could not be created yet. Please try again later.",
     "submitFailed": "Could not submit the quiz. Please try again later.",
+    "generateFailed": "Could not create a quiz for this selection. Please choose another topic or try again later.",
     "guestMessage": "Sign in to take real quizzes and save XP/coins.",
     "loading": "Loading quiz...",
     "question": "Question {{index}}. {{text}}",
@@ -817,6 +818,12 @@
     "timer": {
       "expired": "Saved quiz time expired",
       "remaining": "{{time}} left"
+    },
+    "timeExpiredModal": {
+      "badge": "Time up",
+      "title": "Quiz time is over",
+      "description": "Your quiz time has ended. You will return to the lobby to create a new quiz.",
+      "close": "Close"
     }
   },
   "quizResult": {
@@ -852,6 +859,19 @@
     "loadErrorDescription": "The mission data connection took too long or is temporarily unavailable.",
     "empty": "Guest Pass is viewing the demo. Sign in to save real missions.",
     "claimReward": "Claim reward",
+    "refreshTooltip": "Refresh missions",
+    "refreshLoading": "Buddy is creating better-matched missions...",
+    "refreshSuccess": "Missions refreshed.",
+    "refreshExhausted": "You have used all refreshes for this cycle.",
+    "refreshInsufficientCoins": "You do not have enough coins to refresh missions.",
+    "refreshConfirmTitle": "Refresh missions with AI",
+    "refreshConfirmIncomplete": "You still have unfinished missions. Are you sure you want to refresh these missions?",
+    "refreshConfirmComplete": "Do you want to refresh these missions?",
+    "refreshCost": "Current refresh cost",
+    "refreshCancel": "Cancel",
+    "refreshConfirm": "Refresh",
+    "refreshing": "Refreshing...",
+    "refreshFree": "Free",
     "tabs": {
       "daily": "Daily",
       "weekly": "Weekly",
@@ -869,6 +889,10 @@
       "dailyMomentum": {
         "title": "AI focus: keep momentum",
         "description": "Complete {{count}} quizzes to keep your weekly XP chart moving."
+      },
+      "dailyMomentumRead": {
+        "title": "AI focus: add input today",
+        "description": "Open {{count}} short news items to keep English exposure active today."
       },
       "weeklyConsistency": {
         "title": "AI focus: weekly rhythm",

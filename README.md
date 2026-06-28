@@ -1,6 +1,6 @@
-# Study Learn
+# Buddy Study 
 
-Study Learn is a full-stack learning companion app. It helps learners build a daily study habit through Buddy 2D/3D, quizzes, missions, progress tracking, rewards, a Buddy Room and a lightweight newsfeed learning layer.
+Buddy Study is a full-stack learning companion app. It helps learners build a daily study habit through Buddy 2D/3D, quizzes, missions, progress tracking, rewards, a Buddy Room and a lightweight newsfeed learning layer.
 
 ## Current Stack
 
@@ -27,6 +27,12 @@ Study Learn is a full-stack learning companion app. It helps learners build a da
 - Browser Web Push reminders through service worker notifications
 - Optional reminder emails through SMTP
 - In-web reminder popup from backend-delivered notification events
+- Multi-language support (i18n) for English and Vietnamese with dynamic settings toggling
+- Voice Buddy speech features: text-to-speech integration in quizzes and voice controls
+- Adaptive learning with Elo-based user proficiency tracking (vocabulary, grammar, reading skills)
+- Placement test with randomized question selection to establish initial CEFR level
+- Interactive Buddy 3D touch reactions (head, arms, legs clicks triggering animations/feedback)
+- Enhanced streak system with goal setting, streak freezes controls, and daily login rewards
 
 ## Project Structure
 
@@ -37,7 +43,7 @@ backend/                         FastAPI backend
   database/                      connection, store, migrations, seed/import scripts
   auth/, users/, dashboard/
   missions/, newsfeed/, quizzes/
-  progress/, buddies/
+  progress/, buddies/, buddy_voice/, proficiency/
   achievements/, rewards/
   notifications/                  study reminders, Web Push, email, worker
 
@@ -137,8 +143,13 @@ backend/database/migrations/003_web_push_study_reminders.sql
 backend/database/migrations/004_notification_email_deliveries.sql
 backend/database/migrations/004_shop_unlocks_reset.sql
 backend/database/migrations/005_email_verification_otps.sql
+backend/database/migrations/005_study_reminders_language.sql
 backend/database/migrations/006_reset_buddy_progress_and_streaks.sql
+backend/database/migrations/007_streak_daily_login_rewards.sql
 backend/database/migrations/007_user_notifications.sql
+backend/database/migrations/008_proficiency_tracking.sql
+backend/database/migrations/008_streak_controls.sql
+backend/database/migrations/009_streak_freeze_pricing.sql
 ```
 
 Do not run `000_reset_app_schema.sql` against data you want to keep.

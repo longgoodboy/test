@@ -92,6 +92,11 @@ export async function submitQuizAttempt(quizId: string, answers: Array<{ questio
   return response.data;
 }
 
+export async function resumeQuizTimer(quizId: string, remainingSeconds: number) {
+  const response = await apiClient.post<{ quizId: string; expiresAt: string }>(`/quizzes/${quizId}/resume-timer`, { remainingSeconds });
+  return response.data;
+}
+
 export async function submitGeneratedQuizAttempt(quizId: string, answers: Array<{ questionId: string; selectedOptionId: string }>, submissionToken?: string) {
   const response = await apiClient.post<QuizAttempt>(`/quizzes/${quizId}/attempts`, { answers, submissionToken });
   return response.data;

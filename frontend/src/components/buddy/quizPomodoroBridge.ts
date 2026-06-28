@@ -9,6 +9,7 @@ export type StoredQuizPomodoroSession = {
   isBreakPaused?: boolean;
   isOnBreak: boolean;
   quiz: Quiz;
+  quizRemainingSeconds?: number;
   returnTo: string;
   selectedAnswers: Record<string, string>;
   updatedAt: string;

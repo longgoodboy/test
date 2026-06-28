@@ -307,8 +307,8 @@ export function VirtualTutorWidget({
         <div className="pointer-events-none flex items-center gap-2 opacity-0 transition duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
           <button
             aria-label={t("tutor.dragHandleAria")}
-            className={`inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/88 px-3 py-1.5 text-[11px] font-black text-violet-500 shadow-[0_10px_20px_rgba(109,40,217,0.08)] backdrop-blur transition ${
-              isDragging ? "cursor-grabbing scale-[0.98]" : "cursor-grab hover:bg-violet-50"
+            className={`inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/92 px-3 py-1.5 text-[11px] font-black text-violet-700 shadow-[0_10px_20px_rgba(109,40,217,0.08)] backdrop-blur transition dark:border-violet-200/12 dark:bg-slate-900/92 dark:text-violet-200 dark:shadow-[0_12px_24px_rgba(2,6,23,0.34)] ${
+              isDragging ? "cursor-grabbing scale-[0.98]" : "cursor-grab hover:bg-violet-50 dark:hover:bg-slate-800"
             }`}
             onPointerCancel={handlePointerUp}
             onPointerDown={handlePointerDown}
@@ -321,7 +321,7 @@ export function VirtualTutorWidget({
           </button>
           <button
             aria-label={t("tutor.resetPositionAria")}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-violet-100 bg-white/92 text-violet-500 shadow-[0_10px_20px_rgba(109,40,217,0.08)] transition hover:bg-violet-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-violet-100 bg-white/92 text-violet-700 shadow-[0_10px_20px_rgba(109,40,217,0.08)] transition hover:bg-violet-50 dark:border-violet-200/12 dark:bg-slate-900/92 dark:text-violet-200 dark:shadow-[0_12px_24px_rgba(2,6,23,0.34)] dark:hover:bg-slate-800"
             onClick={resetPosition}
             title={t("tutor.resetPosition")}
             type="button"
@@ -333,14 +333,14 @@ export function VirtualTutorWidget({
         {collapsed ? (
           <div className="flex items-end gap-2">
             <TutorAvatar collapsed emotion={emotion} isSpeaking={isSpeaking} />
-            <div className="flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/94 p-2 shadow-[0_18px_40px_rgba(109,40,217,0.14)] backdrop-blur">
+            <div className="flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/94 p-2 shadow-[0_18px_40px_rgba(109,40,217,0.14)] backdrop-blur dark:border-violet-200/12 dark:bg-slate-900/94 dark:shadow-[0_20px_42px_rgba(2,6,23,0.42)]">
               {speechSupported ? (
                 <button
                   aria-label={voiceEnabled ? t("tutor.disableVoiceAria") : t("tutor.enableVoiceAria")}
                   className={`grid h-10 w-10 place-items-center rounded-full transition ${
                     voiceEnabled
                       ? "bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)] text-white shadow-[0_12px_24px_rgba(124,58,237,0.28)]"
-                      : "bg-slate-200 text-slate-700 shadow-none hover:bg-slate-300"
+                      : "bg-slate-200 text-slate-800 shadow-none hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   }`}
                   onClick={() => {
                     if (voiceEnabled) {
@@ -357,7 +357,7 @@ export function VirtualTutorWidget({
               ) : null}
               <button
                 aria-label={t("tutor.expandAria")}
-                className="grid h-10 w-10 place-items-center rounded-full border border-violet-200/90 bg-white text-violet-600 shadow-[0_10px_24px_rgba(109,40,217,0.12)] transition hover:bg-violet-50"
+                className="grid h-10 w-10 place-items-center rounded-full border border-violet-200/90 bg-white text-violet-700 shadow-[0_10px_24px_rgba(109,40,217,0.12)] transition hover:bg-violet-50 dark:border-violet-200/12 dark:bg-slate-900 dark:text-violet-200 dark:shadow-[0_12px_26px_rgba(2,6,23,0.36)] dark:hover:bg-slate-800"
                 onClick={() => setCollapsed(false)}
                 title={t("tutor.expand")}
                 type="button"
@@ -381,12 +381,12 @@ export function VirtualTutorWidget({
               </div>
               <div className={`flex flex-col items-center ${isOnboardingMode ? "gap-1.5 pt-0.5" : "gap-2 pt-1"}`}>
                 {speechSupported ? (
-                  <button
-                    aria-label={voiceEnabled ? t("tutor.disableVoiceAria") : t("tutor.enableVoiceAria")}
-                    className={`grid ${isOnboardingMode ? "h-9 w-9" : "h-10 w-10"} place-items-center rounded-full transition ${
-                      voiceEnabled
-                        ? "bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)] text-white shadow-[0_12px_24px_rgba(124,58,237,0.24)] hover:brightness-105"
-                        : "bg-white text-slate-700 shadow-[0_10px_20px_rgba(15,23,42,0.08)] hover:bg-slate-50"
+                <button
+                  aria-label={voiceEnabled ? t("tutor.disableVoiceAria") : t("tutor.enableVoiceAria")}
+                  className={`grid ${isOnboardingMode ? "h-9 w-9" : "h-10 w-10"} place-items-center rounded-full transition ${
+                    voiceEnabled
+                      ? "bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)] text-white shadow-[0_12px_24px_rgba(124,58,237,0.24)] hover:brightness-105"
+                      : "bg-white text-slate-800 shadow-[0_10px_20px_rgba(15,23,42,0.08)] hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:shadow-[0_12px_24px_rgba(2,6,23,0.34)] dark:hover:bg-slate-800"
                     }`}
                     onClick={() => {
                       if (voiceEnabled) {
@@ -403,7 +403,7 @@ export function VirtualTutorWidget({
                 ) : null}
                 <button
                   aria-label={t("tutor.collapseAria")}
-                  className={`grid ${isOnboardingMode ? "h-9 w-9" : "h-10 w-10"} place-items-center rounded-full border border-violet-200/80 bg-white text-violet-600 shadow-[0_10px_20px_rgba(109,40,217,0.10)] transition hover:bg-violet-50`}
+                  className={`grid ${isOnboardingMode ? "h-9 w-9" : "h-10 w-10"} place-items-center rounded-full border border-violet-200/80 bg-white text-violet-700 shadow-[0_10px_20px_rgba(109,40,217,0.10)] transition hover:bg-violet-50 dark:border-violet-200/12 dark:bg-slate-900 dark:text-violet-200 dark:shadow-[0_12px_24px_rgba(2,6,23,0.34)] dark:hover:bg-slate-800`}
                   onClick={() => setCollapsed(true)}
                   title={t("tutor.collapse")}
                   type="button"

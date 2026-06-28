@@ -63,7 +63,6 @@ const achievementPalette: AchievementVisual[] = [
 
 export function RewardsPage() {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language.startsWith("en") ? "en-US" : "vi-VN";
   const { isRewardEquipped, setChasamSkinId } = useBuddyRoomPreferences({ skipRemoteRead: true });
   const { refreshStats, stats } = useUserStats();
   const [rewards, setRewards] = useState<RewardItem[]>(() => readCachedAchievements() ?? []);
@@ -117,18 +116,6 @@ export function RewardsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-black text-foreground">{t("rewards.title")}</h1>
-          <TextClamp className="mt-2 text-sm font-semibold leading-6 text-muted-foreground" lines={1} title={t("rewards.description")}>
-            {t("rewards.description")}
-          </TextClamp>
-        </div>
-        <div className="rounded-2xl border border-border/70 bg-card px-5 py-3 font-black text-brand-700 shadow-sm dark:text-violet-200">
-          {t("rewards.coins", { value: (stats?.coins ?? 0).toLocaleString(locale) })}
-        </div>
-      </div>
-
       {statusMessage ? (
         <p className="rounded-xl border border-border/70 bg-card px-4 py-3 text-sm font-bold text-foreground" role="status">
           {statusMessage}
@@ -163,7 +150,9 @@ export function RewardsPage() {
                   )}
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      reward.unlocked ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                      reward.unlocked
+                        ? "border border-emerald-300/40 bg-emerald-500/10 text-emerald-700 dark:border-emerald-300/20 dark:text-emerald-300"
+                        : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
                     }`}
                   >
                     {reward.unlocked ? t("rewards.unlocked") : t("rewards.locked")}
@@ -188,7 +177,13 @@ export function RewardsPage() {
                 ) : null}
 
                 <button
-                  className={reward.unlocked ? "secondary-button mt-6 w-full justify-center" : "primary-button mt-6 w-full justify-center"}
+                  className={
+                    !canClaim && reward.unlocked && !canEquip
+                      ? "mt-6 inline-flex h-9 w-auto max-w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/40 bg-emerald-500/10 px-4 text-sm font-black text-emerald-700 dark:border-emerald-300/20 dark:text-emerald-300"
+                      : reward.unlocked
+                        ? "secondary-button mt-6 w-full justify-center"
+                        : "primary-button mt-6 w-full justify-center"
+                  }
                   disabled={claimingId === reward.id || (!canClaim && !canEquip)}
                   onClick={() => {
                     if (canClaim) {

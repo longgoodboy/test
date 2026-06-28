@@ -29,7 +29,12 @@ import { StreakPopover } from "../components/StreakPopover";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { StudyBuddyLogo } from "../components/StudyBuddyLogo";
 import { UserAvatar } from "../components/UserAvatar";
-import { getQuizPomodoroSessionUserKey, QUIZ_POMODORO_SESSION_UPDATED_EVENT, readActiveQuizPomodoroSession } from "../components/buddy/quizPomodoroBridge";
+import {
+  getQuizPomodoroSessionUserKey,
+  patchActiveQuizPomodoroSession,
+  QUIZ_POMODORO_SESSION_UPDATED_EVENT,
+  readActiveQuizPomodoroSession,
+} from "../components/buddy/quizPomodoroBridge";
 import { HeaderNotificationsPopover } from "../features/notifications/HeaderNotificationsPopover";
 import {
   ONBOARDING_CLOSE_MOBILE_MENU_EVENT,
@@ -37,6 +42,8 @@ import {
   useOnboarding,
 } from "../features/onboarding";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
+import { resumeQuizTimer } from "../services/quizzesApi";
+import type { Quiz } from "../services/types";
 
 function MetricCard({
   icon,
@@ -259,8 +266,54 @@ export function AppLayout() {
     setIsStreakPopoverOpen((current) => !current);
   }, []);
 
+  const returnFromBreakToQuiz = useCallback(async () => {
+    const currentSession = readActiveQuizPomodoroSession(quizSessionUserKey) ?? activeQuizSession;
+    if (!currentSession?.isOnBreak) {
+      navigate("/quiz");
+      return;
+    }
+
+    const quizRemainingSeconds = Math.max(0, currentSession.quizRemainingSeconds ?? 0);
+    let resumedQuiz: Quiz | undefined = currentSession.quiz;
+    if (resumedQuiz && quizRemainingSeconds > 0) {
+      resumedQuiz = {
+        ...resumedQuiz,
+        expiresAt: new Date(Date.now() + quizRemainingSeconds * 1000).toISOString(),
+      };
+    }
+
+    const nextSession = patchActiveQuizPomodoroSession({
+      breakEndsAt: undefined,
+      breakRemainingSeconds: 0,
+      isBreakPaused: false,
+      isOnBreak: false,
+      quiz: resumedQuiz,
+    }, quizSessionUserKey);
+    setActiveQuizSession(nextSession);
+
+    const quizId = resumedQuiz?.quizId ?? resumedQuiz?.id;
+    if (resumedQuiz && quizId && quizRemainingSeconds > 0) {
+      try {
+        const resumedTimer = await resumeQuizTimer(quizId, quizRemainingSeconds);
+        patchActiveQuizPomodoroSession({
+          quiz: {
+            ...resumedQuiz,
+            expiresAt: resumedTimer.expiresAt,
+          },
+        }, quizSessionUserKey);
+      } catch {
+        // Keep local restore behavior even if the timer sync endpoint is unavailable.
+      }
+    }
+
+    navigate(nextSession?.returnTo ?? "/quiz", {
+      state: { restoreQuizSession: true },
+    });
+  }, [activeQuizSession, navigate, quizSessionUserKey]);
+
   function renderNavLink(item: (typeof navItems)[number], mobile = false) {
     const Icon = item.icon;
+    const isQuizTarget = item.to === "/quiz";
     const isProtectedRoomTarget = item.to === "/buddy-room";
     const isProtectedStoreTarget = item.to === "/buddy-3d";
     const isLockedByActiveQuiz =
@@ -273,6 +326,18 @@ export function AppLayout() {
       event.preventDefault();
       event.stopPropagation();
       setLockedNavPrompt({ label: item.label, to: item.to });
+    };
+    const handleNavClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+      if (activeQuizSession?.isOnBreak && isQuizTarget) {
+        event.preventDefault();
+        event.stopPropagation();
+        void returnFromBreakToQuiz();
+        return;
+      }
+
+      if (isLockedTarget) {
+        openLockedPrompt(event);
+      }
     };
 
     return (
@@ -289,7 +354,7 @@ export function AppLayout() {
                   ? "nav-progress"
                   : undefined
         }
-        onClick={isLockedTarget ? openLockedPrompt : undefined}
+        onClick={activeQuizSession?.isOnBreak && isQuizTarget ? handleNavClick : isLockedTarget ? handleNavClick : undefined}
         className={({ isActive }) =>
           mobile
             ? `group flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-extrabold shadow-sm transition ${
@@ -430,7 +495,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell min-h-screen text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[276px] border-r border-border/75 bg-card/84 px-5 py-6 shadow-[16px_0_48px_rgba(15,23,42,0.06)] backdrop-blur-2xl lg:flex lg:flex-col lg:overflow-hidden dark:shadow-[16px_0_44px_rgba(2,6,23,0.24)]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] border-r border-border/75 bg-card/84 px-4 py-6 shadow-[16px_0_48px_rgba(15,23,42,0.06)] backdrop-blur-2xl lg:flex lg:flex-col lg:overflow-hidden xl:w-[260px] xl:px-5 dark:shadow-[16px_0_44px_rgba(2,6,23,0.24)]">
         <Link to="/dashboard">
           <StudyBuddyLogo />
         </Link>
@@ -464,7 +529,7 @@ export function AppLayout() {
 
       {typeof document !== "undefined" ? createPortal(mobileMenu, document.body) : null}
 
-      <div className="min-w-0 lg:pl-[276px]">
+      <div className="min-w-0 lg:pl-[252px] xl:pl-[260px]">
         <header className="relative z-40 border-b border-border/70 bg-background/88 px-3 py-2 shadow-[0_14px_36px_rgba(15,23,42,0.05)] backdrop-blur-xl sm:px-4 lg:sticky lg:top-0 lg:px-7 lg:py-3 lg:backdrop-blur-2xl dark:shadow-[0_18px_44px_rgba(2,6,23,0.28)]">
           <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-2 lg:h-auto lg:min-h-[4rem] lg:flex-wrap lg:gap-y-3 2xl:flex-nowrap 2xl:gap-4">
             <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">

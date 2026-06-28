@@ -11,6 +11,10 @@ class QuizAttemptCreate(BaseModel):
     submissionToken: str | None = None
 
 
+class QuizTimerResumeCreate(BaseModel):
+    remainingSeconds: int
+
+
 class GeneratedQuizAttemptCreate(BaseModel):
     quizId: str
     answers: list[QuizAnswer]

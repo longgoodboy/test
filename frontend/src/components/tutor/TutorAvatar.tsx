@@ -77,13 +77,13 @@ export function TutorAvatar({
           motionNonce={isSpeaking ? 1 : 0}
         />
       ) : (
-        <div className="relative z-10 grid h-full w-full place-items-center rounded-full border border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(244,238,255,0.96))] shadow-[0_18px_40px_rgba(109,40,217,0.16)]">
+        <div className="relative z-10 grid h-full w-full place-items-center rounded-full border border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(244,238,255,0.96))] shadow-[0_18px_40px_rgba(109,40,217,0.16)] dark:border-violet-200/14 dark:bg-[linear-gradient(180deg,rgba(30,41,59,0.98),rgba(15,23,42,0.98))] dark:shadow-[0_20px_44px_rgba(2,6,23,0.40)]">
           <img alt={t("tutor.avatarAlt")} className="h-[85%] w-[85%] object-contain" src={TUTOR_FALLBACK_IMAGE} />
         </div>
       )}
 
       {!collapsed && showBadge ? (
-        <div className="absolute bottom-1 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-violet-200/70 bg-white/90 px-2 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-violet-600 shadow-[0_10px_20px_rgba(109,40,217,0.10)] backdrop-blur">
+        <div className="absolute bottom-1 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-violet-200/70 bg-white/92 px-2 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-violet-700 shadow-[0_10px_20px_rgba(109,40,217,0.10)] backdrop-blur dark:border-violet-200/12 dark:bg-slate-900/92 dark:text-violet-200 dark:shadow-[0_12px_24px_rgba(2,6,23,0.36)]">
           <Bot size={12} />
           {t("tutor.label")}
         </div>

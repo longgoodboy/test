@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from backend.core.errors import ok
 from backend.core.security import get_current_user_id
 from backend.quizzes import service
-from backend.quizzes.schemas import GeneratedQuizAttemptCreate, QuizAttemptCreate
+from backend.quizzes.schemas import GeneratedQuizAttemptCreate, QuizAttemptCreate, QuizTimerResumeCreate
 
 router = APIRouter(prefix="/quizzes", tags=["quizzes"])
 
@@ -56,6 +56,11 @@ def submit_generated_attempt(payload: GeneratedQuizAttemptCreate, background_tas
 @router.get("/{quiz_id}")
 def get_quiz(quiz_id: str, _user_id: str = Depends(get_current_user_id)):
     return ok(service.get_quiz(quiz_id))
+
+
+@router.post("/{quiz_id}/resume-timer")
+def resume_quiz_timer(quiz_id: str, payload: QuizTimerResumeCreate, user_id: str = Depends(get_current_user_id)):
+    return ok(service.resume_quiz_timer(user_id, quiz_id, payload.remainingSeconds))
 
 
 @router.post("/{quiz_id}/attempts")
