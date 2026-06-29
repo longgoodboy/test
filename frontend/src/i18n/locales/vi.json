@@ -1184,6 +1184,7 @@
       "incompatible": "Không tương thích với Buddy hiện tại",
       "clipUnavailable": "Model hiện tại chưa có animation này",
       "unlockedToast": "Bạn đã mở khóa hành động mới: {{action}}",
+      "autoAction": "T\u1ef1 \u0111\u1ed9ng",
       "categories": {
         "all": "Tất cả",
         "emotion": "Cảm xúc",

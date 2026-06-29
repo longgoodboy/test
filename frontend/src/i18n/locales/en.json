@@ -1176,6 +1176,7 @@
       "settingsTitle": "Quick action settings",
       "settingsDescription": "Selected {{count}}/4 actions",
       "searchPlaceholder": "Search actions...",
+      "autoAction": "Auto",
       "openSettings": "Customize quick actions",
       "close": "Close action settings",
       "save": "Save 4 actions",

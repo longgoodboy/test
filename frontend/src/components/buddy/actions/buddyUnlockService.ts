@@ -12,6 +12,7 @@ export type BuddyUnlockProgress = {
 
 const UNLOCKED_KEY = "study-buddy:unlocked-actions:v1";
 const QUICK_SLOTS_KEY = "study-buddy:quick-action-slots:v1";
+const AUTO_ACTIONS_KEY = "study-buddy:auto-actions:v1";
 
 function prioritizePose(actionIds: string[]): string[] {
   const unique = [...new Set(actionIds)];
@@ -76,6 +77,19 @@ export function getBuddyQuickActionSlots(): string[] {
 
 export function saveBuddyQuickActionSlots(actionIds: string[]) {
   writeIds(QUICK_SLOTS_KEY, prioritizePose(actionIds).slice(0, 4));
+}
+
+export function getBuddyAutoActionsEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(AUTO_ACTIONS_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function saveBuddyAutoActionsEnabled(enabled: boolean) {
+  if (typeof window !== "undefined") window.localStorage.setItem(AUTO_ACTIONS_KEY, String(enabled));
 }
 
 export function getBuddyUnlockDescriptionKey(action: BuddyActionDefinition): string {

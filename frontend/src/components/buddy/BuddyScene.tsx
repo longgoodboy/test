@@ -163,6 +163,7 @@ export function BuddyScene({
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const hasSavedControlsStateRef = useRef(false);
   const isResettingViewRef = useRef(false);
+  const interactionStartZoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const zoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const previousZoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const isBuddy3DActive = Boolean(equippedModel);
@@ -379,6 +380,12 @@ export function BuddyScene({
               hasSavedControlsStateRef.current = true;
             }
           }}
+          onStart={() => {
+            const startZoom = controlsRef.current?.object?.zoom;
+            if (typeof startZoom === "number") {
+              interactionStartZoomRef.current = startZoom;
+            }
+          }}
           onChange={() => {
             if (isResettingViewRef.current) {
               return;
@@ -397,7 +404,11 @@ export function BuddyScene({
             }
 
             const nextZoom = controlsRef.current?.object?.zoom;
-            if (typeof nextZoom === "number" && nextZoom <= DEFAULT_CAMERA_ZOOM + 0.5) {
+            const startZoom = interactionStartZoomRef.current;
+            const didStartZoomedIn = startZoom > DEFAULT_CAMERA_ZOOM + 0.5;
+            const didZoomBackNearDefault = typeof nextZoom === "number" && nextZoom <= DEFAULT_CAMERA_ZOOM + 0.5;
+
+            if (didStartZoomedIn && didZoomBackNearDefault) {
               resetView();
             }
           }}
