@@ -9,6 +9,8 @@ type TutorAvatarProps = {
   collapsed?: boolean;
   emotion: TutorEmotion;
   isSpeaking?: boolean;
+  preferStatic?: boolean;
+  reducedMotion?: boolean;
   showBadge?: boolean;
   size?: "default" | "compact";
 };
@@ -36,6 +38,8 @@ export function TutorAvatar({
   collapsed = false,
   emotion,
   isSpeaking = false,
+  preferStatic = false,
+  reducedMotion = false,
   showBadge = true,
   size = "default",
 }: TutorAvatarProps) {
@@ -47,12 +51,18 @@ export function TutorAvatar({
     [isCompact],
   );
 
+  const renderStaticAvatar = collapsed || preferStatic;
+
   return (
     <motion.div
-      animate={{
-        scale: isSpeaking ? 1.03 : 1,
-        y: isSpeaking ? [0, -4, 0] : [0, -3, 0],
-      }}
+      animate={
+        reducedMotion
+          ? { opacity: 1, scale: 1, y: 0 }
+          : {
+              scale: isSpeaking ? 1.02 : 1,
+              y: isSpeaking ? [0, -2, 0] : [0, -1.5, 0],
+            }
+      }
       className={`relative overflow-visible ${
         collapsed
           ? isCompact
@@ -62,14 +72,14 @@ export function TutorAvatar({
             ? "h-[82px] w-[70px] sm:h-[124px] sm:w-[106px] lg:h-[154px] lg:w-[132px]"
             : "h-[116px] w-[98px] sm:h-[156px] sm:w-[134px] lg:h-[176px] lg:w-[148px]"
       }`}
-      transition={{ duration: 2.4, ease: "easeInOut", repeat: Number.POSITIVE_INFINITY }}
+      transition={reducedMotion ? { duration: 0.18, ease: "easeOut" } : { duration: 2.1, ease: "easeInOut", repeat: Number.POSITIVE_INFINITY }}
     >
       <div className="pointer-events-none absolute inset-x-2 bottom-3 top-5 rounded-full bg-[radial-gradient(circle,rgba(168,139,250,0.20),rgba(196,181,253,0.10)_42%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(139,92,246,0.22),rgba(76,29,149,0.08)_46%,transparent_74%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[78%] w-[82%] rounded-[2rem] bg-[linear-gradient(180deg,rgba(255,255,255,0.42),rgba(244,238,255,0.14)_55%,transparent)] dark:bg-[linear-gradient(180deg,rgba(148,163,184,0.08),rgba(15,23,42,0.02)_55%,transparent)]" />
-      {!collapsed ? (
+      {!renderStaticAvatar ? (
         <Live2DBuddyCanvas
           className="relative z-10 h-full w-full"
-          enableMotion
+          enableMotion={!reducedMotion}
           expressionId={EMOTION_EXPRESSION_MAP[resolvedEmotion]}
           fallbackImage={TUTOR_FALLBACK_IMAGE}
           layout={canvasLayout}
@@ -79,12 +89,14 @@ export function TutorAvatar({
           motionNonce={isSpeaking ? 1 : 0}
         />
       ) : (
-        <div className="relative z-10 grid h-full w-full place-items-center rounded-full border border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(244,238,255,0.96))] shadow-[0_18px_40px_rgba(109,40,217,0.16)] dark:border-violet-200/14 dark:bg-[linear-gradient(180deg,rgba(30,41,59,0.98),rgba(15,23,42,0.98))] dark:shadow-[0_20px_44px_rgba(2,6,23,0.40)]">
+        <div className={`relative z-10 grid place-items-center border border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(244,238,255,0.96))] shadow-[0_18px_40px_rgba(109,40,217,0.16)] dark:border-violet-200/14 dark:bg-[linear-gradient(180deg,rgba(30,41,59,0.98),rgba(15,23,42,0.98))] dark:shadow-[0_20px_44px_rgba(2,6,23,0.40)] ${
+          preferStatic ? "h-[60px] w-[60px] rounded-2xl" : "h-full w-full rounded-full"
+        }`}>
           <img alt={t("tutor.avatarAlt")} className="h-[85%] w-[85%] object-contain" src={TUTOR_FALLBACK_IMAGE} />
         </div>
       )}
 
-      {!collapsed && showBadge ? (
+      {!renderStaticAvatar && showBadge ? (
         <div className="absolute bottom-1 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-violet-200/70 bg-white/92 px-2 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-violet-700 shadow-[0_10px_20px_rgba(109,40,217,0.10)] backdrop-blur dark:border-violet-200/12 dark:bg-slate-900/92 dark:text-violet-200 dark:shadow-[0_12px_24px_rgba(2,6,23,0.36)]">
           <Bot size={12} />
           {t("tutor.label")}

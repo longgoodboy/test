@@ -561,6 +561,12 @@
     "guestTutorTitle": "I will help you along the way",
     "guestTutorMessage": "Tutor is always ready to guide, remind, and explain things when you need support.",
     "tutorialLabel": "Buddy Tutorial",
+    "placementPrompt": {
+      "title": "Placement test",
+      "description": "Take a short assessment so the system can estimate your level and suggest the most suitable learning path for you.",
+      "start": "Start test",
+      "later": "Later"
+    },
     "close": "Close tutorial",
     "loadingTarget": "Loading tutorial area...",
     "fallbackMessage": "I could not find the exact area to highlight yet, but you can still continue with this step.",
@@ -1004,6 +1010,20 @@
       "freezeProtectedBody": "Your learning streak is safe at {{count}} days thanks to a shield.",
       "freezePurchasedTitle": "Shield purchased successfully",
       "freezePurchasedBody": "You bought 1 shield for {{cost}} coins."
+    },
+    "reminder": {
+      "title": "It's study time!",
+      "titleWithEmoji": "It's study time! 📚",
+      "body": "Buddy is waiting for you. Start a short focus session now!",
+      "saved": "Study reminder saved.",
+      "enabled": "Study reminder enabled.",
+      "disabled": "Study reminder disabled.",
+      "deleted": "Study reminder deleted.",
+      "testSent": "Test notification sent.",
+      "errors": {
+        "load": "Could not load study reminders.",
+        "noDaySelected": "Please choose at least one day of the week."
+      }
     },
     "permission": {
       "label": "Study reminders",

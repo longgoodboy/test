@@ -16,12 +16,11 @@ import {
   Shrink,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { CollapsibleDetails } from "../components/CollapsibleDetails";
-import { TextClamp } from "../components/TextClamp";
 import { BuddyBreakModePanel } from "../components/buddy/BuddyBreakModePanel";
 import { BuddyNewsfeedPanel } from "../components/buddy/BuddyNewsfeedPanel";
 import { Buddy3DStage } from "../components/buddy/Buddy3DStage";
@@ -35,6 +34,7 @@ import {
 } from "../components/buddy/quizPomodoroBridge";
 import { BuddyRoom, BuddyRoomInteractiveScene } from "../components/buddy/BuddyRoom";
 import { analyzeBuddyText } from "../components/buddy/actions/buddyActionResolver";
+import type { BuddySceneState } from "../components/buddy/BuddyScene";
 import { Live2DBuddyCanvas } from "../components/buddy/Live2DBuddyCanvas";
 import { owner2PrimaryBuddy2DContract } from "../components/buddy/owner2Buddy2DContract";
 import type { BuddyRoomFeedItem } from "../components/buddy/useOwner2BuddyRoomExperience";
@@ -105,6 +105,8 @@ const chasamMotions = [
   { id: "taiki", index: 1 },
   { id: "gsku", index: 0 },
 ] as const;
+
+const MODE_SWITCH_DEBOUNCE_MS = 240;
 
 function pickNextChasamMotion(
   currentMotionId: (typeof chasamMotions)[number]["id"],
@@ -509,11 +511,18 @@ export function BuddyRoomPage() {
     "scene-mobile": { x: 0, y: 0 },
     fullscreen: { x: 0, y: 0 },
   });
+  const desiredViewMode: "2d" | "3d" = activeEquippedModel ? "3d" : "2d";
+  const [viewMode, setViewMode] = useState<"2d" | "3d">(desiredViewMode);
+  const [loadingMode, setLoadingMode] = useState<"2d" | "3d" | null>(desiredViewMode === "3d" ? "3d" : null);
+  const [activeRenderToken, setActiveRenderToken] = useState(0);
+  const [modeLoadError, setModeLoadError] = useState("");
   const rewardSequenceRef = useRef(0);
   const motivationalQueueRef = useRef<string[]>([]);
   const lastShownMotivationalLineRef = useRef<string | null>(null);
   const motivationalLinesRequestInFlightRef = useRef(false);
   const interactionExpressionTimeoutRef = useRef<number | null>(null);
+  const modeRequestIdRef = useRef(0);
+  const modeSwitchTimeoutRef = useRef<number | null>(null);
 
   const chasamSkinsLocalized = useMemo(
     () =>
@@ -542,10 +551,8 @@ export function BuddyRoomPage() {
 
   const activeMotion = chasamMotions.find((motion) => motion.id === activeMotionId) ?? chasamMotions[0];
 
-  const isUsingBuddy3D = Boolean(activeEquippedModel);
-  const selectedModelType: "2d" | "3d" = isUsingBuddy3D ? "3d" : "2d";
-  const isChasam2D = activeBuddy.id === owner2PrimaryBuddy2DContract.buddyId && selectedModelType === "2d";
-  const activeRoomRenderKey = selectedModelType === "3d" ? `3d:${activeEquippedModel?.id ?? "none"}` : `2d:${activeBuddy.id}`;
+  const isChasam2D = activeBuddy.id === owner2PrimaryBuddy2DContract.buddyId && viewMode === "2d";
+  const activeRoomRenderKey = `buddy:${viewMode}:${activeEquippedModel?.id ?? activeBuddy.id}:${activeRenderToken}`;
 
   const live2dModelUrl = useMemo(() => {
     const buddyId = activeBuddy.id.toLowerCase();
@@ -559,7 +566,7 @@ export function BuddyRoomPage() {
     return undefined;
   }, [activeBuddy.id, activeChasamSkin.modelUrl]);
 
-  const isLive2DBuddy = selectedModelType === "2d" && live2dModelUrl !== undefined;
+  const isLive2DBuddy = viewMode === "2d" && live2dModelUrl !== undefined;
   const sharedRoomThemeId = useMemo(
     () => resolveSharedRoomThemeId(selectedBackground?.id, preferences.backgroundId),
     [preferences.backgroundId, selectedBackground?.id],
@@ -571,11 +578,11 @@ export function BuddyRoomPage() {
     [chasamRoomTheme.layout, live2dModelUrl],
   );
   const inlineLive2DLayout = useMemo(
-    () => scaleLive2DRoomLayout(buddy2DRoomBaseLayout, { scaleMultiplier: 1.42, yOffset: 0.038 }),
+    () => scaleLive2DRoomLayout(buddy2DRoomBaseLayout, { scaleMultiplier: 1.34, yOffset: -0.012 }),
     [buddy2DRoomBaseLayout],
   );
   const fullscreenLive2DLayout = useMemo(
-    () => scaleLive2DRoomLayout(buddy2DRoomBaseLayout, { scaleMultiplier: 1.72, yOffset: 0.054 }),
+    () => scaleLive2DRoomLayout(buddy2DRoomBaseLayout, { scaleMultiplier: 1.58, yOffset: -0.004 }),
     [buddy2DRoomBaseLayout],
   );
   const contractState = owner2PrimaryBuddy2DContract.states[isLive2DBuddy ? derived2DStateKey : owner2Experience.resolvedStateKey];
@@ -590,6 +597,92 @@ export function BuddyRoomPage() {
   const activeBreakDurationSeconds = activeQuizSession?.breakDurationSeconds ?? 5 * 60;
   const activeBreakSecondsLeft = getQuizPomodoroSecondsLeft(activeQuizSession);
   const isQuizLocked = Boolean(activeQuizSession) && !isPomodoroBreakMode;
+
+  useEffect(() => () => {
+    if (modeSwitchTimeoutRef.current) {
+      window.clearTimeout(modeSwitchTimeoutRef.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    const nextRequestId = modeRequestIdRef.current + 1;
+    modeRequestIdRef.current = nextRequestId;
+    setModeLoadError("");
+
+    if (modeSwitchTimeoutRef.current) {
+      window.clearTimeout(modeSwitchTimeoutRef.current);
+      modeSwitchTimeoutRef.current = null;
+    }
+
+    if (desiredViewMode === "2d" || !activeEquippedModel) {
+      setLoadingMode("2d");
+      setViewMode("2d");
+      setActiveRenderToken(nextRequestId);
+
+      const settleFrame = window.requestAnimationFrame(() => {
+        if (modeRequestIdRef.current === nextRequestId) {
+          setLoadingMode(null);
+        }
+      });
+
+      return () => window.cancelAnimationFrame(settleFrame);
+    }
+
+    setLoadingMode("3d");
+    modeSwitchTimeoutRef.current = window.setTimeout(() => {
+      if (modeRequestIdRef.current !== nextRequestId) {
+        return;
+      }
+
+      setViewMode("3d");
+      setActiveRenderToken(nextRequestId);
+      modeSwitchTimeoutRef.current = null;
+    }, MODE_SWITCH_DEBOUNCE_MS);
+
+    return () => {
+      if (modeSwitchTimeoutRef.current) {
+        window.clearTimeout(modeSwitchTimeoutRef.current);
+        modeSwitchTimeoutRef.current = null;
+      }
+    };
+  }, [activeBuddy.id, activeEquippedModel?.id, desiredViewMode]);
+
+  const handleBuddySceneReady = useCallback(
+    (renderToken: number) => {
+      if (renderToken !== modeRequestIdRef.current || desiredViewMode !== "3d") {
+        return;
+      }
+
+      setLoadingMode(null);
+      setModeLoadError("");
+    },
+    [desiredViewMode],
+  );
+
+  const handleBuddySceneStateChange = useCallback(
+    (renderToken: number, sceneState: BuddySceneState) => {
+      if (renderToken !== modeRequestIdRef.current || desiredViewMode !== "3d") {
+        return;
+      }
+
+      if (sceneState.loading) {
+        setLoadingMode("3d");
+        return;
+      }
+
+      if (sceneState.error) {
+        setModeLoadError(t("buddy.scene.loadError"));
+        setViewMode("2d");
+        setLoadingMode(null);
+        return;
+      }
+
+      if (!sceneState.loading && !sceneState.error) {
+        setLoadingMode(null);
+      }
+    },
+    [desiredViewMode, t],
+  );
   const isLockedUntilFirstQuiz = mode === "authenticated" && !isPomodoroBreakMode && (userStats?.quizCompleted ?? 0) <= 0;
   const displayBuddyStats = {
     level: activeBuddy.level,
@@ -610,7 +703,7 @@ export function BuddyRoomPage() {
   }), [buddyVoiceText]);
   const buddyVoiceAnchorX = isLive2DBuddy ? chasamRoomTheme.layout.x : 0.5;
   const buddyVoiceSide: "left" | "right" =
-    buddyVoiceAnchorX >= 0.56 ? "left" : buddyVoiceAnchorX <= 0.44 ? "right" : selectedModelType === "3d" ? "right" : "left";
+    buddyVoiceAnchorX >= 0.56 ? "left" : buddyVoiceAnchorX <= 0.44 ? "right" : viewMode === "3d" ? "right" : "left";
 
   const handleBuddyVoiceDragEnd = (placement: BuddyVoicePlacementKey, offset: { x: number; y: number }) => {
     const bounds = BUDDY_VOICE_DRAG_LIMITS[placement];
@@ -1160,7 +1253,7 @@ export function BuddyRoomPage() {
       window.clearTimeout(interactionExpressionTimeoutRef.current);
       interactionExpressionTimeoutRef.current = null;
     }
-  }, [activeBuddy.id, preferences.chasamSkinId, selectedModelType]);
+  }, [activeBuddy.id, preferences.chasamSkinId, viewMode]);
 
   useEffect(() => () => {
     if (interactionExpressionTimeoutRef.current) {
@@ -1313,7 +1406,7 @@ export function BuddyRoomPage() {
 
 
   if (isFullScreen) {
-    if (selectedModelType === "3d") {
+    if (viewMode === "3d" && activeEquippedModel) {
       return (
         <div className="buddy-room-scene fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-slate-950">
           <button
@@ -1336,6 +1429,8 @@ export function BuddyRoomPage() {
             cameraOffsetLeft={!isFullScreenNewsHidden}
             equippedModel={activeEquippedModel}
             externalAction={buddy3DReactionCue as any}
+            onSceneReady={() => handleBuddySceneReady(activeRenderToken)}
+            onSceneStateChange={(sceneState) => handleBuddySceneStateChange(activeRenderToken, sceneState)}
             sceneClassName="!h-full !w-full !rounded-none !border-none"
             sceneKey={activeRoomRenderKey}
             showQuickActions={false}
@@ -1506,72 +1601,79 @@ export function BuddyRoomPage() {
     );
   }
 
-  return (
-    <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">
-      {isQuizLocked ? (
-        <section className="rounded-[1.5rem] border border-border/70 bg-card/92 p-5 text-card-foreground shadow-soft backdrop-blur">
+  if (isQuizLocked) {
+    return (
+      <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">
+        <section className="mx-auto max-w-3xl rounded-[1.5rem] border border-border/70 bg-card/92 p-8 text-center text-card-foreground shadow-soft backdrop-blur">
           <p className="text-xs font-black uppercase tracking-[0.14em] text-primary/80">{t("buddy.room.quizOpenBadge")}</p>
-          <h2 className="mt-2 text-xl font-black text-foreground">{t("buddy.room.quizLockedTitle")}</h2>
-          <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
+          <h1 className="mt-3 text-3xl font-black text-foreground">{t("buddy.room.quizLockedTitle")}</h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm font-semibold leading-6 text-muted-foreground">
             {t("buddy.room.quizLockedDescription")}
           </p>
-          <div className="mt-4">
-            <Link className="primary-button" to="/quiz">
-              {t("buddy.room.backToQuiz")}
-            </Link>
-          </div>
+          <Link className="primary-button mt-6 justify-center" to="/quiz">
+            {t("buddy.room.backToQuiz")}
+          </Link>
         </section>
-      ) : null}
+      </div>
+    );
+  }
 
+  return (
+    <div className="mx-auto max-w-screen-2xl space-y-6" data-onboarding="buddy-room-page">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <section className={isFullScreenClass}>
           <div className="flex flex-col flex-1 min-w-0">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-              {selectedModelType === "2d" && (
+              {viewMode === "2d" && (
                 <div className="min-w-0">
                   <p className="soft-chip">{t("buddy.room.aiMentorChip")}</p>
                   <h1 className="mt-3 text-3xl font-black text-foreground md:text-4xl">
                     {activeBuddy.name}
                   </h1>
-                  <TextClamp className="mt-2 max-w-xl text-sm font-semibold leading-6 text-muted-foreground md:text-base" lines={1} title={t("buddy.room.showing2dModel")}>
-                    {t("buddy.room.showing2dModel")}
-                  </TextClamp>
                 </div>
               )}
             </div>
 
-            {selectedModelType === "3d" ? (
+            {loadingMode === "3d" && viewMode === "2d" ? (
+              <div className="mb-4 rounded-2xl border border-primary/20 bg-primary/8 px-4 py-3 text-sm font-semibold text-foreground/80">
+                {t("buddy.room.loading3d")}
+              </div>
+            ) : null}
+
+            {modeLoadError ? (
+              <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-foreground/80">
+                {modeLoadError}
+              </div>
+            ) : null}
+
+            {viewMode === "3d" && activeEquippedModel ? (
             <div className="space-y-4">
-              {activeEquippedModel ? (
-                <div className="relative">
-                  {renderBuddyVoiceBubble(buddyVoiceSide)}
-                  <Suspense fallback={buddyRoomFallback}>
-                    <BuddyRoom
-                      backgroundImage={roomBackgroundImage}
-                      buddy={activeBuddy}
-                      equippedModel={activeEquippedModel}
-                      externalAction={buddy3DReactionCue as any}
-                      key={activeRoomRenderKey}
-                      sceneControls={null}
-                      showStatusPanel={false}
-                      topOverlay={renderBuddySceneTopOverlay(buddyVoiceSide) as any}
-                      userProgress={{
-                        coins: userStats?.coins,
-                        level: userStats?.level ?? activeBuddy.level,
-                        ownedModelIds: activeEquippedModel ? [activeEquippedModel.id] : [],
-                        quizCompleted: userStats?.quizCompleted,
-                        streak: userStats?.streak,
-                      }}
-                      buddyTextCue={buddyTextActionCue as any}
-                      vrmUrl={activeEquippedModel.vrmUrl ?? "/vrm-models/vita.vrm"}
-                    />
-                  </Suspense>
-                </div>
-              ) : (
-                <div className="overflow-hidden rounded-[1.85rem] border border-border/70 bg-card/60 p-6 text-sm font-semibold text-muted-foreground">
-                  {t("buddy.room.showing3dModel")}
-                </div>
-              )}
+              <div className="relative">
+                {renderBuddyVoiceBubble(buddyVoiceSide)}
+                <Suspense fallback={buddyRoomFallback}>
+                  <BuddyRoom
+                    backgroundImage={roomBackgroundImage}
+                    buddy={activeBuddy}
+                    equippedModel={activeEquippedModel}
+                    externalAction={buddy3DReactionCue as any}
+                    key={activeRoomRenderKey}
+                    onSceneReady={() => handleBuddySceneReady(activeRenderToken)}
+                    onSceneStateChange={(sceneState) => handleBuddySceneStateChange(activeRenderToken, sceneState)}
+                    sceneControls={null}
+                    showStatusPanel={false}
+                    topOverlay={renderBuddySceneTopOverlay(buddyVoiceSide) as any}
+                    userProgress={{
+                      coins: userStats?.coins,
+                      level: userStats?.level ?? activeBuddy.level,
+                      ownedModelIds: activeEquippedModel ? [activeEquippedModel.id] : [],
+                      quizCompleted: userStats?.quizCompleted,
+                      streak: userStats?.streak,
+                    }}
+                    buddyTextCue={buddyTextActionCue as any}
+                    vrmUrl={activeEquippedModel.vrmUrl ?? "/vrm-models/vita.vrm"}
+                  />
+                </Suspense>
+              </div>
             </div>
           ) : isLive2DBuddy ? (
             <div className="space-y-4">

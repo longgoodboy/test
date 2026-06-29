@@ -27,6 +27,59 @@ type HeaderNotificationEvent = {
   userId?: string;
 };
 
+function localizeNotificationCopy(
+  detail: HeaderNotificationEvent,
+  t: (key: string, params?: Record<string, unknown>) => string,
+) {
+  if (detail.type === "daily_streak_reward" && typeof detail.streakCount === "number") {
+    return {
+      ...detail,
+      body: detail.awarded
+        ? t("notifications.streak.rewardBody", { coins: detail.reward ?? 0, count: detail.streakCount })
+        : t("notifications.streak.maintainedBody", { count: detail.streakCount }),
+      title: t("notifications.streak.title"),
+    };
+  }
+  if (detail.type === "streak_freeze_used" && typeof detail.streakCount === "number") {
+    return {
+      ...detail,
+      body: t("notifications.streak.freezeProtectedBody", { count: detail.streakCount }),
+      title: t("notifications.streak.freezeProtectedTitle"),
+    };
+  }
+  if (detail.type === "shop_unlock" && detail.metadata?.itemKind === "streak_freeze") {
+    return {
+      ...detail,
+      body: t("notifications.streak.freezePurchasedBody", { cost: detail.metadata.cost ?? 0 }),
+      title: t("notifications.streak.freezePurchasedTitle"),
+    };
+  }
+  if (detail.type === "shop_unlock") {
+    const rawItemKind = detail.metadata?.itemKind ?? "background";
+    const itemKind =
+      rawItemKind === "background" || rawItemKind === "buddy" || rawItemKind === "model" || rawItemKind === "streak_freeze"
+        ? rawItemKind
+        : "background";
+    const localizedItemName =
+      detail.metadata?.itemName && detail.metadata.itemName !== "streak_freeze"
+        ? detail.metadata.itemName
+        : t(`notifications.unlock.kind.${itemKind}`);
+    return {
+      ...detail,
+      body: t("notifications.unlock.description", { itemKind: t(`notifications.unlock.kind.${itemKind}`) }),
+      title: t("notifications.unlock.congrats", { itemName: localizedItemName }),
+    };
+  }
+  if (detail.type === "daily_study_reminder") {
+    return {
+      ...detail,
+      body: t("notifications.reminder.body"),
+      title: t("notifications.reminder.titleWithEmoji"),
+    };
+  }
+  return detail;
+}
+
 function formatRelativeTime(value: string | null | undefined, language: string, justNowLabel: string) {
   if (!value) return justNowLabel;
 
@@ -147,30 +200,33 @@ export function HeaderNotificationsPopover() {
   const [readIds, setReadIds] = useState<Set<string>>(() => readReadNotificationIds());
 
   function localizeNotification(detail: HeaderNotificationEvent): HeaderNotificationEvent {
-    if (detail.type === "daily_streak_reward" && typeof detail.streakCount === "number") {
-      return {
-        ...detail,
-        body: detail.awarded
-          ? t("notifications.streak.rewardBody", { coins: detail.reward ?? 0, count: detail.streakCount })
-          : t("notifications.streak.maintainedBody", { count: detail.streakCount }),
-        title: t("notifications.streak.title"),
-      };
-    }
-    if (detail.type === "streak_freeze_used" && typeof detail.streakCount === "number") {
-      return {
-        ...detail,
-        body: t("notifications.streak.freezeProtectedBody", { count: detail.streakCount }),
-        title: t("notifications.streak.freezeProtectedTitle"),
-      };
-    }
-    if (detail.type === "shop_unlock" && detail.metadata?.itemKind === "streak_freeze") {
-      return {
-        ...detail,
-        body: t("notifications.streak.freezePurchasedBody", { cost: detail.metadata.cost ?? 0 }),
-        title: t("notifications.streak.freezePurchasedTitle"),
-      };
-    }
-    return detail;
+    return localizeNotificationCopy(detail, t);
+  }
+
+  function localizeRecentNotification(notification: RecentNotification): RecentNotification {
+    const localized = localizeNotificationCopy(
+      {
+        awarded: false,
+        body: notification.payload.body,
+        createdAt: notification.payload.createdAt,
+        id: notification.id,
+        metadata: notification.payload.metadata,
+        reminderId: notification.payload.reminderId,
+        streakCount: notification.payload.type === "streak_freeze_used" ? 0 : undefined,
+        targetUrl: notification.payload.targetUrl,
+        title: notification.payload.title,
+        type: notification.payload.type,
+      },
+      t,
+    );
+    return {
+      ...notification,
+      payload: {
+        ...notification.payload,
+        body: localized.body,
+        title: localized.title,
+      },
+    };
   }
 
   async function refreshNotifications() {
@@ -186,7 +242,7 @@ export function HeaderNotificationsPopover() {
         const localNotifications = current.filter((item) => item.id.startsWith("local-notification:"));
         const persistedNotifications = readPersistedInAppNotifications(user?.id)
           .map((item) => buildLocalReminderNotification(localizeNotification(item)));
-        return dedupeNotifications([...persistedNotifications, ...localNotifications, ...nextNotifications]);
+        return dedupeNotifications([...persistedNotifications, ...localNotifications, ...nextNotifications.map(localizeRecentNotification)]);
       });
     } catch {
       // Header bell should stay quiet if notifications cannot be loaded.
