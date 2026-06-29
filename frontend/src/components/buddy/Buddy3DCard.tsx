@@ -224,7 +224,6 @@ export function Buddy3DCard({ buddy, onSelect, selected = false }: Buddy3DCardPr
 
           <div className={`mt-4 rounded-2xl border border-black/5 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.62)] ${accentStatCardClass}`}>
             <div className="flex items-center justify-between text-xs font-black text-slate-500 dark:text-slate-300">
-              <span>{t("buddySelection.compatibility")}</span>
               <span>
                 {xp}/{nextLevelXp} XP
               </span>

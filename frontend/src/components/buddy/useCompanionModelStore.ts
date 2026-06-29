@@ -73,6 +73,7 @@ export function useCompanionModelStore() {
   const hasLocalBackgroundOverrideRef = useRef(false);
   const hasPersistedLocalModelRef = useRef(Boolean(typeof window !== "undefined" && window.localStorage.getItem(MODEL_STORAGE_KEY)));
   const hasPersistedLocalEnabledRef = useRef(hasExplicitLocalEnabledPreference);
+  const hasPersistedLocalBackgroundRef = useRef(Boolean(typeof window !== "undefined" && window.localStorage.getItem(BACKGROUND_STORAGE_KEY)));
   const [equippedModelId, setEquippedModelId] = useState<CompanionModelId | null>(() => {
     if (typeof window === "undefined") return null;
     const persistedModelId = (window.localStorage.getItem(MODEL_STORAGE_KEY) as CompanionModelId | null) ?? null;
@@ -138,7 +139,7 @@ export function useCompanionModelStore() {
       if (!hasLocalModelOverrideRef.current && !hasPersistedLocalEnabledRef.current) {
         setIsBuddy3DEnabled(Boolean(cachedStoreSettings.buddy_3d_enabled));
       }
-      if (!hasLocalBackgroundOverrideRef.current) {
+      if (!hasLocalBackgroundOverrideRef.current && !hasPersistedLocalBackgroundRef.current) {
         setSelectedBackgroundId(cachedStoreSettings.room_background_id ?? cachedBackgrounds[0]?.id ?? "");
       }
     }
@@ -160,7 +161,7 @@ export function useCompanionModelStore() {
         if (!hasLocalModelOverrideRef.current && !hasPersistedLocalEnabledRef.current) {
           setIsBuddy3DEnabled(Boolean(settings.buddy_3d_enabled));
         }
-        if (!hasLocalBackgroundOverrideRef.current) {
+        if (!hasLocalBackgroundOverrideRef.current && !hasPersistedLocalBackgroundRef.current) {
           setSelectedBackgroundId(settings.room_background_id ?? backgrounds[0]?.id ?? "");
         }
         setIsInitialLoading(false);
@@ -237,9 +238,11 @@ export function useCompanionModelStore() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!selectedBackgroundId) {
+      hasPersistedLocalBackgroundRef.current = false;
       window.localStorage.removeItem(BACKGROUND_STORAGE_KEY);
       return;
     }
+    hasPersistedLocalBackgroundRef.current = true;
     window.localStorage.setItem(BACKGROUND_STORAGE_KEY, selectedBackgroundId);
   }, [selectedBackgroundId]);
 
@@ -322,6 +325,7 @@ export function useCompanionModelStore() {
 
   const selectBackground = useCallback((id: string) => {
     hasLocalBackgroundOverrideRef.current = true;
+    hasPersistedLocalBackgroundRef.current = true;
     setSelectedBackgroundId(id);
     if (typeof window !== "undefined" && window.localStorage.getItem(AUTH_TOKEN_KEY)) {
       void selectRoomBackgroundApi(id).catch(() => undefined);
@@ -356,7 +360,7 @@ export function useCompanionModelStore() {
     if (!hasLocalModelOverrideRef.current && !hasPersistedLocalEnabledRef.current) {
       setIsBuddy3DEnabled(Boolean(settings.buddy_3d_enabled));
     }
-    if (!hasLocalBackgroundOverrideRef.current) {
+    if (!hasLocalBackgroundOverrideRef.current && !hasPersistedLocalBackgroundRef.current) {
       setSelectedBackgroundId(settings.room_background_id ?? nextBackgrounds[0]?.id ?? "");
     }
   }, [apiModels, mergedRoomBackgrounds, mergedStoreCompanionModels, persistStoreSnapshot]);

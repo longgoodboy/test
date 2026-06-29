@@ -5,6 +5,7 @@ project's .ai-log/session.jsonl in near real time.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import subprocess
@@ -17,6 +18,9 @@ VN_TZ = timezone(timedelta(hours=7))
 ROOT = Path.cwd()
 CODEX_SESSIONS_DIR = Path(
     os.environ.get("CODEX_SESSIONS_DIR", str(Path.home() / ".codex" / "sessions"))
+)
+CODEX_AUTH_FILE = Path(
+    os.environ.get("CODEX_AUTH_FILE", str(Path.home() / ".codex" / "auth.json"))
 )
 LOG_DIR = Path(os.environ.get("AI_LOG_DIR", ".ai-log"))
 LOG_FILE = LOG_DIR / "session.jsonl"
@@ -51,6 +55,37 @@ def matches_repo(turn_cwd: str, repo_root_n: str) -> bool:
     if repo_root_n.startswith(cwd_n + "\\"):
         return True
     return False
+
+
+def resolve_student() -> str:
+    if CODEX_AUTH_FILE.exists():
+        try:
+            auth = json.loads(CODEX_AUTH_FILE.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            auth = {}
+        tokens = auth.get("tokens") or {}
+        id_token = tokens.get("id_token", "")
+        access_token = tokens.get("access_token", "")
+        for token in (id_token, access_token):
+            parts = token.split(".")
+            if len(parts) != 3:
+                continue
+            payload = parts[1]
+            padding = "=" * (-len(payload) % 4)
+            try:
+                decoded = json.loads(
+                    base64.urlsafe_b64decode(payload + padding).decode("utf-8")
+                )
+            except Exception:
+                continue
+            email = decoded.get("email") or (
+                (decoded.get("https://api.openai.com/profile") or {}).get("email")
+            )
+            if isinstance(email, str) and email.strip():
+                return email.strip()
+    return git("git config user.email") or os.environ.get(
+        "USERNAME", os.environ.get("USER", "unknown")
+    )
 
 
 def to_vn_iso(timestamp: str) -> str:
@@ -315,9 +350,7 @@ def poll_once(state: dict, logged_ids: set[str]) -> None:
     repo = git("git remote get-url origin").split("/")[-1].replace(".git", "")
     branch = git("git rev-parse --abbrev-ref HEAD")
     commit = git("git rev-parse --short HEAD")
-    student = git("git config user.email") or os.environ.get(
-        "USERNAME", os.environ.get("USER", "unknown")
-    )
+    student = resolve_student()
 
     for path in sorted(CODEX_SESSIONS_DIR.rglob("*.jsonl")):
         key = str(path)

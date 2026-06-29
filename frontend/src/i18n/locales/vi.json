@@ -561,6 +561,12 @@
     "guestTutorTitle": "Mình sẽ hỗ trợ bạn",
     "guestTutorMessage": "Tutor luôn sẵn sàng hướng dẫn, nhắc việc và giải thích nhanh khi bạn cần.",
     "tutorialLabel": "Hướng dẫn Buddy",
+    "placementPrompt": {
+      "title": "Kiểm tra đầu vào",
+      "description": "Hãy làm một bài kiểm tra ngắn để hệ thống đánh giá trình độ và gợi ý lộ trình học phù hợp nhất với bạn.",
+      "start": "Bắt đầu kiểm tra",
+      "later": "Để sau"
+    },
     "close": "Đóng hướng dẫn",
     "loadingTarget": "Đang tải khu vực hướng dẫn...",
     "fallbackMessage": "Mình chưa tìm thấy đúng khu vực cần làm nổi bật, nhưng bạn vẫn có thể tiếp tục xem hướng dẫn ở bước này.",
@@ -1004,6 +1010,20 @@
       "freezeProtectedBody": "Chuỗi học của bạn đã được khiên bảo vệ giữ an toàn ở mốc {{count}} ngày.",
       "freezePurchasedTitle": "Mua khiên bảo vệ thành công",
       "freezePurchasedBody": "Bạn đã mua 1 khiên bảo vệ với giá {{cost}} xu."
+    },
+    "reminder": {
+      "title": "Đến giờ học rồi!",
+      "titleWithEmoji": "Đến giờ học rồi! 📚",
+      "body": "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!",
+      "saved": "Đã lưu lịch nhắc học.",
+      "enabled": "Đã bật lịch nhắc học.",
+      "disabled": "Đã tắt lịch nhắc học.",
+      "deleted": "Đã xóa lịch nhắc học.",
+      "testSent": "Đã gửi thông báo thử.",
+      "errors": {
+        "load": "Không tải được lịch nhắc.",
+        "noDaySelected": "Hãy chọn ít nhất một ngày trong tuần."
+      }
     },
     "permission": {
       "label": "Nhắc lịch học",

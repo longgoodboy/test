@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "rea
 import { useTranslation } from "react-i18next";
 import { BuddyQuickActions } from "./BuddyQuickActions";
 import { Buddy3DStage } from "./Buddy3DStage";
+import type { BuddySceneState } from "./BuddyScene";
 import { BuddyStatusPanel } from "./BuddyStatusPanel";
 import { BUDDY_ACTION_BY_ID, SAFE_IDLE_ACTIONS } from "./actions/buddyActionsRegistry";
 import { getTouchFallbackCandidates, resolveTouchReaction } from "./actions/buddyTouchReactions";
@@ -75,6 +76,8 @@ type BuddyRoomProps = {
   buddyTextCue?: BuddyTextCue | null;
   equippedModel?: EquippedModel | null;
   externalAction?: ExternalAction | null;
+  onSceneReady?: (() => void) | null;
+  onSceneStateChange?: ((sceneState: BuddySceneState) => void) | null;
   sceneControls?: React.ReactNode;
   showStatusPanel?: boolean;
   topOverlay?: React.ReactNode;
@@ -89,6 +92,8 @@ type BuddyRoomInteractiveSceneProps = {
   cameraOffsetLeft?: boolean;
   equippedModel?: EquippedModel | null;
   externalAction?: ExternalAction | null;
+  onSceneReady?: (() => void) | null;
+  onSceneStateChange?: ((sceneState: BuddySceneState) => void) | null;
   sceneClassName?: string;
   sceneControls?: React.ReactNode;
   sceneKey?: React.Key;
@@ -109,6 +114,8 @@ export function BuddyRoomInteractiveScene({
   cameraOffsetLeft = false,
   equippedModel,
   externalAction = null,
+  onSceneReady = null,
+  onSceneStateChange = null,
   sceneClassName = "",
   sceneControls = null,
   sceneKey,
@@ -552,7 +559,13 @@ export function BuddyRoomInteractiveScene({
             modelId={activeModelId}
             onActionFinished={handleActionFinished}
             onBuddyInteraction={handleBuddyInteraction}
-            onReady={() => setIsModelReady(true)}
+            onReady={() => {
+              setIsModelReady(true);
+              onSceneReady?.();
+            }}
+            onStateChange={(nextSceneState) => {
+              onSceneStateChange?.(nextSceneState);
+            }}
             sceneControls={sceneControls}
             topOverlay={topOverlay}
             vrmUrl={activeVrmUrl}
@@ -609,6 +622,8 @@ export function BuddyRoom({
   buddyTextCue = null,
   equippedModel,
   externalAction = null,
+  onSceneReady = null,
+  onSceneStateChange = null,
   sceneControls = null,
   showStatusPanel = true,
   topOverlay = null,
@@ -629,6 +644,8 @@ export function BuddyRoom({
             buddyTextCue={buddyTextCue}
             equippedModel={equippedModel}
             externalAction={externalAction}
+            onSceneReady={onSceneReady}
+            onSceneStateChange={onSceneStateChange}
             sceneControls={sceneControls}
             sceneKey={activeModelId}
             topOverlay={topOverlay}
