@@ -1,5 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { GuidedTour } from "./GuidedTour";
@@ -26,6 +27,7 @@ export type OnboardingContextValue = {
 export const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
 export function OnboardingProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const { mode, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -214,9 +216,9 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <GraduationCap size={22} />
             </div>
-            <h2 className="mb-2 text-xl font-bold leading-tight text-foreground">{"Ki\u1ec3m tra \u0111\u1ea7u v\u00e0o"}</h2>
+            <h2 className="mb-2 text-xl font-bold leading-tight text-foreground">{t("onboarding.placementPrompt.title")}</h2>
             <p className="mb-6 text-sm leading-6 text-muted-foreground">
-              {"H\u00e3y l\u00e0m m\u1ed9t b\u00e0i ki\u1ec3m tra ng\u1eafn \u0111\u1ec3 h\u1ec7 th\u1ed1ng \u0111\u00e1nh gi\u00e1 tr\u00ecnh \u0111\u1ed9 v\u00e0 g\u1ee3i \u00fd l\u1ed9 tr\u00ecnh h\u1ecdc ph\u00f9 h\u1ee3p nh\u1ea5t v\u1edbi b\u1ea1n."}
+              {t("onboarding.placementPrompt.description")}
             </p>
             <div className="flex flex-col gap-3">
               <button
@@ -227,7 +229,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
                 }}
                 className="primary-button w-full justify-center"
               >
-                {"B\u1eaft \u0111\u1ea7u ki\u1ec3m tra"}
+                {t("onboarding.placementPrompt.start")}
               </button>
               <button
                 onClick={() => {
@@ -236,7 +238,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
                 }}
                 className="secondary-button w-full justify-center"
               >
-                {"\u0110\u1ec3 sau"}
+                {t("onboarding.placementPrompt.later")}
               </button>
             </div>
           </div>

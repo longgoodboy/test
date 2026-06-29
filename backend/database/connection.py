@@ -78,31 +78,64 @@ class PostgresDatabase:
     def connect(self):
         return PooledPostgresConnection(self)
 
+    def _is_retryable_connection_error(self, exc: Exception) -> bool:
+        if psycopg is None:
+            return False
+        if isinstance(exc, (psycopg.OperationalError, psycopg.InterfaceError)):
+            return True
+        message = str(exc).lower()
+        return "server closed the connection unexpectedly" in message or "consuming input failed" in message
+
+    def _run_with_retry(self, operation):
+        attempts = 2
+        last_error: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                return operation()
+            except Exception as exc:
+                last_error = exc
+                if attempt >= attempts - 1 or not self._is_retryable_connection_error(exc):
+                    raise
+        if last_error is not None:
+            raise last_error
+
     def fetch_one(self, query: str, params: tuple[Any, ...] = ()) -> dict[str, Any] | None:
-        with self.connect() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(query, params)
-                return cursor.fetchone()
+        def operation():
+            with self.connect() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(query, params)
+                    return cursor.fetchone()
+
+        return self._run_with_retry(operation)
 
     def fetch_all(self, query: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
-        with self.connect() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(query, params)
-                return list(cursor.fetchall())
+        def operation():
+            with self.connect() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(query, params)
+                    return list(cursor.fetchall())
+
+        return self._run_with_retry(operation)
 
     def execute(self, query: str, params: tuple[Any, ...] = ()) -> None:
-        with self.connect() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(query, params)
-            connection.commit()
+        def operation():
+            with self.connect() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(query, params)
+                connection.commit()
+
+        self._run_with_retry(operation)
 
     def execute_returning(self, query: str, params: tuple[Any, ...] = ()) -> dict[str, Any] | None:
-        with self.connect() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(query, params)
-                row = cursor.fetchone()
-            connection.commit()
-            return row
+        def operation():
+            with self.connect() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(query, params)
+                    row = cursor.fetchone()
+                connection.commit()
+                return row
+
+        return self._run_with_retry(operation)
 
 
 def get_postgres_database() -> PostgresDatabase | None:

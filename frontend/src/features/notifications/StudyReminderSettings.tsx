@@ -43,13 +43,17 @@ function to24HourTime(hour12: string, minute: string, period: "AM" | "PM") {
 
 function dispatchInAppReminder(reminderId: string, language: "vi" | "en") {
   const targetUrl = buildFocusModeUrl(reminderId);
+  const copy =
+    language === "en"
+      ? { body: "Buddy is waiting for you. Start a short focus session now!", title: "It's study time! 📚" }
+      : { body: "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!", title: "Đến giờ học rồi! 📚" };
   window.dispatchEvent(
     new CustomEvent("study-buddy:in-app-notification", {
       detail: {
-        body: language === "en" ? "Buddy is waiting for you. Start a short focus session now!" : "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!",
+        body: copy.body,
         reminderId,
         targetUrl,
-        title: language === "en" ? "It's study time! 📚" : "Đến giờ học rồi! 📚",
+        title: copy.title,
       },
     }),
   );
@@ -182,7 +186,7 @@ function TimePickerDialog({
 }
 
 export function StudyReminderSettings() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { isLoading, message, reminders, removeReminder, saveReminder, setReminderEnabled, timezone, triggerTest } = useStudyReminders();
   const currentLanguage: "en" | "vi" = i18n.language.startsWith("en") ? "en" : "vi";
   const [reminderTime, setReminderTime] = useState("01:00");
@@ -276,6 +280,7 @@ export function StudyReminderSettings() {
     }
 
     const targetUrl = buildFocusModeUrl(`preview-${Date.now()}`);
+    const copy = { body: t("notifications.reminder.body"), title: t("notifications.reminder.titleWithEmoji") };
     window.dispatchEvent(
       new CustomEvent("study-buddy:in-app-notification", {
         detail: {

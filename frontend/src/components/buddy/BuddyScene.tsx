@@ -46,7 +46,7 @@ type BuddySceneEquippedModel = {
   name?: string;
 };
 
-type BuddySceneState = {
+export type BuddySceneState = {
   error: unknown;
   loading: boolean;
   loadingActions: Record<string, boolean>;
