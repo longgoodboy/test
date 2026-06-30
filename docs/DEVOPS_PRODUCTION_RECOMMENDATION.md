@@ -453,4 +453,3 @@ Chỉ nên lên K3s khi có ít nhất một trong các nhu cầu:
 4. **Frontend deploy static qua Vercel/Cloudflare Pages trước, nhưng phải xử lý asset lớn.**
 5. **K3s là phase 2, không phải production đầu tiên.**
 6. **Trước launch phải xử lý secret default, DB fallback, backup/restore, storage, CORS và health/smoke test.**
-

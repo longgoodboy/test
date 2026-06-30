@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { apiClient } from "./apiClient";
-import type { Quiz, QuizAttempt } from "./types";
+import type { AdaptiveQuizPath, Quiz, QuizAttempt } from "./types";
 
 type QuizTopic = { id: string; slug: string; name: string; description: string };
 
@@ -47,7 +47,7 @@ export async function getQuiz(quizId: string) {
   return response.data;
 }
 
-export async function generateQuiz(params: { count?: number; difficulty?: string; questionTypes?: string[]; cefrLevel?: string; mode?: string; topicId?: string } = {}) {
+export async function generateQuiz(params: { count?: number; difficulty?: string; questionTypes?: string[]; cefrLevel?: string; mode?: string; topicId?: string; includeLearned?: boolean; adaptivePath?: boolean } = {}) {
   const response = await apiClient.get<Quiz>("/quizzes/generate", {
     params: {
       count: params.count,
@@ -56,7 +56,21 @@ export async function generateQuiz(params: { count?: number; difficulty?: string
       cefrLevel: params.cefrLevel,
       mode: params.mode,
       topicId: params.topicId,
+      includeLearned: params.includeLearned,
+      adaptivePath: params.adaptivePath,
     },
+  });
+  return response.data;
+}
+
+export async function getAdaptiveQuizPath(params: { count?: number; mode?: string; topicId?: string } = {}, options?: { signal?: AbortSignal }) {
+  const response = await apiClient.get<AdaptiveQuizPath>("/quizzes/adaptive-path", {
+    params: {
+      count: params.count,
+      mode: params.mode,
+      topicId: params.topicId,
+    },
+    signal: options?.signal,
   });
   return response.data;
 }

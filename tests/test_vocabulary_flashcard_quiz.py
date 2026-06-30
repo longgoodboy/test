@@ -1,4 +1,6 @@
 from backend.database.store import AppStore
+from fastapi import HTTPException
+import pytest
 
 
 def test_vocabulary_flashcard_question_has_meaning_test_options(monkeypatch):
@@ -66,3 +68,68 @@ def test_vocabulary_flashcard_question_can_ask_word_meaning_pair(monkeypatch):
     incorrect_options = [option["text"] for option in question["options"] if not option["isCorrect"]]
     assert question["correctAnswerText"] in actual_pairs
     assert all(option not in actual_pairs for option in incorrect_options)
+
+
+class FakeVocabularyPostgres:
+    def __init__(self, rows_by_call=None):
+        self.rows_by_call = list(rows_by_call or [])
+        self.calls = []
+
+    def fetch_all(self, query, params=()):
+        self.calls.append((query, params))
+        if self.rows_by_call:
+            return self.rows_by_call.pop(0)
+        return []
+
+
+def test_vocabulary_words_only_treat_correct_answers_as_learned(monkeypatch):
+    fake_db = FakeVocabularyPostgres()
+    monkeypatch.setattr("backend.database.store.postgres_db", fake_db)
+    app_store = AppStore()
+
+    app_store.list_new_vocabulary_words(
+        "00000000-0000-0000-0000-000000000010",
+        "A1",
+        20,
+        "00000000-0000-0000-0000-000000000020",
+    )
+
+    query = fake_db.calls[0][0]
+    assert "latest_answer" in query
+    assert "order by attempt.created_at desc, answer.created_at desc" in query
+    assert "latest_answer.is_correct = true" in query
+
+
+def test_vocabulary_topic_level_mastered_does_not_fill_from_other_topics(monkeypatch):
+    topic_id = "00000000-0000-0000-0000-000000000020"
+    fake_db = FakeVocabularyPostgres(
+        rows_by_call=[
+            [],
+            [
+                {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "word": "adapt",
+                    "meaning": "thich nghi",
+                    "type": "verb",
+                    "example": "",
+                    "pronunciation": "",
+                    "difficulty_level": "beginner",
+                }
+            ],
+        ]
+    )
+    monkeypatch.setattr("backend.database.store.postgres_db", fake_db)
+    app_store = AppStore()
+
+    with pytest.raises(HTTPException) as error:
+        app_store.generate_quiz(
+            "00000000-0000-0000-0000-000000000010",
+            count=20,
+            cefr_level="A1",
+            mode="vocabulary",
+            topic_id=topic_id,
+        )
+
+    assert error.value.status_code == 409
+    assert error.value.detail["code"] == "VOCABULARY_TOPIC_LEVEL_MASTERED"
+    assert all("q.topic_id = %s::uuid" in query for query, _params in fake_db.calls)

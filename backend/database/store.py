@@ -27,13 +27,20 @@ from backend.database.seed_data import (
     QUIZZES,
     ROOM_BACKGROUNDS,
 )
-from backend.quests.generator import build_fallback_quests, generate_ai_quests
+from backend.quests.generator import build_fallback_quests, generate_adaptive_quiz_plan, generate_ai_quests
 
 STREAK_DAILY_COIN_REWARD = 15
 STREAK_FREEZE_MAX = 2
 STREAK_GOAL_OPTIONS = {3, 7, 14, 30}
 DISPLAY_NAME_CHANGE_COOLDOWN = timedelta(days=7)
 logger = logging.getLogger(__name__)
+
+CEFR_LEVELS = ("A1", "A2", "B1", "B2")
+CEFR_ELO_DIFFICULTY = {"A1": 500.0, "A2": 650.0, "B1": 900.0, "B2": 1200.0}
+ADAPTIVE_QUIZ_DEFAULT_COUNT = 10
+ADAPTIVE_PROBE_RATIOS = (0.0, 0.3, 0.6, 1.0)
+ADAPTIVE_PATH_GLOBAL_MODE = "buddy_path"
+ADAPTIVE_ALLOWED_MODES = ("vocabulary", "reading", "listening")
 
 
 def streak_freeze_cost(purchase_count: int) -> int:
@@ -354,6 +361,7 @@ class AppStore:
         self._custom_missions: dict[str, list[dict[str, Any]]] = {}
         self._attempts: dict[str, dict[str, Any]] = {}
         self._attempt_answers: dict[str, list[dict[str, Any]]] = {}
+        self._adaptive_quiz_paths: dict[tuple[str, str, str], dict[str, Any]] = {}
         self._user_achievements: dict[str, list[dict[str, Any]]] = {}
         self._buddies_cache: list[dict[str, Any]] | None = None
         self._email_verification_otps: list[dict[str, Any]] = []
@@ -371,6 +379,7 @@ class AppStore:
         self._ensured_default_users: set[str] = set()
         self._postgres_progress_catalog_seeded = False
         self._postgres_quest_refresh_schema_ready = False
+        self._postgres_adaptive_quiz_path_schema_ready = False
 
     @property
     def use_postgres(self) -> bool:
@@ -452,6 +461,481 @@ class AppStore:
         exists = bool(row["exists"]) if row else False
         self._postgres_column_exists_cache[cache_key] = exists
         return exists
+
+    def ensure_postgres_adaptive_quiz_path_schema(self) -> None:
+        if not self.use_postgres or self._postgres_adaptive_quiz_path_schema_ready:
+            return
+
+        with postgres_db.connect() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    create table if not exists user_adaptive_quiz_paths (
+                      user_id uuid not null references profiles(id) on delete cascade,
+                      mode text not null default 'vocabulary',
+                      topic_key text not null default 'all',
+                      topic_id uuid null references quiz_topics(id) on delete set null,
+                      base_cefr text not null default 'A1',
+                      probe_cefr text,
+                      probe_ratio numeric not null default 0,
+                      strong_streak integer not null default 0,
+                      weak_streak integer not null default 0,
+                      total_auto_quizzes integer not null default 0,
+                      last_accuracy numeric,
+                      last_probe_accuracy numeric,
+                      metadata jsonb not null default '{}'::jsonb,
+                      created_at timestamptz not null default now(),
+                      updated_at timestamptz not null default now(),
+                      primary key (user_id, mode, topic_key)
+                    )
+                    """
+                )
+                cursor.execute(
+                    """
+                    create index if not exists user_adaptive_quiz_paths_user_idx
+                    on user_adaptive_quiz_paths(user_id, mode)
+                    """
+                )
+            connection.commit()
+        self._postgres_table_exists_cache["user_adaptive_quiz_paths"] = True
+        self._postgres_adaptive_quiz_path_schema_ready = True
+
+    def normalize_cefr_level(self, value: Any, fallback: str = "A1") -> str:
+        normalized = str(value or "").strip().upper()
+        return normalized if normalized in CEFR_LEVELS else fallback
+
+    def next_cefr_level(self, level: str | None) -> str | None:
+        normalized = self.normalize_cefr_level(level)
+        index = CEFR_LEVELS.index(normalized)
+        if index >= len(CEFR_LEVELS) - 1:
+            return None
+        return CEFR_LEVELS[index + 1]
+
+    def adaptive_path_key(self, user_id: str, mode: str | None, topic_id: str | None) -> tuple[str, str, str]:
+        safe_mode = str(mode or "vocabulary").strip().lower() or "vocabulary"
+        topic_key = str(topic_id or "all")
+        return (str(user_id), safe_mode, topic_key)
+
+    def default_adaptive_path_state(self, user_id: str, mode: str | None, topic_id: str | None, base_cefr: str | None = None) -> dict[str, Any]:
+        safe_base = self.normalize_cefr_level(base_cefr)
+        return {
+            "userId": str(user_id),
+            "mode": str(mode or "vocabulary").strip().lower() or "vocabulary",
+            "topicId": str(topic_id) if topic_id else None,
+            "topicKey": str(topic_id or "all"),
+            "baseCefr": safe_base,
+            "probeCefr": self.next_cefr_level(safe_base),
+            "probeRatio": 0.0,
+            "strongStreak": 0,
+            "weakStreak": 0,
+            "totalAutoQuizzes": 0,
+            "lastAccuracy": None,
+            "lastProbeAccuracy": None,
+            "metadata": {},
+        }
+
+    def read_user_overall_cefr(self, user_id: str) -> str:
+        try:
+            from backend.proficiency.service import get_user_proficiency
+
+            prof = get_user_proficiency(user_id)
+            return self.normalize_cefr_level((prof or {}).get("overallCefr"))
+        except Exception:
+            return "A1"
+
+    def read_user_cefr_for_mode(self, user_id: str, mode: str | None) -> str:
+        target_skill = str(mode or "vocabulary").strip().lower() or "vocabulary"
+        if target_skill == "listening":
+            target_skill = "reading"
+        try:
+            from backend.proficiency.service import get_user_proficiency
+
+            prof = get_user_proficiency(user_id) or {}
+            for skill in prof.get("skills") or []:
+                if str(skill.get("skill") or "").strip().lower() == target_skill:
+                    return self.normalize_cefr_level(skill.get("cefrLevel"), self.normalize_cefr_level(prof.get("overallCefr")))
+            return self.normalize_cefr_level(prof.get("overallCefr"))
+        except Exception:
+            return "A1"
+
+    def get_adaptive_path_state(self, user_id: str, mode: str | None, topic_id: str | None) -> dict[str, Any]:
+        key = self.adaptive_path_key(user_id, mode, topic_id)
+        if not self.use_postgres:
+            if key not in self._adaptive_quiz_paths:
+                self._adaptive_quiz_paths[key] = self.default_adaptive_path_state(
+                    user_id,
+                    mode,
+                    topic_id,
+                    self.read_user_cefr_for_mode(user_id, mode),
+                )
+            return deepcopy(self._adaptive_quiz_paths[key])
+
+        self.ensure_postgres_adaptive_quiz_path_schema()
+        row = postgres_db.fetch_one(
+            """
+            select *
+            from user_adaptive_quiz_paths
+            where user_id = %s::uuid and mode = %s and topic_key = %s
+            """,
+            (user_id, key[1], key[2]),
+        )
+        if not row:
+            state = self.default_adaptive_path_state(user_id, mode, topic_id, self.read_user_cefr_for_mode(user_id, mode))
+            self.save_adaptive_path_state(state)
+            return state
+
+        base_cefr = self.normalize_cefr_level(row.get("base_cefr"))
+        return {
+            "userId": str(row["user_id"]),
+            "mode": str(row["mode"] or "vocabulary"),
+            "topicId": str(row["topic_id"]) if row.get("topic_id") else None,
+            "topicKey": str(row["topic_key"] or "all"),
+            "baseCefr": base_cefr,
+            "probeCefr": row.get("probe_cefr") or self.next_cefr_level(base_cefr),
+            "probeRatio": float(row.get("probe_ratio") or 0.0),
+            "strongStreak": int(row.get("strong_streak") or 0),
+            "weakStreak": int(row.get("weak_streak") or 0),
+            "totalAutoQuizzes": int(row.get("total_auto_quizzes") or 0),
+            "lastAccuracy": float(row["last_accuracy"]) if row.get("last_accuracy") is not None else None,
+            "lastProbeAccuracy": float(row["last_probe_accuracy"]) if row.get("last_probe_accuracy") is not None else None,
+            "metadata": row.get("metadata") or {},
+        }
+
+    def save_adaptive_path_state(self, state: dict[str, Any]) -> None:
+        key = self.adaptive_path_key(str(state["userId"]), str(state.get("mode") or "vocabulary"), state.get("topicId"))
+        normalized_state = deepcopy(state)
+        normalized_state["topicKey"] = key[2]
+        normalized_state["baseCefr"] = self.normalize_cefr_level(normalized_state.get("baseCefr"))
+        normalized_state["probeCefr"] = normalized_state.get("probeCefr") or self.next_cefr_level(normalized_state["baseCefr"])
+
+        if not self.use_postgres:
+            self._adaptive_quiz_paths[key] = normalized_state
+            return
+
+        self.ensure_postgres_adaptive_quiz_path_schema()
+        postgres_db.execute(
+            """
+            insert into user_adaptive_quiz_paths (
+              user_id, mode, topic_key, topic_id, base_cefr, probe_cefr, probe_ratio,
+              strong_streak, weak_streak, total_auto_quizzes, last_accuracy,
+              last_probe_accuracy, metadata, updated_at
+            )
+            values (%s::uuid, %s, %s, %s::uuid, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, now())
+            on conflict (user_id, mode, topic_key) do update set
+              topic_id = excluded.topic_id,
+              base_cefr = excluded.base_cefr,
+              probe_cefr = excluded.probe_cefr,
+              probe_ratio = excluded.probe_ratio,
+              strong_streak = excluded.strong_streak,
+              weak_streak = excluded.weak_streak,
+              total_auto_quizzes = excluded.total_auto_quizzes,
+              last_accuracy = excluded.last_accuracy,
+              last_probe_accuracy = excluded.last_probe_accuracy,
+              metadata = excluded.metadata,
+              updated_at = now()
+            """,
+            (
+                normalized_state["userId"],
+                key[1],
+                key[2],
+                normalized_state.get("topicId"),
+                normalized_state["baseCefr"],
+                normalized_state.get("probeCefr"),
+                float(normalized_state.get("probeRatio") or 0.0),
+                int(normalized_state.get("strongStreak") or 0),
+                int(normalized_state.get("weakStreak") or 0),
+                int(normalized_state.get("totalAutoQuizzes") or 0),
+                normalized_state.get("lastAccuracy"),
+                normalized_state.get("lastProbeAccuracy"),
+                json.dumps(normalized_state.get("metadata") or {}, ensure_ascii=False),
+            ),
+        )
+
+    def build_adaptive_level_plan(self, state: dict[str, Any], count: int | None = None) -> dict[str, Any]:
+        safe_count = max(1, min(int(count or ADAPTIVE_QUIZ_DEFAULT_COUNT), 20))
+        base_level = self.normalize_cefr_level(state.get("baseCefr"))
+        probe_level = state.get("probeCefr") or self.next_cefr_level(base_level)
+        if probe_level not in CEFR_LEVELS:
+            probe_level = None
+        ratio = float(state.get("probeRatio") or 0.0)
+        ratio = min(1.0, max(0.0, min(ADAPTIVE_PROBE_RATIOS, key=lambda item: abs(item - ratio))))
+        if not probe_level:
+            ratio = 0.0
+        probe_count = min(safe_count, round(safe_count * ratio))
+        base_count = safe_count - probe_count
+        if ratio > 0 and probe_count == 0:
+            probe_count = 1
+            base_count = max(0, safe_count - probe_count)
+
+        levels = ([base_level] * base_count) + ([probe_level] * probe_count if probe_level else [])
+        if not levels:
+            levels = [base_level] * safe_count
+        random.shuffle(levels)
+        distribution: dict[str, int] = {}
+        for level in levels:
+            distribution[level] = distribution.get(level, 0) + 1
+
+        return {
+            "count": safe_count,
+            "baseCefr": base_level,
+            "probeCefr": probe_level,
+            "probeRatio": ratio,
+            "levels": levels,
+            "distribution": distribution,
+        }
+
+    def format_adaptive_plan_summary(self, distribution: dict[str, int]) -> str:
+        return " + ".join(f"{count} {level}" for level, count in sorted(distribution.items(), key=lambda item: CEFR_LEVELS.index(item[0])))
+
+    def normalize_adaptive_mode(self, mode: str | None) -> str:
+        normalized = str(mode or "vocabulary").strip().lower()
+        return normalized if normalized in ADAPTIVE_ALLOWED_MODES else "vocabulary"
+
+    def list_adaptive_topic_options(self) -> list[dict[str, Any]]:
+        if not self.use_postgres:
+            return []
+
+        rows = postgres_db.fetch_all(
+            """
+            select
+              t.id,
+              t.slug,
+              t.name,
+              t.description,
+              exists (
+                select 1
+                from quiz_bank_questions q
+                where q.topic_id = t.id
+                  and q.skill = 'vocabulary'
+                  and q.dictionary_word_id is not null
+              ) as has_vocabulary,
+              exists (
+                select 1
+                from reading_passages rp
+                join quiz_bank_questions q on q.passage_id = rp.id
+                where rp.topic_id = t.id
+                  and q.skill = 'reading'
+                  and q.status = 'published'
+              ) as has_reading,
+              exists (
+                select 1
+                from reading_passages rp
+                join quiz_bank_questions q on q.passage_id = rp.id
+                where rp.topic_id = t.id
+                  and q.skill = 'listening'
+                  and q.status = 'published'
+              ) as has_listening
+            from quiz_topics t
+            where t.is_active = true
+            order by t.display_order, t.name
+            """
+        )
+        topics: list[dict[str, Any]] = []
+        for row in rows:
+            available_modes = [
+                mode
+                for mode, field in (
+                    ("vocabulary", "has_vocabulary"),
+                    ("reading", "has_reading"),
+                    ("listening", "has_listening"),
+                )
+                if row.get(field)
+            ]
+            if not available_modes:
+                continue
+            topics.append(
+                {
+                    "id": str(row["id"]),
+                    "slug": row.get("slug") or "",
+                    "name": row.get("name") or row.get("slug") or "Topic",
+                    "description": row.get("description") or "",
+                    "availableModes": available_modes,
+                }
+            )
+        return topics
+
+    def has_adaptive_vocabulary_bank(self) -> bool:
+        if not self.use_postgres:
+            return False
+
+        row = postgres_db.fetch_one(
+            """
+            select exists (
+              select 1
+              from quiz_bank_questions q
+              join dictionary_words dw on dw.id = q.dictionary_word_id
+              where q.skill = 'vocabulary'
+                and q.dictionary_word_id is not null
+                and dw.is_active = true
+            ) as exists
+            """
+        )
+        return bool(row and row.get("exists"))
+
+    def build_adaptive_planner_context(self, user_id: str, count: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+        global_state = self.get_adaptive_path_state(user_id, ADAPTIVE_PATH_GLOBAL_MODE, None)
+        metadata = dict(global_state.get("metadata") or {})
+        try:
+            from backend.proficiency.service import get_user_proficiency
+
+            proficiency = get_user_proficiency(user_id) or {}
+        except Exception:
+            proficiency = {}
+
+        context = {
+            "count": max(1, min(int(count or ADAPTIVE_QUIZ_DEFAULT_COUNT), 20)),
+            "overallCefr": self.normalize_cefr_level(proficiency.get("overallCefr")),
+            "skills": proficiency.get("skills") or [],
+            "recentResults": list(metadata.get("recentResults") or [])[-8:],
+            "topics": self.list_adaptive_topic_options(),
+            "totalAutoQuizzes": int(global_state.get("totalAutoQuizzes") or 0),
+            "vocabularyAvailable": self.has_adaptive_vocabulary_bank(),
+        }
+        return context, global_state
+
+    def topic_name_from_options(self, topic_id: str | None, topics: list[dict[str, Any]]) -> str | None:
+        if not topic_id:
+            return None
+        topic = next((item for item in topics if str(item.get("id")) == str(topic_id)), None)
+        if not topic:
+            return None
+        return str(topic.get("name") or topic.get("slug") or "").strip() or None
+
+    def adaptive_retry_selection_from_recent(self, context: dict[str, Any]) -> dict[str, Any] | None:
+        recent = [item for item in list(context.get("recentResults") or []) if isinstance(item, dict)]
+        if not recent:
+            return None
+        latest = recent[-1]
+        mode = str(latest.get("mode") or "").strip().lower()
+        if mode not in {"reading", "listening"}:
+            return None
+        accuracy = latest.get("accuracy")
+        if accuracy is None or float(accuracy) >= 60:
+            return None
+        topic_id = str(latest.get("topicId") or "").strip() or None
+        if not topic_id:
+            return None
+        topics = context.get("topics") or []
+        topic_name = self.topic_name_from_options(topic_id, topics) or latest.get("topicName") or "Personalized practice"
+        return {
+            "mode": mode,
+            "topicId": topic_id,
+            "topicName": topic_name,
+            "reason": "Buddy Path is keeping the same level and topic, then switching to a different passage for a cleaner retry.",
+            "nodeTitle": topic_name,
+        }
+
+    def resolve_adaptive_path_selection(
+        self,
+        user_id: str,
+        count: int | None,
+        mode: str | None = None,
+        topic_id: str | None = None,
+    ) -> tuple[dict[str, Any], str, dict[str, Any], dict[str, Any]]:
+        context, global_state = self.build_adaptive_planner_context(user_id, count)
+        topics = context.get("topics") or []
+
+        if mode or topic_id:
+            safe_mode = self.normalize_adaptive_mode(mode)
+            topic_name = self.topic_name_from_options(topic_id, topics)
+            selection = {
+                "mode": safe_mode,
+                "topicId": str(topic_id) if topic_id else None,
+                "topicName": topic_name or "Mixed practice",
+                "reason": "Buddy Path is using the selected practice setup.",
+                "nodeTitle": topic_name or "Mixed practice",
+            }
+            return selection, "manual", context, global_state
+
+        retry_selection = self.adaptive_retry_selection_from_recent(context)
+        if retry_selection:
+            return retry_selection, "review", context, global_state
+
+        selection, source = generate_adaptive_quiz_plan(context)
+        selected_topic_id = selection.get("topicId")
+        topic_name = self.topic_name_from_options(selected_topic_id, topics)
+        if topic_name:
+            selection["topicName"] = topic_name
+        return selection, source, context, global_state
+
+    def build_adaptive_path_map(self, global_state: dict[str, Any], selection: dict[str, Any]) -> dict[str, Any]:
+        metadata = dict(global_state.get("metadata") or {})
+        recent = [item for item in list(metadata.get("recentResults") or []) if isinstance(item, dict)]
+        total_auto_quizzes = int(global_state.get("totalAutoQuizzes") or 0)
+        gate_count = 6
+        chapter = total_auto_quizzes // gate_count + 1
+        gate = total_auto_quizzes % gate_count + 1
+        selected_mode = self.normalize_adaptive_mode(selection.get("mode"))
+        selected_topic_name = str(selection.get("topicName") or selection.get("nodeTitle") or "Personalized practice")
+        mode_cycle = ("vocabulary", "reading", "listening")
+
+        nodes: list[dict[str, Any]] = []
+        completed_recent = recent[-(gate - 1) :] if gate > 1 else []
+        for index in range(1, gate_count + 1):
+            if index < gate:
+                recent_item = completed_recent[index - gate] if index - gate >= -len(completed_recent) else {}
+                status_value = "completed"
+                node_mode = self.normalize_adaptive_mode(str(recent_item.get("mode") or mode_cycle[(index - 1) % len(mode_cycle)]))
+                topic_name = recent_item.get("topicName") or recent_item.get("topic") or None
+            elif index == gate:
+                status_value = "active"
+                node_mode = selected_mode
+                topic_name = selected_topic_name
+            else:
+                status_value = "locked"
+                node_mode = mode_cycle[(chapter + index - 2) % len(mode_cycle)]
+                topic_name = None
+
+            nodes.append(
+                {
+                    "id": f"chapter-{chapter}-gate-{index}",
+                    "label": f"Gate {index}",
+                    "status": status_value,
+                    "mode": node_mode,
+                    "topicName": topic_name,
+                }
+            )
+
+        return {
+            "chapter": chapter,
+            "gate": gate,
+            "gateCount": gate_count,
+            "progressPercent": round(((gate - 1) / gate_count) * 100),
+            "title": f"Part {chapter}, Gate {gate}",
+            "nodes": nodes,
+        }
+
+    def get_adaptive_quiz_path_preview(self, user_id: str, count: int | None = None, mode: str | None = None, topic_id: str | None = None) -> dict[str, Any]:
+        selection, source, _context, global_state = self.resolve_adaptive_path_selection(user_id, count, mode, topic_id)
+        selected_mode = self.normalize_adaptive_mode(selection.get("mode"))
+        selected_topic_id = selection.get("topicId")
+        state = self.get_adaptive_path_state(user_id, selected_mode, selected_topic_id)
+        plan = self.build_adaptive_level_plan(state, count)
+        return {
+            "enabled": True,
+            "source": source,
+            "mode": state["mode"],
+            "selectedMode": state["mode"],
+            "topicId": state.get("topicId"),
+            "selectedTopicName": selection.get("topicName"),
+            "reason": selection.get("reason"),
+            "nodeTitle": selection.get("nodeTitle") or selection.get("topicName"),
+            "baseCefr": plan["baseCefr"],
+            "probeCefr": plan["probeCefr"],
+            "probeRatio": plan["probeRatio"],
+            "strongStreak": state.get("strongStreak", 0),
+            "weakStreak": state.get("weakStreak", 0),
+            "totalAutoQuizzes": state.get("totalAutoQuizzes", 0),
+            "lastAccuracy": state.get("lastAccuracy"),
+            "lastProbeAccuracy": state.get("lastProbeAccuracy"),
+            "nextQuiz": {
+                "count": plan["count"],
+                "distribution": plan["distribution"],
+                "summary": self.format_adaptive_plan_summary(plan["distribution"]),
+            },
+            "pathMap": self.build_adaptive_path_map(global_state, selection),
+            "message": "Buddy Path will keep your current level stable and gradually add harder questions when your recent results are strong.",
+        }
 
     def ensure_postgres_quest_refresh_schema(self) -> None:
         if not self.use_postgres or self._postgres_quest_refresh_schema_ready:
@@ -3411,6 +3895,7 @@ class AppStore:
         cefr_level: str,
         count: int | None = None,
         topic_id: str | None = None,
+        include_learned: bool = False,
     ) -> list[dict[str, Any]]:
         where = ["q.cefr_level = %s", "q.skill = 'vocabulary'", "dw.is_active = true", "q.dictionary_word_id is not null"]
         params: list[Any] = [cefr_level]
@@ -3444,6 +3929,26 @@ class AppStore:
 
         limit_clause = "limit %s" if count is not None else ""
         limit_params: tuple[Any, ...] = (count * 3,) if count is not None else ()
+
+        learned_filter = ""
+        if not include_learned:
+            learned_filter = f"""
+              and not exists (
+                select 1
+                from (
+                  select answer.is_correct
+                  from quiz_attempts attempt
+                  join quiz_attempt_answers answer on answer.attempt_id = attempt.id
+                  join quiz_session_questions session_question on session_question.id::text = answer.question_id
+                  join dictionary_words studied_dw on studied_dw.id = session_question.dictionary_word_id
+                  where attempt.user_id = %s::uuid
+                    and {studied_lemma} = {word_lemma}
+                  order by attempt.created_at desc, answer.created_at desc
+                  limit 1
+                ) latest_answer
+                where latest_answer.is_correct = true
+              )
+            """
 
         rows = postgres_db.fetch_all(
             f"""
@@ -3480,15 +3985,7 @@ class AppStore:
                 dw.meaning not ilike 'Needs Vietnamese review%%'
                 or translated.meaning is not null
               )
-              and not exists (
-                select 1
-                from quiz_attempts attempt
-                join quiz_attempt_answers answer on answer.attempt_id = attempt.id
-                join quiz_session_questions session_question on session_question.id::text = answer.question_id
-                join dictionary_words studied_dw on studied_dw.id = session_question.dictionary_word_id
-                where attempt.user_id = %s::uuid
-                  and {studied_lemma} = {word_lemma}
-              )
+              {learned_filter}
             )
             select distinct on (lemma_key)
               id,
@@ -3504,7 +4001,7 @@ class AppStore:
             order by lemma_key, case when word_key = lemma_key then 0 else 1 end, random()
             {limit_clause}
             """,
-            (*params, user_id, *limit_params),
+            (*params, *((user_id,) if not include_learned else ()), *limit_params),
         )
 
         words: list[dict[str, Any]] = []
@@ -3624,6 +4121,676 @@ class AppStore:
             "options": options,
         }
 
+    def apply_question_level_metadata(
+        self,
+        question: dict[str, Any],
+        cefr_level: str,
+        *,
+        adaptive_path: bool = False,
+    ) -> dict[str, Any]:
+        payload = dict(question.get("questionPayload") or {})
+        payload.setdefault("cefrLevel", cefr_level)
+        if adaptive_path:
+            payload["adaptivePath"] = True
+        question["questionPayload"] = payload
+        question["cefrLevel"] = cefr_level
+        if adaptive_path:
+            question["adaptivePath"] = True
+        return question
+
+    def build_bank_questions_from_rows(
+        self,
+        rows: list[dict[str, Any]],
+        *,
+        mode: str,
+        cefr_level: str,
+        adaptive_path: bool = False,
+    ) -> list[dict[str, Any]]:
+        if not rows:
+            return []
+
+        q_ids = [str(q["id"]) for q in rows]
+        placeholders = ", ".join(["%s::uuid"] * len(q_ids))
+        opts = postgres_db.fetch_all(
+            f"select * from quiz_bank_options where question_id in ({placeholders}) order by order_index",
+            tuple(q_ids),
+        )
+        options_by_question: dict[str, list[dict[str, Any]]] = {}
+        for opt in opts:
+            q_id = str(opt["question_id"])
+            options_by_question.setdefault(q_id, []).append(
+                {
+                    "id": str(uuid4()),
+                    "bankOptionId": str(opt["id"]),
+                    "text": opt["option_text"],
+                    "optionText": opt["option_text"],
+                    "isCorrect": bool(opt["is_correct"]),
+                }
+            )
+
+        questions: list[dict[str, Any]] = []
+        for q in rows:
+            options = options_by_question.get(str(q["id"]), [])
+            if len(options) < 2:
+                continue
+
+            correct_opt = next((o for o in options if o["isCorrect"]), None)
+            correct_answer = ""
+            if correct_opt:
+                correct_answer = correct_opt["text"]
+            elif q.get("correct_answer_payload"):
+                correct_answer = q["correct_answer_payload"].get("text", "")
+
+            question_payload = dict(q.get("question_payload") or {})
+            question_payload.setdefault("cefrLevel", cefr_level)
+            if adaptive_path:
+                question_payload["adaptivePath"] = True
+
+            questions.append(
+                {
+                    "id": str(uuid4()),
+                    "bankQuestionId": str(q["id"]),
+                    "passageId": str(q["passage_id"]) if q.get("passage_id") else None,
+                    "dictionaryWordId": str(q["dictionary_word_id"]) if q.get("dictionary_word_id") else None,
+                    "type": q["subtype"] or q["skill"] or mode or "vocabulary",
+                    "skill": q["skill"] or mode or "vocabulary",
+                    "interactionType": q["interaction_type"] or "multiple_choice",
+                    "questionText": q["question_text"],
+                    "correctAnswerText": correct_answer,
+                    "explanation": q["explanation"] or "",
+                    "questionPayload": question_payload,
+                    "correctAnswerPayload": q.get("correct_answer_payload") or {},
+                    "cefrLevel": cefr_level,
+                    "adaptivePath": adaptive_path,
+                    "options": options,
+                }
+            )
+        return questions
+
+    def build_adaptive_vocabulary_questions(
+        self,
+        user_id: str,
+        level_counts: dict[str, int],
+        topic_id: str | None,
+    ) -> list[dict[str, Any]]:
+        questions: list[dict[str, Any]] = []
+        distractor_cache: dict[str, list[dict[str, Any]]] = {}
+
+        for level, requested_count in level_counts.items():
+            safe_count = max(0, int(requested_count or 0))
+            if safe_count <= 0:
+                continue
+
+            vocabulary_words = self.list_new_vocabulary_words(user_id, level, safe_count, topic_id, include_learned=False)
+            if len(vocabulary_words) < safe_count:
+                replay_words = self.list_new_vocabulary_words(
+                    user_id,
+                    level,
+                    max(safe_count * 2, 8),
+                    topic_id,
+                    include_learned=True,
+                )
+                existing_ids = {str(word["id"]) for word in vocabulary_words}
+                for word in replay_words:
+                    if str(word["id"]) in existing_ids:
+                        continue
+                    vocabulary_words.append(word)
+                    existing_ids.add(str(word["id"]))
+                    if len(vocabulary_words) >= safe_count:
+                        break
+
+            if not vocabulary_words:
+                continue
+
+            distractor_words = distractor_cache.get(level)
+            if distractor_words is None:
+                distractor_words = self.list_new_vocabulary_words(
+                    user_id,
+                    level,
+                    max(safe_count * 4, 16),
+                    topic_id,
+                    include_learned=True,
+                )
+                distractor_cache[level] = distractor_words
+
+            if len(distractor_words) < 4:
+                distractor_words = vocabulary_words
+
+            for word in vocabulary_words[:safe_count]:
+                question = self.build_vocabulary_flashcard_question(word, distractor_words)
+                questions.append(self.apply_question_level_metadata(question, level, adaptive_path=True))
+
+        random.shuffle(questions)
+        return questions
+
+    def build_adaptive_passage_questions(
+        self,
+        level_counts: dict[str, int],
+        *,
+        mode: str,
+        topic_id: str | None,
+        avoid_passage_ids: list[str] | None = None,
+    ) -> tuple[list[dict[str, Any]], str | None, str | None, str | None, str | None]:
+        positive_levels = {
+            self.normalize_cefr_level(level): max(0, int(count or 0))
+            for level, count in level_counts.items()
+            if max(0, int(count or 0)) > 0
+        }
+        if not positive_levels:
+            return [], None, None, None, None
+
+        target_level = max(positive_levels, key=lambda level: CEFR_LEVELS.index(level))
+        safe_count = max(1, sum(positive_levels.values()))
+
+        def fetch_passage(excluded_ids: list[str]) -> dict[str, Any] | None:
+            params: list[Any] = [target_level]
+            topic_filter = ""
+            if topic_id:
+                topic_filter = "and rp.topic_id = %s::uuid"
+                params.append(topic_id)
+            avoid_filter = ""
+            if excluded_ids:
+                placeholders = ", ".join(["%s::uuid"] * len(excluded_ids))
+                avoid_filter = f"and rp.id not in ({placeholders})"
+                params.extend(excluded_ids)
+            params.append(mode)
+            return postgres_db.fetch_one(
+                f"""
+                select rp.*
+                from reading_passages rp
+                where rp.cefr_level = %s
+                  {topic_filter}
+                  {avoid_filter}
+                  and exists (
+                    select 1
+                    from quiz_bank_questions q
+                    where q.passage_id = rp.id
+                      and q.skill = %s
+                      and q.status = 'published'
+                  )
+                order by random()
+                limit 1
+                """,
+                tuple(params),
+            )
+
+        avoid_ids = [str(item) for item in (avoid_passage_ids or []) if str(item or "").strip()]
+        passage = fetch_passage(avoid_ids)
+        if not passage and avoid_ids:
+            passage = fetch_passage([])
+        if not passage:
+            return [], None, None, None, None
+
+        rows = postgres_db.fetch_all(
+            """
+            select *
+            from quiz_bank_questions
+            where passage_id = %s::uuid
+              and skill = %s
+              and status = 'published'
+            order by difficulty, subtype, id
+            limit %s
+            """,
+            (passage["id"], mode, safe_count),
+        )
+        questions = self.build_bank_questions_from_rows(
+            rows,
+            mode=mode,
+            cefr_level=target_level,
+            adaptive_path=True,
+        )
+        if not questions:
+            return [], None, None, None, None
+
+        return (
+            questions,
+            passage.get("title") or f"{target_level} passage",
+            passage.get("content") or None,
+            passage.get("audio_text") or passage.get("content") or None,
+            str(passage["id"]),
+        )
+
+    def persist_generated_quiz(
+        self,
+        user_id: str,
+        *,
+        questions: list[dict[str, Any]],
+        mode: str | None,
+        cefr_level: str | None,
+        difficulty: str | None = None,
+        passage_title: str | None = None,
+        passage_content: str | None = None,
+        passage_audio_text: str | None = None,
+        adaptive_path: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        session_id = str(uuid4())
+        expires_at = self.quiz_session_expires_at()
+        title_mode = mode.capitalize() if mode else "Vocabulary"
+        session_difficulty = difficulty or cefr_level or "mixed"
+
+        with postgres_db.connect() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    insert into quiz_sessions (id, user_id, title, difficulty, question_types, total_questions, created_at, expires_at)
+                    values (%s::uuid, %s::uuid, %s, %s, %s, %s, now(), %s)
+                    """,
+                    (session_id, user_id, f"{title_mode} Quiz", session_difficulty, [], len(questions), expires_at),
+                )
+                question_values = []
+                question_params: list[Any] = []
+                option_values = []
+                option_params: list[Any] = []
+                for index, question in enumerate(questions, start=1):
+                    question_payload = dict(question.get("questionPayload") or {})
+                    if question.get("cefrLevel"):
+                        question_payload.setdefault("cefrLevel", question.get("cefrLevel"))
+                    if adaptive_path:
+                        question_payload["adaptivePath"] = True
+                    question["questionPayload"] = question_payload
+
+                    question_values.append("(%s::uuid, %s::uuid, %s::uuid, %s, %s, %s, %s, %s, now(), %s::uuid, %s::uuid, %s, %s, %s, %s::jsonb, %s::jsonb)")
+                    question_params.extend(
+                        [
+                            question["id"],
+                            session_id,
+                            question.get("dictionaryWordId"),
+                            question["type"],
+                            question["questionText"],
+                            question["correctAnswerText"],
+                            question.get("explanation") or "",
+                            index,
+                            question.get("bankQuestionId"),
+                            question.get("passageId"),
+                            question.get("skill"),
+                            question.get("interactionType"),
+                            question.get("type"),
+                            json.dumps(question_payload, ensure_ascii=False),
+                            json.dumps(question.get("correctAnswerPayload") or {}, ensure_ascii=False),
+                        ]
+                    )
+                    for option_index, option in enumerate(question["options"], start=1):
+                        option_values.append("(%s::uuid, %s::uuid, %s, %s, %s, now())")
+                        option_params.extend([option["id"], question["id"], option["text"], option["isCorrect"], option_index])
+                if question_values:
+                    cursor.execute(
+                        f"""
+                        insert into quiz_session_questions (
+                          id, session_id, dictionary_word_id, question_type, question_text,
+                          correct_answer_text, explanation, order_index, created_at,
+                          bank_question_id, passage_id, skill, interaction_type, subtype,
+                          question_payload, correct_answer_payload
+                        )
+                        values {", ".join(question_values)}
+                        """,
+                        tuple(question_params),
+                    )
+                if option_values:
+                    cursor.execute(
+                        f"""
+                        insert into quiz_session_options (id, session_question_id, option_text, is_correct, order_index, created_at)
+                        values {", ".join(option_values)}
+                        """,
+                        tuple(option_params),
+                    )
+            connection.commit()
+
+        self._generated_quiz_sessions[session_id] = {
+            "user_id": user_id,
+            "questions": deepcopy(questions),
+            "adaptivePath": deepcopy(adaptive_path) if adaptive_path else None,
+        }
+
+        return {
+            "id": session_id,
+            "quizId": session_id,
+            "submissionToken": self.create_quiz_submission_token(user_id, session_id, deepcopy(questions)),
+            "expiresAt": expires_at.isoformat(),
+            "title": f"{title_mode} Quiz",
+            "description": f"Practice {mode if mode else 'vocabulary'} at {session_difficulty} level",
+            "difficulty": session_difficulty,
+            "topic": title_mode,
+            "rewardXp": len(questions) * 2,
+            "rewardCoin": len(questions) // 2,
+            "rewardCoins": len(questions) // 2,
+            "totalQuestions": len(questions),
+            "mode": mode,
+            "cefrLevel": cefr_level,
+            "adaptivePath": adaptive_path,
+            "passageTitle": passage_title,
+            "passageContent": passage_content,
+            "passageAudioText": passage_audio_text,
+            "questions": [
+                {
+                    "id": question["id"],
+                    "dictionaryWordId": question.get("dictionaryWordId"),
+                    "passageId": question.get("passageId"),
+                    "type": question["type"],
+                    "skill": question.get("skill"),
+                    "cefrLevel": question.get("cefrLevel") or (question.get("questionPayload") or {}).get("cefrLevel"),
+                    "question": question["questionText"],
+                    "questionText": question["questionText"],
+                    "frontText": question.get("frontText"),
+                    "backText": question.get("backText"),
+                    "partOfSpeech": question.get("partOfSpeech"),
+                    "pronunciation": question.get("pronunciation"),
+                    "example": question.get("example"),
+                    "explanation": question.get("explanation"),
+                    "options": [{"id": option["id"], "text": option["text"], "optionText": option["text"]} for option in question["options"]],
+                }
+                for question in questions
+            ],
+        }
+
+    def update_global_adaptive_path_after_attempt(
+        self,
+        user_id: str,
+        adaptive_path: dict[str, Any],
+        *,
+        accuracy: int,
+        correct: int,
+        total: int,
+        probe_accuracy: int | None,
+        probe_correct: int,
+        probe_total: int,
+        action: str,
+    ) -> dict[str, Any]:
+        global_state = self.get_adaptive_path_state(user_id, ADAPTIVE_PATH_GLOBAL_MODE, None)
+        global_state["totalAutoQuizzes"] = int(global_state.get("totalAutoQuizzes") or 0) + 1
+        global_state["lastAccuracy"] = accuracy
+        global_state["lastProbeAccuracy"] = probe_accuracy
+        metadata = dict(global_state.get("metadata") or {})
+        recent = list(metadata.get("recentResults") or [])
+        recent.append(
+            {
+                "mode": self.normalize_adaptive_mode(adaptive_path.get("mode")),
+                "topicId": adaptive_path.get("topicId"),
+                "topicName": adaptive_path.get("selectedTopicName") or adaptive_path.get("topicName"),
+                "passageId": adaptive_path.get("passageId"),
+                "passageTitle": adaptive_path.get("passageTitle"),
+                "baseCefr": adaptive_path.get("baseCefr"),
+                "probeCefr": adaptive_path.get("probeCefr"),
+                "accuracy": accuracy,
+                "correct": correct,
+                "total": total,
+                "probeAccuracy": probe_accuracy,
+                "probeCorrect": probe_correct,
+                "probeTotal": probe_total,
+                "action": action,
+                "createdAt": utc_now(),
+            }
+        )
+        metadata["recentResults"] = recent[-12:]
+        global_state["metadata"] = metadata
+        self.save_adaptive_path_state(global_state)
+        return global_state
+
+    def adaptive_passage_avoid_ids(self, state: dict[str, Any]) -> list[str]:
+        mode = str(state.get("mode") or "").strip().lower()
+        if mode not in {"reading", "listening"}:
+            return []
+        last_accuracy = state.get("lastAccuracy")
+        if last_accuracy is None or float(last_accuracy) >= 60:
+            return []
+
+        metadata = dict(state.get("metadata") or {})
+        recent = [item for item in list(metadata.get("recentResults") or []) if isinstance(item, dict)]
+        avoid_ids: list[str] = []
+        for item in reversed(recent):
+            passage_id = str(item.get("passageId") or "").strip()
+            if passage_id and passage_id not in avoid_ids:
+                avoid_ids.append(passage_id)
+            if len(avoid_ids) >= 3:
+                break
+        return avoid_ids
+
+    def update_adaptive_path_after_attempt(
+        self,
+        user_id: str,
+        adaptive_path: dict[str, Any] | None,
+        details: list[dict[str, Any]],
+    ) -> dict[str, Any] | None:
+        if not adaptive_path or not adaptive_path.get("enabled") or not details:
+            return None
+
+        mode = adaptive_path.get("mode") or "vocabulary"
+        topic_id = adaptive_path.get("topicId")
+        state = self.get_adaptive_path_state(user_id, mode, topic_id)
+        base_level = self.normalize_cefr_level(state.get("baseCefr"))
+        probe_level = state.get("probeCefr") or self.next_cefr_level(base_level)
+        current_ratio = float(state.get("probeRatio") or 0.0)
+        ratio_index = min(range(len(ADAPTIVE_PROBE_RATIOS)), key=lambda index: abs(ADAPTIVE_PROBE_RATIOS[index] - current_ratio))
+
+        total = len(details)
+        correct = sum(1 for detail in details if detail.get("isCorrect"))
+        accuracy = round((correct / total) * 100) if total else 0
+        probe_details = [
+            detail
+            for detail in details
+            if probe_level and self.normalize_cefr_level(detail.get("cefrLevel"), base_level) == probe_level
+        ]
+        probe_total = len(probe_details)
+        probe_correct = sum(1 for detail in probe_details if detail.get("isCorrect"))
+        probe_accuracy = round((probe_correct / probe_total) * 100) if probe_total else None
+
+        strong = accuracy >= 80 and (probe_total == 0 or (probe_accuracy or 0) >= 75)
+        weak = accuracy < 50 or (probe_total > 0 and (probe_accuracy or 0) < 40)
+        action = "hold"
+
+        if strong:
+            state["strongStreak"] = int(state.get("strongStreak") or 0) + 1
+            state["weakStreak"] = 0
+            if not probe_level:
+                action = "mastered_top_level"
+            elif ratio_index == 0 and state["strongStreak"] >= 3:
+                ratio_index = 1
+                state["probeRatio"] = ADAPTIVE_PROBE_RATIOS[ratio_index]
+                state["strongStreak"] = 0
+                action = "start_probe"
+            elif ratio_index in {1, 2} and probe_total > 0:
+                ratio_index = min(ratio_index + 1, len(ADAPTIVE_PROBE_RATIOS) - 1)
+                state["probeRatio"] = ADAPTIVE_PROBE_RATIOS[ratio_index]
+                action = "increase_probe"
+            elif ratio_index >= 3 and probe_total > 0:
+                state["baseCefr"] = probe_level
+                state["probeCefr"] = self.next_cefr_level(probe_level)
+                state["probeRatio"] = 0.0
+                state["strongStreak"] = 0
+                action = "promote_level"
+        elif weak:
+            state["weakStreak"] = int(state.get("weakStreak") or 0) + 1
+            state["strongStreak"] = 0
+            if state["weakStreak"] >= 2 and ratio_index >= 2:
+                ratio_index -= 1
+                state["probeRatio"] = ADAPTIVE_PROBE_RATIOS[ratio_index]
+                state["weakStreak"] = 0
+                action = "reduce_probe"
+            elif state["weakStreak"] >= 2 and ratio_index == 1 and accuracy < 30:
+                state["probeRatio"] = 0.0
+                state["weakStreak"] = 0
+                action = "pause_probe"
+        else:
+            state["strongStreak"] = 0
+            state["weakStreak"] = 0
+
+        state["baseCefr"] = self.normalize_cefr_level(state.get("baseCefr"), base_level)
+        state["probeCefr"] = state.get("probeCefr") or self.next_cefr_level(state["baseCefr"])
+        state["totalAutoQuizzes"] = int(state.get("totalAutoQuizzes") or 0) + 1
+        state["lastAccuracy"] = accuracy
+        state["lastProbeAccuracy"] = probe_accuracy
+        metadata = dict(state.get("metadata") or {})
+        recent = list(metadata.get("recentResults") or [])
+        recent.append(
+            {
+                "accuracy": accuracy,
+                "correct": correct,
+                "total": total,
+                "probeAccuracy": probe_accuracy,
+                "probeCorrect": probe_correct,
+                "probeTotal": probe_total,
+                "passageId": adaptive_path.get("passageId"),
+                "passageTitle": adaptive_path.get("passageTitle"),
+                "action": action,
+                "createdAt": utc_now(),
+            }
+        )
+        metadata["recentResults"] = recent[-5:]
+        state["metadata"] = metadata
+        self.save_adaptive_path_state(state)
+        global_state = self.update_global_adaptive_path_after_attempt(
+            user_id,
+            adaptive_path,
+            accuracy=accuracy,
+            correct=correct,
+            total=total,
+            probe_accuracy=probe_accuracy,
+            probe_correct=probe_correct,
+            probe_total=probe_total,
+            action=action,
+        )
+
+        next_plan = self.build_adaptive_level_plan(state, ADAPTIVE_QUIZ_DEFAULT_COUNT)
+        messages = {
+            "start_probe": "Buddy Path will add a few harder questions next time.",
+            "increase_probe": "You handled the harder questions well, so the next quiz will include more of them.",
+            "promote_level": "You are ready for the next CEFR level in Buddy Path.",
+            "reduce_probe": "Buddy Path will keep the stretch lighter next time.",
+            "pause_probe": "Buddy Path will pause harder questions for now and rebuild confidence.",
+            "mastered_top_level": "You are already practicing at the highest available CEFR level.",
+            "hold": "Buddy Path will keep the same mix until the signal is clearer.",
+        }
+        return {
+            "enabled": True,
+            "source": adaptive_path.get("source") or "rule",
+            "mode": state["mode"],
+            "selectedMode": state["mode"],
+            "topicId": state.get("topicId"),
+            "selectedTopicName": adaptive_path.get("selectedTopicName") or adaptive_path.get("topicName"),
+            "reason": adaptive_path.get("reason"),
+            "nodeTitle": adaptive_path.get("nodeTitle"),
+            "baseCefr": state["baseCefr"],
+            "probeCefr": state.get("probeCefr"),
+            "probeRatio": float(state.get("probeRatio") or 0.0),
+            "strongStreak": state.get("strongStreak", 0),
+            "weakStreak": state.get("weakStreak", 0),
+            "totalAutoQuizzes": state.get("totalAutoQuizzes", 0),
+            "result": {
+                "accuracy": accuracy,
+                "correct": correct,
+                "total": total,
+                "probeAccuracy": probe_accuracy,
+                "probeCorrect": probe_correct,
+                "probeTotal": probe_total,
+            },
+            "action": action,
+            "message": messages.get(action, messages["hold"]),
+            "nextQuiz": {
+                "count": next_plan["count"],
+                "distribution": next_plan["distribution"],
+                "summary": self.format_adaptive_plan_summary(next_plan["distribution"]),
+            },
+            "pathMap": self.build_adaptive_path_map(
+                global_state,
+                {
+                    "mode": state["mode"],
+                    "topicId": state.get("topicId"),
+                    "topicName": adaptive_path.get("selectedTopicName") or adaptive_path.get("topicName"),
+                    "nodeTitle": adaptive_path.get("nodeTitle"),
+                },
+            ),
+        }
+
+    def generate_adaptive_quiz(
+        self,
+        user_id: str,
+        *,
+        count: int | None,
+        mode: str | None,
+        topic_id: str | None,
+    ) -> dict[str, Any]:
+        safe_count = max(1, min(int(count or ADAPTIVE_QUIZ_DEFAULT_COUNT), 20))
+        selection, source, _context, global_state = self.resolve_adaptive_path_selection(user_id, safe_count, mode, topic_id)
+        safe_mode = self.normalize_adaptive_mode(selection.get("mode"))
+        selected_topic_id = selection.get("topicId")
+        state = self.get_adaptive_path_state(user_id, safe_mode, selected_topic_id)
+        plan = self.build_adaptive_level_plan(state, safe_count)
+        distribution = dict(plan["distribution"])
+        questions: list[dict[str, Any]]
+        passage_title: str | None = None
+        passage_content: str | None = None
+        passage_audio_text: str | None = None
+        passage_id: str | None = None
+
+        if safe_mode == "reading":
+            questions, passage_title, passage_content, passage_audio_text, passage_id = self.build_adaptive_passage_questions(
+                distribution,
+                mode="reading",
+                topic_id=selected_topic_id,
+                avoid_passage_ids=self.adaptive_passage_avoid_ids(state),
+            )
+        elif safe_mode == "listening":
+            questions, passage_title, passage_content, passage_audio_text, passage_id = self.build_adaptive_passage_questions(
+                distribution,
+                mode="listening",
+                topic_id=selected_topic_id,
+                avoid_passage_ids=self.adaptive_passage_avoid_ids(state),
+            )
+        else:
+            safe_mode = "vocabulary"
+            questions = self.build_adaptive_vocabulary_questions(user_id, distribution, selected_topic_id)
+
+        if not questions:
+            raise HTTPException(
+                status_code=400,
+                detail="Buddy Path could not find enough data for this topic yet. Please choose another topic or a fixed CEFR level.",
+            )
+
+        if len(questions) > safe_count:
+            questions = questions[:safe_count]
+
+        actual_distribution: dict[str, int] = {}
+        for question in questions:
+            level = self.normalize_cefr_level(question.get("cefrLevel"), plan["baseCefr"])
+            actual_distribution[level] = actual_distribution.get(level, 0) + 1
+
+        adaptive_path = {
+            "enabled": True,
+            "source": source,
+            "mode": safe_mode,
+            "selectedMode": safe_mode,
+            "topicId": selected_topic_id,
+            "selectedTopicName": selection.get("topicName"),
+            "passageId": passage_id,
+            "passageTitle": passage_title,
+            "reason": selection.get("reason"),
+            "nodeTitle": selection.get("nodeTitle") or selection.get("topicName"),
+            "baseCefr": plan["baseCefr"],
+            "probeCefr": plan["probeCefr"],
+            "probeRatio": plan["probeRatio"],
+            "strongStreak": state.get("strongStreak", 0),
+            "weakStreak": state.get("weakStreak", 0),
+            "totalAutoQuizzes": state.get("totalAutoQuizzes", 0),
+            "nextQuiz": {
+                "count": len(questions),
+                "distribution": actual_distribution,
+                "summary": self.format_adaptive_plan_summary(actual_distribution),
+            },
+            "pathMap": self.build_adaptive_path_map(global_state, selection),
+            "message": "Buddy Path is checking whether you are ready for the next CEFR level.",
+        }
+
+        return self.persist_generated_quiz(
+            user_id,
+            questions=questions,
+            mode=safe_mode,
+            cefr_level=plan["baseCefr"],
+            difficulty="adaptive",
+            passage_title=passage_title,
+            passage_content=passage_content,
+            passage_audio_text=passage_audio_text,
+            adaptive_path=adaptive_path,
+        )
+
     def generate_quiz(
         self,
         user_id: str,
@@ -3632,7 +4799,9 @@ class AppStore:
         question_types: list[str] | None = None,
         cefr_level: str | None = None,
         mode: str | None = None,
-        topic_id: str | None = None
+        topic_id: str | None = None,
+        include_learned: bool = False,
+        adaptive_path: bool = False,
     ) -> dict[str, Any]:
         if not self.use_postgres:
             quiz = self.format_quiz_detail(QUIZZES[0])
@@ -3647,6 +4816,14 @@ class AppStore:
             }
             quiz["submissionToken"] = self.create_quiz_submission_token(user_id, str(quiz["quizId"]), deepcopy(quiz.get("questions", [])))
             return quiz
+
+        if adaptive_path:
+            return self.generate_adaptive_quiz(
+                user_id,
+                count=count or ADAPTIVE_QUIZ_DEFAULT_COUNT,
+                mode=mode,
+                topic_id=topic_id,
+            )
 
         # Custom levels and skills from bank
         if cefr_level:
@@ -3688,40 +4865,6 @@ class AppStore:
                     """,
                     tuple(passage_params)
                 )
-                if not passage and topic_id:
-                    passage = postgres_db.fetch_one(
-                        """
-                        select *
-                        from reading_passages rp
-                        where cefr_level = %s
-                          and exists (
-                            select 1
-                            from quiz_bank_questions q
-                            where q.passage_id = rp.id
-                              and q.skill = 'reading'
-                              and q.status = 'published'
-                          )
-                        order by random()
-                        limit 1
-                        """,
-                        (safe_cefr,)
-                    )
-                if not passage:
-                    passage = postgres_db.fetch_one(
-                        """
-                        select *
-                        from reading_passages rp
-                        where exists (
-                          select 1
-                          from quiz_bank_questions q
-                          where q.passage_id = rp.id
-                            and q.skill = 'reading'
-                            and q.status = 'published'
-                        )
-                        order by random()
-                        limit 1
-                        """
-                    )
                 
                 if passage:
                     passage_title = passage["title"]
@@ -3732,12 +4875,6 @@ class AppStore:
                     )
                 else:
                     bank_questions = []
-                
-                if not bank_questions:
-                    bank_questions = postgres_db.fetch_all(
-                        "select * from quiz_bank_questions where cefr_level = %s and skill = 'reading' and status = 'published' order by random() limit %s",
-                        (safe_cefr, safe_count)
-                    )
                 
                 if not bank_questions:
                     raise HTTPException(
@@ -3767,40 +4904,6 @@ class AppStore:
                     """,
                     tuple(passage_params)
                 )
-                if not passage and topic_id:
-                    passage = postgres_db.fetch_one(
-                        """
-                        select *
-                        from reading_passages rp
-                        where cefr_level = %s
-                          and exists (
-                            select 1
-                            from quiz_bank_questions q
-                            where q.passage_id = rp.id
-                              and q.skill = 'listening'
-                              and q.status = 'published'
-                          )
-                        order by random()
-                        limit 1
-                        """,
-                        (safe_cefr,)
-                    )
-                if not passage:
-                    passage = postgres_db.fetch_one(
-                        """
-                        select *
-                        from reading_passages rp
-                        where exists (
-                          select 1
-                          from quiz_bank_questions q
-                          where q.passage_id = rp.id
-                            and q.skill = 'listening'
-                            and q.status = 'published'
-                        )
-                        order by random()
-                        limit 1
-                        """
-                    )
 
                 if passage:
                     passage_title = passage["title"]
@@ -3819,38 +4922,34 @@ class AppStore:
                         detail="Listening quiz bank is empty for this level/topic. Please seed listening quiz data.",
                     )
             elif mode == "mini_vocabulary":
-                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count or 3, 12), topic_id)
-                if len(vocabulary_words) < 4:
-                    vocabulary_words = [
-                        dict(row)
-                        for row in postgres_db.fetch_all(
-                            """
-                            select
-                              dw.id,
-                              dw.word,
-                              coalesce(nullif(dw.type, 'unknown'), dw.type) as type,
-                              dw.meaning,
-                              coalesce(nullif(dw.example, ''), '') as example,
-                              coalesce(nullif(dw.pronunciation, ''), '') as pronunciation,
-                              dw.difficulty_level
-                            from quiz_bank_questions q
-                            join dictionary_words dw on dw.id = q.dictionary_word_id
-                            where q.cefr_level = %s
-                              and q.skill = 'vocabulary'
-                              and dw.is_active = true
-                              and dw.meaning not ilike 'Needs Vietnamese review%%'
-                            order by random()
-                            limit %s
-                            """,
-                            (safe_cefr, max((safe_count or 3) * 8, 24)),
+                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count or 3, 12), topic_id, include_learned=include_learned)
+                distractor_words = vocabulary_words
+                if len(distractor_words) < 4:
+                    distractor_words = self.list_new_vocabulary_words(
+                        user_id,
+                        safe_cefr,
+                        max((safe_count or 3) * 8, 24),
+                        topic_id,
+                        include_learned=True,
+                    )
+                if not vocabulary_words and topic_id and not include_learned:
+                    replay_words = self.list_new_vocabulary_words(user_id, safe_cefr, 1, topic_id, include_learned=True)
+                    if replay_words:
+                        raise HTTPException(
+                            status_code=409,
+                            detail={
+                                "code": "VOCABULARY_TOPIC_LEVEL_MASTERED",
+                                "message": "Bạn đã học thuộc hết chủ đề với level này rồi.",
+                                "cefrLevel": safe_cefr,
+                                "topicId": topic_id,
+                            },
                         )
-                    ]
                 questions = []
                 used_word_ids: set[str] = set()
                 for word in vocabulary_words:
                     if str(word["id"]) in used_word_ids:
                         continue
-                    question = self.build_mini_vocabulary_question(word, vocabulary_words)
+                    question = self.build_mini_vocabulary_question(word, distractor_words)
                     if not question:
                         continue
                     used_word_ids.add(str(word["id"]))
@@ -3859,40 +4958,35 @@ class AppStore:
                         break
                 bank_questions = []
             else:
-                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count, 4), topic_id)
-                if topic_id and len(vocabulary_words) < safe_count:
-                    vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, max(safe_count, 4), None)
-                if len(vocabulary_words) < safe_count:
-                    vocabulary_words = [
-                        dict(row)
-                        for row in postgres_db.fetch_all(
-                            """
-                            select
-                              dw.id,
-                              dw.word,
-                              coalesce(nullif(dw.type, 'unknown'), dw.type) as type,
-                              dw.meaning,
-                              coalesce(nullif(dw.example, ''), '') as example,
-                              coalesce(nullif(dw.pronunciation, ''), '') as pronunciation,
-                              dw.difficulty_level
-                            from quiz_bank_questions q
-                            join dictionary_words dw on dw.id = q.dictionary_word_id
-                            where q.cefr_level = %s
-                              and q.skill = 'vocabulary'
-                              and dw.is_active = true
-                              and dw.meaning not ilike 'Needs Vietnamese review%%'
-                            order by random()
-                            limit %s
-                            """,
-                            (safe_cefr, max(safe_count * 3, 12)),
+                vocabulary_words = self.list_new_vocabulary_words(user_id, safe_cefr, safe_count, topic_id, include_learned=include_learned)
+                if not vocabulary_words and topic_id and not include_learned:
+                    replay_words = self.list_new_vocabulary_words(user_id, safe_cefr, 1, topic_id, include_learned=True)
+                    if replay_words:
+                        raise HTTPException(
+                            status_code=409,
+                            detail={
+                                "code": "VOCABULARY_TOPIC_LEVEL_MASTERED",
+                                "message": "Bạn đã học thuộc hết chủ đề với level này rồi.",
+                                "cefrLevel": safe_cefr,
+                                "topicId": topic_id,
+                            },
                         )
-                    ]
-                questions = [self.build_vocabulary_flashcard_question(word, vocabulary_words) for word in vocabulary_words[:safe_count]]
+
+                distractor_words = vocabulary_words
+                if len(distractor_words) < 4:
+                    distractor_words = self.list_new_vocabulary_words(
+                        user_id,
+                        safe_cefr,
+                        max(safe_count, 4),
+                        topic_id,
+                        include_learned=True,
+                    )
+                questions = [self.build_vocabulary_flashcard_question(word, distractor_words) for word in vocabulary_words[:safe_count]]
                 bank_questions = []
                 if not questions:
                     raise HTTPException(status_code=400, detail="Vocabulary quiz bank is empty for this level/topic. Please choose another topic.")
                 
-            if mode not in {"listening", "reading", "vocabulary"} and not questions and not bank_questions:
+            if mode not in {"listening", "reading", "vocabulary", "mini_vocabulary"} and not questions and not bank_questions:
                 bank_questions = postgres_db.fetch_all(
                     "select * from quiz_bank_questions where skill = 'vocabulary' order by random() limit %s",
                     (safe_count,)
@@ -4138,6 +5232,7 @@ class AppStore:
                     "isCorrect": is_correct,
                     "explanation": question.get("explanation") or "",
                     "skill": question.get("skill") or "",
+                    "cefrLevel": question.get("cefrLevel") or (question.get("questionPayload") or {}).get("cefrLevel"),
                 }
             )
 
@@ -4196,7 +5291,9 @@ class AppStore:
 
                         for detail in details:
                             is_correct = bool(detail["isCorrect"])
-                            elo = calculate_elo_update(elo, 500.0, is_correct, total_answers)
+                            cefr_level = self.normalize_cefr_level(detail.get("cefrLevel"), "A1")
+                            question_difficulty = CEFR_ELO_DIFFICULTY.get(cefr_level, 500.0)
+                            elo = calculate_elo_update(elo, question_difficulty, is_correct, total_answers)
                             total_answers += 1
                             if is_correct:
                                 correct_answers += 1
@@ -4231,8 +5328,9 @@ class AppStore:
         earned_xp: int,
         earned_coins: int,
         percentage: int,
+        adaptive_path: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        return {
+        payload = {
             "id": attempt_id,
             "attemptId": attempt_id,
             "userId": str(user_id),
@@ -4246,6 +5344,9 @@ class AppStore:
             "answers": details,
             "createdAt": utc_now(),
         }
+        if adaptive_path:
+            payload["adaptivePath"] = adaptive_path
+        return payload
 
     def apply_quiz_rewards_safely(
         self,
@@ -4645,6 +5746,12 @@ class AppStore:
             else:
                 self.update_quiz_proficiency_safely(user_id, details)
 
+            adaptive_result = self.update_adaptive_path_after_attempt(
+                user_id,
+                session_snapshot.get("adaptivePath") if isinstance(session_snapshot, dict) else None,
+                details,
+            )
+
             attempt_payload = self.build_scored_attempt_payload(
                 attempt_id,
                 user_id,
@@ -4655,6 +5762,7 @@ class AppStore:
                 earned_xp,
                 earned_coins,
                 percentage,
+                adaptive_result,
             )
             return self.apply_quiz_rewards_safely(user_id, attempt_id, earned_xp, earned_coins, correct_count, attempt_payload, background_tasks)
 
@@ -4683,6 +5791,7 @@ class AppStore:
                       q.id as question_id,
                       q.question_text,
                       q.explanation,
+                      q.question_payload,
                       q.order_index,
                       o.id as option_id,
                       o.option_text,
@@ -4706,6 +5815,7 @@ class AppStore:
                             "id": question_id,
                             "question_text": row["question_text"],
                             "explanation": row.get("explanation") or "",
+                            "question_payload": row.get("question_payload") or {},
                             "order_index": row["order_index"],
                             "skill": row.get("skill") or "",
                             "options": [],
@@ -4737,6 +5847,7 @@ class AppStore:
                             "isCorrect": is_correct,
                             "explanation": question_row.get("explanation") or "",
                             "skill": question_row.get("skill") or "",
+                            "cefrLevel": (question_row.get("question_payload") or {}).get("cefrLevel"),
                         }
                     )
 
@@ -4803,6 +5914,7 @@ class AppStore:
                   q.id as question_id,
                   q.question_text,
                   q.explanation,
+                  q.question_payload,
                   selected.id as selected_option_id,
                   selected.option_text as selected_option_text,
                   correct.id as correct_option_id,
@@ -4840,6 +5952,7 @@ class AppStore:
                         "correctAnswer": row["correct_option_text"],
                         "isCorrect": row["is_correct"],
                         "explanation": row.get("explanation") or "",
+                        "cefrLevel": (row.get("question_payload") or {}).get("cefrLevel"),
                     }
                     for row in rows
                 ],
