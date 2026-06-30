@@ -22,6 +22,10 @@ export function QuizResultPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [attemptId]);
+
+  useEffect(() => {
     setAttempt(null);
 
     if (routeAttemptBelongsToUser && (routeAttempt?.attemptId === attemptId || routeAttempt?.id === attemptId)) {

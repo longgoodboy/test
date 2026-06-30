@@ -31,6 +31,7 @@ def generate_quiz(
     cefrLevel: str | None = None,
     mode: str | None = None,
     topicId: str | None = None,
+    includeLearned: bool = False,
     user_id: str = Depends(get_current_user_id),
 ):
     question_types = [item.strip() for item in questionTypes.split(",") if item.strip()]
@@ -43,7 +44,7 @@ def generate_quiz(
         except Exception:
             pass
 
-    return ok(service.generate_quiz(user_id, count, difficulty, question_types, cefrLevel, mode, topicId))
+    return ok(service.generate_quiz(user_id, count, difficulty, question_types, cefrLevel, mode, topicId, includeLearned))
 
 
 

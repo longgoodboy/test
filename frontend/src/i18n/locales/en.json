@@ -753,7 +753,9 @@
     },
     "vocabulary": {
       "backToReview": "Review cards again",
+      "masteredTopicLevel": "You have mastered every word in this topic and level.",
       "reviewProgress": "{{reviewed}}/{{total}} cards reviewed",
+      "restartMastered": "Try again",
       "startTest": "Start vocabulary test",
       "testHint": "Choose the meaning you remember from the flashcards, then submit to see your result.",
       "testTitle": "Vocabulary Test"

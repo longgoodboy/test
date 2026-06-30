@@ -1,4 +1,5 @@
-import { ArrowRight, BadgeCheck, Brain, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
+import { isAxiosError } from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -11,8 +12,6 @@ import {
   writeActiveQuizPomodoroSession,
 } from "../components/buddy/quizPomodoroBridge";
 import { Card } from "../components/Card";
-import { VirtualTutorWidget } from "../components/tutor/VirtualTutorWidget";
-import type { TutorEvent } from "../components/tutor/tutorTypes";
 import { QuizSpeechButton } from "../features/quiz/QuizSpeechButton";
 import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
@@ -20,7 +19,6 @@ import { ONBOARDING_START_QUIZ_SESSION_EVENT } from "../features/onboarding/onbo
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
 import { getProficiencyMe } from "../services/proficiencyApi";
-import { stopSpeaking as stopTutorSpeaking } from "../services/speechService";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
 import type { Quiz, UserProficiency } from "../services/types";
 
@@ -121,6 +119,7 @@ export function QuizPage() {
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [error, setError] = useState("");
+  const [canRestartMasteredVocabulary, setCanRestartMasteredVocabulary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [quizNow, setQuizNow] = useState(() => Date.now());
   const quizSpeech = useQuizSpeech();
@@ -154,9 +153,13 @@ export function QuizPage() {
   const [topics, setTopics] = useState<QuizTopic[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>("");
   const [topicSearch, setTopicSearch] = useState("");
-  const [tutorEvent, setTutorEvent] = useState<TutorEvent | undefined>(undefined);
-  const [tutorEventNonce, setTutorEventNonce] = useState(0);
   const quizSessionUserKey = useMemo(() => getQuizPomodoroSessionUserKey(user?.id, mode), [mode, user?.id]);
+
+  useEffect(() => {
+    if (canRestartMasteredVocabulary) {
+      setError(t("quiz.vocabulary.masteredTopicLevel"));
+    }
+  }, [canRestartMasteredVocabulary, i18n.resolvedLanguage, t]);
 
   useEffect(() => {
     if (mode === "guest") return;
@@ -378,12 +381,10 @@ export function QuizPage() {
   const quizSecondsLeft = Number.isFinite(quizExpiresAtMs) ? Math.ceil((quizExpiresAtMs - quizNow) / 1000) : null;
   const isQuizExpired = quizSecondsLeft !== null && quizSecondsLeft <= 0;
   const quizTimeLeftLabel = quizSecondsLeft === null ? null : formatQuizTimeLeft(quizSecondsLeft);
-  const tutorInterruptKey = `${quiz?.id ?? "lobby"}:${showLobby ? "lobby" : "active"}:${activeQuestionIndex}`;
 
   useEffect(() => {
     if (!quiz || showLobby || !isQuizExpired) return;
     handleStopListeningPassage();
-    stopTutorSpeaking();
     setShowQuizExpiredModal(true);
   }, [isQuizExpired, quiz, showLobby]);
 
@@ -393,11 +394,6 @@ export function QuizPage() {
     setShowLobby(true);
     setError(t("quiz.generateFailed"));
   }, [quiz, showLobby, t]);
-
-  function showTutorEvent(nextEvent: TutorEvent) {
-    setTutorEvent(nextEvent);
-    setTutorEventNonce((current) => current + 1);
-  }
 
   function resetListeningSpeechQueue() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -486,12 +482,17 @@ export function QuizPage() {
     setListeningPlaybackStatus("idle");
   }
 
-  async function handleStartQuiz() {
+  function isVocabularyMasteredError(errorValue: unknown) {
+    if (!isAxiosError(errorValue)) return false;
+    return errorValue.response?.data?.details?.code === "VOCABULARY_TOPIC_LEVEL_MASTERED";
+  }
+
+  async function handleStartQuiz(includeLearned = false) {
     setError("");
+    setCanRestartMasteredVocabulary(false);
     setShowQuizExpiredModal(false);
     setIsSubmitting(true);
     handleStopListeningPassage();
-    stopTutorSpeaking();
     clearActiveQuizPomodoroSession(quizSessionUserKey);
     try {
       const data = await generateQuiz({
@@ -499,6 +500,7 @@ export function QuizPage() {
         count: selectedQuizCount,
         mode: selectedMode,
         topicId: selectedTopic || undefined,
+        includeLearned,
       });
       if (!hasQuizQuestions(data)) {
         setShowLobby(true);
@@ -513,7 +515,6 @@ export function QuizPage() {
       setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
-      showTutorEvent("quiz_intro");
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
         breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -534,7 +535,12 @@ export function QuizPage() {
     } catch (e) {
       setShowLobby(true);
       setQuiz(null);
-      setError(t("quiz.generateFailed"));
+      if (isVocabularyMasteredError(e)) {
+        setCanRestartMasteredVocabulary(true);
+        setError(t("quiz.vocabulary.masteredTopicLevel"));
+      } else {
+        setError(t("quiz.generateFailed"));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -543,7 +549,6 @@ export function QuizPage() {
   async function loadFreshQuiz() {
     setShowQuizExpiredModal(false);
     handleStopListeningPassage();
-    stopTutorSpeaking();
     const data = await generateQuiz({
       cefrLevel: selectedCefr,
       count: selectedQuizCount,
@@ -562,7 +567,6 @@ export function QuizPage() {
     setIsCardFlipped(false);
     setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
     setReviewedVocabularyCardIds([]);
-    showTutorEvent("quiz_intro");
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
       breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -587,7 +591,6 @@ export function QuizPage() {
     setShowQuizExpiredModal(false);
     setIsSubmitting(true);
     handleStopListeningPassage();
-    stopTutorSpeaking();
     try {
       const data = await generateQuiz({
         cefrLevel: (quiz?.cefrLevel as "A1" | "A2" | "B1" | "B2" | undefined) ?? selectedCefr,
@@ -608,7 +611,6 @@ export function QuizPage() {
       setVocabularyPhase("test");
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
-      showTutorEvent("quiz_intro");
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
         breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -631,21 +633,13 @@ export function QuizPage() {
   }
 
   function handleSelectAnswer(questionId: string, optionId: string) {
-    const selectedQuestion = questions.find((question) => question.id === questionId);
-    const selectedOption = selectedQuestion?.options.find((option) => option.id === optionId);
     setSelectedAnswers((current) => ({ ...current, [questionId]: optionId }));
-    if (selectedOption?.isCorrect === true) {
-      showTutorEvent("correct_answer");
-    } else if (selectedOption?.isCorrect === false) {
-      showTutorEvent("wrong_answer");
-    }
     const animations = ["clapping", "pose", "peace", "lookAround"];
     const randomAnim = animations[Math.floor(Math.random() * animations.length)];
     triggerBuddyAction(randomAnim, t("quiz.buddyPrompts.answerSelected"));
     const nextIndex = activeQuestionIndex + 1;
     if (nextIndex < questions.length) {
       window.setTimeout(() => {
-        stopTutorSpeaking();
         setActiveQuestionIndex(nextIndex);
         setIsCardFlipped(false);
       }, 650);
@@ -691,7 +685,6 @@ export function QuizPage() {
   function goToQuestion(nextIndex: number) {
     const safeIndex = Math.max(0, Math.min(questions.length - 1, nextIndex));
     if (safeIndex === activeQuestionIndex) return;
-    stopTutorSpeaking();
     setActiveQuestionIndex(safeIndex);
     const nextCardNumber = safeIndex + 1;
     if (safeIndex > activeQuestionIndex && nextCardNumber % 5 === 0) {
@@ -746,7 +739,6 @@ export function QuizPage() {
   }
 
   function handleBackToQuizLobby() {
-    stopTutorSpeaking();
     handleStopListeningPassage();
     if (quiz) {
       writeActiveQuizPomodoroSession({
@@ -801,8 +793,6 @@ export function QuizPage() {
 
     setError("");
     setIsSubmitting(true);
-    stopTutorSpeaking();
-    showTutorEvent("quiz_completed");
     try {
       const attempt = await submitQuizAttempt(
         quiz.quizId ?? quiz.id,
@@ -827,7 +817,6 @@ export function QuizPage() {
   }
 
   function handleCloseQuizExpiredModal() {
-    stopTutorSpeaking();
     handleStopListeningPassage();
     setShowQuizExpiredModal(false);
     setShowLobby(true);
@@ -843,7 +832,6 @@ export function QuizPage() {
     if (!quiz || hasUsedPomodoroBreak) return;
 
     handleStopListeningPassage();
-    stopTutorSpeaking();
     setHasUsedPomodoroBreak(true);
     const safeQuizRemainingSeconds = Math.max(0, quizSecondsLeft ?? 0);
     writeActiveQuizPomodoroSession({
@@ -1108,7 +1096,31 @@ export function QuizPage() {
 
           </div>
 
-          {error && <p className="mt-6 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p>}
+          {error && (
+            <div
+              className={`mt-6 rounded-xl border px-4 py-3 text-sm font-bold ${
+                canRestartMasteredVocabulary
+                  ? "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-400/35 dark:bg-[#20253a] dark:text-violet-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                  : "border-rose-300/60 bg-rose-100/70 text-rose-700"
+              }`}
+            >
+              <p className="flex items-start gap-2">
+                {canRestartMasteredVocabulary ? <CheckCircle2 className="mt-0.5 shrink-0" size={16} /> : null}
+                <span>{error}</span>
+              </p>
+              {canRestartMasteredVocabulary && (
+                <button
+                  className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-black text-white transition hover:bg-violet-600 disabled:opacity-55 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400"
+                  disabled={isSubmitting}
+                  onClick={() => void handleStartQuiz(true)}
+                  type="button"
+                >
+                  <RotateCcw size={16} />
+                  {isSubmitting ? t("quiz.lobby.creating") : t("quiz.vocabulary.restartMastered")}
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="mt-8 flex justify-end gap-3 border-t border-border/60 pt-6">
             <button
@@ -1123,12 +1135,6 @@ export function QuizPage() {
             </button>
           </div>
         </Card>
-        <VirtualTutorWidget
-          event={tutorEvent}
-          eventKey={tutorEventNonce}
-          interruptKey={tutorInterruptKey}
-          mode="quiz"
-        />
       </div>
     );
   }
@@ -1202,12 +1208,6 @@ export function QuizPage() {
             </button>
           </div>
         </Card>
-        <VirtualTutorWidget
-          event={tutorEvent}
-          eventKey={tutorEventNonce}
-          interruptKey={tutorInterruptKey}
-          mode="quiz"
-        />
       </>
     );
   }
@@ -1363,16 +1363,6 @@ export function QuizPage() {
 
           <section className="px-6 py-6 md:px-8">
             <div className="mx-auto max-w-5xl space-y-4">
-              <div className="flex justify-end">
-                <button
-                  className="secondary-button h-10 px-4 py-0"
-                  onClick={() => showTutorEvent("hint")}
-                  type="button"
-                >
-                  <Brain size={16} />
-                  {t("quiz.actions.hint")}
-                </button>
-              </div>
               {(quiz.questions ?? []).map((question, index) => {
                 const questionText = question.questionText ?? question.question ?? "";
                 const selectedOptionId = selectedAnswers[question.id];
@@ -1470,12 +1460,6 @@ export function QuizPage() {
           />
         </aside>
       </div>
-      <VirtualTutorWidget
-        event={tutorEvent}
-        eventKey={tutorEventNonce}
-        interruptKey={tutorInterruptKey}
-        mode="quiz"
-      />
       </>
     );
   }
@@ -1706,14 +1690,6 @@ export function QuizPage() {
             </p>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <button
-              className="secondary-button"
-              onClick={() => showTutorEvent("hint")}
-              type="button"
-            >
-              <Brain size={16} />
-              {t("quiz.actions.hint")}
-            </button>
-            <button
               onClick={handleBackToQuizLobby}
               className="secondary-button"
               type="button"
@@ -1769,12 +1745,6 @@ export function QuizPage() {
         ) : null}
       </aside>
     </div>
-    <VirtualTutorWidget
-      event={tutorEvent}
-      eventKey={tutorEventNonce}
-      interruptKey={tutorInterruptKey}
-      mode="quiz"
-    />
     </>
   );
 

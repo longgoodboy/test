@@ -753,7 +753,9 @@
     },
     "vocabulary": {
       "backToReview": "\u00d4n l\u1ea1i th\u1ebb",
+      "masteredTopicLevel": "Bạn đã học thuộc hết chủ đề với level này rồi.",
       "reviewProgress": "\u0110\u00e3 xem {{reviewed}}/{{total}} th\u1ebb",
+      "restartMastered": "Làm lại",
       "startTest": "B\u1eaft \u0111\u1ea7u test t\u1eeb v\u1ef1ng",
       "testHint": "Ch\u1ecdn ngh\u0129a b\u1ea1n nh\u1edb t\u1eeb ph\u1ea7n flashcard, sau \u0111\u00f3 n\u1ed9p b\u00e0i \u0111\u1ec3 xem k\u1ebft qu\u1ea3.",
       "testTitle": "Vocabulary Test"

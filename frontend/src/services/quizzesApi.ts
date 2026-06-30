@@ -47,7 +47,7 @@ export async function getQuiz(quizId: string) {
   return response.data;
 }
 
-export async function generateQuiz(params: { count?: number; difficulty?: string; questionTypes?: string[]; cefrLevel?: string; mode?: string; topicId?: string } = {}) {
+export async function generateQuiz(params: { count?: number; difficulty?: string; questionTypes?: string[]; cefrLevel?: string; mode?: string; topicId?: string; includeLearned?: boolean } = {}) {
   const response = await apiClient.get<Quiz>("/quizzes/generate", {
     params: {
       count: params.count,
@@ -56,6 +56,7 @@ export async function generateQuiz(params: { count?: number; difficulty?: string
       cefrLevel: params.cefrLevel,
       mode: params.mode,
       topicId: params.topicId,
+      includeLearned: params.includeLearned,
     },
   });
   return response.data;
