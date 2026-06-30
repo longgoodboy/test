@@ -117,6 +117,41 @@ def test_recent_notifications_returns_sent_payload():
     assert recent[0]["payload"]["type"] == "daily_study_reminder"
 
 
+def test_build_payload_uses_english_when_language_is_en():
+    payload = build_payload("reminder-en", datetime.now(timezone.utc), "en")
+
+    assert payload["language"] == "en"
+    assert payload["title"] == "It's study time! 📚"
+    assert payload["body"] == "Buddy is waiting for you. Start a short focus session now!"
+
+
+def test_create_unlock_notification_uses_preferred_reminder_language():
+    repo = NotificationRepository(use_postgres=False)
+    user_id = str(uuid4())
+    repo.create_reminder(
+        user_id=user_id,
+        reminder_time=time(9, 0),
+        days_of_week=[1],
+        timezone_name="UTC",
+        is_enabled=True,
+        language="en",
+        now_utc=datetime(2026, 6, 15, 8, 0, tzinfo=timezone.utc),
+    )
+
+    created = service.create_unlock_notification(
+        user_id,
+        item_name="Naruto",
+        item_kind="model",
+        cost=25,
+        target_url="/buddy-room",
+        repo=repo,
+    )
+
+    assert created["payload"]["language"] == "en"
+    assert created["payload"]["title"] == "You unlocked Naruto!"
+    assert created["payload"]["body"] == "You unlocked the model Naruto for 25 coins."
+
+
 def test_run_once_sends_email_for_due_reminder(monkeypatch):
     repo = NotificationRepository(use_postgres=False)
     user_id = str(uuid4())

@@ -8,6 +8,7 @@ from uuid import uuid4
 from fastapi import HTTPException, status
 
 from backend.core.config import settings
+from backend.notifications.content import build_shop_unlock_content, detect_preferred_notification_language
 from backend.notifications.repository import NotificationRepository, build_payload, repository, utc_now
 from backend.notifications.constants import SHOP_UNLOCK_NOTIFICATION, SHOP_UNLOCK_NOTIFICATION_TYPE
 from backend.notifications.schemas import StudyReminderCreateRequest, StudyReminderUpdateRequest
@@ -109,17 +110,18 @@ def create_unlock_notification(
     image_url: str | None = None,
     repo: NotificationRepository = repository,
 ) -> dict[str, Any]:
-    item_kind_label = {
-        "background": "background",
-        "buddy": "Buddy",
-        "model": "model",
-    }.get(item_kind, item_kind)
-    title = f"Chúc mừng bạn đã mở khóa {item_name}!"
-    body = f"Bạn vừa mở khóa {item_kind_label} {item_name} thành công với {cost} xu."
+    preferred_language = detect_preferred_notification_language(repo.list_reminders(user_id))
+    content = build_shop_unlock_content(
+        item_name=item_name,
+        item_kind=item_kind,
+        cost=cost,
+        language=preferred_language,
+    )
     payload = {
         "type": SHOP_UNLOCK_NOTIFICATION_TYPE,
-        "title": title,
-        "body": body,
+        "title": content["title"],
+        "body": content["body"],
+        "language": preferred_language,
         "targetUrl": target_url,
         "icon": image_url or "/logo192.png",
         "metadata": {
@@ -248,7 +250,7 @@ def enqueue_test_notification(user_id: str, repo: NotificationRepository = repos
 
     reminder_id = f"test-{uuid4()}"
     reminders = repo.list_reminders(user_id)
-    preferred_language = str(reminders[0].get("language") or "vi") if reminders else "vi"
+    preferred_language = detect_preferred_notification_language(reminders)
     row = repo.enqueue_outbox(
         user_id=user_id,
         reminder_id=None,

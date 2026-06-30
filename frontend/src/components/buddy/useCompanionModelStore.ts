@@ -21,6 +21,12 @@ const STORE_CACHE_UPDATED_EVENT = "study-buddy:3d-store-cache-updated";
 const NARUTO_MODEL_ID = "naruto-vrm";
 const NARUTO_ONLY_ACTIONS = new Set(["rasengan"]);
 
+function isLegacy2DBackground(background: Pick<RoomBackground, "id" | "imageUrl" | "name">) {
+  return background.id.includes("-2d-room")
+    || background.imageUrl.includes("/2d_backgrounds/")
+    || /\b2d\b/i.test(background.name);
+}
+
 export type CompanionModelId = (typeof companionModels)[number]["id"];
 export type CompanionModelAction = (typeof companionModels)[number]["actions"][number];
 
@@ -108,7 +114,7 @@ export function useCompanionModelStore() {
         return false;
       }
       seenIds.add(background.id);
-      return true;
+      return !isLegacy2DBackground(background);
     });
   }, [apiBackgrounds]);
 
@@ -263,6 +269,14 @@ export function useCompanionModelStore() {
     () => mergedRoomBackgrounds.find((background) => background.id === selectedBackgroundId) ?? mergedRoomBackgrounds[0] ?? null,
     [mergedRoomBackgrounds, selectedBackgroundId],
   );
+
+  useEffect(() => {
+    if (!selectedBackground || selectedBackground.id === selectedBackgroundId) {
+      return;
+    }
+
+    setSelectedBackgroundId(selectedBackground.id);
+  }, [selectedBackground, selectedBackgroundId]);
 
   const equipModel = useCallback((id: CompanionModelId) => {
     if (equippedModelId === id && isBuddy3DEnabled) {

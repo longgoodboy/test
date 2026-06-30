@@ -1499,10 +1499,14 @@ export function BuddyRoomPage() {
           <Shrink size={20} />
         </button>
 
-        {roomBackgroundImage ? (
-          <img alt="Buddy room background" className="absolute inset-0 h-full w-full object-cover" src={roomBackgroundImage} />
-        ) : null}
         <div className={`absolute inset-0 ${chasamRoomTheme.overlayClass}`} />
+        {roomBackgroundImage ? (
+          <img
+            alt={t("buddy.room.backgroundAlt", { name: activeBuddy.name })}
+            className="absolute inset-0 h-full w-full object-cover"
+            src={roomBackgroundImage}
+          />
+        ) : null}
         <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
         <div className="absolute inset-x-0 bottom-0 h-[15vh] bg-gradient-to-t from-white/18 via-white/6 to-transparent" />
 
@@ -1679,7 +1683,11 @@ export function BuddyRoomPage() {
             <div className="space-y-4">
               <div className={`relative overflow-hidden rounded-[1.95rem] border border-border/70 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ${chasamRoomTheme.backgroundClass}`}>
                 {roomBackgroundImage ? (
-                  <img alt={t("buddy.room.backgroundAlt", { name: activeBuddy.name })} className="absolute inset-0 h-full w-full object-cover" src={roomBackgroundImage} />
+                  <img
+                    alt={t("buddy.room.backgroundAlt", { name: activeBuddy.name })}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    src={roomBackgroundImage}
+                  />
                 ) : null}
                 <div className={`absolute inset-0 ${chasamRoomTheme.overlayClass}`} />
                 <div className={`absolute bottom-[11%] left-1/2 h-24 w-[58%] -translate-x-1/2 rounded-full blur-2xl ${chasamRoomTheme.floorClass}`} />
