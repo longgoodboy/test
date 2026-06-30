@@ -17,10 +17,10 @@ import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
 import { ONBOARDING_START_QUIZ_SESSION_EVENT } from "../features/onboarding/onboardingStorage";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
-import { generateQuiz, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
+import { generateQuiz, getAdaptiveQuizPath, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
 import { getProficiencyMe } from "../services/proficiencyApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
-import type { Quiz, UserProficiency } from "../services/types";
+import type { AdaptiveQuizPath, Quiz, UserProficiency } from "../services/types";
 
 const DEFAULT_POMODORO_BREAK_DURATION_SECONDS = 5 * 60;
 const POMODORO_BREAK_DURATION_STORAGE_KEY = "study-buddy:pomodoro-break-duration";
@@ -107,6 +107,22 @@ function hasQuizQuestions(quiz: Quiz | null | undefined): quiz is Quiz {
   return Boolean(quiz?.questions?.length);
 }
 
+function getAdaptiveModeIcon(mode?: string) {
+  if (mode === "reading") return Layers;
+  if (mode === "listening") return Headphones;
+  return BookOpen;
+}
+
+function adaptiveNodeClasses(status?: string) {
+  if (status === "completed") {
+    return "border-violet-400/50 bg-violet-500 text-white shadow-md dark:border-violet-300/40 dark:bg-violet-500 dark:text-slate-950";
+  }
+  if (status === "active") {
+    return "border-sky-300 bg-sky-400 text-slate-950 shadow-[0_0_0_8px_rgba(56,189,248,0.18)] dark:border-sky-200 dark:bg-sky-300";
+  }
+  return "border-border bg-muted text-muted-foreground";
+}
+
 
 export function QuizPage() {
   const { i18n, t } = useTranslation();
@@ -136,6 +152,8 @@ export function QuizPage() {
   const [showQuizExpiredModal, setShowQuizExpiredModal] = useState(false);
   const [selectedCefr, setSelectedCefr] = useState<"A1" | "A2" | "B1" | "B2" | "">("");
   const [userProficiency, setUserProficiency] = useState<UserProficiency | null>(null);
+  const [adaptivePath, setAdaptivePath] = useState<AdaptiveQuizPath | null>(null);
+  const [adaptivePathStatus, setAdaptivePathStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
@@ -363,7 +381,77 @@ export function QuizPage() {
     [selectedTopic, topics],
   );
   const selectedTopicDisplay = selectedTopicInfo ? getLocalizedTopic(selectedTopicInfo) : null;
-  const selectedQuizCount = selectedMode === "vocabulary" ? 20 : 5;
+  const selectedQuizCount = selectedCefr === "" ? 10 : selectedMode === "vocabulary" ? 20 : 5;
+  const isAdaptiveLobby = selectedCefr === "";
+  const isAdaptivePathPending = isAdaptiveLobby && !adaptivePath && adaptivePathStatus !== "error";
+  const isAdaptivePathError = isAdaptiveLobby && !adaptivePath && adaptivePathStatus === "error";
+  const isAdaptivePathRefreshing = isAdaptiveLobby && Boolean(adaptivePath) && adaptivePathStatus === "loading";
+  const adaptiveNextSummary = isAdaptivePathError
+    ? t("quiz.lobby.adaptiveUnavailableNext")
+    : adaptivePath?.nextQuiz?.summary ?? t("quiz.lobby.adaptiveLoading");
+  const adaptiveBaseLevel = adaptivePath?.baseCefr ?? userProficiency?.overallCefr ?? "A1";
+  const adaptiveProbeLevel = adaptivePath?.probeCefr ?? null;
+  const adaptiveMap = adaptivePath?.pathMap;
+  const adaptiveSelectedMode = adaptivePath?.selectedMode ?? adaptivePath?.mode ?? "vocabulary";
+  const AdaptiveSelectedModeIcon = isAdaptivePathPending || isAdaptivePathError ? Sparkles : getAdaptiveModeIcon(adaptiveSelectedMode);
+  const adaptiveSelectedModeLabel = isAdaptivePathPending
+    ? t("quiz.lobby.adaptiveBuildingMode")
+    : isAdaptivePathError
+      ? t("quiz.lobby.adaptiveUnavailableMode")
+      : t(`quiz.lobby.adaptiveModes.${adaptiveSelectedMode}`, {
+          defaultValue: adaptiveSelectedMode,
+        });
+  const adaptiveSelectedTopic = adaptivePath?.selectedTopicName ?? adaptivePath?.nodeTitle ?? t("quiz.lobby.randomTopic");
+  const adaptiveHeaderTitle = isAdaptivePathPending
+    ? t("quiz.lobby.adaptiveBuildingTitle")
+    : isAdaptivePathError
+      ? t("quiz.lobby.adaptiveUnavailableTitle")
+      : adaptiveSelectedTopic;
+  const adaptiveHeaderMeta = isAdaptivePathPending
+    ? t("quiz.lobby.adaptiveBuildingStep")
+    : isAdaptivePathError
+      ? t("quiz.lobby.adaptiveUnavailableStep")
+      : t("quiz.lobby.adaptivePartGate", { chapter: adaptiveMap?.chapter ?? 1, gate: adaptiveMap?.gate ?? 1 });
+  const adaptiveGate = adaptiveMap?.gate ?? 1;
+  const adaptiveGateCount = adaptiveMap?.gateCount ?? 6;
+  const adaptiveProgressPercent = isAdaptivePathPending ? 32 : adaptiveMap?.progressPercent ?? 0;
+  const adaptiveNodes = adaptiveMap?.nodes ?? [];
+  const adaptiveFooterText = isAdaptivePathPending
+    ? t("quiz.lobby.adaptiveBuildingHint")
+    : isAdaptivePathError
+      ? t("quiz.lobby.adaptiveUnavailableHint")
+      : adaptivePath?.reason ?? "";
+
+  useEffect(() => {
+    if (mode === "guest" || selectedCefr !== "") {
+      setAdaptivePath(null);
+      setAdaptivePathStatus("idle");
+      return;
+    }
+
+    const controller = new AbortController();
+    setAdaptivePathStatus("loading");
+    getAdaptiveQuizPath(
+      {
+        count: selectedQuizCount,
+      },
+      { signal: controller.signal },
+    )
+      .then((data) => {
+        setAdaptivePath(data);
+        setAdaptivePathStatus("ready");
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setAdaptivePath(null);
+        setAdaptivePathStatus("error");
+        if (import.meta.env.DEV) {
+          console.error("Failed to load adaptive quiz path:", err);
+        }
+      });
+
+    return () => controller.abort();
+  }, [mode, selectedCefr, selectedQuizCount]);
 
   const questions = quiz?.questions ?? [];
   const activeQuestion = questions[activeQuestionIndex] ?? null;
@@ -488,6 +576,7 @@ export function QuizPage() {
   }
 
   async function handleStartQuiz(includeLearned = false) {
+    if (isAdaptivePathPending) return;
     setError("");
     setCanRestartMasteredVocabulary(false);
     setShowQuizExpiredModal(false);
@@ -495,12 +584,14 @@ export function QuizPage() {
     handleStopListeningPassage();
     clearActiveQuizPomodoroSession(quizSessionUserKey);
     try {
+      const isAdaptiveQuiz = selectedCefr === "";
       const data = await generateQuiz({
-        cefrLevel: selectedCefr,
+        cefrLevel: isAdaptiveQuiz ? undefined : selectedCefr || undefined,
         count: selectedQuizCount,
-        mode: selectedMode,
-        topicId: selectedTopic || undefined,
+        mode: isAdaptiveQuiz ? undefined : selectedMode,
+        topicId: isAdaptiveQuiz ? undefined : selectedTopic || undefined,
         includeLearned,
+        adaptivePath: isAdaptiveQuiz,
       });
       if (!hasQuizQuestions(data)) {
         setShowLobby(true);
@@ -512,7 +603,8 @@ export function QuizPage() {
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
       setIsCardFlipped(false);
-      setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
+      const nextVocabularyPhase = data.mode === "vocabulary" ? "review" : "test";
+      setVocabularyPhase(nextVocabularyPhase);
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
@@ -527,7 +619,7 @@ export function QuizPage() {
         returnTo: "/quiz",
         selectedAnswers: {},
         updatedAt: new Date().toISOString(),
-        vocabularyPhase: selectedMode === "vocabulary" ? "review" : "test",
+        vocabularyPhase: nextVocabularyPhase,
       }, quizSessionUserKey);
       setTimeout(() => {
         triggerBuddyAction("greeting", t("quiz.buddyPrompts.ready"));
@@ -549,11 +641,13 @@ export function QuizPage() {
   async function loadFreshQuiz() {
     setShowQuizExpiredModal(false);
     handleStopListeningPassage();
+    const isAdaptiveQuiz = selectedCefr === "";
     const data = await generateQuiz({
-      cefrLevel: selectedCefr,
+      cefrLevel: isAdaptiveQuiz ? undefined : selectedCefr || undefined,
       count: selectedQuizCount,
-      mode: selectedMode,
-      topicId: selectedTopic || undefined,
+      mode: isAdaptiveQuiz ? undefined : selectedMode,
+      topicId: isAdaptiveQuiz ? undefined : selectedTopic || undefined,
+      adaptivePath: isAdaptiveQuiz,
     });
     if (!hasQuizQuestions(data)) {
       setShowLobby(true);
@@ -565,7 +659,8 @@ export function QuizPage() {
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
-    setVocabularyPhase(selectedMode === "vocabulary" ? "review" : "test");
+    const nextVocabularyPhase = data.mode === "vocabulary" ? "review" : "test";
+    setVocabularyPhase(nextVocabularyPhase);
     setReviewedVocabularyCardIds([]);
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -579,7 +674,7 @@ export function QuizPage() {
       returnTo: "/quiz",
       selectedAnswers: {},
       updatedAt: new Date().toISOString(),
-      vocabularyPhase: selectedMode === "vocabulary" ? "review" : "test",
+      vocabularyPhase: nextVocabularyPhase,
     }, quizSessionUserKey);
     setTimeout(() => {
       triggerBuddyAction("greeting", t("quiz.buddyPrompts.newDeckReady"));
@@ -592,11 +687,14 @@ export function QuizPage() {
     setIsSubmitting(true);
     handleStopListeningPassage();
     try {
+      const fixedCefrLevel = ((quiz?.cefrLevel as "A1" | "A2" | "B1" | "B2" | undefined) ?? selectedCefr) || undefined;
+      const isAdaptiveQuiz = Boolean(quiz?.adaptivePath);
       const data = await generateQuiz({
-        cefrLevel: (quiz?.cefrLevel as "A1" | "A2" | "B1" | "B2" | undefined) ?? selectedCefr,
-        count: 5,
-        mode: "listening",
-        topicId: selectedTopic || undefined,
+        cefrLevel: isAdaptiveQuiz ? undefined : fixedCefrLevel,
+        count: isAdaptiveQuiz ? 10 : 5,
+        mode: isAdaptiveQuiz ? undefined : "listening",
+        topicId: isAdaptiveQuiz ? undefined : selectedTopic || undefined,
+        adaptivePath: isAdaptiveQuiz,
       });
       if (!hasQuizQuestions(data)) {
         setShowLobby(true);
@@ -608,7 +706,8 @@ export function QuizPage() {
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
       setIsCardFlipped(false);
-      setVocabularyPhase("test");
+      const nextVocabularyPhase = data.mode === "vocabulary" ? "review" : "test";
+      setVocabularyPhase(nextVocabularyPhase);
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
@@ -623,7 +722,7 @@ export function QuizPage() {
         returnTo: "/quiz",
         selectedAnswers: {},
         updatedAt: new Date().toISOString(),
-        vocabularyPhase: "test",
+        vocabularyPhase: nextVocabularyPhase,
       }, quizSessionUserKey);
     } catch {
       setError(t("quiz.listening.reloadFailed"));
@@ -910,9 +1009,9 @@ export function QuizPage() {
                       : "border-border bg-card/88 text-foreground hover:border-primary/40 hover:bg-muted"
                   }`}
                 >
-                  <p className="text-lg text-primary">{t("quiz.lobby.autoLevel")}</p>
+                  <p className={`text-lg ${selectedCefr === "" ? "text-primary-foreground" : "text-primary"}`}>{t("quiz.lobby.autoLevel")}</p>
                   <p className="text-[10px] opacity-70 font-semibold mt-0.5">
-                    {userProficiency?.overallCefr ? t("quiz.lobby.suggestedLevel", { level: userProficiency.overallCefr }) : t("quiz.lobby.basedOnElo")}
+                    {t("quiz.lobby.adaptiveCardSubtitle", { level: adaptiveBaseLevel })}
                   </p>
                 </button>
                 {(["A1", "A2", "B1", "B2"] as const).map((level) => {
@@ -936,10 +1035,132 @@ export function QuizPage() {
                   );
                 })}
               </div>
+              {selectedCefr === "" ? (
+                <div className="mt-4 overflow-hidden rounded-[1.35rem] border border-violet-200/80 bg-violet-50/70 shadow-sm dark:border-violet-400/25 dark:bg-[#1d2436]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-300/35 bg-violet-500 px-4 py-3 text-white dark:border-violet-300/20 dark:bg-violet-500">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-black uppercase tracking-[0.14em] text-white/75 dark:text-slate-950/65">
+                        {adaptiveHeaderMeta}
+                      </p>
+                      <h3 className="mt-0.5 truncate text-lg font-black text-white dark:text-slate-950">
+                        {adaptiveHeaderTitle}
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-2 rounded-full bg-white/18 px-3 py-1.5 text-xs font-black text-white dark:bg-slate-950/10 dark:text-slate-950">
+                      <AdaptiveSelectedModeIcon className={isAdaptivePathPending ? "animate-pulse" : undefined} size={15} />
+                      {adaptiveSelectedModeLabel}
+                      {isAdaptivePathRefreshing ? <span className="ml-1 opacity-75">{t("quiz.lobby.adaptiveRefreshing")}</span> : null}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
+                    <div className="rounded-2xl border border-violet-200/70 bg-white/70 p-4 dark:border-violet-400/20 dark:bg-slate-950/20">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-xs font-black uppercase tracking-[0.12em] text-violet-700 dark:text-violet-200">
+                          {t("quiz.lobby.adaptivePanelLabel")}
+                        </p>
+                        <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-700 dark:bg-violet-400/18 dark:text-violet-100">
+                          {t("quiz.lobby.adaptiveQuestionCount", { count: selectedQuizCount })}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 h-2 rounded-full bg-violet-100 dark:bg-slate-900/70">
+                        <div
+                          className={`h-full rounded-full bg-violet-500 transition-all dark:bg-violet-400 ${isAdaptivePathPending ? "animate-pulse" : ""}`}
+                          style={{ width: `${adaptiveProgressPercent}%` }}
+                        />
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground">
+                        <span>{t("quiz.lobby.adaptiveProgress")}</span>
+                        <span>{adaptiveGate}/{adaptiveGateCount}</span>
+                      </div>
+
+                      <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6">
+                        {isAdaptivePathPending || isAdaptivePathError ? (
+                          Array.from({ length: adaptiveGateCount }, (_, index) => (
+                            <div className="flex min-w-0 flex-col items-center text-center" key={`adaptive-loading-${index + 1}`}>
+                              <div
+                                className={`h-14 w-14 rounded-full border-2 ${
+                                  index === 0 && isAdaptivePathPending
+                                    ? "border-sky-300 bg-sky-300/80 shadow-[0_0_0_8px_rgba(56,189,248,0.14)]"
+                                    : "border-border bg-muted"
+                                } ${isAdaptivePathPending ? "animate-pulse" : ""}`}
+                              />
+                              <div className={`mt-2 h-3 w-10 rounded-full bg-muted ${isAdaptivePathPending ? "animate-pulse" : ""}`} />
+                              {index === 0 ? <div className={`mt-1 h-2 w-12 rounded-full bg-violet-200 dark:bg-violet-400/25 ${isAdaptivePathPending ? "animate-pulse" : ""}`} /> : null}
+                            </div>
+                          ))
+                        ) : (adaptiveNodes.length ? adaptiveNodes : Array.from({ length: adaptiveGateCount }, (_, index) => ({
+                            id: `fallback-${index + 1}`,
+                            label: `${index + 1}`,
+                            status: index + 1 === adaptiveGate ? "active" : index + 1 < adaptiveGate ? "completed" : "locked",
+                            mode: index + 1 === adaptiveGate ? adaptiveSelectedMode : "vocabulary",
+                            topicName: null,
+                          }))).map((node) => {
+                          const NodeIcon = getAdaptiveModeIcon(node.mode);
+                          const isActiveNode = node.status === "active";
+                          return (
+                            <div className="flex min-w-0 flex-col items-center text-center" key={node.id}>
+                              <div className={`grid h-14 w-14 place-items-center rounded-full border-2 transition ${adaptiveNodeClasses(node.status)}`}>
+                                {node.status === "completed" ? <CheckCircle2 size={21} /> : <NodeIcon size={21} />}
+                              </div>
+                              <p className={`mt-2 max-w-full truncate text-[11px] font-black ${isActiveNode ? "text-foreground" : "text-muted-foreground"}`}>
+                                {node.label}
+                              </p>
+                              {isActiveNode ? (
+                                <p className="mt-0.5 max-w-full truncate text-[10px] font-bold text-violet-700 dark:text-violet-200">
+                                  {node.topicName ?? adaptiveSelectedTopic}
+                                </p>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                      <div className="rounded-2xl border border-violet-200/70 bg-white/70 px-3 py-3 dark:border-violet-400/20 dark:bg-slate-950/20">
+                        <p className="text-xs font-bold text-muted-foreground">{t("quiz.lobby.adaptiveNextQuiz")}</p>
+                        <p className="mt-1 text-sm font-black text-foreground">{adaptiveNextSummary}</p>
+                      </div>
+                      <div className="rounded-2xl border border-violet-200/70 bg-white/70 px-3 py-3 dark:border-violet-400/20 dark:bg-slate-950/20">
+                        <p className="text-xs font-bold text-muted-foreground">{t("quiz.lobby.adaptiveCurrent", { level: adaptiveBaseLevel })}</p>
+                        <p className="mt-1 text-sm font-black text-foreground">
+                          {isAdaptivePathPending
+                            ? t("quiz.lobby.adaptiveBuildingProbe")
+                            : isAdaptivePathError
+                              ? t("quiz.lobby.adaptiveUnavailableProbe")
+                              : adaptiveProbeLevel
+                                ? t("quiz.lobby.adaptiveProbe", { level: adaptiveProbeLevel })
+                                : t("quiz.lobby.adaptiveNoProbe")}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-violet-200/70 bg-white/70 px-3 py-3 dark:border-violet-400/20 dark:bg-slate-950/20">
+                        <p className="text-xs font-bold text-muted-foreground">{t("quiz.lobby.adaptiveSignal")}</p>
+                        <p className="mt-1 text-sm font-black text-foreground">
+                          {isAdaptivePathPending
+                            ? t("quiz.lobby.adaptiveBuildingSignal")
+                            : isAdaptivePathError
+                              ? t("quiz.lobby.adaptiveUnavailableSignal")
+                              : adaptivePath?.lastAccuracy != null
+                            ? t("quiz.lobby.adaptiveLastAccuracy", { accuracy: Math.round(adaptivePath.lastAccuracy) })
+                            : t("quiz.lobby.adaptiveNoHistory")}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {adaptiveFooterText ? (
+                    <p className="border-t border-violet-200/70 px-4 py-3 text-xs font-semibold leading-5 text-muted-foreground dark:border-violet-400/20">
+                      {adaptiveFooterText}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             {/* Mode Selection */}
-            <div>
+            <div className={selectedCefr === "" ? "hidden" : undefined}>
               <label className="text-sm font-black uppercase tracking-wider text-muted-foreground block mb-3">
                 {t("quiz.lobby.modeLabel")}
               </label>
@@ -982,7 +1203,7 @@ export function QuizPage() {
             </div>
 
             {/* Topic Selection */}
-            <div>
+            <div className={selectedCefr === "" ? "hidden" : undefined}>
               <label className="text-sm font-black uppercase tracking-wider text-muted-foreground block mb-3">
                 {t("quiz.lobby.topicLabel")}
               </label>
@@ -1126,11 +1347,15 @@ export function QuizPage() {
             <button
               data-onboarding="quiz-action"
               onClick={() => void handleStartQuiz()}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isAdaptivePathPending}
               className="primary-button font-black text-base px-8 py-3.5 rounded-2xl shadow-lg disabled:opacity-55"
               type="button"
             >
-              {isSubmitting ? t("quiz.lobby.creating") : t("quiz.lobby.start")}
+              {isSubmitting
+                ? t("quiz.lobby.creating")
+                : isAdaptivePathPending
+                  ? t("quiz.lobby.adaptivePreparing")
+                  : t("quiz.lobby.start")}
               <ArrowRight size={18} />
             </button>
           </div>

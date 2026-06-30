@@ -147,11 +147,63 @@ export type DashboardData = {
   aiSuggestion: { title: string; text: string };
 };
 
+export type AdaptiveQuizPath = {
+  enabled: boolean;
+  source?: string;
+  mode?: string;
+  selectedMode?: string;
+  topicId?: string | null;
+  selectedTopicName?: string | null;
+  passageId?: string | null;
+  passageTitle?: string | null;
+  reason?: string | null;
+  nodeTitle?: string | null;
+  baseCefr?: string;
+  probeCefr?: string | null;
+  probeRatio?: number;
+  strongStreak?: number;
+  weakStreak?: number;
+  totalAutoQuizzes?: number;
+  lastAccuracy?: number | null;
+  lastProbeAccuracy?: number | null;
+  action?: string;
+  message?: string;
+  result?: {
+    accuracy: number;
+    correct: number;
+    total: number;
+    probeAccuracy?: number | null;
+    probeCorrect?: number;
+    probeTotal?: number;
+  };
+  nextQuiz?: {
+    count: number;
+    distribution: Record<string, number>;
+    summary: string;
+  };
+  pathMap?: {
+    chapter: number;
+    gate: number;
+    gateCount: number;
+    progressPercent: number;
+    title?: string;
+    nodes: Array<{
+      id: string;
+      label?: string;
+      status: "completed" | "active" | "locked" | string;
+      mode: string;
+      topicName?: string | null;
+    }>;
+  };
+};
+
 export type QuizOption = { id: string; text: string; optionText?: string; isCorrect?: boolean };
 export type QuizQuestion = {
   id: string;
   dictionaryWordId?: string;
   type?: string;
+  skill?: string;
+  cefrLevel?: string;
   question: string;
   questionText?: string;
   frontText?: string;
@@ -178,6 +230,7 @@ export type Quiz = {
   questions?: QuizQuestion[];
   mode?: string;
   cefrLevel?: string;
+  adaptivePath?: AdaptiveQuizPath | null;
   passageTitle?: string | null;
   passageContent?: string | null;
   passageAudioText?: string | null;
@@ -205,7 +258,9 @@ export type QuizAttempt = {
     correctAnswer?: string;
     isCorrect: boolean;
     explanation?: string;
+    cefrLevel?: string | null;
   }>;
+  adaptivePath?: AdaptiveQuizPath | null;
   levelUp?: {
     level: number;
     nextLevelXp: number;

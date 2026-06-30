@@ -30,6 +30,7 @@ TRACKABLE_QUEST_TYPES = (
     "MAINTAIN_STREAK",
 )
 ALLOWED_DIFFICULTIES = {"easy", "medium", "stretch"}
+ADAPTIVE_ALLOWED_MODES = {"vocabulary", "reading", "listening"}
 
 
 def normalize_scope(scope: str) -> str:
@@ -256,6 +257,175 @@ def build_fallback_quests(scope: str, context: dict[str, Any]) -> list[dict[str,
     normalized_scope = normalize_scope(scope)
     quests = _fallback_daily_quests(context) if normalized_scope == "daily" else _fallback_weekly_quests(context)
     return quests[: mission_count_for_scope(normalized_scope)]
+
+
+def _topic_available_for_mode(topic: dict[str, Any], mode: str) -> bool:
+    available_modes = topic.get("availableModes") or topic.get("available_modes") or []
+    return mode in {str(item).strip().lower() for item in available_modes}
+
+
+def _adaptive_mode_from_history(context: dict[str, Any]) -> str:
+    topics = [topic for topic in (context.get("topics") or []) if isinstance(topic, dict)]
+    available_modes = {
+        mode
+        for mode in ADAPTIVE_ALLOWED_MODES
+        if any(_topic_available_for_mode(topic, mode) for topic in topics)
+    } or ADAPTIVE_ALLOWED_MODES
+
+    recent = context.get("recentResults") or []
+    if isinstance(recent, list) and recent:
+        recent_modes = [str(item.get("mode") or "").strip().lower() for item in recent if isinstance(item, dict)]
+        for mode in ("listening", "reading", "vocabulary"):
+            if mode not in recent_modes and mode in available_modes:
+                return mode
+
+    skills = context.get("skills") or []
+    weakest_mode = ""
+    weakest_score = 10_000.0
+    skill_to_mode = {"vocabulary": "vocabulary", "reading": "reading", "listening": "listening"}
+    for skill in skills:
+        if not isinstance(skill, dict):
+            continue
+        mode = skill_to_mode.get(str(skill.get("skill") or "").strip().lower())
+        if not mode:
+            continue
+        total_answers = _safe_int(skill.get("totalAnswers"), _safe_int(skill.get("total_answers"), 0))
+        accuracy = float(skill.get("accuracy") or 0)
+        score = accuracy + min(total_answers, 30) * 0.8
+        if score < weakest_score:
+            weakest_mode = mode
+            weakest_score = score
+    if weakest_mode and weakest_mode in available_modes:
+        return weakest_mode
+
+    return random_choice(sorted(available_modes))
+
+
+def random_choice(items: tuple[str, ...] | list[str]) -> str:
+    if not items:
+        return "vocabulary"
+    index = datetime.now(timezone.utc).microsecond % len(items)
+    return items[index]
+
+
+def build_fallback_adaptive_quiz_plan(context: dict[str, Any]) -> dict[str, Any]:
+    topics = [topic for topic in (context.get("topics") or []) if isinstance(topic, dict)]
+    mode = _adaptive_mode_from_history(context)
+    candidates = [topic for topic in topics if _topic_available_for_mode(topic, mode)]
+    topic = candidates[datetime.now(timezone.utc).microsecond % len(candidates)] if candidates else None
+    topic_id = str(topic.get("id")) if topic and topic.get("id") else None
+    topic_name = str(topic.get("name") or topic.get("slug") or "Mixed practice") if topic else "Mixed practice"
+    return {
+        "mode": mode,
+        "topicId": topic_id,
+        "topicName": topic_name,
+        "reason": f"Buddy Path picked {mode} with {topic_name} to keep your practice balanced.",
+        "nodeTitle": topic_name,
+    }
+
+
+def validate_adaptive_quiz_plan(payload: Any, context: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ValueError("Adaptive plan must be a JSON object.")
+
+    mode = str(payload.get("mode") or "").strip().lower()
+    if mode not in ADAPTIVE_ALLOWED_MODES:
+        raise ValueError("Unsupported adaptive mode.")
+
+    topics = [topic for topic in (context.get("topics") or []) if isinstance(topic, dict)]
+    topics_by_id = {str(topic.get("id")): topic for topic in topics if topic.get("id")}
+    topic_id = str(payload.get("topicId") or "").strip() or None
+    mode_topics = [topic for topic in topics if _topic_available_for_mode(topic, mode)]
+    if mode_topics and not topic_id:
+        raise ValueError("Adaptive topic is required when matching topics exist.")
+    if topic_id and topic_id not in topics_by_id:
+        raise ValueError("Unknown adaptive topic.")
+    if topic_id and not _topic_available_for_mode(topics_by_id[topic_id], mode):
+        raise ValueError("Topic does not support selected mode.")
+
+    topic = topics_by_id.get(topic_id or "")
+    reason = str(payload.get("reason") or "").strip()
+    node_title = str(payload.get("nodeTitle") or "").strip()
+    if not reason:
+        reason = f"Buddy Path selected {mode} from your recent learning signal."
+    return {
+        "mode": mode,
+        "topicId": topic_id,
+        "topicName": str((topic or {}).get("name") or payload.get("topicName") or "Mixed practice"),
+        "reason": reason,
+        "nodeTitle": node_title or str((topic or {}).get("name") or "Personalized practice"),
+    }
+
+
+def _build_adaptive_quiz_plan_prompt(context: dict[str, Any]) -> list[dict[str, str]]:
+    return [
+        {
+            "role": "system",
+            "content": (
+                "You choose the next personalized quiz step for an English learning app. "
+                "Return JSON only. Choose exactly one mode from vocabulary, reading, listening and one topicId from the provided topics. "
+                "Only choose a topic whose availableModes contains the chosen mode. "
+                "The CEFR mix is controlled by a deterministic rule engine, so do not change CEFR. "
+                "Keep the reason concise and student-friendly."
+            ),
+        },
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
+                    "context": context,
+                    "schema": {
+                        "mode": "vocabulary|reading|listening",
+                        "topicId": "one provided topic id or null",
+                        "topicName": "string",
+                        "nodeTitle": "short title",
+                        "reason": "short explanation",
+                    },
+                },
+                ensure_ascii=False,
+            ),
+        },
+    ]
+
+
+def generate_adaptive_quiz_plan(context: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    fallback = build_fallback_adaptive_quiz_plan(context)
+    if not settings.mistral_api_key:
+        return fallback, "fallback"
+
+    endpoint = urljoin(settings.mistral_api_base.rstrip("/") + "/", MISTRAL_CHAT_COMPLETIONS_PATH.lstrip("/"))
+    payload = {
+        "model": settings.mistral_model,
+        "messages": _build_adaptive_quiz_plan_prompt(context),
+        "temperature": 0.35,
+        "response_format": {"type": "json_object"},
+    }
+    request = Request(
+        endpoint,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {settings.mistral_api_key}",
+            "Content-Type": "application/json; charset=utf-8",
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            raw_payload = json.loads(response.read().decode("utf-8", errors="strict"))
+        choices = raw_payload.get("choices") or []
+        if not choices:
+            raise ValueError("LLM returned no choices.")
+        message = choices[0].get("message") or {}
+        content = _normalize_mistral_content(message.get("content"))
+        if not content:
+            raise ValueError("LLM returned empty content.")
+        content = re.sub(r"^```json\s*|\s*```$", "", content.strip(), flags=re.IGNORECASE)
+        return validate_adaptive_quiz_plan(json.loads(content), context), "llm"
+    except Exception:
+        return fallback, "fallback"
 
 
 def _build_llm_prompt(scope: str, context: dict[str, Any]) -> list[dict[str, str]]:
