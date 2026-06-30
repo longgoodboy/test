@@ -34,6 +34,7 @@ type ListeningSegment = {
 
 type QuizTopic = { id: string; slug?: string; name: string; description: string };
 type VocabularyQuizPhase = "review" | "test";
+type VocabularySelectionKey = `${string}:vocabulary:${string}`;
 
 const FEMALE_VOICE_HINTS = ["female", "zira", "aria", "jenny", "susan", "samantha", "victoria", "girl", "woman"];
 const MALE_VOICE_HINTS = ["male", "david", "andrew", "brian", "daniel", "alex", "guy", "man"];
@@ -107,10 +108,33 @@ function hasQuizQuestions(quiz: Quiz | null | undefined): quiz is Quiz {
   return Boolean(quiz?.questions?.length);
 }
 
+function buildVocabularySelectionKey(cefrLevel: string, quizMode: string, topicId: string): VocabularySelectionKey | null {
+  if (!cefrLevel || quizMode !== "vocabulary" || !topicId) return null;
+  return `${cefrLevel}:vocabulary:${topicId}`;
+}
+
 function getAdaptiveModeIcon(mode?: string) {
   if (mode === "reading") return Layers;
   if (mode === "listening") return Headphones;
   return BookOpen;
+}
+
+function localizeAdaptiveReason(reason: string, isEnglishUi: boolean) {
+  if (isEnglishUi) return reason;
+
+  const pickedPracticeMatch = reason.match(/^Buddy Path picked (.+?) with (.+?) to keep your practice balanced\.$/i);
+  if (!pickedPracticeMatch) return reason;
+
+  const modeLabel = pickedPracticeMatch[1].trim().toLowerCase();
+  const topicName = pickedPracticeMatch[2].trim();
+  const localizedMode =
+    {
+      vocabulary: "từ vựng",
+      reading: "đọc",
+      listening: "nghe",
+    }[modeLabel] ?? pickedPracticeMatch[1].trim();
+
+  return `Buddy Path đã chọn ${localizedMode} với chủ đề ${topicName} để giữ buổi luyện tập của bạn cân bằng.`;
 }
 
 function adaptiveNodeClasses(status?: string) {
@@ -135,7 +159,7 @@ export function QuizPage() {
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [error, setError] = useState("");
-  const [canRestartMasteredVocabulary, setCanRestartMasteredVocabulary] = useState(false);
+  const [masteredVocabularySelectionKey, setMasteredVocabularySelectionKey] = useState<VocabularySelectionKey | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [quizNow, setQuizNow] = useState(() => Date.now());
   const quizSpeech = useQuizSpeech();
@@ -172,12 +196,6 @@ export function QuizPage() {
   const [selectedTopic, setSelectedTopic] = useState<string>("");
   const [topicSearch, setTopicSearch] = useState("");
   const quizSessionUserKey = useMemo(() => getQuizPomodoroSessionUserKey(user?.id, mode), [mode, user?.id]);
-
-  useEffect(() => {
-    if (canRestartMasteredVocabulary) {
-      setError(t("quiz.vocabulary.masteredTopicLevel"));
-    }
-  }, [canRestartMasteredVocabulary, i18n.resolvedLanguage, t]);
 
   useEffect(() => {
     if (mode === "guest") return;
@@ -382,6 +400,11 @@ export function QuizPage() {
   );
   const selectedTopicDisplay = selectedTopicInfo ? getLocalizedTopic(selectedTopicInfo) : null;
   const selectedQuizCount = selectedCefr === "" ? 10 : selectedMode === "vocabulary" ? 20 : 5;
+  const currentVocabularySelectionKey = buildVocabularySelectionKey(selectedCefr, selectedMode, selectedTopic);
+  const canRestartMasteredVocabulary = Boolean(
+    currentVocabularySelectionKey && currentVocabularySelectionKey === masteredVocabularySelectionKey,
+  );
+  const displayedError = canRestartMasteredVocabulary ? t("quiz.vocabulary.masteredTopicLevel") : error;
   const isAdaptiveLobby = selectedCefr === "";
   const isAdaptivePathPending = isAdaptiveLobby && !adaptivePath && adaptivePathStatus !== "error";
   const isAdaptivePathError = isAdaptiveLobby && !adaptivePath && adaptivePathStatus === "error";
@@ -420,7 +443,9 @@ export function QuizPage() {
     ? t("quiz.lobby.adaptiveBuildingHint")
     : isAdaptivePathError
       ? t("quiz.lobby.adaptiveUnavailableHint")
-      : adaptivePath?.reason ?? "";
+      : adaptivePath?.reason
+        ? localizeAdaptiveReason(adaptivePath.reason, isEnglishUi)
+        : "";
 
   useEffect(() => {
     if (mode === "guest" || selectedCefr !== "") {
@@ -577,8 +602,9 @@ export function QuizPage() {
 
   async function handleStartQuiz(includeLearned = false) {
     if (isAdaptivePathPending) return;
+    const requestedVocabularySelectionKey = buildVocabularySelectionKey(selectedCefr, selectedMode, selectedTopic);
     setError("");
-    setCanRestartMasteredVocabulary(false);
+    setMasteredVocabularySelectionKey(null);
     setShowQuizExpiredModal(false);
     setIsSubmitting(true);
     handleStopListeningPassage();
@@ -628,8 +654,7 @@ export function QuizPage() {
       setShowLobby(true);
       setQuiz(null);
       if (isVocabularyMasteredError(e)) {
-        setCanRestartMasteredVocabulary(true);
-        setError(t("quiz.vocabulary.masteredTopicLevel"));
+        setMasteredVocabularySelectionKey(requestedVocabularySelectionKey);
       } else {
         setError(t("quiz.generateFailed"));
       }
@@ -1317,7 +1342,7 @@ export function QuizPage() {
 
           </div>
 
-          {error && (
+          {displayedError && (
             <div
               className={`mt-6 rounded-xl border px-4 py-3 text-sm font-bold ${
                 canRestartMasteredVocabulary
@@ -1327,7 +1352,7 @@ export function QuizPage() {
             >
               <p className="flex items-start gap-2">
                 {canRestartMasteredVocabulary ? <CheckCircle2 className="mt-0.5 shrink-0" size={16} /> : null}
-                <span>{error}</span>
+                <span>{displayedError}</span>
               </p>
               {canRestartMasteredVocabulary && (
                 <button

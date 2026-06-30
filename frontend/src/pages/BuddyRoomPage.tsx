@@ -46,7 +46,6 @@ import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { NotificationPermissionCard } from "../features/notifications/NotificationPermissionCard";
 import { StudyReminderSettings } from "../features/notifications/StudyReminderSettings";
 import { getLocalizedChasamSkinContent } from "../i18n/contentLocalization";
-import { apiClient } from "../services/apiClient";
 import { applyBuddyReward } from "../services/buddiesApi";
 import { recordQuestProgressEvent } from "../services/missionsApi";
 import { resumeQuizTimer } from "../services/quizzesApi";
@@ -181,6 +180,15 @@ function readCachedJson<T>(storageKey: string): T | null {
   } catch {
     return null;
   }
+}
+
+function readCachedUserStats(storageKey: string): ApiUser | null {
+  const cached = readCachedJson<ApiUser | { data?: ApiUser }>(storageKey);
+  if (!cached) return null;
+  if (typeof cached === "object" && "data" in cached) {
+    return cached.data ?? null;
+  }
+  return cached as ApiUser;
 }
 
 function clampStat(value: number) {
@@ -473,6 +481,7 @@ export function BuddyRoomPage() {
     selectBackground,
     selectedBackground,
   } = useCompanionModelStore();
+  const { refreshStats, stats: sharedUserStats } = useUserStats();
   const { preferences, setBackgroundId, setChasamSkinId } = useBuddyRoomPreferences();
   const [activeMotionId, setActiveMotionId] = useState<(typeof chasamMotions)[number]["id"]>("taiki");
   const [interactionExpressionId, setInteractionExpressionId] = useState<string | null>(null);
@@ -484,7 +493,7 @@ export function BuddyRoomPage() {
     motivation: clampStat(activeBuddy.motivation ?? 84),
   });
   const userStatsCacheKey = getUserStatsCacheKey(user?.id);
-  const [userStats, setUserStats] = useState<ApiUser | null>(() => (mode === "authenticated" ? readCachedJson<ApiUser>(userStatsCacheKey) : null));
+  const [userStats, setUserStats] = useState<ApiUser | null>(() => (mode === "authenticated" ? readCachedUserStats(userStatsCacheKey) : null));
   const [companionLine, setCompanionLine] = useState<CompanionLine>(() => getDefaultCompanionLine(currentLanguage));
   const [motivationalQueue, setMotivationalQueue] = useState<string[]>([]);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -838,20 +847,22 @@ export function BuddyRoomPage() {
   useEffect(() => {
     if (mode !== "authenticated") {
       setUserStats(null);
+      return;
+    }
+    setUserStats(sharedUserStats ?? readCachedUserStats(userStatsCacheKey));
+  }, [mode, sharedUserStats, userStatsCacheKey]);
+
+  useEffect(() => {
+    if (mode !== "authenticated") {
       return undefined;
     }
-    setUserStats(readCachedJson<ApiUser>(userStatsCacheKey));
 
     let cancelled = false;
 
     const refreshUserStats = async () => {
-      try {
-        const response = await apiClient.get<ApiUser>("/users/me/stats");
-        if (cancelled) return;
-        setUserStats(response.data);
-        window.localStorage.setItem(getUserStatsCacheKey(response.data.id), JSON.stringify(response.data));
-      } catch {
-        if (cancelled) return;
+      const nextStats = await refreshStats({ silent: true, trigger: "event" });
+      if (!cancelled && nextStats) {
+        setUserStats(nextStats);
       }
     };
 
@@ -866,7 +877,7 @@ export function BuddyRoomPage() {
       cancelled = true;
       window.removeEventListener(USER_STATS_UPDATED_EVENT, handleStatsUpdated);
     };
-  }, [mode, userStatsCacheKey]);
+  }, [mode, refreshStats]);
 
   const markCompanionInteraction = () => {
     setLastCompanionInteractionAt(Date.now());

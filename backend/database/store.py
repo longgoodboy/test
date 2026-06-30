@@ -754,6 +754,24 @@ class AppStore:
             )
         return topics
 
+    def has_adaptive_vocabulary_bank(self) -> bool:
+        if not self.use_postgres:
+            return False
+
+        row = postgres_db.fetch_one(
+            """
+            select exists (
+              select 1
+              from quiz_bank_questions q
+              join dictionary_words dw on dw.id = q.dictionary_word_id
+              where q.skill = 'vocabulary'
+                and q.dictionary_word_id is not null
+                and dw.is_active = true
+            ) as exists
+            """
+        )
+        return bool(row and row.get("exists"))
+
     def build_adaptive_planner_context(self, user_id: str, count: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         global_state = self.get_adaptive_path_state(user_id, ADAPTIVE_PATH_GLOBAL_MODE, None)
         metadata = dict(global_state.get("metadata") or {})
@@ -771,6 +789,7 @@ class AppStore:
             "recentResults": list(metadata.get("recentResults") or [])[-8:],
             "topics": self.list_adaptive_topic_options(),
             "totalAutoQuizzes": int(global_state.get("totalAutoQuizzes") or 0),
+            "vocabularyAvailable": self.has_adaptive_vocabulary_bank(),
         }
         return context, global_state
 

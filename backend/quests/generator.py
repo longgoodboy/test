@@ -270,7 +270,10 @@ def _adaptive_mode_from_history(context: dict[str, Any]) -> str:
         mode
         for mode in ADAPTIVE_ALLOWED_MODES
         if any(_topic_available_for_mode(topic, mode) for topic in topics)
-    } or ADAPTIVE_ALLOWED_MODES
+    }
+    if context.get("vocabularyAvailable"):
+        available_modes.add("vocabulary")
+    available_modes = available_modes or ADAPTIVE_ALLOWED_MODES
 
     recent = context.get("recentResults") or []
     if isinstance(recent, list) and recent:
@@ -314,7 +317,10 @@ def build_fallback_adaptive_quiz_plan(context: dict[str, Any]) -> dict[str, Any]
     candidates = [topic for topic in topics if _topic_available_for_mode(topic, mode)]
     topic = candidates[datetime.now(timezone.utc).microsecond % len(candidates)] if candidates else None
     topic_id = str(topic.get("id")) if topic and topic.get("id") else None
-    topic_name = str(topic.get("name") or topic.get("slug") or "Mixed practice") if topic else "Mixed practice"
+    if topic:
+        topic_name = str(topic.get("name") or topic.get("slug") or "Mixed practice")
+    else:
+        topic_name = "Vocabulary Mix" if mode == "vocabulary" else "Mixed practice"
     return {
         "mode": mode,
         "topicId": topic_id,
@@ -336,7 +342,8 @@ def validate_adaptive_quiz_plan(payload: Any, context: dict[str, Any]) -> dict[s
     topics_by_id = {str(topic.get("id")): topic for topic in topics if topic.get("id")}
     topic_id = str(payload.get("topicId") or "").strip() or None
     mode_topics = [topic for topic in topics if _topic_available_for_mode(topic, mode)]
-    if mode_topics and not topic_id:
+    allow_mixed_vocabulary = mode == "vocabulary" and context.get("vocabularyAvailable")
+    if mode_topics and not topic_id and not allow_mixed_vocabulary:
         raise ValueError("Adaptive topic is required when matching topics exist.")
     if topic_id and topic_id not in topics_by_id:
         raise ValueError("Unknown adaptive topic.")
@@ -346,14 +353,19 @@ def validate_adaptive_quiz_plan(payload: Any, context: dict[str, Any]) -> dict[s
     topic = topics_by_id.get(topic_id or "")
     reason = str(payload.get("reason") or "").strip()
     node_title = str(payload.get("nodeTitle") or "").strip()
+    topic_name = str(
+        (topic or {}).get("name")
+        or payload.get("topicName")
+        or ("Vocabulary Mix" if mode == "vocabulary" else "Mixed practice")
+    )
     if not reason:
         reason = f"Buddy Path selected {mode} from your recent learning signal."
     return {
         "mode": mode,
         "topicId": topic_id,
-        "topicName": str((topic or {}).get("name") or payload.get("topicName") or "Mixed practice"),
+        "topicName": topic_name,
         "reason": reason,
-        "nodeTitle": node_title or str((topic or {}).get("name") or "Personalized practice"),
+        "nodeTitle": node_title or str((topic or {}).get("name") or topic_name or "Personalized practice"),
     }
 
 
@@ -365,6 +377,7 @@ def _build_adaptive_quiz_plan_prompt(context: dict[str, Any]) -> list[dict[str, 
                 "You choose the next personalized quiz step for an English learning app. "
                 "Return JSON only. Choose exactly one mode from vocabulary, reading, listening and one topicId from the provided topics. "
                 "Only choose a topic whose availableModes contains the chosen mode. "
+                "For vocabulary, topicId may be null when context.vocabularyAvailable is true; this means mixed vocabulary practice. "
                 "The CEFR mix is controlled by a deterministic rule engine, so do not change CEFR. "
                 "Keep the reason concise and student-friendly."
             ),

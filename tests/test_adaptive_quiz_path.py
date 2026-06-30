@@ -95,6 +95,50 @@ def test_adaptive_path_preview_uses_planner_selection(monkeypatch):
     assert preview["pathMap"]["nodes"][0]["mode"] == "reading"
 
 
+def test_adaptive_path_can_select_mixed_vocabulary_without_topic_vocab(monkeypatch):
+    monkeypatch.setattr("backend.database.store.postgres_db", None)
+    monkeypatch.setattr("backend.quests.generator.settings.mistral_api_key", "")
+    app_store = AppStore()
+    monkeypatch.setattr(
+        app_store,
+        "list_adaptive_topic_options",
+        lambda: [
+            {
+                "id": "topic-reading",
+                "slug": "daily-routines",
+                "name": "Daily Routines",
+                "description": "Everyday actions and schedules",
+                "availableModes": ["reading"],
+            },
+            {
+                "id": "topic-listening",
+                "slug": "travel",
+                "name": "Travel",
+                "description": "Travel listening practice",
+                "availableModes": ["listening"],
+            },
+        ],
+    )
+    monkeypatch.setattr(app_store, "has_adaptive_vocabulary_bank", lambda: True)
+
+    global_state = app_store.get_adaptive_path_state(USER_ID, "buddy_path", None)
+    global_state["metadata"] = {
+        "recentResults": [
+            {"mode": "listening", "accuracy": 90},
+            {"mode": "reading", "accuracy": 85},
+        ]
+    }
+    app_store.save_adaptive_path_state(global_state)
+
+    preview = app_store.get_adaptive_quiz_path_preview(USER_ID, count=10)
+
+    assert preview["source"] == "fallback"
+    assert preview["mode"] == "vocabulary"
+    assert preview["topicId"] is None
+    assert preview["selectedTopicName"] == "Vocabulary Mix"
+    assert preview["pathMap"]["nodes"][0]["mode"] == "vocabulary"
+
+
 def test_adaptive_passage_quiz_uses_one_passage(monkeypatch):
     passage_id = "00000000-0000-0000-0000-000000000021"
     question_ids = [
