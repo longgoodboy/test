@@ -26,6 +26,7 @@ from backend.notifications.constants import (
     OUTBOX_SKIPPED,
     USER_NOTIFICATION_STORED,
 )
+from backend.notifications.content import build_study_reminder_content, normalize_notification_language
 from backend.notifications.reminder_time import calculate_next_run, parse_reminder_time
 
 logger = logging.getLogger(__name__)
@@ -1172,19 +1173,14 @@ def reminder_dedupe_key(reminder_id: str, scheduled_at: datetime) -> str:
 def build_payload(reminder_id: str, created_at: datetime, language: str = "vi") -> dict[str, str]:
     from backend.notifications.constants import DAILY_STUDY_REMINDER_TYPE, REMINDER_ICON
 
-    normalized_language = "en" if str(language or "").lower().startswith("en") else "vi"
-    title = "It's study time! 📚" if normalized_language == "en" else "Đến giờ học rồi! 📚"
-    body = (
-        "Buddy is waiting for you. Start a short focus session now!"
-        if normalized_language == "en"
-        else "Buddy đang chờ bạn. Bắt đầu một phiên tập trung ngắn nhé!"
-    )
+    normalized_language = normalize_notification_language(language)
+    content = build_study_reminder_content(normalized_language)
 
     return {
         "type": DAILY_STUDY_REMINDER_TYPE,
         "reminderId": reminder_id,
-        "title": title,
-        "body": body,
+        "title": content["title"],
+        "body": content["body"],
         "language": normalized_language,
         "targetUrl": f"/buddy-room?mode=focus&source=study_reminder&reminderId={reminder_id}",
         "icon": REMINDER_ICON,

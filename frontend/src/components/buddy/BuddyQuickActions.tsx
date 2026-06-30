@@ -11,10 +11,12 @@ const icons: Record<string, LucideIcon> = { badge: BadgeCheck, brain: Brain, cam
 type Props = {
   actionLocked: boolean;
   availableAnimationClips: string[];
+  autoActionEnabled: boolean;
   currentAction: string;
   currentModelId?: string;
   onActionSelect: (actionId: string) => void;
   onSlotsChange: (actionIds: string[]) => void;
+  onToggleAutoAction: () => void;
   progress: BuddyUnlockProgress;
   quickActionSlots: string[];
   unlockedActionIds: string[];
@@ -29,6 +31,19 @@ export function BuddyQuickActions(props: Props) {
 
   return (
     <div className="mt-4">
+      <div className="mb-2 flex items-center justify-end gap-2">
+        <button
+          aria-pressed={props.autoActionEnabled}
+          className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-black transition sm:text-sm ${props.autoActionEnabled ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-muted"}`}
+          onClick={props.onToggleAutoAction}
+          title={t("buddy.actions.autoAction")}
+          type="button"
+        >
+          <Sparkles size={16} />
+          <span>{t("buddy.actions.autoAction")}</span>
+        </button>
+      </div>
+
       <div className="grid grid-cols-5 gap-2" data-onboarding="buddy-room-action">
         {orderedSlots.map((actionId) => {
           const definition = BUDDY_ACTION_BY_ID.get(actionId) ?? BUDDY_ACTION_BY_ID.get("pose")!;

@@ -226,7 +226,7 @@ export function MissionsPage() {
         ) : null}
 
         {!isLoading && !hasLoadError && missions.length === 0 ? (
-          <p className="font-bold text-muted-foreground">{t("missions.empty")}</p>
+          <p className="font-bold text-muted-foreground">{t(mode === "guest" ? "missions.emptyGuest" : "missions.emptyAuthenticated")}</p>
         ) : null}
 
         {missions.map((quest) => (
