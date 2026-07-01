@@ -11,6 +11,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from backend.core.config import settings
+from backend.database.vocabulary_examples import build_vocabulary_example, infer_vocabulary_part_of_speech
 
 
 LEVELS = ("A1", "A2", "B1", "B2")
@@ -146,8 +147,13 @@ def definition_for(word: str, topic_name: str) -> str:
     return f"A vocabulary item for talking about {topic_name.lower()}."
 
 
-def example_for(word: str, topic_name: str) -> str:
-    return f"I can use '{word}' when talking about {topic_name.lower()}."
+def example_for(word: str, topic_name: str, topic_slug: str = "", part_of_speech: str = "") -> str:
+    return build_vocabulary_example(
+        word,
+        topic_slug=topic_slug,
+        topic_name=topic_name,
+        part_of_speech=part_of_speech,
+    )
 
 
 def content_hash(*parts: str) -> str:
@@ -163,6 +169,11 @@ def validate_dataset() -> list[dict[str, Any]]:
                 raise ValueError(f"Unsupported CEFR level: {level}")
             for word, part_of_speech, meaning_vi in entries:
                 lemma = normalize_vocab_word(word)
+                part_of_speech = infer_vocabulary_part_of_speech(
+                    word,
+                    topic_slug=topic_slug,
+                    part_of_speech=part_of_speech,
+                )
                 if not lemma:
                     raise ValueError(f"Empty normalized word for {word!r}")
                 previous = seen_lemmas.get(lemma)
@@ -238,7 +249,7 @@ def main() -> None:
                 topic = topics[row["topic_slug"]]
                 level = row["level"]
                 topic_name = topic["name"]
-                example = example_for(row["word"], topic_name)
+                example = example_for(row["word"], topic_name, row["topic_slug"], row["type"])
                 definition_en = definition_for(row["word"], topic_name)
                 external_id = f"curated-vocab:{row['topic_slug']}:{level}:{row['normalized_word']}"
                 hash_value = content_hash(external_id, row["word"], row["meaning"], level)
@@ -299,7 +310,15 @@ def main() -> None:
                         row["word"],
                         example,
                         DIFFICULTY_SCORE[level],
-                        json.dumps({"frontText": row["word"], "topic": row["topic_slug"]}, ensure_ascii=False),
+                        json.dumps(
+                            {
+                                "frontText": row["word"],
+                                "topic": row["topic_slug"],
+                                "partOfSpeech": row["type"],
+                                "example": example,
+                            },
+                            ensure_ascii=False,
+                        ),
                         json.dumps({"answer": row["meaning"], "normalizedWord": row["normalized_word"]}, ensure_ascii=False),
                         external_id,
                         hash_value,

@@ -15,6 +15,7 @@ export type StoredQuizPomodoroSession = {
   updatedAt: string;
   userKey?: string;
   vocabularyPhase?: "review" | "test";
+  vocabularyReviewMode?: "manual" | "auto";
   reviewedVocabularyCardIds?: string[];
 };
 

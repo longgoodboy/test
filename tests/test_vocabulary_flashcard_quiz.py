@@ -1,4 +1,5 @@
 from backend.database.store import AppStore
+from backend.database.vocabulary_examples import build_vocabulary_example, infer_vocabulary_part_of_speech
 from fastapi import HTTPException
 import pytest
 
@@ -27,6 +28,48 @@ def test_vocabulary_flashcard_question_has_meaning_test_options(monkeypatch):
         "tao ra",
         "phu thuoc",
     }
+
+
+def test_vocabulary_flashcard_question_omits_placeholder_example(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "")
+    app_store = AppStore()
+    words = [
+        {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "word": "beach",
+            "meaning": "bai bien",
+            "example": "I can use 'beach' when talking about environment.",
+        },
+        {"id": "00000000-0000-0000-0000-000000000002", "word": "bus stop", "meaning": "tram xe buyt"},
+        {"id": "00000000-0000-0000-0000-000000000003", "word": "hotel", "meaning": "khach san"},
+        {"id": "00000000-0000-0000-0000-000000000004", "word": "ticket", "meaning": "ve"},
+    ]
+
+    question = app_store.build_vocabulary_flashcard_question(words[0], words, question_variant="meaning")
+
+    assert question["example"] == ""
+    assert question["explanation"] == "beach means bai bien."
+
+
+@pytest.mark.parametrize(
+    ("topic", "word", "part_of_speech", "expected"),
+    [
+        ("transportation", "driver", "noun", "The driver stopped the bus at the station."),
+        ("transportation", "fast", "noun", "The fast train arrived before noon."),
+        ("transportation", "park", "noun", "Drivers can park near the station."),
+        ("school", "board", "noun", "The teacher drew a timeline on the board."),
+        ("travel", "beach", "noun", "We walked along the beach after breakfast."),
+        ("travel", "bus stop", "noun", "We waited at the bus stop before visiting the museum."),
+    ],
+)
+def test_vocabulary_example_uses_word_specific_sentences(topic, word, part_of_speech, expected):
+    assert build_vocabulary_example(word, topic_slug=topic, part_of_speech=part_of_speech) == expected
+
+
+def test_vocabulary_part_of_speech_infers_compact_terms():
+    assert infer_vocabulary_part_of_speech("fast", topic_slug="transportation", part_of_speech="noun") == "adjective"
+    assert infer_vocabulary_part_of_speech("park", topic_slug="transportation", part_of_speech="noun") == "verb"
+    assert infer_vocabulary_part_of_speech("park", topic_slug="travel", part_of_speech="noun") == "noun"
 
 
 def test_vocabulary_flashcard_question_can_ask_for_english_word(monkeypatch):
@@ -98,6 +141,60 @@ def test_vocabulary_words_only_treat_correct_answers_as_learned(monkeypatch):
     assert "latest_answer" in query
     assert "order by attempt.created_at desc, answer.created_at desc" in query
     assert "latest_answer.is_correct = true" in query
+    assert "q.explanation" in query
+    assert "q.question_payload ->> 'example'" in query
+    assert "q.question_payload ->> 'partOfSpeech'" in query
+    assert "q.correct_answer_payload ->> 'answer'" in query
+    assert "dw.example like 'I can use %% when talking about %%.'" in query
+
+
+def test_vocabulary_words_rewrite_low_quality_examples(monkeypatch):
+    fake_db = FakeVocabularyPostgres(
+        rows_by_call=[
+            [
+                {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "word": "fast",
+                    "word_key": "fast",
+                    "lemma_key": "fast",
+                    "type": "noun",
+                    "meaning": "nhanh",
+                    "example": "The passenger checked the fast before leaving.",
+                    "pronunciation": "",
+                    "difficulty_level": "a1",
+                    "topic_slug": "transportation",
+                    "topic_name": "Transportation",
+                },
+                {
+                    "id": "00000000-0000-0000-0000-000000000002",
+                    "word": "driver",
+                    "word_key": "driver",
+                    "lemma_key": "driver",
+                    "type": "noun",
+                    "meaning": "tai xe",
+                    "example": "The passenger checked the driver before leaving.",
+                    "pronunciation": "",
+                    "difficulty_level": "a1",
+                    "topic_slug": "transportation",
+                    "topic_name": "Transportation",
+                },
+            ],
+        ]
+    )
+    monkeypatch.setattr("backend.database.store.postgres_db", fake_db)
+    app_store = AppStore()
+
+    rows = app_store.list_new_vocabulary_words(
+        "00000000-0000-0000-0000-000000000010",
+        "A1",
+        2,
+        "00000000-0000-0000-0000-000000000020",
+        include_learned=True,
+    )
+
+    assert rows[0]["type"] == "adjective"
+    assert rows[0]["example"] == "The fast train arrived before noon."
+    assert rows[1]["example"] == "The driver stopped the bus at the station."
 
 
 def test_vocabulary_topic_level_mastered_does_not_fill_from_other_topics(monkeypatch):
