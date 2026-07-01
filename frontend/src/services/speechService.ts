@@ -1,13 +1,18 @@
 export type SpeakOptions = {
+  channel?: "default" | "quiz" | "tour" | "tutor";
   rate?: number;
   pitch?: number;
   volume?: number;
   onStart?: () => void;
   onEnd?: () => void;
-  onError?: () => void;
+  onError?: (reason?: string) => void;
 };
 
+export type SpeechRequestToken = number;
+
 let cachedVoices: SpeechSynthesisVoice[] = [];
+let activeSpeechChannel: SpeakOptions["channel"] | null = null;
+let activeSpeechRequestId = 0;
 const FEMALE_VOICE_HINTS = [
   "female",
   "woman",
@@ -71,7 +76,12 @@ export function preloadVoices(callback?: () => void): void {
     return;
   }
 
-  const notify = () => callback?.();
+  let isResolved = false;
+  const notify = () => {
+    if (isResolved) return;
+    isResolved = true;
+    callback?.();
+  };
   const voices = readVoices();
   if (voices.length > 0) {
     notify();
@@ -123,14 +133,17 @@ export function getEnglishVoice(): SpeechSynthesisVoice | null {
   return femaleEnglishVoice ?? englishVoices.find((voice) => voice.lang.toLowerCase() === "en-us") ?? englishVoices[0] ?? voices[0] ?? null;
 }
 
-export function speakText(text: string, language: "vi-VN" | "en-US", options: SpeakOptions = {}): void {
+export function speakText(text: string, language: "vi-VN" | "en-US", options: SpeakOptions = {}): SpeechRequestToken {
   const speech = getSpeechSynthesis();
   if (!speech || !text.trim()) {
-    options.onError?.();
-    return;
+    options.onError?.("unsupported");
+    return activeSpeechRequestId;
   }
 
   try {
+    const requestId = activeSpeechRequestId + 1;
+    activeSpeechRequestId = requestId;
+    activeSpeechChannel = options.channel ?? "default";
     speech.cancel();
     const utterance = new SpeechSynthesisUtterance(text.trim());
     utterance.lang = language;
@@ -143,13 +156,30 @@ export function speakText(text: string, language: "vi-VN" | "en-US", options: Sp
       utterance.voice = preferredVoice;
     }
 
-    utterance.onstart = () => options.onStart?.();
-    utterance.onend = () => options.onEnd?.();
-    utterance.onerror = () => options.onError?.();
+    utterance.onstart = () => {
+      if (activeSpeechRequestId !== requestId) return;
+      options.onStart?.();
+    };
+    utterance.onend = () => {
+      if (activeSpeechRequestId !== requestId) return;
+      activeSpeechChannel = null;
+      options.onEnd?.();
+    };
+    utterance.onerror = (event) => {
+      if (activeSpeechRequestId !== requestId) return;
+      activeSpeechChannel = null;
+      options.onError?.(event.error);
+    };
 
     speech.speak(utterance);
+    if (speech.paused) {
+      speech.resume();
+    }
+    return requestId;
   } catch {
-    options.onError?.();
+    activeSpeechChannel = null;
+    options.onError?.("exception");
+    return activeSpeechRequestId;
   }
 }
 
@@ -157,7 +187,21 @@ export function speakVietnamese(text: string, options: SpeakOptions = {}): void 
   speakText(text, "vi-VN", options);
 }
 
-export function stopSpeaking(): void {
+export function stopSpeaking(channel?: SpeakOptions["channel"]): void {
   const speech = getSpeechSynthesis();
-  speech?.cancel();
+  if (!speech) return;
+  if (channel && activeSpeechChannel && activeSpeechChannel !== channel) {
+    return;
+  }
+  activeSpeechRequestId += 1;
+  activeSpeechChannel = null;
+  speech.cancel();
+}
+
+export function stopTourSpeech(): void {
+  stopSpeaking("tour");
+}
+
+export function getActiveSpeechRequestToken(): SpeechRequestToken {
+  return activeSpeechRequestId;
 }

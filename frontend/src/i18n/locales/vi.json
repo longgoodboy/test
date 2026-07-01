@@ -593,6 +593,10 @@
     "previous": "Quay lại",
     "next": "Tiếp theo",
     "start": "Bắt đầu hướng dẫn",
+    "voiceGuiding": "Đang hướng dẫn...",
+    "voiceReady": "Giọng đọc của tutor sẵn sàng.",
+    "skipVoice": "Bỏ qua giọng đọc",
+    "skipVoiceAria": "Bỏ qua giọng đọc của bước hiện tại",
     "skip": "Bỏ qua",
     "finish": "Hoàn tất"
   },

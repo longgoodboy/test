@@ -81,7 +81,7 @@ Important frontend areas:
 | Buddy 3D | `frontend/src/pages/Buddy3DPage.tsx`, VRM utilities |
 | Notifications | `frontend/src/features/notifications/`, `frontend/public/sw.js` |
 | API wrappers | `frontend/src/services/*Api.ts` |
-| Static assets | `frontend/public/buddies/`, `frontend/public/models/`, `frontend/public/vrm-models/`, `frontend/public/animations/`, `frontend/public/backgrounds/` |
+| Static assets | `frontend/public/buddies/`, `frontend/public/vrm-models/`, `frontend/public/animations/`, `frontend/public/backgrounds/`, `frontend/public/props/` |
 
 ## Backend
 

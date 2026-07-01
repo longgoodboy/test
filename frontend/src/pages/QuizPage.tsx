@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, RotateCcw, Search, Square } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, CheckCircle2, Clock3, Coffee, Sparkles, BookOpen, FolderOpen, Globe2, Headphones, Layers, Pause, Play, PlayCircle, RotateCcw, Search, Square } from "lucide-react";
 import { isAxiosError } from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,11 +15,13 @@ import { Card } from "../components/Card";
 import { QuizSpeechButton } from "../features/quiz/QuizSpeechButton";
 import { QuizVoiceSettings } from "../features/quiz/QuizVoiceSettings";
 import { useQuizSpeech } from "../features/quiz/useQuizSpeech";
+import { useOnboarding } from "../features/onboarding";
 import { ONBOARDING_START_QUIZ_SESSION_EVENT } from "../features/onboarding/onboardingStorage";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { generateQuiz, getAdaptiveQuizPath, isQuizSessionExpiredError, submitQuizAttempt, getQuizTopics } from "../services/quizzesApi";
 import { getProficiencyMe } from "../services/proficiencyApi";
 import { emitUserStatsUpdated } from "../services/userStatsEvents";
+import { isCanceledRequestError } from "../services/apiClient";
 import type { AdaptiveQuizPath, Quiz, UserProficiency } from "../services/types";
 
 const DEFAULT_POMODORO_BREAK_DURATION_SECONDS = 5 * 60;
@@ -153,6 +155,7 @@ export function QuizPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { mode, user } = useAuth();
+  const onboarding = useOnboarding();
   const { applyStatsSnapshot } = useUserStats();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
@@ -178,6 +181,7 @@ export function QuizPage() {
   const [userProficiency, setUserProficiency] = useState<UserProficiency | null>(null);
   const [adaptivePath, setAdaptivePath] = useState<AdaptiveQuizPath | null>(null);
   const [adaptivePathStatus, setAdaptivePathStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [allowAdaptivePreviewDuringOnboarding, setAllowAdaptivePreviewDuringOnboarding] = useState(false);
   const [selectedMode, setSelectedMode] = useState<"vocabulary" | "reading" | "listening">("vocabulary");
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
@@ -203,6 +207,9 @@ export function QuizPage() {
     getQuizTopics({ signal: controller.signal })
       .then((data) => setTopics(data))
       .catch((err) => {
+        if (controller.signal.aborted || isCanceledRequestError(err)) {
+          return;
+        }
         if (import.meta.env.DEV) {
           console.error("Failed to load topics:", err);
         }
@@ -211,6 +218,9 @@ export function QuizPage() {
     getProficiencyMe({ signal: controller.signal })
       .then((prof) => setUserProficiency(prof))
       .catch((err) => {
+        if (controller.signal.aborted || isCanceledRequestError(err)) {
+          return;
+        }
         if (import.meta.env.DEV) {
           console.error("Failed to load proficiency:", err);
         }
@@ -448,7 +458,23 @@ export function QuizPage() {
         : "";
 
   useEffect(() => {
-    if (mode === "guest" || selectedCefr !== "") {
+    if (mode !== "authenticated" || !user || selectedCefr !== "" || !showLobby) {
+      setAdaptivePath(null);
+      setAdaptivePathStatus("idle");
+      if (!showLobby) {
+        return;
+      }
+      setAllowAdaptivePreviewDuringOnboarding(false);
+      return;
+    }
+
+    if (onboarding.isOnboardingOpen && !allowAdaptivePreviewDuringOnboarding) {
+      setAdaptivePath(null);
+      setAdaptivePathStatus("idle");
+      return;
+    }
+
+    if (!userProficiency || topics.length === 0) {
       setAdaptivePath(null);
       setAdaptivePathStatus("idle");
       return;
@@ -467,7 +493,7 @@ export function QuizPage() {
         setAdaptivePathStatus("ready");
       })
       .catch((err) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || isCanceledRequestError(err)) return;
         setAdaptivePath(null);
         setAdaptivePathStatus("error");
         if (import.meta.env.DEV) {
@@ -476,7 +502,7 @@ export function QuizPage() {
       });
 
     return () => controller.abort();
-  }, [mode, selectedCefr, selectedQuizCount]);
+  }, [allowAdaptivePreviewDuringOnboarding, mode, onboarding.isOnboardingOpen, selectedCefr, selectedQuizCount, showLobby, topics.length, user, userProficiency]);
 
   const questions = quiz?.questions ?? [];
   const activeQuestion = questions[activeQuestionIndex] ?? null;
@@ -600,8 +626,8 @@ export function QuizPage() {
     return errorValue.response?.data?.details?.code === "VOCABULARY_TOPIC_LEVEL_MASTERED";
   }
 
-  async function handleStartQuiz(includeLearned = false) {
-    if (isAdaptivePathPending) return;
+  async function handleStartQuiz(includeLearned = false, bypassAdaptivePreviewGuard = false) {
+    if (isAdaptivePathPending && !bypassAdaptivePreviewGuard) return;
     const requestedVocabularySelectionKey = buildVocabularySelectionKey(selectedCefr, selectedMode, selectedTopic);
     setError("");
     setMasteredVocabularySelectionKey(null);
@@ -773,13 +799,15 @@ export function QuizPage() {
   useEffect(() => {
     if (!showLobby) {
       onboardingAutoStartRef.current = false;
+      setAllowAdaptivePreviewDuringOnboarding(false);
       return undefined;
     }
 
     function handleOnboardingStartQuizSession() {
       if (onboardingAutoStartRef.current || isSubmitting) return;
       onboardingAutoStartRef.current = true;
-      void handleStartQuiz();
+      setAllowAdaptivePreviewDuringOnboarding(true);
+      void handleStartQuiz(false, true);
     }
 
     window.addEventListener(ONBOARDING_START_QUIZ_SESSION_EVENT, handleOnboardingStartQuizSession);
@@ -1382,6 +1410,50 @@ export function QuizPage() {
                   ? t("quiz.lobby.adaptivePreparing")
                   : t("quiz.lobby.start")}
               <ArrowRight size={18} />
+            </button>
+          </div>
+        </Card>
+
+        <Card className="p-6 md:p-8">
+          <div className="flex flex-col gap-4 rounded-[1.4rem] border border-border/80 bg-card/94 shadow-soft sm:p-1">
+            <div className="flex flex-col gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="inline-flex items-center gap-2 rounded-full bg-amber-100/90 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-amber-900 shadow-sm">
+                  <Coffee size={13} /> {t("buddy.pomodoro.badge")}
+                </p>
+                <h3 className="mt-3 text-lg font-black leading-tight text-foreground sm:text-[1.25rem]">{t("buddy.pomodoro.title")}</h3>
+                <p className="mt-1 max-w-md text-sm font-semibold leading-6 text-muted-foreground">
+                  {t("onboarding.pomodoroMessage")}
+                </p>
+              </div>
+
+              <div className="rounded-[1.15rem] border border-amber-200/80 bg-amber-50/90 px-4 py-3 text-amber-950 shadow-sm">
+                <div className="flex items-end justify-between gap-3">
+                  <p className="min-w-0 text-[11px] font-black uppercase tracking-[0.12em] text-amber-800/80">{t("quiz.lobby.badge")}</p>
+                  <p className="shrink-0 text-2xl font-black tabular-nums leading-none sm:text-[1.75rem]">05:00</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-[1.15rem] border border-primary/14 bg-gradient-to-br from-primary/[0.07] via-primary/[0.045] to-transparent p-3.5">
+              <div className="flex items-start gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+                  <Sparkles size={17} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-black leading-6 text-foreground">{t("buddy.pomodoro.breakOnlyTitle")}</p>
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="primary-button h-12 w-full justify-center rounded-[1rem] text-sm font-black shadow-[0_16px_36px_rgba(109,76,255,0.18)] opacity-80"
+              data-onboarding="pomodoro-entry"
+              disabled
+              type="button"
+            >
+              <PlayCircle size={18} />
+              {t("buddy.pomodoro.start")}
             </button>
           </div>
         </Card>

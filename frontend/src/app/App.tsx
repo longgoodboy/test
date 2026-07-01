@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { OnboardingProvider } from "../features/onboarding";
 import { UserStatsProvider } from "../features/user-stats/UserStatsProvider";
 import { AppLayout } from "../layouts/AppLayout";
 import { AuthPage } from "../pages/AuthPage";
@@ -55,9 +54,7 @@ function ProtectedApp() {
 
   return (
     <UserStatsProvider>
-      <OnboardingProvider>
-        <AppLayout />
-      </OnboardingProvider>
+      <AppLayout />
     </UserStatsProvider>
   );
 }

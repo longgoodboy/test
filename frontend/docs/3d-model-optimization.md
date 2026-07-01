@@ -28,4 +28,4 @@ Recommended workflow:
 - Run `inspect` first to find oversized textures or dense meshes.
 - Run `optimize` and compare visual quality in the app.
 - Re-test animation, materials, and silhouette after compression.
-- Copy the final asset into `frontend/public/models`.
+- Copy the final asset into `frontend/public/vrm-models`.

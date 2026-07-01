@@ -11,6 +11,10 @@ export const apiClient = axios.create({
   timeout: 60000,
 });
 
+export function isCanceledRequestError(error: unknown) {
+  return axios.isCancel(error) || (axios.isAxiosError(error) && error.code === "ERR_CANCELED");
+}
+
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem(AUTH_TOKEN_KEY);
   if (token) {

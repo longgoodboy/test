@@ -1,27 +1,29 @@
 import {
   ArrowLeft,
   ArrowRight,
+  AudioLines,
   BookOpenCheck,
   CheckCircle2,
   Clock3,
   Coins,
   House,
+  LoaderCircle,
   ShoppingBag,
   Sparkles,
+  VolumeX,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { TutorAvatar } from "../../components/tutor/TutorAvatar";
-import { speakText, stopSpeaking } from "../../services/speechService";
+import { getActiveSpeechRequestToken, isSpeechSupported, preloadVoices, speakText, stopTourSpeech } from "../../services/speechService";
 import {
   ONBOARDING_CLOSE_MOBILE_MENU_EVENT,
   ONBOARDING_OPEN_MOBILE_MENU_EVENT,
-  ONBOARDING_START_QUIZ_SESSION_EVENT,
 } from "./onboardingStorage";
-import { HOME_ROUTE, type OnboardingStep } from "./onboardingSteps";
+import { HOME_ROUTE, resolveOnboardingVoiceText, type OnboardingStep } from "./onboardingSteps";
 
 type TargetBox = {
   height: number;
@@ -53,9 +55,32 @@ type RectBox = {
   top: number;
 };
 
+type StepTargetResolution = {
+  alternate?: string;
+  preferred?: string;
+};
+
+type WaitForTargetResult = {
+  selector: string;
+  target: Element;
+};
+
+type TourVoiceStatus = "idle" | "pending" | "speaking";
+type FloatingTutorSafety = "safe" | "unsafe";
+
 const TARGET_WAIT_MS = 1200;
 const TARGET_POLL_MS = 100;
 const VOICE_STORAGE_KEY = "study-buddy:tutor-voice-enabled";
+const TOUR_VOICE_UNLOCK_TIMEOUT_MS = 15000;
+const AUTHENTICATED_VI_ONBOARDING_AUDIO: Record<string, string> = {
+  welcome: "/onboarding-voice/authenticated/vi/1.mp3",
+  quiz: "/onboarding-voice/authenticated/vi/2.mp3",
+  "quiz-session": "/onboarding-voice/authenticated/vi/3.mp3",
+  pomodoro: "/onboarding-voice/authenticated/vi/4.mp3",
+  coins: "/onboarding-voice/authenticated/vi/5.mp3",
+  "store-buddy-room": "/onboarding-voice/authenticated/vi/6.mp3",
+  tutor: "/onboarding-voice/authenticated/vi/7.mp3",
+};
 
 function isVisibleElement(element: Element) {
   const rect = element.getBoundingClientRect();
@@ -70,6 +95,10 @@ function findVisibleTarget(selector?: string) {
 
 function isMobileViewport() {
   return typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
+}
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function getTargetBox(element: Element | null): TargetBox | null {
@@ -105,11 +134,40 @@ function scrollTargetIntoView(element: Element, isMobile: boolean) {
 
 function getStepFallbackTargetBox(_stepId: string, _isMobile: boolean): TargetBox | null {
   if (typeof window === "undefined") return null;
+  if (_stepId.includes("pomodoro")) {
+    const width = _isMobile ? Math.min(window.innerWidth - 24, 360) : Math.min(320, window.innerWidth - 48);
+    const height = _isMobile ? 140 : 176;
+    const left = _isMobile ? 12 : Math.max(24, window.innerWidth - width - 32);
+    const top = _isMobile ? Math.max(96, Math.min(window.innerHeight - height - 24, 176)) : Math.max(132, Math.min(window.innerHeight - height - 40, 220));
+
+    return {
+      height,
+      left,
+      top,
+      width,
+    };
+  }
   return null;
 }
 
-function waitForTarget(selector: string, signal: AbortSignal, timeoutMs: number | null = TARGET_WAIT_MS) {
-  return new Promise<Element | null>((resolve) => {
+function resolveStepSelectors(step: OnboardingStep | undefined, isMobile: boolean): StepTargetResolution {
+  if (!step) return {};
+
+  if (isMobile) {
+    return {
+      alternate: step.target,
+      preferred: step.mobileTarget ?? step.target,
+    };
+  }
+
+  return {
+    alternate: step.mobileTarget,
+    preferred: step.target ?? step.mobileTarget,
+  };
+}
+
+function waitForTarget(selectors: StepTargetResolution, signal: AbortSignal, timeoutMs: number | null = TARGET_WAIT_MS) {
+  return new Promise<WaitForTargetResult | null>((resolve) => {
     const startedAt = Date.now();
 
     const check = () => {
@@ -118,9 +176,17 @@ function waitForTarget(selector: string, signal: AbortSignal, timeoutMs: number 
         return;
       }
 
-      const target = findVisibleTarget(selector);
-      if (target) {
-        resolve(target);
+      const orderedSelectors = [selectors.preferred, selectors.alternate].filter((selector): selector is string => Boolean(selector));
+      for (const selector of orderedSelectors) {
+        const target = findVisibleTarget(selector);
+        if (target) {
+          resolve({ selector, target });
+          return;
+        }
+      }
+
+      if (orderedSelectors.length === 0) {
+        resolve(null);
         return;
       }
 
@@ -160,35 +226,79 @@ function getFloatingPanelStyle(targetBox: TargetBox | null, isMobile: boolean, s
   if (typeof window === "undefined") return null;
 
   const viewportWidth = window.innerWidth;
-  const panelWidth = isMobile ? Math.min(viewportWidth - 24, 360) : 460;
+  const viewportHeight = window.innerHeight;
+  const margin = isMobile ? 12 : 20;
+  const panelWidth = isMobile ? Math.min(viewportWidth - margin * 2, 380) : Math.min(460, viewportWidth - margin * 2);
+  const estimatedPanelHeight = isMobile ? 310 : 380;
+  const clampLeft = (value: number) => Math.max(margin, Math.min(viewportWidth - panelWidth - margin, value));
+  const clampTop = (value: number) => Math.max(margin, Math.min(viewportHeight - estimatedPanelHeight - margin, value));
 
-  if (stepId?.includes("pomodoro")) {
+  if (!targetBox) {
     return {
-      left: isMobile ? 12 : 32,
-      top: isMobile ? 12 : 32,
+      left: clampLeft(isMobile ? margin : viewportWidth - panelWidth - 32),
+      top: clampTop(isMobile ? viewportHeight - estimatedPanelHeight - margin : 28),
       width: panelWidth,
     };
   }
 
-  if (stepId?.includes("quiz-screen")) {
-    return {
-      left: isMobile ? 12 : Math.max(24, viewportWidth - panelWidth - 32),
-      top: isMobile ? 12 : Math.max(24, window.innerHeight - 390),
-      width: panelWidth,
+  const gap = isMobile ? 12 : 18;
+  const targetRect: RectBox = {
+    bottom: targetBox.top + targetBox.height,
+    left: targetBox.left,
+    right: targetBox.left + targetBox.width,
+    top: targetBox.top,
+  };
+  const targetCenterX = targetBox.left + targetBox.width / 2;
+  const targetCenterY = targetBox.top + targetBox.height / 2;
+  const baseCandidates = [
+    {
+      left: targetCenterX - panelWidth / 2,
+      top: targetBox.top + targetBox.height + gap,
+      weight: 1,
+    },
+    {
+      left: targetCenterX - panelWidth / 2,
+      top: targetBox.top - estimatedPanelHeight - gap,
+      weight: 1.1,
+    },
+    {
+      left: targetBox.left + targetBox.width + gap,
+      top: targetCenterY - estimatedPanelHeight / 2,
+      weight: 1.2,
+    },
+    {
+      left: targetBox.left - panelWidth - gap,
+      top: targetCenterY - estimatedPanelHeight / 2,
+      weight: stepId?.includes("quiz-session") ? 0.9 : 1.25,
+    },
+  ];
+  const candidates = baseCandidates.map((candidate) => {
+    const left = clampLeft(candidate.left);
+    const top = clampTop(candidate.top);
+    const rect: RectBox = {
+      bottom: top + estimatedPanelHeight,
+      left,
+      right: left + panelWidth,
+      top,
     };
-  }
-
-  if (stepId?.includes("coin")) {
+    const centerX = left + panelWidth / 2;
+    const centerY = top + estimatedPanelHeight / 2;
+    const distance = Math.abs(centerX - targetCenterX) + Math.abs(centerY - targetCenterY);
     return {
-      left: isMobile ? 12 : Math.max(24, viewportWidth - panelWidth - 32),
-      top: isMobile ? 12 : 36,
-      width: panelWidth,
+      ...candidate,
+      distance,
+      left,
+      overlaps: boxesOverlap(rect, targetRect),
+      rect,
+      top,
     };
-  }
+  });
+  const sortedCandidates = candidates.sort((a, b) => (a.overlaps === b.overlaps ? a.distance * a.weight - b.distance * b.weight : Number(a.overlaps) - Number(b.overlaps)));
+  const selectedCandidate = sortedCandidates[0];
 
   return {
-    left: isMobile ? 12 : Math.max(24, viewportWidth - panelWidth - 32),
-    top: isMobile ? 12 : 24,
+    left: selectedCandidate.left,
+    top: selectedCandidate.top,
     width: panelWidth,
   };
 }
@@ -239,7 +349,7 @@ function getTutorGuideStyle(
     const avatarTop = clampTop(targetBox.top + targetBox.height / 2 - avatarHeight / 2 + 20, avatarHeight);
     const bubbleLeft = clampLeft(avatarLeft + avatarWidth + 10, bubbleWidth);
     const bubbleTop = clampTop(avatarTop - 8, bubbleHeight);
-    return {
+    return sanitizeTutorGuideStyle({
       avatarLeft,
       avatarTop,
       avatarScale: isMobile ? 0.68 : 0.8,
@@ -247,7 +357,7 @@ function getTutorGuideStyle(
       bubblePointerLeft: 28,
       bubbleTop,
       bubbleWidth,
-    };
+    }, isMobile);
   }
 
   if (targetBox && stepId?.includes("quiz-screen")) {
@@ -255,7 +365,7 @@ function getTutorGuideStyle(
     const avatarTop = clampTop(targetBox.top + targetBox.height - avatarHeight - 30, avatarHeight);
     const bubbleLeft = clampLeft(avatarLeft - bubbleWidth - 14, bubbleWidth);
     const bubbleTop = clampTop(avatarTop + 14, bubbleHeight);
-    return {
+    return sanitizeTutorGuideStyle({
       avatarLeft,
       avatarTop,
       avatarScale: isMobile ? 0.66 : 0.78,
@@ -263,7 +373,7 @@ function getTutorGuideStyle(
       bubblePointerLeft: bubbleWidth - 32,
       bubbleTop,
       bubbleWidth,
-    };
+    }, isMobile);
   }
 
   if (targetBox && stepId?.includes("quiz")) {
@@ -274,7 +384,7 @@ function getTutorGuideStyle(
     const avatarTop = clampTop(targetBox.top + targetBox.height / 2 - avatarHeight / 2 + 14, avatarHeight);
     const bubbleLeft = clampLeft(avatarLeft - 18, bubbleWidth);
     const bubbleTop = clampTop(avatarTop - bubbleHeight + 18, bubbleHeight);
-    return {
+    return sanitizeTutorGuideStyle({
       avatarLeft,
       avatarTop,
       avatarScale: isMobile ? 0.68 : 0.82,
@@ -282,7 +392,7 @@ function getTutorGuideStyle(
       bubblePointerLeft: Math.min(bubbleWidth - 28, 126),
       bubbleTop,
       bubbleWidth,
-    };
+    }, isMobile);
   }
 
   if (targetBox && stepId?.includes("coin")) {
@@ -293,7 +403,7 @@ function getTutorGuideStyle(
     const avatarTop = clampTop(targetBox.top + targetBox.height + 50, avatarHeight);
     const bubbleLeft = clampLeft(avatarLeft - bubbleWidth - 22, bubbleWidth);
     const bubbleTop = clampTop(avatarTop + 20, bubbleHeight);
-    return {
+    return sanitizeTutorGuideStyle({
       avatarLeft,
       avatarTop,
       avatarScale: isMobile ? 0.66 : 0.8,
@@ -301,7 +411,7 @@ function getTutorGuideStyle(
       bubblePointerLeft: Math.min(bubbleWidth - 32, 94),
       bubbleTop,
       bubbleWidth,
-    };
+    }, isMobile);
   }
 
   if (targetBox && stepId?.includes("store-buddy-room")) {
@@ -309,7 +419,7 @@ function getTutorGuideStyle(
     const avatarTop = clampTop(targetBox.top + targetBox.height + 44, avatarHeight);
     const bubbleLeft = clampLeft(avatarLeft + avatarWidth + 20, bubbleWidth);
     const bubbleTop = clampTop(avatarTop + 12, bubbleHeight);
-    return {
+    return sanitizeTutorGuideStyle({
       avatarLeft,
       avatarTop,
       avatarScale: isMobile ? 0.68 : 0.82,
@@ -317,7 +427,7 @@ function getTutorGuideStyle(
       bubblePointerLeft: 34,
       bubbleTop,
       bubbleWidth,
-    };
+    }, isMobile);
   }
 
   if (stepId?.includes("pomodoro")) {
@@ -328,7 +438,7 @@ function getTutorGuideStyle(
     const avatarTop = clampTop(focusTop + 92, avatarHeight);
     const bubbleLeft = clampLeft(avatarLeft - bubbleWidth - 16, bubbleWidth);
     const bubbleTop = clampTop(avatarTop + 10, bubbleHeight);
-    return {
+    return sanitizeTutorGuideStyle({
       avatarLeft,
       avatarTop,
       avatarScale: isMobile ? 0.68 : 0.8,
@@ -336,7 +446,7 @@ function getTutorGuideStyle(
       bubblePointerLeft: bubbleWidth - 34,
       bubbleTop,
       bubbleWidth,
-    };
+    }, isMobile);
   }
 
   const candidates = targetBox
@@ -415,7 +525,7 @@ function getTutorGuideStyle(
     bubbleTop = Math.max(margin, avatarTop - bubbleHeight - 18);
   }
 
-  return {
+  return sanitizeTutorGuideStyle({
     avatarLeft,
     avatarTop,
     avatarScale: isMobile ? 0.68 : 0.76,
@@ -423,6 +533,32 @@ function getTutorGuideStyle(
     bubblePointerLeft: bubbleWidth / 2 - 6,
     bubbleTop,
     bubbleWidth,
+  }, isMobile);
+}
+
+function sanitizeTutorGuideStyle(style: TutorGuideStyle, isMobile: boolean): TutorGuideStyle {
+  if (typeof window === "undefined") return style;
+
+  const margin = 14;
+  const avatarWidth = isMobile ? 72 : 88;
+  const avatarHeight = isMobile ? 120 : 150;
+  const bubbleHeight = isMobile ? 96 : 108;
+  const bubbleWidth = style.bubbleWidth;
+  const avatarLeft = Math.max(margin, Math.min(window.innerWidth - margin - avatarWidth, style.avatarLeft));
+  const avatarTop = Math.max(margin, Math.min(window.innerHeight - margin - avatarHeight, style.avatarTop));
+  const bubbleLeft = Math.max(margin, Math.min(window.innerWidth - margin - bubbleWidth, style.bubbleLeft));
+  const bubbleTop = Math.max(margin, Math.min(window.innerHeight - margin - bubbleHeight, style.bubbleTop));
+
+  return {
+    ...style,
+    avatarLeft,
+    avatarTop,
+    bubbleLeft,
+    bubbleTop,
+    bubblePointerLeft:
+      style.bubblePointerLeft == null
+        ? style.bubblePointerLeft
+        : Math.max(18, Math.min(style.bubbleWidth - 18, style.bubblePointerLeft)),
   };
 }
 
@@ -448,21 +584,140 @@ export function GuidedTour({
   const [isTargetMissingFallback, setIsTargetMissingFallback] = useState(false);
   const [isMobile, setIsMobile] = useState(() => isMobileViewport());
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isWaitingForVoiceRetry, setIsWaitingForVoiceRetry] = useState(false);
+  const [stepVisitKey, setStepVisitKey] = useState(0);
+  const [voiceReplayRequest, setVoiceReplayRequest] = useState(0);
+  const [tourVoiceStatus, setTourVoiceStatus] = useState<TourVoiceStatus>("idle");
+  const [floatingTutorSafety, setFloatingTutorSafety] = useState<FloatingTutorSafety>("safe");
+  const [reducedMotion, setReducedMotion] = useState(() => prefersReducedMotion());
   const shouldFollowTourRouteRef = useRef(false);
-  const autoStepActionRef = useRef<Record<string, boolean>>({});
+  const speechRunIdRef = useRef(0);
+  const activeSpeechTokenRef = useRef(0);
+  const voiceUnlockTimeoutRef = useRef<number | null>(null);
+  const recordedAudioRef = useRef<HTMLAudioElement | null>(null);
+  const lastVoiceVisitSignatureRef = useRef("");
+  const voiceAutoRetryRef = useRef<Record<string, number>>({});
+  const floatingPanelRef = useRef<HTMLElement | null>(null);
+  const floatingTutorRef = useRef<HTMLDivElement | null>(null);
+  const stepVoiceRetryRef = useRef<Record<string, boolean>>({});
+  const floatingPanelFrameRef = useRef<number | null>(null);
+  const floatingTutorFrameRef = useRef<number | null>(null);
+  const targetRefreshFrameRef = useRef<number | null>(null);
   const visibleSteps = useMemo(() => steps, [steps]);
   const currentStep = visibleSteps[stepIndex];
   const isLastStep = stepIndex === visibleSteps.length - 1;
-  const activeTarget = isMobile && currentStep?.mobileTarget ? currentStep.mobileTarget : currentStep?.target;
+  const stepSelectors = useMemo(() => resolveStepSelectors(currentStep, isMobile), [currentStep, isMobile]);
+  const activeTarget = stepSelectors.preferred ?? stepSelectors.alternate;
   const shouldWaitForFirstTimeTarget = runMode === "first-time" && Boolean(activeTarget) && !currentStep?.optional;
   const canMoveForward = !shouldWaitForFirstTimeTarget || Boolean(targetBox) || isTargetMissingFallback;
   const voiceEnabled =
     typeof window !== "undefined" ? window.localStorage.getItem(VOICE_STORAGE_KEY) !== "false" : true;
+  const isVoiceSupported = typeof window !== "undefined" ? isSpeechSupported() : false;
+  const currentStepId = currentStep?.id ?? "";
+  const voiceText = currentStep ? resolveOnboardingVoiceText(currentStep, i18n.language, (key) => t(key)) : "";
+  const recordedVoiceSrc =
+    !i18n.language.startsWith("en") && currentStepId
+      ? AUTHENTICATED_VI_ONBOARDING_AUDIO[currentStepId] ?? null
+      : null;
+  const shouldUseRecordedVoice = Boolean(recordedVoiceSrc);
+  const shouldUseEnglishTtsVoice =
+    i18n.language.startsWith("en") &&
+    !shouldUseRecordedVoice &&
+    isVoiceSupported &&
+    Boolean(voiceText.trim());
+  const shouldUseVoice = isOpen && voiceEnabled && (shouldUseRecordedVoice || shouldUseEnglishTtsVoice);
+  const isVoiceLocked = tourVoiceStatus === "speaking";
+  const canMoveBackward = !isVoiceLocked;
+  const voiceVisitSignature = currentStepId
+    ? `${runId}:${currentStepId}:${stepVisitKey}:${voiceReplayRequest}:${i18n.language}`
+    : "";
+  const currentHint = currentStep ? t(getStepHintKey(currentStepId)) : t("onboarding.hintTutor");
+  const isIntroStep = stepIndex === 0;
+  const shouldShowStepPreview = !isIntroStep && !isLastStep;
+  const isTargetStep = Boolean(activeTarget) && !isIntroStep;
+  const floatingPanelStyle = currentStep ? getFloatingPanelStyle(targetBox, isMobile, currentStepId) : null;
+  const tutorGuideStyle = currentStep ? getTutorGuideStyle(targetBox, floatingPanelStyle, isMobile, currentStepId) : null;
+  const canMountFloatingTutor =
+    !isMobile &&
+    (typeof window === "undefined" || window.innerWidth >= 1280);
+  const shouldRenderFloatingTutor = Boolean(isTargetStep && tutorGuideStyle && canMountFloatingTutor);
+  const showFloatingTutor = shouldRenderFloatingTutor && floatingTutorSafety === "safe";
+  const floatingTutorRenderStyle: TutorGuideStyle = tutorGuideStyle ?? {
+    avatarLeft: 24,
+    avatarScale: 0.72,
+    avatarTop: 24,
+    bubbleLeft: 24,
+    bubblePointerLeft: 28,
+    bubbleTop: 24,
+    bubbleWidth: 220,
+  };
+  const clearVoiceUnlockTimeout = useCallback(() => {
+    if (voiceUnlockTimeoutRef.current !== null) {
+      window.clearTimeout(voiceUnlockTimeoutRef.current);
+      voiceUnlockTimeoutRef.current = null;
+    }
+  }, []);
+
+  const unlockTourVoice = useCallback(() => {
+    clearVoiceUnlockTimeout();
+    setIsSpeaking(false);
+    setIsWaitingForVoiceRetry(false);
+    setTourVoiceStatus("idle");
+  }, [clearVoiceUnlockTimeout]);
+
+  const stopRecordedTourAudio = useCallback(() => {
+    const currentAudio = recordedAudioRef.current;
+    if (!currentAudio) return;
+    recordedAudioRef.current = null;
+    currentAudio.pause();
+    currentAudio.removeAttribute("src");
+    currentAudio.load();
+  }, []);
+
+  const stopCurrentTourVoice = useCallback(() => {
+    speechRunIdRef.current += 1;
+    activeSpeechTokenRef.current = getActiveSpeechRequestToken();
+    stopRecordedTourAudio();
+    stopTourSpeech();
+    unlockTourVoice();
+  }, [stopRecordedTourAudio, unlockTourVoice]);
+
+  const resetTourState = useCallback(() => {
+    shouldFollowTourRouteRef.current = false;
+    stepVoiceRetryRef.current = {};
+    voiceAutoRetryRef.current = {};
+    clearVoiceUnlockTimeout();
+    activeSpeechTokenRef.current = 0;
+    stopRecordedTourAudio();
+    setIsTargetMissingFallback(false);
+    setTargetBox(null);
+    setIsPreparingStep(false);
+    setIsWaitingForVoiceRetry(false);
+    setFloatingTutorSafety("safe");
+    lastVoiceVisitSignatureRef.current = "";
+    setStepVisitKey(0);
+    setVoiceReplayRequest(0);
+    setStepIndex(0);
+    setIsSpeaking(false);
+    setTourVoiceStatus("idle");
+  }, [clearVoiceUnlockTimeout, stopRecordedTourAudio]);
+
+  const skipCurrentStepVoice = useCallback(() => {
+    stopCurrentTourVoice();
+  }, [stopCurrentTourVoice]);
 
   useEffect(() => {
     if (!isOpen || visibleSteps.length === 0) return;
     setStepIndex((current) => Math.min(current, visibleSteps.length - 1));
   }, [isOpen, visibleSteps.length]);
+
+  useEffect(() => {
+    if (!isOpen || !currentStepId) return;
+    setIsWaitingForVoiceRetry(false);
+    setFloatingTutorSafety("safe");
+    stepVoiceRetryRef.current[currentStepId] = false;
+    voiceAutoRetryRef.current[voiceVisitSignature] = 0;
+  }, [currentStepId, isOpen, runId]);
 
   function moveToStep(nextIndex: number) {
     if (nextIndex >= visibleSteps.length) {
@@ -472,23 +727,20 @@ export function GuidedTour({
     if (nextIndex < 0) return;
     shouldFollowTourRouteRef.current = true;
     setIsTargetMissingFallback(false);
+    setStepVisitKey((current) => current + 1);
     setStepIndex(nextIndex);
   }
 
   function closeTutorial() {
-    stopSpeaking();
-    setIsSpeaking(false);
+    stopCurrentTourVoice();
+    resetTourState();
     onClose(false);
   }
 
   useEffect(() => {
     if (!isOpen) return;
-    shouldFollowTourRouteRef.current = false;
-    autoStepActionRef.current = {};
-    setIsTargetMissingFallback(false);
-    setTargetBox(null);
-    setStepIndex(0);
-  }, [isOpen, runId]);
+    resetTourState();
+  }, [isOpen, resetTourState, runId]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 1023px)");
@@ -499,9 +751,21 @@ export function GuidedTour({
   }, []);
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => setReducedMotion(mediaQuery.matches);
+    syncPreference();
+    mediaQuery.addEventListener("change", syncPreference);
+    return () => mediaQuery.removeEventListener("change", syncPreference);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen || !currentStep) return undefined;
 
     const controller = new AbortController();
+
+    const findMatchingStepIndex = (routePath: string) => (
+      visibleSteps.findIndex((step, index) => index > stepIndex && (step.route ?? HOME_ROUTE) === routePath)
+    );
 
     async function prepareStep() {
       setIsPreparingStep(true);
@@ -511,6 +775,13 @@ export function GuidedTour({
       const nextRoute = currentStep.route ?? HOME_ROUTE;
       if (location.pathname !== nextRoute) {
         if (!shouldFollowTourRouteRef.current) {
+          const matchingStepIndex = findMatchingStepIndex(location.pathname);
+          if (matchingStepIndex >= 0) {
+            setStepVisitKey((current) => current + 1);
+            setStepIndex(matchingStepIndex);
+            setIsPreparingStep(false);
+            return;
+          }
           closeTutorial();
           return;
         }
@@ -535,23 +806,14 @@ export function GuidedTour({
         return;
       }
 
-      const shouldAutoOpenQuizSession =
-        currentStep.id === "pomodoro" && !findVisibleTarget(activeTarget);
-      const autoActionKey = `${runId}:${stepIndex}:${currentStep.id}`;
-      if (shouldAutoOpenQuizSession && !autoStepActionRef.current[autoActionKey]) {
-        autoStepActionRef.current[autoActionKey] = true;
-        window.dispatchEvent(new CustomEvent(ONBOARDING_START_QUIZ_SESSION_EVENT));
-        await new Promise((resolve) => window.setTimeout(resolve, 450));
-      }
-
-      const target = await waitForTarget(
-        activeTarget,
+      const targetResult = await waitForTarget(
+        stepSelectors,
         controller.signal,
         currentStep.waitMs ?? (shouldWaitForFirstTimeTarget ? Math.max(TARGET_WAIT_MS * 4, 4200) : TARGET_WAIT_MS),
       );
       if (controller.signal.aborted) return;
 
-      if (!target) {
+      if (!targetResult) {
         const fallbackTarget = getStepFallbackTargetBox(currentStep.id, isMobile);
         if (fallbackTarget) {
           setTargetBox(fallbackTarget);
@@ -561,6 +823,7 @@ export function GuidedTour({
         return;
       }
 
+      const { target } = targetResult;
       scrollTargetIntoView(target, isMobile);
       let syncAttempts = 0;
       const syncTargetBox = () => {
@@ -591,48 +854,499 @@ export function GuidedTour({
     location.pathname,
     navigate,
     shouldWaitForFirstTimeTarget,
+    stepIndex,
+    stepSelectors,
+    visibleSteps,
+  ]);
+
+  function isIntentionalSpeechInterruption(reason?: string) {
+    return reason === "interrupted" || reason === "canceled" || reason === "cancelled";
+  }
+
+  useEffect(() => {
+    if (!isOpen || !currentStep || isPreparingStep) return;
+
+    if (!voiceEnabled) {
+      stopCurrentTourVoice();
+      if (import.meta.env.DEV) {
+        console.warn(`[onboarding] Voice is disabled for step "${currentStep.id}".`);
+      }
+      return;
+    }
+
+    if (!shouldUseRecordedVoice && !shouldUseEnglishTtsVoice) {
+      stopCurrentTourVoice();
+      if (import.meta.env.DEV) {
+        console.warn(`[onboarding] Speech synthesis is not supported for step "${currentStep.id}".`);
+      }
+      return;
+    }
+
+    if (!shouldUseRecordedVoice && !voiceText.trim()) {
+      stopCurrentTourVoice();
+      if (import.meta.env.DEV) {
+        console.warn(`[onboarding] Step "${currentStep.id}" has no usable voice text.`);
+      }
+      return;
+    }
+
+    if (lastVoiceVisitSignatureRef.current === voiceVisitSignature) {
+      return;
+    }
+
+    stopCurrentTourVoice();
+
+    const speechRunId = speechRunIdRef.current + 1;
+    speechRunIdRef.current = speechRunId;
+    activeSpeechTokenRef.current = 0;
+    setTourVoiceStatus("pending");
+    setIsSpeaking(false);
+    let hasStarted = false;
+    let isDisposed = false;
+    let startGuardTimeout: number | null = null;
+
+    const finishVoice = (reason: "blocked" | "end" | "error", detail?: string) => {
+      if (speechRunIdRef.current !== speechRunId) return;
+      if (startGuardTimeout !== null) {
+        window.clearTimeout(startGuardTimeout);
+        startGuardTimeout = null;
+      }
+      unlockTourVoice();
+      const isIntentionalInterrupt = reason === "error" && isIntentionalSpeechInterruption(detail);
+      if (
+        !hasStarted &&
+        reason !== "end" &&
+        !isIntentionalInterrupt &&
+        !stepVoiceRetryRef.current[currentStep.id]
+      ) {
+        stepVoiceRetryRef.current[currentStep.id] = true;
+        setIsWaitingForVoiceRetry(true);
+      }
+      if (!hasStarted && (reason === "blocked" || reason === "error") && shouldUseEnglishTtsVoice) {
+        const retryCount = voiceAutoRetryRef.current[voiceVisitSignature] ?? 0;
+        if (retryCount < 1) {
+          voiceAutoRetryRef.current[voiceVisitSignature] = retryCount + 1;
+          window.setTimeout(() => {
+            if (speechRunIdRef.current !== speechRunId) return;
+            setVoiceReplayRequest((current) => current + 1);
+          }, 260);
+        }
+      }
+      if (import.meta.env.DEV && reason !== "end" && !isIntentionalInterrupt) {
+        const detailSuffix = detail ? ` (${detail})` : "";
+        console.warn(`[onboarding] Tour voice ${reason} on step "${currentStep.id}"${detailSuffix}.`);
+      }
+    };
+
+    const attemptSpeak = () => {
+      if (isDisposed || speechRunIdRef.current !== speechRunId) return;
+      if (shouldUseRecordedVoice && recordedVoiceSrc) {
+        const audio = new Audio(recordedVoiceSrc);
+        recordedAudioRef.current = audio;
+        audio.preload = "auto";
+
+        const handlePlay = () => {
+          if (speechRunIdRef.current !== speechRunId || recordedAudioRef.current !== audio) return;
+          if (hasStarted) return;
+          lastVoiceVisitSignatureRef.current = voiceVisitSignature;
+          hasStarted = true;
+          if (startGuardTimeout !== null) {
+            window.clearTimeout(startGuardTimeout);
+            startGuardTimeout = null;
+          }
+          clearVoiceUnlockTimeout();
+          voiceUnlockTimeoutRef.current = window.setTimeout(() => {
+            if (speechRunIdRef.current !== speechRunId) return;
+            finishVoice("blocked", "timeout");
+          }, TOUR_VOICE_UNLOCK_TIMEOUT_MS);
+          setIsSpeaking(true);
+          setIsWaitingForVoiceRetry(false);
+          setTourVoiceStatus("speaking");
+          if (import.meta.env.DEV) {
+            console.debug(`[onboarding] Tour recorded voice started on step "${currentStep.id}".`);
+          }
+        };
+
+        const handleEnded = () => finishVoice("end");
+        const handleError = () => finishVoice("error", "audio-error");
+
+        audio.addEventListener("play", handlePlay);
+        audio.addEventListener("ended", handleEnded);
+        audio.addEventListener("error", handleError);
+
+        const playPromise = audio.play();
+        if (playPromise) {
+          void playPromise.catch((error: unknown) => {
+            const reason = error instanceof Error ? error.message : "audio-play-failed";
+            finishVoice("error", reason);
+          });
+        }
+
+        startGuardTimeout = window.setTimeout(() => {
+          if (isDisposed || speechRunIdRef.current !== speechRunId || hasStarted) return;
+          finishVoice("blocked");
+        }, 1400);
+        return;
+      }
+
+      const speechToken = speakText(voiceText, i18n.language.startsWith("en") ? "en-US" : "vi-VN", {
+        channel: "tour",
+        onEnd: () => finishVoice("end"),
+        onError: (reason) => finishVoice("error", reason),
+        onStart: () => {
+          if (speechRunIdRef.current !== speechRunId) return;
+          if (activeSpeechTokenRef.current !== 0 && activeSpeechTokenRef.current !== speechToken) return;
+          if (hasStarted) return;
+          lastVoiceVisitSignatureRef.current = voiceVisitSignature;
+          hasStarted = true;
+          if (startGuardTimeout !== null) {
+            window.clearTimeout(startGuardTimeout);
+            startGuardTimeout = null;
+          }
+          clearVoiceUnlockTimeout();
+          voiceUnlockTimeoutRef.current = window.setTimeout(() => {
+            if (speechRunIdRef.current !== speechRunId) return;
+            finishVoice("blocked", "timeout");
+          }, TOUR_VOICE_UNLOCK_TIMEOUT_MS);
+          setIsSpeaking(true);
+          setIsWaitingForVoiceRetry(false);
+          setTourVoiceStatus("speaking");
+          if (import.meta.env.DEV) {
+            console.debug(`[onboarding] Tour voice started on step "${currentStep.id}".`);
+          }
+        },
+        pitch: i18n.language.startsWith("en") ? 1.14 : 1.1,
+        rate: 1.01,
+        volume: 1,
+      });
+      activeSpeechTokenRef.current = speechToken;
+
+      startGuardTimeout = window.setTimeout(() => {
+        if (isDisposed || speechRunIdRef.current !== speechRunId || hasStarted) return;
+        finishVoice("blocked");
+      }, 1400);
+    };
+
+    if (shouldUseRecordedVoice) {
+      window.requestAnimationFrame(() => {
+        attemptSpeak();
+      });
+    } else {
+      preloadVoices(() => {
+        if (isDisposed || speechRunIdRef.current !== speechRunId) return;
+        window.requestAnimationFrame(() => {
+          attemptSpeak();
+        });
+      });
+    }
+
+    return () => {
+      isDisposed = true;
+      if (startGuardTimeout !== null) {
+        window.clearTimeout(startGuardTimeout);
+      }
+      clearVoiceUnlockTimeout();
+    };
+  }, [
+    clearVoiceUnlockTimeout,
+    currentStepId,
+    i18n.language,
+    isOpen,
+    isPreparingStep,
+    isVoiceSupported,
+    recordedVoiceSrc,
+    shouldUseEnglishTtsVoice,
+    shouldUseRecordedVoice,
+    stepVisitKey,
+    stopCurrentTourVoice,
+    unlockTourVoice,
+    voiceEnabled,
+    voiceVisitSignature,
+    voiceReplayRequest,
+    voiceText,
   ]);
 
   useEffect(() => {
-    if (!isOpen || !currentStep) return;
+    if (!isOpen || !isWaitingForVoiceRetry) return undefined;
 
-    stopSpeaking();
-    setIsSpeaking(false);
+    const retryVoice = () => {
+      setIsWaitingForVoiceRetry(false);
+      setVoiceReplayRequest((current) => current + 1);
+    };
 
-    if (!voiceEnabled) return;
+    window.addEventListener("pointerdown", retryVoice, true);
+    window.addEventListener("keydown", retryVoice, true);
+    return () => {
+      window.removeEventListener("pointerdown", retryVoice, true);
+      window.removeEventListener("keydown", retryVoice, true);
+    };
+  }, [isOpen, isWaitingForVoiceRetry]);
 
-    const text = `${t(currentStep.titleKey)}. ${t(currentStep.messageKey)}`;
-    speakText(text, i18n.language.startsWith("en") ? "en-US" : "vi-VN", {
-      onEnd: () => setIsSpeaking(false),
-      onError: () => setIsSpeaking(false),
-      onStart: () => setIsSpeaking(true),
-      pitch: i18n.language.startsWith("en") ? 1.14 : 1.1,
-      rate: 1.01,
-      volume: 1,
-    });
+  useEffect(() => {
+    if (!isOpen || !isTargetStep || !floatingPanelStyle) {
+      if (floatingPanelFrameRef.current !== null) {
+        window.cancelAnimationFrame(floatingPanelFrameRef.current);
+        floatingPanelFrameRef.current = null;
+      }
+      if (floatingPanelRef.current) {
+        floatingPanelRef.current.style.transform = "";
+      }
+      return undefined;
+    }
+
+    const clampFloatingPanel = () => {
+      const element = floatingPanelRef.current;
+      if (!element) return;
+
+      const rect = element.getBoundingClientRect();
+      const margin = isMobile ? 10 : 14;
+      const gap = isMobile ? 10 : 16;
+      const targetRect: RectBox | null = targetBox
+        ? {
+            bottom: targetBox.top + targetBox.height,
+            left: targetBox.left,
+            right: targetBox.left + targetBox.width,
+            top: targetBox.top,
+          }
+        : null;
+
+      const clampLeft = (value: number) => Math.max(margin, Math.min(window.innerWidth - rect.width - margin, value));
+      const clampTop = (value: number) => Math.max(margin, Math.min(window.innerHeight - rect.height - margin, value));
+      const baseLeft = rect.left;
+      const baseTop = rect.top;
+      const candidates = targetRect
+        ? [
+            {
+              left: clampLeft(targetRect.left + (targetRect.right - targetRect.left) / 2 - rect.width / 2),
+              top: clampTop(targetRect.bottom + gap),
+            },
+            {
+              left: clampLeft(targetRect.left + (targetRect.right - targetRect.left) / 2 - rect.width / 2),
+              top: clampTop(targetRect.top - rect.height - gap),
+            },
+            {
+              left: clampLeft(targetRect.right + gap),
+              top: clampTop(targetRect.top + (targetRect.bottom - targetRect.top) / 2 - rect.height / 2),
+            },
+            {
+              left: clampLeft(targetRect.left - rect.width - gap),
+              top: clampTop(targetRect.top + (targetRect.bottom - targetRect.top) / 2 - rect.height / 2),
+            },
+          ]
+        : [{ left: clampLeft(baseLeft), top: clampTop(baseTop) }];
+
+      const scoredCandidates = candidates
+        .map((candidate) => {
+          const candidateRect: RectBox = {
+            bottom: candidate.top + rect.height,
+            left: candidate.left,
+            right: candidate.left + rect.width,
+            top: candidate.top,
+          };
+          return {
+            ...candidate,
+            distance: Math.abs(candidate.left - baseLeft) + Math.abs(candidate.top - baseTop),
+            overlaps: targetRect ? boxesOverlap(candidateRect, targetRect) : false,
+          };
+        })
+        .sort((a, b) => (a.overlaps === b.overlaps ? a.distance - b.distance : Number(a.overlaps) - Number(b.overlaps)));
+
+      const bestCandidate = scoredCandidates[0];
+      const shiftX = bestCandidate.left - rect.left;
+      const shiftY = bestCandidate.top - rect.top;
+      element.style.transform = shiftX !== 0 || shiftY !== 0 ? `translate(${shiftX}px, ${shiftY}px)` : "";
+    };
+
+    const scheduleClampFloatingPanel = () => {
+      if (floatingPanelFrameRef.current !== null) return;
+      floatingPanelFrameRef.current = window.requestAnimationFrame(() => {
+        floatingPanelFrameRef.current = null;
+        clampFloatingPanel();
+      });
+    };
+
+    scheduleClampFloatingPanel();
+    window.addEventListener("resize", scheduleClampFloatingPanel);
+    window.addEventListener("scroll", scheduleClampFloatingPanel, true);
 
     return () => {
-      stopSpeaking();
-      setIsSpeaking(false);
+      if (floatingPanelFrameRef.current !== null) {
+        window.cancelAnimationFrame(floatingPanelFrameRef.current);
+        floatingPanelFrameRef.current = null;
+      }
+      window.removeEventListener("resize", scheduleClampFloatingPanel);
+      window.removeEventListener("scroll", scheduleClampFloatingPanel, true);
+      if (floatingPanelRef.current) {
+        floatingPanelRef.current.style.transform = "";
+      }
     };
-  }, [currentStep, i18n.language, isOpen, t, voiceEnabled]);
+  }, [
+    floatingPanelStyle,
+    isMobile,
+    isOpen,
+    isTargetStep,
+    targetBox?.height,
+    targetBox?.left,
+    targetBox?.top,
+    targetBox?.width,
+  ]);
+
+  useEffect(() => {
+    if (!canMountFloatingTutor) {
+      setFloatingTutorSafety("safe");
+      return undefined;
+    }
+
+    if (!shouldRenderFloatingTutor || !tutorGuideStyle) {
+      if (floatingTutorRef.current) {
+        floatingTutorRef.current.style.transform = "";
+      }
+      setFloatingTutorSafety("safe");
+      return undefined;
+    }
+
+    const clampFloatingTutor = () => {
+      const element = floatingTutorRef.current;
+      if (!element) return;
+
+      const rect = element.getBoundingClientRect();
+      const margin = 12;
+      let shiftX = 0;
+      let shiftY = 0;
+
+      if (rect.left < margin) {
+        shiftX += margin - rect.left;
+      } else if (rect.right > window.innerWidth - margin) {
+        shiftX -= rect.right - (window.innerWidth - margin);
+      }
+
+      if (rect.top < margin) {
+        shiftY += margin - rect.top;
+      } else if (rect.bottom > window.innerHeight - margin) {
+        shiftY -= rect.bottom - (window.innerHeight - margin);
+      }
+
+      element.style.transform = shiftX !== 0 || shiftY !== 0 ? `translate(${shiftX}px, ${shiftY}px)` : "";
+
+      const adjustedRect: RectBox = {
+        bottom: rect.bottom + shiftY,
+        left: rect.left + shiftX,
+        right: rect.right + shiftX,
+        top: rect.top + shiftY,
+      };
+      const panelRect: RectBox | null = floatingPanelStyle
+        ? {
+            bottom: floatingPanelStyle.top + (isMobile ? 300 : 380),
+            left: floatingPanelStyle.left,
+            right: floatingPanelStyle.left + floatingPanelStyle.width,
+            top: floatingPanelStyle.top,
+          }
+        : null;
+      const targetRect: RectBox | null = targetBox
+        ? {
+            bottom: targetBox.top + targetBox.height,
+            left: targetBox.left,
+            right: targetBox.left + targetBox.width,
+            top: targetBox.top,
+          }
+        : null;
+      const dialogButtons = Array.from(document.querySelectorAll('[role="dialog"] button'));
+      const skipVoiceButton = dialogButtons.find((button) => button.textContent?.includes("Bỏ qua giọng đọc"));
+      const closeButton = dialogButtons.find((button) => button.getAttribute("aria-label")?.includes("Đóng"));
+      const nextStepButton = dialogButtons.find((button) => button.textContent?.includes("Tiếp theo") || button.textContent?.includes("Bắt đầu hướng dẫn") || button.textContent?.includes("Hoàn tất"));
+      const backStepButton = dialogButtons.find((button) => button.textContent?.includes("Quay lại"));
+      const protectedRects = [
+        panelRect,
+        targetRect,
+        skipVoiceButton?.getBoundingClientRect(),
+        closeButton?.getBoundingClientRect(),
+        nextStepButton?.getBoundingClientRect(),
+        backStepButton?.getBoundingClientRect(),
+      ]
+        .filter(Boolean)
+        .map((box) => ({
+          bottom: box!.bottom,
+          left: box!.left,
+          right: box!.right,
+          top: box!.top,
+        }));
+      const isInsideViewport =
+        adjustedRect.left >= margin &&
+        adjustedRect.top >= margin &&
+        adjustedRect.right <= window.innerWidth - margin &&
+        adjustedRect.bottom <= window.innerHeight - margin;
+      const overlapsProtectedRect = protectedRects.some((box) => boxesOverlap(adjustedRect, box));
+      setFloatingTutorSafety((current) => {
+        const nextSafety = isInsideViewport && !overlapsProtectedRect ? "safe" : "unsafe";
+        return current === nextSafety ? current : nextSafety;
+      });
+    };
+
+    const scheduleClampFloatingTutor = () => {
+      if (floatingTutorFrameRef.current !== null) return;
+      floatingTutorFrameRef.current = window.requestAnimationFrame(() => {
+        floatingTutorFrameRef.current = null;
+        clampFloatingTutor();
+      });
+    };
+
+    scheduleClampFloatingTutor();
+    window.addEventListener("resize", scheduleClampFloatingTutor);
+    window.addEventListener("scroll", scheduleClampFloatingTutor, true);
+    return () => {
+      if (floatingTutorFrameRef.current !== null) {
+        window.cancelAnimationFrame(floatingTutorFrameRef.current);
+        floatingTutorFrameRef.current = null;
+      }
+      window.removeEventListener("resize", scheduleClampFloatingTutor);
+      window.removeEventListener("scroll", scheduleClampFloatingTutor, true);
+      if (floatingTutorRef.current) {
+        floatingTutorRef.current.style.transform = "";
+      }
+    };
+  }, [
+    currentStepId,
+    canMountFloatingTutor,
+    floatingPanelStyle,
+    shouldRenderFloatingTutor,
+    stepIndex,
+    targetBox?.height,
+    targetBox?.left,
+    targetBox?.top,
+    targetBox?.width,
+    tutorGuideStyle?.avatarLeft,
+    tutorGuideStyle?.avatarTop,
+    tutorGuideStyle?.bubbleLeft,
+    tutorGuideStyle?.bubbleTop,
+    tutorGuideStyle?.bubbleWidth,
+    tutorGuideStyle,
+  ]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
 
     const refreshTargetBox = () => {
-      const target = findVisibleTarget(activeTarget);
-      setTargetBox(getTargetBox(target));
+      if (targetRefreshFrameRef.current !== null) return;
+      targetRefreshFrameRef.current = window.requestAnimationFrame(() => {
+        targetRefreshFrameRef.current = null;
+        const target = findVisibleTarget(stepSelectors.preferred) ?? findVisibleTarget(stepSelectors.alternate);
+        setTargetBox(getTargetBox(target));
+      });
     };
 
+    refreshTargetBox();
     window.addEventListener("resize", refreshTargetBox);
     window.addEventListener("scroll", refreshTargetBox, true);
 
     return () => {
+      if (targetRefreshFrameRef.current !== null) {
+        window.cancelAnimationFrame(targetRefreshFrameRef.current);
+        targetRefreshFrameRef.current = null;
+      }
       window.removeEventListener("resize", refreshTargetBox);
       window.removeEventListener("scroll", refreshTargetBox, true);
     };
-  }, [activeTarget, isOpen]);
+  }, [isOpen, stepSelectors]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -644,18 +1358,53 @@ export function GuidedTour({
       }
       if (event.key === "Enter" || event.key === "ArrowRight") {
         event.preventDefault();
-        if (!canMoveForward) return;
+        if (!canMoveForward || isVoiceLocked) return;
         moveToStep(stepIndex + 1);
       }
       if (event.key === "ArrowLeft") {
         event.preventDefault();
+        if (isVoiceLocked) return;
         moveToStep(stepIndex - 1);
       }
     }
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [canMoveForward, isOpen, stepIndex]);
+  }, [canMoveForward, isOpen, isVoiceLocked, stepIndex]);
+
+  useEffect(() => {
+    if (!isOpen || typeof document === "undefined") return undefined;
+
+    const isInsideTourUi = (target: EventTarget | null) => (
+      target instanceof Element &&
+      (target.closest('[role="dialog"]') !== null || target.closest('[data-tour-floating-tutor="true"]') !== null)
+    );
+
+    const blockBackgroundPointer = (event: Event) => {
+      if (isInsideTourUi(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const blockBackgroundKeyboard = (event: KeyboardEvent) => {
+      if (isInsideTourUi(event.target)) return;
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    document.addEventListener("pointerdown", blockBackgroundPointer, true);
+    document.addEventListener("click", blockBackgroundPointer, true);
+    document.addEventListener("submit", blockBackgroundPointer, true);
+    document.addEventListener("keydown", blockBackgroundKeyboard, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", blockBackgroundPointer, true);
+      document.removeEventListener("click", blockBackgroundPointer, true);
+      document.removeEventListener("submit", blockBackgroundPointer, true);
+      document.removeEventListener("keydown", blockBackgroundKeyboard, true);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || typeof document === "undefined") return undefined;
@@ -693,27 +1442,80 @@ export function GuidedTour({
       window.removeEventListener("wheel", preventPointerScroll);
       window.removeEventListener("touchmove", preventPointerScroll);
       document.removeEventListener("keydown", preventKeyboardScroll);
-      stopSpeaking();
-      setIsSpeaking(false);
+      stopCurrentTourVoice();
     };
-  }, [isOpen]);
+  }, [isOpen, stopCurrentTourVoice]);
 
-  if (!isOpen || typeof document === "undefined" || !currentStep) {
+  if (typeof document === "undefined") {
     return null;
   }
 
+  const floatingTutorPortal = canMountFloatingTutor
+    ? createPortal(
+        <div
+          className="pointer-events-none fixed z-[100003]"
+          data-tour-floating-tutor="true"
+          ref={floatingTutorRef}
+          style={{ visibility: isOpen && showFloatingTutor ? "visible" : "hidden" }}
+        >
+          <div
+            className="absolute rounded-[20px] border border-violet-300/24 bg-[linear-gradient(180deg,rgba(8,13,27,0.95),rgba(15,23,42,0.95))] px-4 py-3 text-white shadow-[0_18px_36px_rgba(15,23,42,0.34)] backdrop-blur-md"
+            style={{
+              left: floatingTutorRenderStyle.bubbleLeft,
+              top: floatingTutorRenderStyle.bubbleTop,
+              width: floatingTutorRenderStyle.bubbleWidth,
+            }}
+          >
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-200">
+              {t("tutor.label")}
+            </p>
+            <p className="mt-1.5 text-sm font-semibold leading-6 text-slate-100">{currentHint}</p>
+            <div
+              className="absolute -bottom-1.5 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-violet-300/24 bg-slate-950/95"
+              style={{ left: floatingTutorRenderStyle.bubblePointerLeft ?? floatingTutorRenderStyle.bubbleWidth / 2 }}
+            />
+          </div>
+          <div
+            className="absolute h-20 w-20 rounded-full bg-violet-400/20 blur-3xl"
+            style={{
+              left: floatingTutorRenderStyle.avatarLeft + 10,
+              top: floatingTutorRenderStyle.avatarTop + 36,
+            }}
+          />
+          <div
+            className="absolute origin-bottom"
+            style={{
+              left: floatingTutorRenderStyle.avatarLeft,
+              top: floatingTutorRenderStyle.avatarTop,
+              transform: `scale(${floatingTutorRenderStyle.avatarScale ?? (isMobile ? 0.66 : 0.72)})`,
+            }}
+          >
+            <TutorAvatar
+              emotion="encourage"
+              isSpeaking={isSpeaking}
+              live2dActive={isOpen && showFloatingTutor}
+              reducedMotion
+              showBadge={false}
+              size="default"
+            />
+          </div>
+        </div>,
+        document.body,
+      )
+    : null;
+
+  if (!isOpen || !currentStep) {
+    return floatingTutorPortal;
+  }
+
   const CurrentStepIcon = getStepIcon(currentStep.id);
-  const currentHint = t(getStepHintKey(currentStep.id));
-  const isIntroStep = stepIndex === 0;
-  const isTargetStep = Boolean(activeTarget) && !isIntroStep;
-  const floatingPanelStyle = getFloatingPanelStyle(targetBox, isMobile, currentStep.id);
-  const tutorGuideStyle = getTutorGuideStyle(targetBox, floatingPanelStyle, isMobile, currentStep.id);
   const featureListKeys = [
     "onboarding.featureQuiz",
     "onboarding.featureRewards",
     "onboarding.featureBuddy",
     "onboarding.featureProgress",
   ];
+  const voiceStatusLabel = isVoiceLocked ? t("onboarding.voiceGuiding") : t("onboarding.voiceReady");
 
   const overlay = (
     <div className="fixed inset-0 z-[100002] pointer-events-none">
@@ -768,13 +1570,13 @@ export function GuidedTour({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute animate-ping rounded-[1.9rem] border-2 border-violet-300/70 opacity-60"
+            className={`pointer-events-none absolute rounded-[1.9rem] border-2 border-violet-300/70 opacity-60 ${reducedMotion ? "" : "animate-ping"}`}
             style={{
               height: targetBox.height + 18,
               left: targetBox.left - 9,
               top: targetBox.top - 9,
               width: targetBox.width + 18,
-              animationDuration: "1.8s",
+              animationDuration: reducedMotion ? undefined : "1.8s",
             }}
           />
         </>
@@ -788,6 +1590,7 @@ export function GuidedTour({
                 aria-live="polite"
                 className="pointer-events-auto fixed z-[100003] overflow-visible"
                 data-tour-scroll-container="true"
+                ref={floatingPanelRef}
                 role="dialog"
                 style={{
                   left: floatingPanelStyle.left,
@@ -841,6 +1644,28 @@ export function GuidedTour({
                       </div>
                     </div>
 
+                    {shouldUseVoice ? (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5">
+                        <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-200/88">
+                          {isVoiceLocked ? (
+                            <LoaderCircle className="shrink-0 animate-spin text-violet-200" size={14} />
+                          ) : (
+                            <AudioLines className="shrink-0 text-violet-200" size={14} />
+                          )}
+                          <span>{voiceStatusLabel}</span>
+                        </div>
+                        <button
+                          aria-label={t("onboarding.skipVoiceAria")}
+                          className="inline-flex h-8 items-center justify-center gap-1 rounded-full border border-white/10 px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/8"
+                          onClick={skipCurrentStepVoice}
+                          type="button"
+                        >
+                          <VolumeX size={13} />
+                          {t("onboarding.skipVoice")}
+                        </button>
+                      </div>
+                    ) : null}
+
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                       <button
                         className="text-sm font-semibold text-slate-300 transition hover:text-white"
@@ -853,7 +1678,8 @@ export function GuidedTour({
                       <div className="ml-auto flex flex-wrap items-center gap-2">
                         {stepIndex > 0 ? (
                           <button
-                            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/75 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700/80 hover:text-white"
+                            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/75 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700/80 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+                            disabled={!canMoveBackward}
                             onClick={() => moveToStep(stepIndex - 1)}
                             type="button"
                           >
@@ -863,7 +1689,7 @@ export function GuidedTour({
                         ) : null}
                         <button
                           className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)] px-5 text-sm font-black text-white shadow-[0_18px_36px_rgba(124,58,237,0.32)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                          disabled={!canMoveForward}
+                          disabled={!canMoveForward || isVoiceLocked}
                           onClick={() => moveToStep(stepIndex + 1)}
                           type="button"
                         >
@@ -884,45 +1710,6 @@ export function GuidedTour({
                   </div>
                 </div>
               </section>
-            ) : null}
-
-            {isTargetStep && tutorGuideStyle ? (
-              <div className="pointer-events-none fixed z-[100003]">
-                <div
-                  className="absolute rounded-[20px] border border-violet-300/24 bg-[linear-gradient(180deg,rgba(8,13,27,0.95),rgba(15,23,42,0.95))] px-4 py-3 text-white shadow-[0_18px_36px_rgba(15,23,42,0.34)] backdrop-blur-md"
-                  style={{
-                    left: tutorGuideStyle.bubbleLeft,
-                    top: tutorGuideStyle.bubbleTop,
-                    width: tutorGuideStyle.bubbleWidth,
-                  }}
-                >
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-200">
-                    {t("tutor.label")}
-                  </p>
-                  <p className="mt-1.5 text-sm font-semibold leading-6 text-slate-100">{currentHint}</p>
-                  <div
-                    className="absolute -bottom-1.5 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-violet-300/24 bg-slate-950/95"
-                    style={{ left: tutorGuideStyle.bubblePointerLeft ?? tutorGuideStyle.bubbleWidth / 2 }}
-                  />
-                </div>
-                <div
-                  className="absolute h-20 w-20 rounded-full bg-violet-400/20 blur-3xl"
-                  style={{
-                    left: tutorGuideStyle.avatarLeft + 10,
-                    top: tutorGuideStyle.avatarTop + 36,
-                  }}
-                />
-                <div
-                  className="absolute origin-bottom"
-                  style={{
-                    left: tutorGuideStyle.avatarLeft,
-                    top: tutorGuideStyle.avatarTop,
-                    transform: `scale(${tutorGuideStyle.avatarScale ?? (isMobile ? 0.66 : 0.72)})`,
-                  }}
-                >
-                  <TutorAvatar emotion="encourage" isSpeaking={isSpeaking} showBadge={false} size="default" />
-                </div>
-              </div>
             ) : null}
 
             <div className="flex flex-col gap-4 lg:max-w-[760px] lg:flex-row lg:items-end lg:gap-5">
@@ -962,6 +1749,28 @@ export function GuidedTour({
                     <p className="text-[15px] leading-7 text-slate-200/92 sm:text-base">
                       {t(currentStep.messageKey)}
                     </p>
+
+                    {shouldUseVoice ? (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5">
+                        <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-200/88">
+                          {isVoiceLocked ? (
+                            <LoaderCircle className="shrink-0 animate-spin text-violet-200" size={14} />
+                          ) : (
+                            <AudioLines className="shrink-0 text-violet-200" size={14} />
+                          )}
+                          <span>{voiceStatusLabel}</span>
+                        </div>
+                        <button
+                          aria-label={t("onboarding.skipVoiceAria")}
+                          className="inline-flex h-8 items-center justify-center gap-1 rounded-full border border-white/10 px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/8"
+                          onClick={skipCurrentStepVoice}
+                          type="button"
+                        >
+                          <VolumeX size={13} />
+                          {t("onboarding.skipVoice")}
+                        </button>
+                      </div>
+                    ) : null}
 
                     {isIntroStep ? (
                       <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -1010,7 +1819,8 @@ export function GuidedTour({
                     <div className="ml-auto flex flex-wrap items-center gap-2">
                       {stepIndex > 0 ? (
                         <button
-                          className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/75 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700/80 hover:text-white"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/75 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700/80 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+                          disabled={!canMoveBackward}
                           onClick={() => moveToStep(stepIndex - 1)}
                           type="button"
                         >
@@ -1018,12 +1828,12 @@ export function GuidedTour({
                           {t("onboarding.previous")}
                         </button>
                       ) : null}
-                      <button
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)] px-5 text-sm font-black text-white shadow-[0_18px_36px_rgba(124,58,237,0.32)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                        disabled={!canMoveForward}
-                        onClick={() => moveToStep(stepIndex + 1)}
-                        type="button"
-                      >
+                    <button
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)] px-5 text-sm font-black text-white shadow-[0_18px_36px_rgba(124,58,237,0.32)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={!canMoveForward || isVoiceLocked}
+                      onClick={() => moveToStep(stepIndex + 1)}
+                      type="button"
+                    >
                         {isLastStep ? (
                           <>
                             <CheckCircle2 size={16} />
@@ -1056,7 +1866,14 @@ export function GuidedTour({
                   <div className="pt-[104px] sm:pt-[112px] lg:pt-[96px]">
                     <div className="mx-auto flex justify-center">
                       <div className="origin-bottom scale-[0.86] sm:scale-[0.92] lg:scale-[0.96]">
-                        <TutorAvatar emotion="encourage" isSpeaking={isSpeaking} showBadge={false} size="default" />
+                        <TutorAvatar
+                          emotion="encourage"
+                          isSpeaking={isSpeaking}
+                          live2dActive={isOpen && !isTargetStep}
+                          reducedMotion
+                          showBadge={false}
+                          size="default"
+                        />
                       </div>
                     </div>
                   </div>
@@ -1064,51 +1881,59 @@ export function GuidedTour({
               </div>
             </div>
 
-            <section className={`pointer-events-auto mt-3 w-full max-w-[540px] rounded-[24px] border border-violet-300/16 bg-slate-950/72 px-4 py-3 shadow-[0_18px_44px_rgba(15,23,42,0.34)] backdrop-blur-md ${isTargetStep ? "opacity-0 pointer-events-none" : ""}`}>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-300">
-                      {t("onboarding.previewLabel")}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-300">
-                      {t("onboarding.stepCount", { current: stepIndex + 1, total: visibleSteps.length })}
-                    </p>
+            {!isTargetStep && shouldShowStepPreview ? (
+              <section className="pointer-events-auto mt-3 w-full max-w-[540px] rounded-[24px] border border-violet-300/16 bg-slate-950/72 px-4 py-3 shadow-[0_18px_44px_rgba(15,23,42,0.34)] backdrop-blur-md">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-300">
+                        {t("onboarding.previewLabel")}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-300">
+                        {t("onboarding.stepCount", { current: stepIndex + 1, total: visibleSteps.length })}
+                      </p>
+                    </div>
+
+                    <div className="hidden items-center gap-1.5 md:flex">
+                      {visibleSteps.map((step, index) => (
+                        <span
+                          className={`h-2 rounded-full transition-all ${index === stepIndex ? "w-7 bg-violet-300" : "w-2 bg-white/20"}`}
+                          key={step.id}
+                        />
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="hidden items-center gap-1.5 md:flex">
+                  <div className="flex gap-2 overflow-x-auto pb-1">
                     {visibleSteps.map((step, index) => (
-                      <span
-                        className={`h-2 rounded-full transition-all ${index === stepIndex ? "w-7 bg-violet-300" : "w-2 bg-white/20"}`}
+                      <button
+                        className={`shrink-0 rounded-2xl px-3 py-2 text-xs font-black transition ${
+                          index === stepIndex
+                            ? "bg-violet-500/18 text-violet-100 ring-1 ring-violet-300/40"
+                            : "bg-white/[0.045] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                        }`}
+                        disabled={isVoiceLocked}
                         key={step.id}
-                      />
+                        onClick={() => moveToStep(index)}
+                        type="button"
+                      >
+                        {index + 1}. {t(step.titleKey)}
+                      </button>
                     ))}
                   </div>
                 </div>
-
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {visibleSteps.map((step, index) => (
-                    <button
-                      className={`shrink-0 rounded-2xl px-3 py-2 text-xs font-black transition ${
-                        index === stepIndex
-                          ? "bg-violet-500/18 text-violet-100 ring-1 ring-violet-300/40"
-                          : "bg-white/[0.045] text-slate-300 hover:bg-white/[0.08] hover:text-white"
-                      }`}
-                      key={step.id}
-                      onClick={() => moveToStep(index)}
-                      type="button"
-                    >
-                      {index + 1}. {t(step.titleKey)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </section>
+              </section>
+            ) : null}
           </div>
         </div>
       </div>
     </div>
   );
 
-  return createPortal(overlay, document.body);
+  return (
+    <>
+      {createPortal(overlay, document.body)}
+      {floatingTutorPortal}
+    </>
+  );
 }

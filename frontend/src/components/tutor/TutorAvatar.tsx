@@ -9,6 +9,7 @@ type TutorAvatarProps = {
   collapsed?: boolean;
   emotion: TutorEmotion;
   isSpeaking?: boolean;
+  live2dActive?: boolean;
   preferStatic?: boolean;
   reducedMotion?: boolean;
   showBadge?: boolean;
@@ -38,6 +39,7 @@ export function TutorAvatar({
   collapsed = false,
   emotion,
   isSpeaking = false,
+  live2dActive = true,
   preferStatic = false,
   reducedMotion = false,
   showBadge = true,
@@ -79,9 +81,10 @@ export function TutorAvatar({
       {!renderStaticAvatar ? (
         <Live2DBuddyCanvas
           className="relative z-10 h-full w-full"
-          enableMotion={!reducedMotion}
+          enableMotion={false}
           expressionId={EMOTION_EXPRESSION_MAP[resolvedEmotion]}
           fallbackImage={TUTOR_FALLBACK_IMAGE}
+          isActive={live2dActive}
           layout={canvasLayout}
           modelLabel={t("tutor.modelLabel")}
           modelUrl={TUTOR_MODEL_URL}

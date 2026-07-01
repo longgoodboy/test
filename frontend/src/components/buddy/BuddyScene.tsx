@@ -6,7 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { PCFShadowMap } from "three";
 import { Buddy3DStage } from "./Buddy3DStage";
 import { BuddyVRM } from "./BuddyVRM";
-import { DEFAULT_VRM_URL, FORCED_CAMERA_ZOOM, MAX_CAMERA_ZOOM as CONFIG_MAX_CAMERA_ZOOM, MODEL_CONFIGS } from "./config/buddyModels";
+import { DEFAULT_VRM_URL, FORCED_CAMERA_ZOOM, MAX_CAMERA_ZOOM as CONFIG_MAX_CAMERA_ZOOM, MODEL_CONFIGS, resolveCanonicalVRMUrl } from "./config/buddyModels";
 import type { BuddyInteractionZone } from "./actions/buddyActionResolver";
 import type { BuddyExpression } from "./types/buddyTypes";
 import { useTheme } from "../../theme/ThemeProvider";
@@ -167,7 +167,8 @@ export function BuddyScene({
   const zoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const previousZoomRef = useRef(DEFAULT_CAMERA_ZOOM);
   const isBuddy3DActive = Boolean(equippedModel);
-  const modelConfig = MODEL_CONFIGS[vrmUrl] ?? MODEL_CONFIGS[DEFAULT_VRM_URL];
+  const canonicalVrmUrl = useMemo(() => resolveCanonicalVRMUrl(vrmUrl, modelId), [modelId, vrmUrl]);
+  const modelConfig = MODEL_CONFIGS[canonicalVrmUrl] ?? MODEL_CONFIGS[DEFAULT_VRM_URL];
   const ambientIntensity = modelConfig.ambientIntensity ?? 1;
   const keyLightIntensity = modelConfig.keyLightIntensity ?? 1;
   const rimLightIntensity = modelConfig.rimLightIntensity ?? 1;
@@ -184,7 +185,7 @@ export function BuddyScene({
   useEffect(() => {
     zoomRef.current = DEFAULT_CAMERA_ZOOM;
     previousZoomRef.current = DEFAULT_CAMERA_ZOOM;
-  }, [vrmUrl]);
+  }, [canonicalVrmUrl]);
 
   useEffect(() => {
     onStateChange?.(sceneState);

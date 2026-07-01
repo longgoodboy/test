@@ -213,17 +213,25 @@ export function VirtualTutorWidget({
 
   useEffect(() => {
     if (collapsed) {
-      stopSpeaking();
+      stopSpeaking("tutor");
       setIsSpeaking(false);
     }
   }, [collapsed]);
 
   useEffect(() => {
-    stopSpeaking();
+    if (!onboardingContext?.isOnboardingOpen) return;
+
+    stopSpeaking("tutor");
+    setIsSpeaking(false);
+    setBubbleVisible(false);
+  }, [onboardingContext?.isOnboardingOpen]);
+
+  useEffect(() => {
+    stopSpeaking("tutor");
     setIsSpeaking(false);
   }, [interruptKey]);
 
-  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => () => stopSpeaking("tutor"), []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -274,7 +282,7 @@ export function VirtualTutorWidget({
   }, [collapsed, hasDraggedThisSession, mode, viewportMeta]);
 
   const applyResponse = (response: TutorResponse, options?: { showBubble?: boolean }) => {
-    stopSpeaking();
+    stopSpeaking("tutor");
     setMessage(response.message);
     setEmotion(response.emotion);
     setIsSpeaking(false);
@@ -285,6 +293,7 @@ export function VirtualTutorWidget({
     }
 
     speakText(response.message, i18n.language.startsWith("en") ? "en-US" : "vi-VN", {
+      channel: "tutor",
       onEnd: () => setIsSpeaking(false),
       onError: () => setIsSpeaking(false),
       onStart: () => setIsSpeaking(true),
@@ -319,7 +328,7 @@ export function VirtualTutorWidget({
     setMessage(localizedResponse.message);
     setEmotion(localizedResponse.emotion);
     setBubbleVisible(!isQuizMode || event === "hint");
-    stopSpeaking();
+    stopSpeaking("tutor");
     setIsSpeaking(false);
   }, [event, i18n.language, initialResponse, isQuizMode, t]);
 
@@ -429,7 +438,6 @@ export function VirtualTutorWidget({
     }
   };
 
-  if (onboardingContext?.isOnboardingOpen) return null;
   if (!message.trim() && !isQuizMode) return null;
 
   const isQuizMobile = viewportMeta.isMobile && mode === "quiz";
@@ -447,7 +455,8 @@ export function VirtualTutorWidget({
 
   return (
     <div
-      className={`group fixed z-[10010] ${anchorClassName}`}
+      aria-hidden={onboardingContext?.isOnboardingOpen ? "true" : undefined}
+      className={`group fixed z-[10010] ${anchorClassName} ${onboardingContext?.isOnboardingOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
       ref={widgetRef}
       style={{
         left: 0,
@@ -506,7 +515,7 @@ export function VirtualTutorWidget({
                   }`}
                   onClick={() => {
                     if (voiceEnabled) {
-                      stopSpeaking();
+                      stopSpeaking("tutor");
                       setIsSpeaking(false);
                     }
                     setVoiceEnabled((current) => !current);
@@ -563,7 +572,7 @@ export function VirtualTutorWidget({
                     }`}
                     onClick={() => {
                       if (voiceEnabled) {
-                        stopSpeaking();
+                        stopSpeaking("tutor");
                         setIsSpeaking(false);
                       }
                       setVoiceEnabled((current) => !current);
@@ -620,6 +629,7 @@ export function VirtualTutorWidget({
               <TutorAvatar
                 emotion={emotion}
                 isSpeaking={isSpeaking}
+                live2dActive={!onboardingContext?.isOnboardingOpen}
                 showBadge={!isOnboardingMode}
                 size={isQuizMobile ? "compact" : "default"}
               />

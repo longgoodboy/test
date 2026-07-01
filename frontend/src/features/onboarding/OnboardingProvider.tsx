@@ -7,6 +7,7 @@ import { GuidedTour } from "./GuidedTour";
 import { HOME_ROUTE, getOnboardingSteps } from "./onboardingSteps";
 import {
   hasSeenOnboarding,
+  markOnboardingDismissed,
   markOnboardingSeen,
   ONBOARDING_REPLAY_EVENT,
   resetOnboardingSeen,
@@ -14,6 +15,7 @@ import {
 
 type OnboardingRunMode = "first-time" | "replay";
 const PLACEMENT_PROMPT_STORAGE_KEY = "study-buddy:placement-prompt-pending";
+const GUEST_ONBOARDING_ENABLED = false;
 
 export type OnboardingContextValue = {
   closeOnboarding: () => void;
@@ -36,7 +38,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [runMode, setRunMode] = useState<OnboardingRunMode>("first-time");
   const [pendingOpenMode, setPendingOpenMode] = useState<OnboardingRunMode | null>(null);
   const [showPlacementPrompt, setShowPlacementPrompt] = useState(false);
-  const [hasDismissedAutoOpen, setHasDismissedAutoOpen] = useState(false);
+  const isOnboardingEnabled = mode === "authenticated" || (mode === "guest" && GUEST_ONBOARDING_ENABLED);
   const onboardingSteps = useMemo(() => getOnboardingSteps(mode === "guest" ? "guest" : "authenticated"), [mode]);
   const autoOpenTimerRef = useRef<number | null>(null);
   const openTimerRef = useRef<number | null>(null);
@@ -58,6 +60,13 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     window.sessionStorage.removeItem(PLACEMENT_PROMPT_STORAGE_KEY);
   }, []);
 
+  const queuePlacementPromptForCheck = useCallback(() => {
+    if (mode !== "authenticated" || typeof window === "undefined") return;
+    window.sessionStorage.setItem(PLACEMENT_PROMPT_STORAGE_KEY, "true");
+    setShowPlacementPrompt(true);
+    navigate(HOME_ROUTE, { replace: true });
+  }, [mode, navigate]);
+
   const getOnboardingKey = useCallback(() => {
     if (mode === "guest") {
       return "guest";
@@ -71,9 +80,6 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       clearOpenTimer();
       setShowPlacementPrompt(false);
       clearPlacementPromptFlag();
-      if (nextMode === "replay") {
-        setHasDismissedAutoOpen(true);
-      }
       setIsTourOpen(false);
       setRunMode(nextMode);
       setPendingOpenMode(nextMode);
@@ -83,42 +89,38 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   );
 
   const startOnboarding = useCallback(() => {
+    if (!isOnboardingEnabled) return;
     openFromHome("first-time");
-  }, [openFromHome]);
+  }, [isOnboardingEnabled, openFromHome]);
 
   const startReplayOnboarding = useCallback(() => {
+    if (!isOnboardingEnabled) return;
     openFromHome("replay");
-  }, [openFromHome]);
+  }, [isOnboardingEnabled, openFromHome]);
 
   const closeOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
     if (runMode === "first-time") {
-      setHasDismissedAutoOpen(true);
+      markOnboardingDismissed(getOnboardingKey());
     }
     setPendingOpenMode(null);
     setIsTourOpen(false);
-  }, [clearAutoOpenTimer, clearOpenTimer, runMode]);
+    queuePlacementPromptForCheck();
+  }, [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, queuePlacementPromptForCheck, runMode]);
 
   const completeOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
     markOnboardingSeen(getOnboardingKey());
-    setHasDismissedAutoOpen(false);
     setPendingOpenMode(null);
     setIsTourOpen(false);
-    const shouldShowPlacementPrompt = mode === "authenticated";
-    if (shouldShowPlacementPrompt && typeof window !== "undefined") {
-      window.sessionStorage.setItem(PLACEMENT_PROMPT_STORAGE_KEY, "true");
-      navigate(HOME_ROUTE, { replace: true });
-    }
-    setShowPlacementPrompt(shouldShowPlacementPrompt);
-  }, [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, mode, navigate]);
+    queuePlacementPromptForCheck();
+  }, [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, queuePlacementPromptForCheck]);
 
   const resetOnboarding = useCallback(() => {
     clearAutoOpenTimer();
     clearOpenTimer();
-    setHasDismissedAutoOpen(false);
     resetOnboardingSeen(getOnboardingKey());
     startOnboarding();
   }, [clearAutoOpenTimer, clearOpenTimer, getOnboardingKey, startOnboarding]);
@@ -126,7 +128,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     clearAutoOpenTimer();
 
-    if ((mode !== "authenticated" && mode !== "guest") || isTourOpen) {
+    if (!isOnboardingEnabled || isTourOpen) {
       return undefined;
     }
 
@@ -134,20 +136,20 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       return undefined;
     }
 
-    if (hasDismissedAutoOpen || hasSeenOnboarding(getOnboardingKey())) {
+    if (pendingOpenMode !== null || hasSeenOnboarding(getOnboardingKey())) {
       return undefined;
     }
 
     autoOpenTimerRef.current = window.setTimeout(startOnboarding, 700);
     return clearAutoOpenTimer;
-  }, [clearAutoOpenTimer, getOnboardingKey, hasDismissedAutoOpen, isTourOpen, location.pathname, mode, startOnboarding]);
+  }, [clearAutoOpenTimer, getOnboardingKey, isOnboardingEnabled, isTourOpen, location.pathname, mode, pendingOpenMode, startOnboarding]);
 
   useEffect(() => {
     if (pendingOpenMode === null || isTourOpen) {
       return undefined;
     }
 
-    if ((mode !== "authenticated" && mode !== "guest") || location.pathname !== HOME_ROUTE) {
+    if (!isOnboardingEnabled || location.pathname !== HOME_ROUTE) {
       return undefined;
     }
 
@@ -160,7 +162,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     }, 120);
 
     return clearOpenTimer;
-  }, [clearOpenTimer, isTourOpen, location.pathname, mode, pendingOpenMode]);
+  }, [clearOpenTimer, isOnboardingEnabled, isTourOpen, location.pathname, mode, pendingOpenMode]);
 
   useEffect(() => {
     return () => {
@@ -197,19 +199,21 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   return (
     <OnboardingContext.Provider value={value}>
       {children}
-      <GuidedTour
-        isOpen={isTourOpen}
-        steps={onboardingSteps}
-        onClose={(completed) => {
-          if (completed) {
-            completeOnboarding();
-            return;
-          }
-          closeOnboarding();
-        }}
-        runId={runId}
-        runMode={runMode}
-      />
+      {isOnboardingEnabled ? (
+        <GuidedTour
+          isOpen={isTourOpen}
+          steps={onboardingSteps}
+          onClose={(completed) => {
+            if (completed) {
+              completeOnboarding();
+              return;
+            }
+            closeOnboarding();
+          }}
+          runId={runId}
+          runMode={runMode}
+        />
+      ) : null}
       {showPlacementPrompt && (
         <div className="fixed inset-0 z-[100003] flex items-center justify-center bg-black/55 p-4 animate-in fade-in duration-300">
           <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-background p-6 text-card-foreground shadow-[0_24px_80px_rgba(15,23,42,0.28)] animate-in zoom-in-95 duration-300">

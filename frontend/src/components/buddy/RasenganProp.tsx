@@ -5,7 +5,7 @@ import { Quaternion, Vector3, type Group, type Object3D } from "three";
 import type { RasenganHandPropConfig } from "./types/buddyTypes";
 import { installHandPropDebug, logHandPropTransform, warnMissingHumanoidBone } from "./utils/debugTransform";
 
-const DEFAULT_PROP_URL = "/models/props/rasenshuriken.glb";
+const DEFAULT_PROP_URL = "/props/rasenshuriken.glb";
 const DEFAULT_OFFSET: [number, number, number] = [0, 0, 0];
 const DEFAULT_ROTATION: [number, number, number] = [0, 0, 0];
 const DEFAULT_SCALE: [number, number, number] = [1, 1, 1];

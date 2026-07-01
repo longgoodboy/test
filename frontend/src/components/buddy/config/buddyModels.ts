@@ -20,6 +20,8 @@ export const MODEL_URLS_BY_ID: Record<string, string> = {
   "yinlin-vrm": "/vrm-models/Yinlin.vrm",
 };
 
+// Legacy `/models/*.vrm` URLs can still exist in persisted selections, so we
+// canonicalize them to the single source of truth under `/vrm-models`.
 export const VRM_URL_ALIASES: Record<string, string> = {
   "/models/6493143135142452442.vrm": MODEL_URLS_BY_ID["buddy-1-vrm"],
   "/models/8329890252317737768.vrm": MODEL_URLS_BY_ID["vrm-8329890252317737768"],
@@ -96,7 +98,7 @@ export const MODEL_CONFIGS: Record<string, BuddyModelRenderConfig> = {
         spinSpeed: 3.4,
         travel: 0.22,
         travelSpeed: 4.4,
-        url: "/models/props/rasenshuriken.glb",
+        url: "/props/rasenshuriken.glb",
         visibleActions: ["rasengan"],
       },
     },
