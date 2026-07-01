@@ -27,6 +27,12 @@ from backend.database.seed_data import (
     QUIZZES,
     ROOM_BACKGROUNDS,
 )
+from backend.database.vocabulary_examples import (
+    build_vocabulary_example,
+    infer_vocabulary_part_of_speech,
+    is_low_quality_vocabulary_example,
+    is_placeholder_vocabulary_example,
+)
 from backend.quests.generator import build_fallback_quests, generate_adaptive_quiz_plan, generate_ai_quests
 
 STREAK_DAILY_COIN_REWARD = 15
@@ -3958,12 +3964,21 @@ class AppStore:
               dw.word,
               lower(regexp_replace(dw.word, '[^a-z0-9-]', '', 'g')) as word_key,
               {word_lemma} as lemma_key,
-              coalesce(nullif(dw.type, 'unknown'), nullif(translated.type, ''), dw.type) as type,
-              coalesce(translated.meaning, dw.meaning) as meaning,
-              coalesce(nullif(dw.example, ''), translated.example, '') as example,
+              coalesce(nullif(q.question_payload ->> 'partOfSpeech', ''), nullif(dw.type, 'unknown'), nullif(translated.type, ''), dw.type) as type,
+              coalesce(nullif(q.correct_answer_payload ->> 'answer', ''), translated.meaning, dw.meaning) as meaning,
+              coalesce(
+                nullif(case when q.explanation like 'I can use %% when talking about %%.' then '' else q.explanation end, ''),
+                nullif(case when (q.question_payload ->> 'example') like 'I can use %% when talking about %%.' then '' else q.question_payload ->> 'example' end, ''),
+                nullif(case when dw.example like 'I can use %% when talking about %%.' then '' else dw.example end, ''),
+                nullif(case when translated.example like 'I can use %% when talking about %%.' then '' else translated.example end, ''),
+                ''
+              ) as example,
               coalesce(nullif(dw.pronunciation, ''), translated.pronunciation, '') as pronunciation,
-              dw.difficulty_level
+              dw.difficulty_level,
+              qt.slug as topic_slug,
+              qt.name as topic_name
             from quiz_bank_questions q
+            join quiz_topics qt on qt.id = q.topic_id
             join dictionary_words dw on dw.id = q.dictionary_word_id
             left join lateral (
               select
@@ -3996,7 +4011,9 @@ class AppStore:
               meaning,
               example,
               pronunciation,
-              difficulty_level
+              difficulty_level,
+              topic_slug,
+              topic_name
             from candidate_words
             order by lemma_key, case when word_key = lemma_key then 0 else 1 end, random()
             {limit_clause}
@@ -4011,7 +4028,20 @@ class AppStore:
             if lemma_key in seen_lemmas:
                 continue
             seen_lemmas.add(lemma_key)
-            words.append(dict(row))
+            word_row = dict(row)
+            word_row["type"] = infer_vocabulary_part_of_speech(
+                str(word_row.get("word") or ""),
+                topic_slug=str(word_row.get("topic_slug") or ""),
+                part_of_speech=str(word_row.get("type") or ""),
+            )
+            if is_placeholder_vocabulary_example(word_row.get("example")) or is_low_quality_vocabulary_example(word_row.get("example")):
+                word_row["example"] = build_vocabulary_example(
+                    str(word_row.get("word") or ""),
+                    topic_slug=str(word_row.get("topic_slug") or ""),
+                    topic_name=str(word_row.get("topic_name") or ""),
+                    part_of_speech=str(word_row.get("type") or ""),
+                )
+            words.append(word_row)
             if count is not None and len(words) >= count:
                 break
         return words
@@ -4024,6 +4054,9 @@ class AppStore:
     ) -> dict[str, Any]:
         meaning = str(word.get("meaning") or "").strip()
         value = str(word.get("word") or "").strip()
+        example = str(word.get("example") or "").strip()
+        if is_placeholder_vocabulary_example(example):
+            example = ""
         variants = ["meaning", "reverse", "pair_match"]
         variant = question_variant if question_variant in variants else random.choice(variants)
 
@@ -4080,15 +4113,18 @@ class AppStore:
             "backText": meaning,
             "partOfSpeech": str(word.get("type") or "").strip(),
             "pronunciation": str(word.get("pronunciation") or "").strip(),
-            "example": str(word.get("example") or "").strip(),
+            "example": example,
             "correctAnswerText": correct_text,
-            "explanation": str(word.get("example") or "") or f"{value} means {meaning}.",
+            "explanation": example or f"{value} means {meaning}.",
             "options": options,
         }
 
     def build_mini_vocabulary_question(self, word: dict[str, Any], all_words: list[dict[str, Any]]) -> dict[str, Any] | None:
         meaning = str(word.get("meaning") or "").strip()
         value = str(word.get("word") or "").strip()
+        example = str(word.get("example") or "").strip()
+        if is_placeholder_vocabulary_example(example):
+            example = ""
         if not meaning or not value:
             return None
 
@@ -4117,7 +4153,7 @@ class AppStore:
             "interactionType": "multiple_choice",
             "questionText": f'What does "{value}" mean?',
             "correctAnswerText": meaning,
-            "explanation": str(word.get("example") or "") or f"{value} means {meaning}.",
+            "explanation": example or f"{value} means {meaning}.",
             "options": options,
         }
 

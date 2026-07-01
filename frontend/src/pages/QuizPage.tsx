@@ -26,6 +26,8 @@ import type { AdaptiveQuizPath, Quiz, UserProficiency } from "../services/types"
 
 const DEFAULT_POMODORO_BREAK_DURATION_SECONDS = 5 * 60;
 const POMODORO_BREAK_DURATION_STORAGE_KEY = "study-buddy:pomodoro-break-duration";
+const AUTO_LEARN_REVEAL_DELAY_MS = 3000;
+const AUTO_LEARN_NEXT_DELAY_MS = 3000;
 
 type ListeningSpeakerGender = "female" | "male";
 
@@ -36,6 +38,7 @@ type ListeningSegment = {
 
 type QuizTopic = { id: string; slug?: string; name: string; description: string };
 type VocabularyQuizPhase = "review" | "test";
+type VocabularyReviewMode = "manual" | "auto";
 type VocabularySelectionKey = `${string}:vocabulary:${string}`;
 
 const FEMALE_VOICE_HINTS = ["female", "zira", "aria", "jenny", "susan", "samantha", "victoria", "girl", "woman"];
@@ -172,6 +175,7 @@ export function QuizPage() {
   const listeningPlaybackRequestRef = useRef(0);
   const listeningSegmentIndexRef = useRef(0);
   const onboardingAutoStartRef = useRef(false);
+  const autoLearnTransitionKeyRef = useRef("");
   const listeningAudioText = quiz?.passageAudioText || quiz?.passageContent || "";
 
   // Upgraded Quiz Features: Lobby, CEFR Levels, Modes, and 3D buddy interactions
@@ -186,7 +190,13 @@ export function QuizPage() {
   const [listeningType, setListeningType] = useState<"multiple_choice" | "dictation">("multiple_choice");
   const [typedAnswers, setTypedAnswers] = useState<Record<string, string>>({});
   const [vocabularyPhase, setVocabularyPhase] = useState<VocabularyQuizPhase>("review");
+  const [vocabularyReviewMode, setVocabularyReviewMode] = useState<VocabularyReviewMode>("manual");
+  const [showVocabularyModePicker, setShowVocabularyModePicker] = useState(false);
+  const [pendingVocabularyIncludeLearned, setPendingVocabularyIncludeLearned] = useState(false);
   const [reviewedVocabularyCardIds, setReviewedVocabularyCardIds] = useState<string[]>([]);
+  const [isAutoLearnPaused, setIsAutoLearnPaused] = useState(false);
+  const [autoLearnStage, setAutoLearnStage] = useState<"front" | "back">("front");
+  const [autoLearnRemainingMs, setAutoLearnRemainingMs] = useState(AUTO_LEARN_REVEAL_DELAY_MS);
   const [pomodoroBreakDurationSeconds, setPomodoroBreakDurationSeconds] = useState<number>(() => {
     if (typeof window === "undefined") return DEFAULT_POMODORO_BREAK_DURATION_SECONDS;
 
@@ -259,6 +269,7 @@ export function QuizPage() {
       setActiveQuestionIndex(storedSession.currentQuestionIndex);
       setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
       setVocabularyPhase(storedSession.vocabularyPhase ?? "review");
+      setVocabularyReviewMode(storedSession.vocabularyReviewMode ?? "manual");
       setReviewedVocabularyCardIds(storedSession.reviewedVocabularyCardIds ?? []);
       if (storedSession.breakDurationSeconds) {
         setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
@@ -336,8 +347,9 @@ export function QuizPage() {
       selectedAnswers,
       updatedAt: new Date().toISOString(),
       vocabularyPhase,
+      vocabularyReviewMode,
     }, quizSessionUserKey);
-  }, [activeQuestionIndex, hasUsedPomodoroBreak, pomodoroBreakDurationSeconds, quiz, quizSessionUserKey, reviewedVocabularyCardIds, selectedAnswers, vocabularyPhase]);
+  }, [activeQuestionIndex, hasUsedPomodoroBreak, pomodoroBreakDurationSeconds, quiz, quizSessionUserKey, reviewedVocabularyCardIds, selectedAnswers, vocabularyPhase, vocabularyReviewMode]);
 
   useEffect(() => {
     const state = location.state as { restoreQuizSession?: boolean } | null;
@@ -360,6 +372,7 @@ export function QuizPage() {
     setActiveQuestionIndex(storedSession.currentQuestionIndex);
     setHasUsedPomodoroBreak(Boolean(storedSession.hasUsedPomodoroBreak));
     setVocabularyPhase(storedSession.vocabularyPhase ?? "review");
+    setVocabularyReviewMode(storedSession.vocabularyReviewMode ?? "manual");
     setReviewedVocabularyCardIds(storedSession.reviewedVocabularyCardIds ?? []);
     if (storedSession.breakDurationSeconds) {
       setPomodoroBreakDurationSeconds(storedSession.breakDurationSeconds);
@@ -410,6 +423,13 @@ export function QuizPage() {
   );
   const selectedTopicDisplay = selectedTopicInfo ? getLocalizedTopic(selectedTopicInfo) : null;
   const selectedQuizCount = selectedCefr === "" ? 10 : selectedMode === "vocabulary" ? 20 : 5;
+
+  useEffect(() => {
+    if (selectedCefr !== "" && selectedMode === "vocabulary") return;
+    setShowVocabularyModePicker(false);
+    setPendingVocabularyIncludeLearned(false);
+  }, [selectedCefr, selectedMode]);
+
   const currentVocabularySelectionKey = buildVocabularySelectionKey(selectedCefr, selectedMode, selectedTopic);
   const canRestartMasteredVocabulary = Boolean(
     currentVocabularySelectionKey && currentVocabularySelectionKey === masteredVocabularySelectionKey,
@@ -512,9 +532,22 @@ export function QuizPage() {
   const isActiveVocabularyCard = activeQuestion?.type === "vocabulary_card" || Boolean(activeQuestion?.frontText && activeQuestion?.backText);
   const answeredCount = questions.filter((question) => selectedAnswers[question.id]).length;
   const isVocabularyReviewPhase = (quiz?.mode === "vocabulary" || !quiz?.mode) && vocabularyPhase === "review";
+  const isAutoLearnVocabularyReview = isVocabularyReviewPhase && vocabularyReviewMode === "auto";
   const reviewedVocabularyCount = questions.filter((question) => reviewedVocabularyCardIds.includes(question.id)).length;
   const displayedProgressCount = isVocabularyReviewPhase ? reviewedVocabularyCount : answeredCount;
   const progressPercentage = questions.length ? Math.round((displayedProgressCount / questions.length) * 100) : 0;
+  const autoLearnStageDurationMs = autoLearnStage === "front" ? AUTO_LEARN_REVEAL_DELAY_MS : AUTO_LEARN_NEXT_DELAY_MS;
+  const autoLearnProgressPercentage = Math.max(
+    0,
+    Math.min(100, Math.round(((autoLearnStageDurationMs - autoLearnRemainingMs) / autoLearnStageDurationMs) * 100)),
+  );
+  const autoLearnCountdown = Math.max(0, Math.ceil(autoLearnRemainingMs / 1000));
+  const isAutoLearnComplete =
+    isAutoLearnVocabularyReview &&
+    isAutoLearnPaused &&
+    autoLearnStage === "back" &&
+    autoLearnRemainingMs === 0 &&
+    activeQuestionIndex >= questions.length - 1;
   const activeSelectedOptionId = activeQuestion ? selectedAnswers[activeQuestion.id] : undefined;
   const quizExpiresAtMs = quiz?.expiresAt ? Date.parse(quiz.expiresAt) : NaN;
   const quizSecondsLeft = Number.isFinite(quizExpiresAtMs) ? Math.ceil((quizExpiresAtMs - quizNow) / 1000) : null;
@@ -533,6 +566,71 @@ export function QuizPage() {
     setShowLobby(true);
     setError(t("quiz.generateFailed"));
   }, [quiz, showLobby, t]);
+
+  useEffect(() => {
+    if (!isAutoLearnVocabularyReview || showLobby || !quiz || !activeQuestion) return;
+    autoLearnTransitionKeyRef.current = "";
+    setAutoLearnStage("front");
+    setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+    setIsCardFlipped(false);
+    quizSpeech.cancel();
+  }, [activeQuestion?.id, isAutoLearnVocabularyReview, quiz?.id, showLobby]);
+
+  useEffect(() => {
+    autoLearnTransitionKeyRef.current = "";
+  }, [activeQuestion?.id, autoLearnStage]);
+
+  useEffect(() => {
+    if (!isAutoLearnVocabularyReview || showLobby || !quiz || !activeQuestion || isAutoLearnPaused || isQuizExpired) return;
+
+    const intervalId = window.setInterval(() => {
+      setAutoLearnRemainingMs((current) => Math.max(0, current - 100));
+    }, 100);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeQuestion, autoLearnStage, isAutoLearnPaused, isAutoLearnVocabularyReview, isQuizExpired, quiz, showLobby]);
+
+  useEffect(() => {
+    if (!isAutoLearnVocabularyReview || showLobby || !quiz || !activeQuestion || isAutoLearnPaused || isQuizExpired || autoLearnRemainingMs > 0) return;
+
+    const transitionKey = `${activeQuestion.id}:${activeQuestionIndex}:${autoLearnStage}`;
+    if (autoLearnTransitionKeyRef.current === transitionKey) return;
+    autoLearnTransitionKeyRef.current = transitionKey;
+
+    if (autoLearnStage === "front") {
+      markVocabularyCardReviewed(activeQuestion.id);
+      setIsCardFlipped(true);
+      setAutoLearnStage("back");
+      setAutoLearnRemainingMs(AUTO_LEARN_NEXT_DELAY_MS);
+      quizSpeech.speakQuestion({ key: `auto-vocabulary-${activeQuestion.id}`, text: activeFrontText });
+      return;
+    }
+
+    if (activeQuestionIndex < questions.length - 1) {
+      setAutoLearnStage("front");
+      setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+      goToQuestion(activeQuestionIndex + 1);
+      return;
+    }
+
+    setIsAutoLearnPaused(true);
+    setAutoLearnRemainingMs(0);
+    triggerBuddyAction("peace", t("quiz.buddyPrompts.finalCard"));
+  }, [
+    activeFrontText,
+    activeQuestion,
+    activeQuestionIndex,
+    autoLearnRemainingMs,
+    autoLearnStage,
+    isAutoLearnPaused,
+    isAutoLearnVocabularyReview,
+    isQuizExpired,
+    questions.length,
+    quiz,
+    quizSpeech,
+    showLobby,
+    t,
+  ]);
 
   function resetListeningSpeechQueue() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -626,11 +724,35 @@ export function QuizPage() {
     return errorValue.response?.data?.details?.code === "VOCABULARY_TOPIC_LEVEL_MASTERED";
   }
 
-  async function handleStartQuiz(includeLearned = false, bypassAdaptivePreviewGuard = false) {
+  function shouldOfferVocabularyModePicker() {
+    return selectedCefr !== "" && selectedMode === "vocabulary";
+  }
+
+  function handleRequestStartQuiz(includeLearned = false) {
+    if (shouldOfferVocabularyModePicker()) {
+      setPendingVocabularyIncludeLearned(includeLearned);
+      setShowVocabularyModePicker(true);
+      return;
+    }
+    void handleStartQuiz(includeLearned, "manual");
+  }
+
+  function handleChooseVocabularyReviewMode(mode: VocabularyReviewMode) {
+    setShowVocabularyModePicker(false);
+    void handleStartQuiz(pendingVocabularyIncludeLearned, mode);
+    setPendingVocabularyIncludeLearned(false);
+  }
+
+  async function handleStartQuiz(
+    includeLearned = false,
+    nextReviewMode: VocabularyReviewMode = "manual",
+    bypassAdaptivePreviewGuard = false,
+  ) {
     if (isAdaptivePathPending && !bypassAdaptivePreviewGuard) return;
     const requestedVocabularySelectionKey = buildVocabularySelectionKey(selectedCefr, selectedMode, selectedTopic);
     setError("");
     setMasteredVocabularySelectionKey(null);
+    setShowVocabularyModePicker(false);
     setShowQuizExpiredModal(false);
     setIsSubmitting(true);
     handleStopListeningPassage();
@@ -655,9 +777,14 @@ export function QuizPage() {
       setSelectedAnswers({});
       setActiveQuestionIndex(0);
       setIsCardFlipped(false);
-      const nextVocabularyPhase = data.mode === "vocabulary" ? "review" : "test";
+      const nextVocabularyPhase = data.mode === "vocabulary" || (!data.mode && !isAdaptiveQuiz && selectedMode === "vocabulary") ? "review" : "test";
+      const nextVocabularyReviewMode = nextVocabularyPhase === "review" ? nextReviewMode : "manual";
       setVocabularyPhase(nextVocabularyPhase);
+      setVocabularyReviewMode(nextVocabularyReviewMode);
       setReviewedVocabularyCardIds([]);
+      setIsAutoLearnPaused(false);
+      setAutoLearnStage("front");
+      setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -672,6 +799,7 @@ export function QuizPage() {
         selectedAnswers: {},
         updatedAt: new Date().toISOString(),
         vocabularyPhase: nextVocabularyPhase,
+        vocabularyReviewMode: nextVocabularyReviewMode,
       }, quizSessionUserKey);
       setTimeout(() => {
         triggerBuddyAction("greeting", t("quiz.buddyPrompts.ready"));
@@ -710,9 +838,14 @@ export function QuizPage() {
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
-    const nextVocabularyPhase = data.mode === "vocabulary" ? "review" : "test";
+    const nextVocabularyPhase = data.mode === "vocabulary" || (!data.mode && !isAdaptiveQuiz && selectedMode === "vocabulary") ? "review" : "test";
+    const nextVocabularyReviewMode = nextVocabularyPhase === "review" ? vocabularyReviewMode : "manual";
     setVocabularyPhase(nextVocabularyPhase);
+    setVocabularyReviewMode(nextVocabularyReviewMode);
     setReviewedVocabularyCardIds([]);
+    setIsAutoLearnPaused(false);
+    setAutoLearnStage("front");
+    setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
       breakRemainingSeconds: pomodoroBreakDurationSeconds,
@@ -726,6 +859,7 @@ export function QuizPage() {
       selectedAnswers: {},
       updatedAt: new Date().toISOString(),
       vocabularyPhase: nextVocabularyPhase,
+      vocabularyReviewMode: nextVocabularyReviewMode,
     }, quizSessionUserKey);
     setTimeout(() => {
       triggerBuddyAction("greeting", t("quiz.buddyPrompts.newDeckReady"));
@@ -759,6 +893,7 @@ export function QuizPage() {
       setIsCardFlipped(false);
       const nextVocabularyPhase = data.mode === "vocabulary" ? "review" : "test";
       setVocabularyPhase(nextVocabularyPhase);
+      setVocabularyReviewMode("manual");
       setReviewedVocabularyCardIds([]);
       setShowLobby(false);
       writeActiveQuizPomodoroSession({
@@ -774,6 +909,7 @@ export function QuizPage() {
         selectedAnswers: {},
         updatedAt: new Date().toISOString(),
         vocabularyPhase: nextVocabularyPhase,
+        vocabularyReviewMode: "manual",
       }, quizSessionUserKey);
     } catch {
       setError(t("quiz.listening.reloadFailed"));
@@ -807,7 +943,7 @@ export function QuizPage() {
       if (onboardingAutoStartRef.current || isSubmitting) return;
       onboardingAutoStartRef.current = true;
       setAllowAdaptivePreviewDuringOnboarding(true);
-      void handleStartQuiz(false, true);
+      void handleStartQuiz(false, "manual", true);
     }
 
     window.addEventListener(ONBOARDING_START_QUIZ_SESSION_EVENT, handleOnboardingStartQuizSession);
@@ -816,12 +952,16 @@ export function QuizPage() {
     };
   }, [isSubmitting, showLobby]);
 
+  function markVocabularyCardReviewed(questionId: string) {
+    setReviewedVocabularyCardIds((current) => (
+      current.includes(questionId) ? current : [...current, questionId]
+    ));
+  }
+
   function handleFlipCard() {
     if (isActiveVocabularyCard && activeQuestion) {
       if (!isCardFlipped) {
-        setReviewedVocabularyCardIds((current) => (
-          current.includes(activeQuestion.id) ? current : [...current, activeQuestion.id]
-        ));
+        markVocabularyCardReviewed(activeQuestion.id);
         setIsCardFlipped(true);
         triggerBuddyAction("surprised", t("quiz.buddyPrompts.revealMeaning"));
         return;
@@ -859,6 +999,10 @@ export function QuizPage() {
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
+    setIsAutoLearnPaused(false);
+    setAutoLearnStage("front");
+    setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+    quizSpeech.cancel();
     setError("");
     writeActiveQuizPomodoroSession({
       breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -873,6 +1017,7 @@ export function QuizPage() {
       selectedAnswers: {},
       updatedAt: new Date().toISOString(),
       vocabularyPhase: "test",
+      vocabularyReviewMode,
     }, quizSessionUserKey);
     triggerBuddyAction("pose", t("quiz.vocabulary.testHint"));
   }
@@ -882,7 +1027,21 @@ export function QuizPage() {
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
     setIsCardFlipped(false);
+    setIsAutoLearnPaused(false);
+    setAutoLearnStage("front");
+    setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+    quizSpeech.cancel();
     setError("");
+  }
+
+  function handleRestartAutoLearn() {
+    setActiveQuestionIndex(0);
+    setIsCardFlipped(false);
+    setReviewedVocabularyCardIds([]);
+    setIsAutoLearnPaused(false);
+    setAutoLearnStage("front");
+    setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+    quizSpeech.cancel();
   }
 
   function handleSubmitWithBuddy() {
@@ -892,6 +1051,7 @@ export function QuizPage() {
 
   function handleBackToQuizLobby() {
     handleStopListeningPassage();
+    quizSpeech.cancel();
     if (quiz) {
       writeActiveQuizPomodoroSession({
         breakDurationSeconds: pomodoroBreakDurationSeconds,
@@ -906,6 +1066,7 @@ export function QuizPage() {
         selectedAnswers,
         updatedAt: new Date().toISOString(),
         vocabularyPhase,
+        vocabularyReviewMode,
       }, quizSessionUserKey);
     }
     setShowLobby(true);
@@ -970,6 +1131,7 @@ export function QuizPage() {
 
   function handleCloseQuizExpiredModal() {
     handleStopListeningPassage();
+    quizSpeech.cancel();
     setShowQuizExpiredModal(false);
     setShowLobby(true);
     setQuiz(null);
@@ -984,6 +1146,7 @@ export function QuizPage() {
     if (!quiz || hasUsedPomodoroBreak) return;
 
     handleStopListeningPassage();
+    quizSpeech.cancel();
     setHasUsedPomodoroBreak(true);
     const safeQuizRemainingSeconds = Math.max(0, quizSecondsLeft ?? 0);
     writeActiveQuizPomodoroSession({
@@ -1001,6 +1164,7 @@ export function QuizPage() {
       selectedAnswers,
       updatedAt: new Date().toISOString(),
       vocabularyPhase,
+      vocabularyReviewMode,
     }, quizSessionUserKey);
 
     navigate("/buddy-room", {
@@ -1029,8 +1193,75 @@ export function QuizPage() {
   }
 
   if (showLobby) {
+    const vocabularyModePickerModal = showVocabularyModePicker ? (
+      <div aria-modal="true" className="fixed inset-0 z-[100000] grid place-items-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm" role="dialog">
+        <div className="w-full max-w-3xl rounded-[1.35rem] border border-border bg-card p-5 text-card-foreground shadow-[0_24px_80px_rgba(15,23,42,0.35)] md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border/60 pb-4">
+            <div className="min-w-0">
+              <span className="soft-chip">{t("quiz.vocabulary.modePickerBadge")}</span>
+              <h2 className="mt-3 text-2xl font-black leading-tight text-foreground">{t("quiz.vocabulary.modePickerTitle")}</h2>
+              <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-muted-foreground">
+                {t("quiz.vocabulary.modePickerDescription")}
+              </p>
+            </div>
+            <button
+              className="secondary-button h-10 px-4 py-0"
+              onClick={() => {
+                setShowVocabularyModePicker(false);
+                setPendingVocabularyIncludeLearned(false);
+              }}
+              type="button"
+            >
+              {t("quiz.vocabulary.modePickerCancel")}
+            </button>
+          </div>
+
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <button
+              className="group min-h-[172px] rounded-2xl border border-cyan-200 bg-cyan-50/80 p-5 text-left transition hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-cyan-50 dark:border-cyan-400/25 dark:bg-cyan-400/10 dark:hover:bg-cyan-400/15"
+              disabled={isSubmitting}
+              onClick={() => handleChooseVocabularyReviewMode("auto")}
+              type="button"
+            >
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-500 text-white shadow-sm">
+                <Play size={20} />
+              </span>
+              <h3 className="mt-4 text-xl font-black text-foreground">{t("quiz.vocabulary.modePickerAutoTitle")}</h3>
+              <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
+                {t("quiz.vocabulary.modePickerAutoDescription")}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-cyan-700 dark:text-cyan-200">
+                {t("quiz.vocabulary.modePickerChoose")}
+                <ArrowRight size={16} />
+              </span>
+            </button>
+
+            <button
+              className="group min-h-[172px] rounded-2xl border border-border bg-background/85 p-5 text-left transition hover:-translate-y-0.5 hover:border-primary/35 hover:bg-muted/70"
+              disabled={isSubmitting}
+              onClick={() => handleChooseVocabularyReviewMode("manual")}
+              type="button"
+            >
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+                <RotateCcw size={20} />
+              </span>
+              <h3 className="mt-4 text-xl font-black text-foreground">{t("quiz.vocabulary.modePickerManualTitle")}</h3>
+              <p className="mt-2 text-sm font-semibold leading-6 text-muted-foreground">
+                {t("quiz.vocabulary.modePickerManualDescription")}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-primary">
+                {t("quiz.vocabulary.modePickerChoose")}
+                <ArrowRight size={16} />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : null;
+
     return (
       <div className="grid gap-6">
+        {vocabularyModePickerModal}
         <Card className="p-6 md:p-8" data-onboarding="quiz-lobby">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
             <div>
@@ -1386,7 +1617,7 @@ export function QuizPage() {
                 <button
                   className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-black text-white transition hover:bg-violet-600 disabled:opacity-55 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400"
                   disabled={isSubmitting}
-                  onClick={() => void handleStartQuiz(true)}
+                  onClick={() => handleRequestStartQuiz(true)}
                   type="button"
                 >
                   <RotateCcw size={16} />
@@ -1399,7 +1630,7 @@ export function QuizPage() {
           <div className="mt-8 flex justify-end gap-3 border-t border-border/60 pt-6">
             <button
               data-onboarding="quiz-action"
-              onClick={() => void handleStartQuiz()}
+              onClick={() => handleRequestStartQuiz()}
               disabled={isSubmitting || isAdaptivePathPending}
               className="primary-button font-black text-base px-8 py-3.5 rounded-2xl shadow-lg disabled:opacity-55"
               type="button"
@@ -1473,7 +1704,7 @@ export function QuizPage() {
     isListeningMode &&
     (!listeningAudioText.trim() || questions.length === 0 || questions.some((question) => (question.options?.length ?? 0) < 2));
   const activeSpeechKey = activeQuestion ? `quiz-question-${activeQuestion.id}` : "";
-  const isActiveSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !activeQuestionText.trim();
+  const isActiveSpeechDisabled = !quizSpeech.isSupported || !quizSpeech.isVoiceEnabled || !activeFrontText.trim();
   const quizTimerBadge = quizTimeLeftLabel ? (
     <div className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-black ${
       isQuizExpired
@@ -1780,6 +2011,241 @@ export function QuizPage() {
             onBreakDurationChange={setPomodoroBreakDurationSeconds}
             onStartBreak={handleStartBreak}
           />
+        </aside>
+      </div>
+      </>
+    );
+  }
+
+  if (isAutoLearnVocabularyReview) {
+    const autoSpeechKey = `auto-vocabulary-${activeQuestion.id}`;
+    const autoLearnStatusText = isAutoLearnComplete
+      ? t("quiz.vocabulary.autoLearnDone")
+      : autoLearnStage === "front"
+        ? t("quiz.vocabulary.autoLearnRevealIn")
+        : t("quiz.vocabulary.autoLearnNextIn");
+
+    return (
+      <>
+      {quizExpiredModal}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
+        <Card className="overflow-hidden border border-border/70 bg-card/95 p-0 xl:min-h-[calc(100vh-9rem)]" data-onboarding="quiz-page">
+          <div className="flex h-full min-h-[560px] flex-col md:min-h-[620px]">
+            <div className="border-b border-border/60 px-6 py-5 md:px-8">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-black uppercase text-cyan-700 dark:border-cyan-400/25 dark:bg-cyan-400/10 dark:text-cyan-200">
+                    <Play size={14} />
+                    {t("quiz.vocabulary.autoLearnBadge")} - CEFR {quiz.difficulty}
+                  </span>
+                  <h1 className="mt-3 text-3xl font-black leading-tight text-foreground">{quiz.title}</h1>
+                  <p className="mt-1 text-sm font-bold text-muted-foreground">
+                    {(selectedTopicDisplay?.name ?? quiz.topic ?? t("quiz.labels.vocabularyTopicFallback")) +
+                      " - " +
+                      t("quiz.progress.cardCount", { current: activeQuestionIndex + 1, total: questions.length })}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  {quizTimerBadge}
+                  <div className="rounded-2xl border border-primary/10 bg-primary/10 px-4 py-3 text-right text-sm font-black text-primary">
+                    <p>+{quiz.rewardXp} XP</p>
+                    <p>+{quiz.rewardCoin ?? quiz.rewardCoins ?? 0} {t("common.coins")}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">
+                  <Layers size={15} />
+                  {t("quiz.vocabulary.reviewProgress", { reviewed: reviewedVocabularyCount, total: questions.length })}
+                </div>
+                <div className="min-w-[180px] flex-1">
+                  <div className="h-2 rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-gradient-to-r from-teal-500 to-primary" style={{ width: `${progressPercentage}%` }} />
+                  </div>
+                </div>
+                <span className="text-xs font-black tabular-nums text-muted-foreground">{progressPercentage}%</span>
+              </div>
+            </div>
+
+            <div className="flex flex-1 flex-col justify-center px-0 py-5 sm:px-5 md:px-8">
+              <div className="mx-auto w-full max-w-4xl">
+                <section className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white text-slate-950 shadow-[0_22px_70px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/5 sm:rounded-[2rem] dark:border-slate-800 dark:bg-slate-950 dark:text-white dark:shadow-[0_22px_70px_rgba(15,23,42,0.24)] dark:ring-0">
+                  <div className="bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(248,250,252,0.96)_52%,rgba(224,242,254,0.78))] p-6 md:p-8 dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(17,24,39,0.94)_52%,rgba(14,116,144,0.62))]">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <span className="inline-flex rounded-full bg-cyan-50 px-3 py-1 text-xs font-black uppercase text-cyan-700 ring-1 ring-cyan-100 dark:bg-white/10 dark:text-cyan-100 dark:ring-white/15">
+                          {autoLearnStage === "front" ? t("quiz.card.front") : t("quiz.card.back")}
+                        </span>
+                        <p className="mt-3 text-sm font-black text-slate-600 dark:text-slate-300">
+                          {autoLearnStage === "front" ? t("quiz.vocabulary.autoLearnFrontHint") : t("quiz.vocabulary.autoLearnBackHint")}
+                        </p>
+                      </div>
+                      <span onClick={(event) => event.stopPropagation()}>
+                        <QuizSpeechButton
+                          disabled={isActiveSpeechDisabled}
+                          isSpeaking={quizSpeech.speakingKey === autoSpeechKey}
+                          onClick={() => quizSpeech.speakQuestion({ key: autoSpeechKey, text: activeFrontText })}
+                          title={getQuizVoiceTitle(activeFrontText)}
+                        />
+                      </span>
+                    </div>
+
+                    <div className="flex min-h-[350px] flex-col items-center justify-center text-center sm:min-h-[360px]">
+                      <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">
+                        {t("quiz.card.index", { index: activeQuestionIndex + 1 })}
+                      </p>
+                      <h2 className="mt-5 max-w-4xl break-words text-4xl font-black leading-tight text-slate-950 sm:text-5xl md:text-6xl dark:text-white">
+                        {activeFrontText}
+                      </h2>
+                      {activeQuestion.pronunciation ? (
+                        <p className="mt-3 text-lg font-black text-slate-500 dark:text-slate-400">
+                          {activeQuestion.pronunciation}
+                        </p>
+                      ) : null}
+
+                      <div className={`mt-8 w-full max-w-2xl rounded-2xl border px-5 py-5 transition ${
+                        autoLearnStage === "back"
+                          ? "border-cyan-200 bg-cyan-50/80 shadow-inner dark:border-cyan-300/40 dark:bg-cyan-400/10 dark:shadow-none"
+                          : "border-slate-200 bg-slate-50/80 dark:border-white/10 dark:bg-white/5"
+                      }`}>
+                        {autoLearnStage === "back" ? (
+                          <>
+                            {activeQuestion.partOfSpeech ? (
+                              <p className="mb-3 inline-flex rounded-full bg-cyan-100 px-3 py-1 text-xs font-black uppercase text-cyan-800 ring-1 ring-cyan-200 dark:bg-white/10 dark:text-slate-200 dark:ring-white/10">
+                                {activeQuestion.partOfSpeech}
+                              </p>
+                            ) : null}
+                            <p className="break-words text-3xl font-black leading-tight text-cyan-700 sm:text-4xl dark:text-cyan-200">
+                              {activeBackText}
+                            </p>
+                          </>
+                        ) : (
+                          <p className="text-3xl font-black tracking-[0.18em] text-slate-400 sm:text-4xl">
+                            -- -- --
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
+                          {autoLearnStatusText}
+                        </p>
+                        <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-950 dark:text-white">
+                          TIME {isAutoLearnComplete ? 0 : autoLearnCountdown}
+                        </p>
+                      </div>
+                      <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                        <div className="h-full rounded-full bg-gradient-to-r from-amber-300 via-cyan-300 to-teal-300 transition-[width] duration-100" style={{ width: `${autoLearnProgressPercentage}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    aria-label={t("quiz.actions.previousQuestion")}
+                    className="grid h-11 w-12 place-items-center rounded-full bg-muted/70 text-muted-foreground shadow-sm transition hover:-translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0"
+                    disabled={activeQuestionIndex === 0}
+                    onClick={() => {
+                      setAutoLearnStage("front");
+                      setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+                      setIsAutoLearnPaused(false);
+                      goToQuestion(activeQuestionIndex - 1);
+                    }}
+                    type="button"
+                  >
+                    <ChevronLeft size={20} strokeWidth={2.2} />
+                  </button>
+                  <div className="rounded-full bg-background px-3 py-2 text-center text-xs font-black tabular-nums text-slate-500 shadow-sm ring-1 ring-border/70">
+                    {activeQuestionIndex + 1} / {questions.length}
+                  </div>
+                  {isAutoLearnComplete ? (
+                    <button
+                      aria-label={t("quiz.vocabulary.autoLearnReviewFromStart")}
+                      className="secondary-button h-11 px-4 py-0"
+                      onClick={handleRestartAutoLearn}
+                      type="button"
+                    >
+                      <RotateCcw size={17} />
+                      {t("quiz.vocabulary.autoLearnReviewFromStart")}
+                    </button>
+                  ) : (
+                    <button
+                      aria-label={t("quiz.actions.nextQuestion")}
+                      className="grid h-11 w-12 place-items-center rounded-full bg-muted/70 text-slate-600 shadow-sm transition hover:translate-x-0.5 hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-x-0"
+                      disabled={activeQuestionIndex >= questions.length - 1}
+                      onClick={() => {
+                        setAutoLearnStage("front");
+                        setAutoLearnRemainingMs(AUTO_LEARN_REVEAL_DELAY_MS);
+                        setIsAutoLearnPaused(false);
+                        goToQuestion(activeQuestionIndex + 1);
+                      }}
+                      type="button"
+                    >
+                      <ChevronRight size={20} strokeWidth={2.2} />
+                    </button>
+                  )}
+                  {!isAutoLearnComplete ? (
+                    <button
+                      className="secondary-button h-11 px-5 py-0"
+                      onClick={() => setIsAutoLearnPaused((current) => !current)}
+                      type="button"
+                    >
+                      {isAutoLearnPaused ? <Play size={17} /> : <Pause size={17} />}
+                      {isAutoLearnPaused ? t("quiz.vocabulary.autoLearnResume") : t("quiz.vocabulary.autoLearnPause")}
+                    </button>
+                  ) : null}
+                </div>
+
+                {error ? <p className="mt-5 rounded-xl border border-rose-300/60 bg-rose-100/70 px-4 py-3 text-sm font-bold text-rose-700">{error}</p> : null}
+
+                <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border/60 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <p className="text-sm font-black text-muted-foreground">
+                    {t("quiz.vocabulary.reviewProgress", { reviewed: reviewedVocabularyCount, total: questions.length })}
+                  </p>
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+                    <button
+                      onClick={handleBackToQuizLobby}
+                      className="secondary-button"
+                      type="button"
+                    >
+                      {t("quiz.actions.backToLobby")}
+                    </button>
+                    <button
+                      className="primary-button disabled:opacity-55"
+                      data-onboarding="quiz-action"
+                      disabled={questions.some((question) => (question.options?.length ?? 0) < 2) || isSubmitting || isQuizExpired}
+                      onClick={handleStartVocabularyTest}
+                      type="button"
+                    >
+                      {t("quiz.vocabulary.startTest")}
+                      <ArrowRight size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <aside className="space-y-5 xl:sticky xl:top-4 xl:self-start">
+          <QuizPomodoroEntry
+            breakDurationSeconds={pomodoroBreakDurationSeconds}
+            currentQuestionIndex={activeQuestionIndex}
+            hasUsedBreak={hasUsedPomodoroBreak}
+            onBreakDurationChange={setPomodoroBreakDurationSeconds}
+            onStartBreak={handleStartBreak}
+          />
+          <Card className="p-6">
+            <QuizVoiceSettings
+              isSupported={quizSpeech.isSupported}
+              settings={quizSpeech.settings}
+              updateSettings={quizSpeech.updateSettings}
+            />
+          </Card>
         </aside>
       </div>
       </>

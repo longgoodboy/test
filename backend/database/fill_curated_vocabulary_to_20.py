@@ -9,6 +9,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from backend.core.config import settings
+from backend.database.vocabulary_examples import build_vocabulary_example, infer_vocabulary_part_of_speech
 
 
 TARGET_PER_TOPIC_LEVEL = 20
@@ -154,24 +155,37 @@ def all_seed_rows() -> dict[str, dict[str, list[tuple[str, str, str]]]]:
         rows.setdefault(topic, {}).setdefault(level, [])
         for raw_entry in raw_entries.split(";"):
             word, meaning = raw_entry.split("=", 1)
-            rows[topic][level].append((word.strip(), "noun", meaning.strip()))
+            clean_word = word.strip()
+            rows[topic][level].append(
+                (
+                    clean_word,
+                    infer_vocabulary_part_of_speech(clean_word, topic_slug=topic, part_of_speech="noun"),
+                    meaning.strip(),
+                )
+            )
     return rows
 
 
 def insert_word(cur, topic: dict[str, Any], topic_slug: str, level: str, word: str, part_of_speech: str, meaning: str) -> bool:
     lemma = normalize_vocab_word(word)
-    example = f"I can use '{word}' when talking about {TOPIC_NAMES.get(topic_slug, topic_slug)}."
+    part_of_speech = infer_vocabulary_part_of_speech(word, topic_slug=topic_slug, part_of_speech=part_of_speech)
+    example = build_vocabulary_example(
+        word,
+        topic_slug=topic_slug,
+        topic_name=TOPIC_NAMES.get(topic_slug, topic_slug),
+        part_of_speech=part_of_speech,
+    )
     definition = f"A vocabulary item for talking about {TOPIC_NAMES.get(topic_slug, topic_slug)}."
 
     cur.execute(
         """
         select id::text
         from dictionary_words
-        where normalized_word = %s
+        where (normalized_word = %s and lower(coalesce(meaning_vi, meaning)) = lower(%s))
            or (lower(word) = lower(%s) and lower(meaning) = lower(%s))
         limit 1
         """,
-        (lemma, word, meaning),
+        (lemma, meaning, word, meaning),
     )
     existing = cur.fetchone()
     if existing:
@@ -276,7 +290,7 @@ def insert_word(cur, topic: dict[str, Any], topic_slug: str, level: str, word: s
             word,
             example,
             DIFFICULTY_SCORE[level],
-            json.dumps({"frontText": word, "topic": topic_slug}, ensure_ascii=False),
+            json.dumps({"frontText": word, "topic": topic_slug, "partOfSpeech": part_of_speech, "example": example}, ensure_ascii=False),
             json.dumps({"answer": meaning, "normalizedWord": lemma}, ensure_ascii=False),
             external_id,
             content_hash(external_id, word, meaning, level),
