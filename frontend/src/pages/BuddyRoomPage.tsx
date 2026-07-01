@@ -1536,7 +1536,6 @@ export function BuddyRoomPage() {
               enableMotion={activeBuddy.id === "chasam"}
               expressionId={activeExpressionId}
               fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
-              key={activeRoomRenderKey}
               layout={fullscreenLive2DLayout}
               modelLabel={activeBuddy.name}
               modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}
@@ -1730,7 +1729,6 @@ export function BuddyRoomPage() {
                         enableMotion={activeBuddy.id === "chasam"}
                         expressionId={activeExpressionId}
                         fallbackImage={activeBuddy.id === "chasam" ? activeChasamSkin.image : activeBuddy.fallbackImage}
-                        key={activeRoomRenderKey}
                         layout={inlineLive2DLayout}
                         modelLabel={activeBuddy.name}
                         modelUrl={live2dModelUrl ?? activeChasamSkin.modelUrl}

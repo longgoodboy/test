@@ -5,10 +5,13 @@ const LIVE2D_CORE_URL = "/live2d/live2dcubismcore.min.js";
 
 let isPluginRegistered = false;
 let coreLoaderPromise: Promise<void> | null = null;
+const destroyedApps = new WeakSet<object>();
+const destroyedModels = new WeakSet<object>();
 
 type Live2DModelInstance = {
   anchor: { set: (x: number, y: number) => void };
   destroy: () => void;
+  destroyed?: boolean;
   expression: (id?: number | string) => Promise<boolean>;
   motion: (group: string, index?: number, priority?: number) => Promise<boolean>;
   position: { set: (x: number, y: number) => void };
@@ -19,8 +22,11 @@ type Live2DAppInstance = {
   init: (options: Record<string, unknown>) => Promise<void>;
   destroy: (removeView?: boolean, stageOptions?: { children?: boolean }) => void;
   canvas: HTMLCanvasElement;
-  stage: { addChild: (child: unknown) => void };
+  destroyed?: boolean;
+  stage: { addChild: (child: unknown) => void; removeChild?: (child: unknown) => void };
   _cancelResize?: (() => void) | null;
+  start?: () => void;
+  stop?: () => void;
 };
 
 type Live2DModule = {
@@ -33,6 +39,13 @@ type Live2DModule = {
   };
   Live2DPlugin: unknown;
   MotionPriority: { IDLE: number };
+};
+
+type Live2DSession = {
+  app: Live2DAppInstance | null;
+  model: Live2DModelInstance | null;
+  resizeObserver: ResizeObserver | null;
+  token: number;
 };
 
 async function loadLive2DModule(): Promise<Live2DModule> {
@@ -88,7 +101,7 @@ function loadCubismCore() {
   }
 
   coreLoaderPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[data-live2d-core="true"]`) as HTMLScriptElement | null;
+    const existing = document.querySelector('script[data-live2d-core="true"]') as HTMLScriptElement | null;
     if (existing) {
       existing.addEventListener("load", () => resolve(), { once: true });
       existing.addEventListener("error", () => reject(new Error("Live2D core failed to load.")), { once: true });
@@ -118,6 +131,9 @@ function resolveModelLayout(modelUrl: string) {
 
 function safeDestroyModel(model: Live2DModelInstance | null) {
   if (!model) return;
+  if (model.destroyed) return;
+  if (destroyedModels.has(model as object)) return;
+  destroyedModels.add(model as object);
   try {
     model.destroy();
   } catch (error) {
@@ -125,19 +141,57 @@ function safeDestroyModel(model: Live2DModelInstance | null) {
   }
 }
 
-function safeDestroyApp(app: Live2DAppInstance | null) {
+function safeStopApp(app: Live2DAppInstance | null) {
+  if (!app || app.destroyed) return;
+  try {
+    app.stop?.();
+  } catch {
+    // Ignore ticker stop failures during teardown.
+  }
+}
+
+function safeDestroyApp(app: Live2DAppInstance | null, options?: { destroyChildren?: boolean }) {
   if (!app) return;
+  if (app.destroyed) return;
+  if (destroyedApps.has(app as object)) return;
+  destroyedApps.add(app as object);
   try {
     if (typeof app._cancelResize !== "function") {
       app._cancelResize = () => undefined;
     }
-    app.destroy(true, { children: true });
+    app.destroy(true, { children: options?.destroyChildren ?? false });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (message.includes("reading 'destroy'")) {
-      return;
-    }
     console.warn("Failed to destroy Live2D app:", error);
+  }
+}
+
+function destroyLive2DSession(
+  session: Live2DSession | null,
+  hostElement?: HTMLDivElement | null,
+) {
+  if (!session) return;
+
+  session.resizeObserver?.disconnect();
+  session.resizeObserver = null;
+
+  const { app, model } = session;
+  safeStopApp(app);
+
+  if (app && model && typeof app.stage.removeChild === "function") {
+    try {
+      app.stage.removeChild(model);
+    } catch {
+      // Ignore stage detach failures during teardown.
+    }
+  }
+
+  safeDestroyModel(model);
+  safeDestroyApp(app, { destroyChildren: false });
+  session.app = null;
+  session.model = null;
+
+  if (hostElement) {
+    hostElement.innerHTML = "";
   }
 }
 
@@ -146,6 +200,7 @@ export type Live2DBuddyCanvasProps = {
   enableMotion?: boolean;
   expressionId?: number | string;
   fallbackImage?: string;
+  isActive?: boolean;
   layout?: Partial<{ scale: number; x: number; y: number }>;
   modelLabel?: string;
   modelUrl: string;
@@ -158,6 +213,7 @@ export function Live2DBuddyCanvas({
   enableMotion = true,
   expressionId = "regoff",
   fallbackImage,
+  isActive = true,
   layout,
   modelLabel = "Buddy",
   modelUrl,
@@ -166,19 +222,25 @@ export function Live2DBuddyCanvas({
 }: Live2DBuddyCanvasProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const appRef = useRef<Live2DAppInstance | null>(null);
-  const modelRef = useRef<Live2DModelInstance | null>(null);
+  const sessionRef = useRef<Live2DSession | null>(null);
   const motionPriorityRef = useRef<number>(0);
+  const hostVisibleRef = useRef(true);
+  const documentVisibleRef = useRef(typeof document === "undefined" ? true : document.visibilityState === "visible");
+  const loadTokenRef = useRef(0);
+  const modelActionTokenRef = useRef(0);
+  const hasLoadFailedRef = useRef(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const hostElement = host;
+    const hostElement = hostRef.current;
+    if (!hostElement) return;
+    const mountedHost = hostElement;
 
-    let isDisposed = false;
-    let cleanupResize: (() => void) | null = null;
+    const loadToken = loadTokenRef.current + 1;
+    loadTokenRef.current = loadToken;
+    modelActionTokenRef.current += 1;
+    hasLoadFailedRef.current = false;
 
     setStatus("loading");
     setErrorMessage("");
@@ -191,8 +253,16 @@ export function Live2DBuddyCanvas({
       await live2dModule.cubismReady?.();
 
       const app = new live2dModule.Application();
+      const session: Live2DSession = {
+        app,
+        model: null,
+        resizeObserver: null,
+        token: loadToken,
+      };
+
       await app.init({
         antialias: true,
+        autoStart: false,
         autoDensity: true,
         backgroundAlpha: 0,
         preference: "webgl",
@@ -200,30 +270,40 @@ export function Live2DBuddyCanvas({
         resolution: window.devicePixelRatio || 1,
       });
 
-      if (isDisposed) {
-        safeDestroyApp(app);
+      if (loadTokenRef.current !== loadToken) {
+        destroyLive2DSession(session, mountedHost);
         return;
       }
 
-      hostElement.innerHTML = "";
-      hostElement.appendChild(app.canvas);
-      appRef.current = app;
+      if (sessionRef.current && sessionRef.current !== session) {
+        destroyLive2DSession(sessionRef.current, mountedHost);
+      }
+
+      sessionRef.current = session;
+      mountedHost.replaceChildren(app.canvas);
 
       const model = await live2dModule.Live2DModel.from(modelUrl);
-      if (isDisposed) {
+      if (loadTokenRef.current !== loadToken) {
         safeDestroyModel(model);
         safeDestroyApp(app);
         return;
       }
 
-      modelRef.current = model;
+      if (!sessionRef.current || sessionRef.current.token !== loadToken) {
+        safeDestroyModel(model);
+        safeDestroyApp(app);
+        return;
+      }
+
+      session.model = model;
       model.anchor.set(0.5, 0.5);
       app.stage.addChild(model);
 
       const resolvedLayout = { ...resolveModelLayout(modelUrl), ...layout };
       const fitModel = () => {
-        const width = hostElement.clientWidth || 480;
-        const height = hostElement.clientHeight || 520;
+        if (loadTokenRef.current !== loadToken || !sessionRef.current || sessionRef.current.model !== model) return;
+        const width = mountedHost.clientWidth || 480;
+        const height = mountedHost.clientHeight || 520;
         const responsiveScale = resolvedLayout.scale * Math.min(width / 720, height / 440);
         model.scale.set(responsiveScale);
         model.position.set(width * resolvedLayout.x, height * resolvedLayout.y);
@@ -231,75 +311,146 @@ export function Live2DBuddyCanvas({
 
       fitModel();
       const resizeObserver = new ResizeObserver(() => fitModel());
-      resizeObserver.observe(hostElement);
-      cleanupResize = () => resizeObserver.disconnect();
+      resizeObserver.observe(mountedHost);
+      session.resizeObserver = resizeObserver;
 
       try {
         await model.expression(expressionId);
       } catch (error) {
-        console.warn("Expression error:", error);
+        if (loadTokenRef.current === loadToken && sessionRef.current?.model === model) {
+          console.warn("Expression error:", error);
+        }
       }
 
       if (enableMotion) {
         try {
           await model.motion("", motionIndex, live2dModule.MotionPriority.IDLE);
         } catch (error) {
-          console.warn("Motion error:", error);
+          if (loadTokenRef.current === loadToken && sessionRef.current?.model === model) {
+            console.warn("Motion error:", error);
+          }
         }
+      }
+
+      if (isActive && hostVisibleRef.current && documentVisibleRef.current) {
+        app.start?.();
+      } else {
+        app.stop?.();
       }
     }
 
     void (async () => {
       try {
         await mountModel();
-        if (!isDisposed) {
+        if (loadTokenRef.current === loadToken) {
           setStatus("ready");
         }
       } catch (error) {
-        if (isDisposed) return;
+        if (loadTokenRef.current !== loadToken || hasLoadFailedRef.current) return;
         await new Promise((resolve) => window.setTimeout(resolve, 180));
         try {
           await mountModel();
-          if (!isDisposed) {
+          if (loadTokenRef.current === loadToken) {
             setStatus("ready");
           }
         } catch (retryError) {
-          console.error("Failed to mount Live2D model after retry", retryError);
-          if (!isDisposed) {
+          hasLoadFailedRef.current = true;
+          if (loadTokenRef.current === loadToken) {
+            console.error("Failed to mount Live2D model after retry", retryError);
             setStatus("error");
             setErrorMessage(retryError instanceof Error ? retryError.message : String(retryError));
+            destroyLive2DSession(sessionRef.current, mountedHost);
+            sessionRef.current = null;
           }
         }
       }
     })();
 
     return () => {
-      isDisposed = true;
-      cleanupResize?.();
-      const app = appRef.current;
-      const model = modelRef.current;
-      appRef.current = null;
-      modelRef.current = null;
-
-      safeDestroyModel(model);
-      safeDestroyApp(app);
-
-      hostElement.innerHTML = "";
+      modelActionTokenRef.current += 1;
+      if (loadTokenRef.current === loadToken) {
+        loadTokenRef.current += 1;
+      }
+      destroyLive2DSession(sessionRef.current, mountedHost);
+      sessionRef.current = null;
     };
   }, [layout, modelUrl]);
 
   useEffect(() => {
-    if (status !== "ready" || !modelRef.current) return;
+    const hostElement = hostRef.current;
+    if (!hostElement || typeof IntersectionObserver === "undefined") return undefined;
 
-    modelRef.current.expression(expressionId).catch((error) => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        hostVisibleRef.current = entry.isIntersecting && entry.intersectionRatio > 0;
+        const app = sessionRef.current?.app ?? null;
+        if (!app || status !== "ready") return;
+        if (isActive && hostVisibleRef.current && documentVisibleRef.current) {
+          app.start?.();
+        } else {
+          app.stop?.();
+        }
+      },
+      { threshold: 0.01 },
+    );
+
+    observer.observe(hostElement);
+    return () => observer.disconnect();
+  }, [isActive, status]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+
+    const syncDocumentVisibility = () => {
+      documentVisibleRef.current = document.visibilityState === "visible";
+      const app = sessionRef.current?.app ?? null;
+      if (!app || status !== "ready") return;
+      if (isActive && hostVisibleRef.current && documentVisibleRef.current) {
+        app.start?.();
+      } else {
+        app.stop?.();
+      }
+    };
+
+    syncDocumentVisibility();
+    document.addEventListener("visibilitychange", syncDocumentVisibility);
+    return () => document.removeEventListener("visibilitychange", syncDocumentVisibility);
+  }, [isActive, status]);
+
+  useEffect(() => {
+    const app = sessionRef.current?.app ?? null;
+    if (!app || status !== "ready") return;
+    if (isActive && hostVisibleRef.current && documentVisibleRef.current) {
+      app.start?.();
+      return;
+    }
+    app.stop?.();
+  }, [isActive, status]);
+
+  useEffect(() => {
+    const session = sessionRef.current;
+    const model = session?.model ?? null;
+    if (status !== "ready" || !session || !model) return;
+
+    const actionToken = modelActionTokenRef.current + 1;
+    modelActionTokenRef.current = actionToken;
+    model.expression(expressionId).catch((error) => {
+      if (modelActionTokenRef.current !== actionToken) return;
+      if (sessionRef.current?.model !== model || model.destroyed) return;
       console.warn("Expression error:", error);
     });
   }, [expressionId, status]);
 
   useEffect(() => {
-    if (!enableMotion || status !== "ready" || !modelRef.current) return;
+    const session = sessionRef.current;
+    const model = session?.model ?? null;
+    if (!enableMotion || status !== "ready" || !session || !model) return;
 
-    modelRef.current.motion("", motionIndex, motionPriorityRef.current).catch((error) => {
+    const actionToken = modelActionTokenRef.current + 1;
+    modelActionTokenRef.current = actionToken;
+    model.motion("", motionIndex, motionPriorityRef.current).catch((error) => {
+      if (modelActionTokenRef.current !== actionToken) return;
+      if (sessionRef.current?.model !== model || model.destroyed) return;
       console.warn("Motion error:", error);
     });
   }, [enableMotion, motionIndex, motionNonce, status]);

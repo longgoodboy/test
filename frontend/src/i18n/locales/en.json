@@ -593,6 +593,10 @@
     "previous": "Back",
     "next": "Next",
     "start": "Start tutorial",
+    "voiceGuiding": "Guiding you...",
+    "voiceReady": "Tutor voice is ready.",
+    "skipVoice": "Skip voice",
+    "skipVoiceAria": "Skip the voice guidance for this step",
     "skip": "Skip",
     "finish": "Finish"
   },

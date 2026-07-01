@@ -14,6 +14,7 @@ import { useAuth } from "../auth/AuthContext";
 import { currentBuddy } from "../data/mockData";
 import { useUserStats } from "../features/user-stats/UserStatsProvider";
 import { localizeMissionText, localizeTopicLabel } from "../i18n/contentLocalization";
+import { isCanceledRequestError } from "../services/apiClient";
 import { getCachedDashboard, getDashboard } from "../services/dashboardApi";
 import type { DashboardData, Mission } from "../services/types";
 
@@ -31,8 +32,10 @@ export function DashboardPage() {
   const { mode } = useAuth();
   const { stats } = useUserStats();
   const navigate = useNavigate();
-  const [dashboard, setDashboard] = useState<DashboardData | null>(() => (mode === "guest" ? null : getCachedDashboard()));
-  const [isLoading, setIsLoading] = useState(mode !== "guest" && !getCachedDashboard());
+  const cachedDashboard = useMemo(() => (mode === "guest" ? null : getCachedDashboard()), [mode]);
+  const [dashboard, setDashboard] = useState<DashboardData | null>(() => cachedDashboard);
+  const [isLoading, setIsLoading] = useState(mode !== "guest" && !cachedDashboard);
+  const [shouldRenderTutorWidget, setShouldRenderTutorWidget] = useState(false);
   const [showGuestBuddyPrompt, setShowGuestBuddyPrompt] = useState(false);
 
   useEffect(() => {
@@ -44,12 +47,20 @@ export function DashboardPage() {
 
     const controller = new AbortController();
     let cancelled = false;
-    setIsLoading(!getCachedDashboard());
+    setIsLoading(!cachedDashboard);
 
     getDashboard({ signal: controller.signal })
       .then((data) => {
         if (!cancelled) {
           setDashboard(data);
+        }
+      })
+      .catch((error) => {
+        if (cancelled || isCanceledRequestError(error)) {
+          return;
+        }
+        if (import.meta.env.DEV) {
+          console.error("Failed to load dashboard:", error);
         }
       })
       .finally(() => {
@@ -61,6 +72,38 @@ export function DashboardPage() {
     return () => {
       cancelled = true;
       controller.abort();
+    };
+  }, [cachedDashboard, mode]);
+
+  useEffect(() => {
+    if (mode === "guest") {
+      setShouldRenderTutorWidget(false);
+      return;
+    }
+
+    let timeoutId = 0;
+    let idleId = 0;
+    const scheduleMount = () => {
+      timeoutId = window.setTimeout(() => {
+        setShouldRenderTutorWidget(true);
+      }, 450);
+    };
+
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(() => {
+        setShouldRenderTutorWidget(true);
+      }, { timeout: 900 });
+    } else {
+      scheduleMount();
+    }
+
+    return () => {
+      if (idleId && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+      }
     };
   }, [mode]);
 
@@ -108,11 +151,12 @@ export function DashboardPage() {
   }
 
   return (
-    <main className="grid min-w-0 gap-6 overflow-x-hidden 2xl:grid-cols-[minmax(0,1fr)_340px]">
+    <>
       {showGuestBuddyPrompt ? <GuestAuthPromptModal description={t("dashboard.guestPrompt")} onClose={() => setShowGuestBuddyPrompt(false)} /> : null}
-      <VirtualTutorWidget initialMessage={t("dashboard.tutorMessage")} mode="onboarding" />
+      {shouldRenderTutorWidget ? <VirtualTutorWidget initialMessage={t("dashboard.tutorMessage")} mode="onboarding" /> : null}
 
-      <div className="min-w-0 space-y-6">
+      <main className="grid min-w-0 gap-6 overflow-x-hidden 2xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
         <motion.section
           animate={{ opacity: 1, y: 0 }}
           className="hero-surface relative overflow-hidden rounded-[2rem] p-6 sm:p-7 xl:p-8"
@@ -189,51 +233,56 @@ export function DashboardPage() {
             })}
           </div>
         </section>
-      </div>
+        </div>
 
-      <aside className="min-w-0 space-y-6 2xl:w-[340px]">
-        <Card className="rounded-[1.8rem] p-6">
-          <CompactSectionHeader
-            action={<CheckCircle2 className="text-emerald-500" size={24} />}
-            description={t("dashboard.refreshAfter", { time: "10:15:30" })}
-            title={t("dashboard.yourProgress")}
-          />
-          <div className="mt-5 grid gap-3 min-[360px]:grid-cols-2">
-            <div className="rounded-2xl bg-muted p-4 dark:border dark:border-white/8 dark:bg-white/[0.035]">
-              <p className="text-sm font-bold text-muted-foreground">{t("common.totalXp")}</p>
-              <p className="mt-1 whitespace-nowrap text-3xl font-black tabular-nums text-foreground">{(dashboardUser.totalXp ?? dashboardUser.xp ?? 0).toLocaleString(locale)}</p>
-            </div>
-            <div className="rounded-2xl bg-muted p-4 dark:border dark:border-white/8 dark:bg-white/[0.035]">
-              <p className="text-sm font-bold text-muted-foreground">{t("common.currentLevel")}</p>
-              <p className="mt-1 whitespace-nowrap text-3xl font-black tabular-nums text-foreground">Lv. {dashboardUser.level}</p>
-            </div>
-          </div>
-          <div className="mt-5">
-            <div className="flex justify-between gap-3 text-sm font-bold text-muted-foreground">
-              <span className="whitespace-nowrap tabular-nums">{dashboardUser.xp} XP</span>
-              <span className="whitespace-nowrap tabular-nums">{dashboardUser.nextLevelXp} XP</span>
-            </div>
-            <ProgressBar className="mt-2" max={dashboardUser.nextLevelXp ?? 1000} value={dashboardUser.xp ?? 0} />
-          </div>
-          <div className="mt-6 rounded-[1.55rem] border border-brand-100/70 bg-gradient-to-br from-white via-white to-brand-50/60 p-4 dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(20,28,45,0.98),rgba(15,23,42,0.98))]">
-            <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-violet-500/12 dark:text-violet-300">
-                <Target size={22} />
+        <aside className="min-w-0 space-y-6 2xl:w-[340px]">
+          <Card className="rounded-[1.8rem] p-6">
+            <CompactSectionHeader
+              action={<CheckCircle2 className="text-emerald-500" size={24} />}
+              description={t("dashboard.refreshAfter", { time: "10:15:30" })}
+              title={t("dashboard.yourProgress")}
+            />
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+              <div className="min-w-0 rounded-2xl bg-muted p-3 dark:border dark:border-white/8 dark:bg-white/[0.035]">
+                <p className="text-sm font-bold text-muted-foreground">{t("common.totalXp")}</p>
+                <p className="mt-1 min-w-0 whitespace-nowrap text-[22px] font-black tabular-nums leading-none tracking-[-0.04em] text-foreground sm:text-[24px]">
+                  {(dashboardUser.totalXp ?? dashboardUser.xp ?? 0).toLocaleString(locale)}
+                </p>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[1.05rem] font-black text-foreground dark:text-slate-50">{t("dashboard.todaysGoal")}</p>
-                <TextClamp className="mt-1 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-300" lines={2} title={primaryGoalTitle}>
-                  {primaryGoalTitle}
-                </TextClamp>
-                <p className="mt-1 text-sm font-black text-brand-700 dark:text-violet-300">+{primaryGoalReward} XP</p>
-              </div>
-              <div className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-brand-400/30 text-sm font-black text-brand-700 shadow-[inset_0_0_0_6px_rgba(255,255,255,0.95)] dark:border-violet-300/22 dark:text-violet-300 dark:shadow-[inset_0_0_0_6px_rgba(15,23,42,0.92)]">
-                {primaryGoalProgress}
+              <div className="min-w-0 rounded-2xl bg-muted p-3 dark:border dark:border-white/8 dark:bg-white/[0.035]">
+                <p className="text-sm font-bold text-muted-foreground">{t("common.currentLevel")}</p>
+                <p className="mt-1 min-w-0 whitespace-nowrap text-[24px] font-black tabular-nums leading-none tracking-[-0.04em] text-foreground sm:text-[26px]">
+                  Lv. {dashboardUser.level}
+                </p>
               </div>
             </div>
-          </div>
-        </Card>
-      </aside>
-    </main>
+            <div className="mt-5">
+              <div className="flex justify-between gap-3 text-sm font-bold text-muted-foreground">
+                <span className="whitespace-nowrap tabular-nums">{dashboardUser.xp} XP</span>
+                <span className="whitespace-nowrap tabular-nums">{dashboardUser.nextLevelXp} XP</span>
+              </div>
+              <ProgressBar className="mt-2" max={dashboardUser.nextLevelXp ?? 1000} value={dashboardUser.xp ?? 0} />
+            </div>
+            <div className="mt-6 rounded-[1.55rem] border border-brand-100/70 bg-gradient-to-br from-white via-white to-brand-50/60 p-4 dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(20,28,45,0.98),rgba(15,23,42,0.98))]">
+              <div className="flex items-center gap-3">
+                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-violet-500/12 dark:text-violet-300">
+                  <Target size={22} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[1.05rem] font-black text-foreground dark:text-slate-50">{t("dashboard.todaysGoal")}</p>
+                  <TextClamp className="mt-1 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-300" lines={2} title={primaryGoalTitle}>
+                    {primaryGoalTitle}
+                  </TextClamp>
+                  <p className="mt-1 text-sm font-black text-brand-700 dark:text-violet-300">+{primaryGoalReward} XP</p>
+                </div>
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-[3px] border-brand-400/30 text-sm font-black text-brand-700 shadow-[inset_0_0_0_6px_rgba(255,255,255,0.95)] dark:border-violet-300/22 dark:text-violet-300 dark:shadow-[inset_0_0_0_6px_rgba(15,23,42,0.92)]">
+                  {primaryGoalProgress}
+                </div>
+              </div>
+            </div>
+          </Card>
+        </aside>
+      </main>
+    </>
   );
 }

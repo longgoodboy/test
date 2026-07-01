@@ -1,5 +1,5 @@
 import { Bell, Flame, Gift, Shield, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
@@ -195,6 +195,7 @@ export function HeaderNotificationsPopover() {
   const { mode, user } = useAuth();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const hasFetchedRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<RecentNotification[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(() => readReadNotificationIds());
@@ -229,14 +230,19 @@ export function HeaderNotificationsPopover() {
     };
   }
 
-  async function refreshNotifications() {
-    if (mode !== "authenticated") {
+  const refreshNotifications = useCallback(async (options?: { force?: boolean }) => {
+    if (mode !== "authenticated" || !user?.id) {
       setNotifications([]);
+      hasFetchedRef.current = false;
+      return;
+    }
+    if (!options?.force && hasFetchedRef.current) {
       return;
     }
 
     try {
       const nextNotifications = await listRecentNotifications();
+      hasFetchedRef.current = true;
       setReadIds(readReadNotificationIds());
       setNotifications((current) => {
         const localNotifications = current.filter((item) => item.id.startsWith("local-notification:"));
@@ -247,17 +253,18 @@ export function HeaderNotificationsPopover() {
     } catch {
       // Header bell should stay quiet if notifications cannot be loaded.
     }
-  }
+  }, [mode, t, user?.id]);
 
   useEffect(() => {
+    hasFetchedRef.current = false;
     void refreshNotifications();
-  }, [i18n.language, mode, user?.id]);
+  }, [i18n.language, mode, refreshNotifications, user?.id]);
 
   useEffect(() => {
     if (!isOpen) return;
     invalidateRecentNotificationsCache();
-    void refreshNotifications();
-  }, [isOpen]);
+    void refreshNotifications({ force: true });
+  }, [isOpen, refreshNotifications]);
 
   useEffect(() => {
     if (mode !== "authenticated") return undefined;
@@ -277,24 +284,22 @@ export function HeaderNotificationsPopover() {
         return dedupeNotifications([localNotification, ...withoutDuplicate]);
       });
       setIsOpen(true);
-      void refreshNotifications();
     }
 
     const handleRefresh = () => {
       invalidateRecentNotificationsCache();
-      void refreshNotifications();
+      hasFetchedRef.current = false;
+      void refreshNotifications({ force: true });
     };
 
     window.addEventListener("study-buddy:in-app-notification", handleInAppNotification);
     window.addEventListener(USER_NOTIFICATIONS_UPDATED_EVENT, handleRefresh);
-    window.addEventListener("focus", handleRefresh);
 
     return () => {
       window.removeEventListener("study-buddy:in-app-notification", handleInAppNotification);
       window.removeEventListener(USER_NOTIFICATIONS_UPDATED_EVENT, handleRefresh);
-      window.removeEventListener("focus", handleRefresh);
     };
-  }, [i18n.language, mode, user?.id]);
+  }, [refreshNotifications, t]);
 
   useEffect(() => {
     if (!isOpen) return undefined;

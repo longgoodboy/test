@@ -479,9 +479,11 @@ export function AppLayout() {
           <div className="col-span-2">
             <MobileQuickSettingsMenu fullWidth hideAboveSm={false} inlinePanel />
           </div>
-          <button className="secondary-button col-span-2 justify-center" onClick={handleReplayGuide} type="button">
-            {t("layout.replayGuide")}
-          </button>
+          {!isGuest ? (
+            <button className="secondary-button col-span-2 justify-center" onClick={handleReplayGuide} type="button">
+              {t("layout.replayGuide")}
+            </button>
+          ) : null}
           <Link className="secondary-button justify-center" to="/profile">
             {t("common.profile")}
           </Link>
@@ -520,9 +522,11 @@ export function AppLayout() {
           <Link className="primary-button mt-4 w-full rounded-xl py-2.5 text-sm" to="/profile">
             {mode === "guest" ? t("layout.upgradeGuestPass") : t("layout.openProfile")}
           </Link>
-          <button className="secondary-button mt-3 w-full justify-center rounded-xl py-2.5 text-sm" onClick={handleReplayGuide} type="button">
-            {t("layout.replayGuide")}
-          </button>
+          {!isGuest ? (
+            <button className="secondary-button mt-3 w-full justify-center rounded-xl py-2.5 text-sm" onClick={handleReplayGuide} type="button">
+              {t("layout.replayGuide")}
+            </button>
+          ) : null}
           <ThemeToggle className="mt-3 w-full justify-center" />
         </div>
       </aside>
@@ -572,6 +576,27 @@ export function AppLayout() {
                   value={t("common.day", { count: learningStats.streak })}
                 />
                 {isStreakPopoverOpen ? <StreakPopover stats={stats} /> : null}
+              </div>
+            </div>
+
+            <div className="hidden items-center gap-2 lg:flex xl:hidden">
+              <div
+                className="flex h-11 items-center gap-2 rounded-xl border border-border/80 bg-card/92 px-3 text-card-foreground shadow-sm"
+                data-onboarding="header-coins"
+              >
+                <Wallet className="shrink-0 text-amber-500" size={18} />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase leading-none text-muted-foreground">{t("common.coins")}</p>
+                  <p className="mt-1 text-sm font-black leading-none text-foreground">{learningStats.coins.toLocaleString(locale)}</p>
+                </div>
+              </div>
+
+              <div className="flex h-11 items-center gap-2 rounded-xl border border-border/80 bg-card/92 px-3 text-card-foreground shadow-sm">
+                <Flame className="shrink-0 text-orange-500" size={18} />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase leading-none text-muted-foreground">{t("common.streak")}</p>
+                  <p className="mt-1 text-sm font-black leading-none text-foreground">{t("common.day", { count: learningStats.streak })}</p>
+                </div>
               </div>
             </div>
 
